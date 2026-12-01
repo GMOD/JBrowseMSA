@@ -324,7 +324,7 @@ The color object, its scales and their legends and axes are in
 - Mol\* is a peer dependency that loads on first mount, so nothing in
   `packages/lib` imports it.
 - The R package is [GMOD/ggmsaview](https://github.com/GMOD/ggmsaview), at
-  `~/src/ggmsaview`. Its `scripts/build-js.mjs` builds the widget from this
+  `~/src/gmod/ggmsaview`. Its `scripts/build-js.mjs` builds the widget from this
   checkout's `packages/lib/bundle`, and its QuickJS bridge (`js/bridge.ts`)
   imports `packages/lib/src` by path. Its `test-props.R` is the R half of the
   embed-API parity check, and `packages/lib/src/embedApiParity.test.ts` the

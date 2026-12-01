@@ -1,7 +1,7 @@
 Background on every subsystem below:
 `agent-docs/reference/viewer-architecture.md`.
 
-- **Grep ggmsaview's `js/bridge.ts` (`~/src/ggmsaview`) before renaming an
+- **Grep ggmsaview's `js/bridge.ts` (`~/src/gmod/ggmsaview`) before renaming an
   export.** It imports `packages/lib/src` by path, so a rename passes every
   check here and breaks ggmsaview's next build.
 - **Keep an MST property's name when its public name changes**
