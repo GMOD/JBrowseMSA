@@ -94,7 +94,9 @@ export function liftRecords<T extends object>(records: readonly T[]) {
 
 /** encodings in their 12.0 spelling */
 export function liftEncodings<T extends object>(encodings: readonly T[]) {
-  return liftList(encodings, liftColor)
+  return liftList(encodings, encoding =>
+    liftColor(respelled(encoding, 'channel', 'tipLabel', 'rowLabelColor')),
+  )
 }
 
 export interface SpelledSnapshot {

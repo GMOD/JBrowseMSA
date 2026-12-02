@@ -218,13 +218,13 @@ export const specs = [
   },
   {
     name: 'phylogeny_metadata-tip-labels',
-    // tipLabel by clade over the same window, so the label color changes where
+    // rowLabelColor by clade over the same window, so the label color changes where
     // A.D gives way to A.D.3 on row 80 and back on row 93
     viewportWidth: 1300,
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [byClade('tipLabel')],
+      encodings: [byClade('rowLabelColor')],
       ...TABLED,
     }),
     settle: 2500,
@@ -281,7 +281,7 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [byClade('tipLabel')],
+      encodings: [byClade('rowLabelColor')],
       clades: [AD3],
       ...TABLED,
     }),
@@ -296,7 +296,7 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [{ channel: 'tipLabel', ...YEAR }],
+      encodings: [{ channel: 'rowLabelColor', ...YEAR }],
       rowPanels: [{ mark: 'strip', encoding: { fill: YEAR }, width: 14 }],
       ...TABLED,
     }),
@@ -312,7 +312,10 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [byClade('tipLabel'), { channel: 'rowTint', field: 'region' }],
+      encodings: [
+        byClade('rowLabelColor'),
+        { channel: 'rowTint', field: 'region' },
+      ],
       clades: [AD3],
       ...TABLED,
     }),

@@ -1904,6 +1904,16 @@ colors read through them as they are
 rowIndependentScales: Map<string, SharedScale>
 ```
 
+#### getter: rowLabelColors
+
+the color the `rowLabelColor` channel gives each row, by row name. Undefined
+when no encoding names the channel, which leaves the labels the theme's text
+color.
+
+```js
+rowLabelColors: Map<string, string> | undefined
+```
+
 #### getter: rowLabelField
 
 the `rowData` field drawn as each tip's label: the one a `rowLabel` encoding
@@ -2136,15 +2146,6 @@ showTreeText: boolean
 
 ```js
 showVerticalScrollbar: boolean
-```
-
-#### getter: tipLabelColors
-
-the color the `tipLabel` channel gives each row, by row name. Undefined when no
-encoding names the channel, which leaves the labels the theme's text color.
-
-```js
-tipLabelColors: Map<string, string> | undefined
 ```
 
 #### getter: topBandHeight

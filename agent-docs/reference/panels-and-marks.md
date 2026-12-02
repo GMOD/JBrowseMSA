@@ -159,7 +159,7 @@ draws:
 
 ```json
 "encodings": [
-  { "channel": "tipLabel", "field": "lineage", "scale": { "scheme": "ggplot" } },
+  { "channel": "rowLabelColor", "field": "lineage", "scale": { "scheme": "ggplot" } },
   {
     "channel": "rowTint",
     "field": "clade",
@@ -170,12 +170,13 @@ draws:
 ]
 ```
 
-`tipLabel`, `rowTint` and `branch` read `rowData`. `branch` colors an edge by a
-field value when every tip below it shares the value, and leaves the edge in the
-default color otherwise, which is `groupClade` followed by `aes(color = group)`
-in ggtree, with the group read from the table. `featureFill` reads the feature
-table and replaces the accession palette for the domain overlay in the alignment
-panel, so a producer can color pathogenic features red.
+`rowLabelColor`, `rowTint` and `branch` read `rowData`. `branch` colors an edge
+by a field value when every tip below it shares the value, and leaves the edge
+in the default color otherwise, which is `groupClade` followed by
+`aes(color = group)` in ggtree, with the group read from the table.
+`featureFill` reads the feature table and replaces the accession palette for the
+domain overlay in the alignment panel, so a producer can color pathogenic
+features red.
 
 Both properties are arrays of frozen records with a discriminator, the shape
 `columnTracks`, `highlights` and `residueMappings` take. All four wrappers pass
@@ -466,7 +467,7 @@ About 60 lines, and the SVG export comes with it because `renderTreeCanvas` is
 the shared path (`renderToSvg.tsx:299`). Half a day. Shipped 2026-09-16 as
 `drawNodeLabels`, a tree toggle beside `drawNodeBubbles` with no parity surface.
 
-### 3. Scales, `rowData`, `tipLabel` and `rowTint`
+### 3. Scales, `rowData`, `rowLabelColor` and `rowTint`
 
 The gate for steps 5 through 11.
 
@@ -479,7 +480,7 @@ The gate for steps 5 through 11.
 - `model.ts`: the `rowData` property and the `encodings` array,
   `rowDataOf(name)`, `rowFields`, and `resolvedEncodings`, which resolves each
   scale once per change of inputs.
-- `renderTreeLabels` (`renderTreeCanvas.ts:358`): color from the `tipLabel`
+- `renderTreeLabels` (`renderTreeCanvas.ts:358`): color from the `rowLabelColor`
   channel.
 - `rowTint`: the alpha wash over the culled overlay, across the tree gutter and
   the alignment. Closes the row-group-coloring idea.
@@ -500,7 +501,7 @@ encoding naming a field of the previous file would color nothing.
 
 Roughly 450 lines plus 250 of test. Three days. Shipped 2026-09-16: `scales.ts`,
 `rowData` over `data.treeMetadata`, `encodings`, `resolvedEncodings`,
-`tipLabelColors`, `rowTints`, both overlay fixes, and all four wrapper surfaces.
+`rowLabelColors`, `rowTints`, both overlay fixes, and all four wrapper surfaces.
 The `treeMetadata` getter is gone; `rowDataOf` replaces it.
 
 ### 4. One legend for every scale
@@ -530,8 +531,8 @@ storing on each internal node the shared value of its tips or nothing.
 `renderTree` (`renderTreeCanvas.ts`) reads it when it strokes the edge from a
 node to its parent, in the color the resolved scale gives that value. The pass
 memoizes with `resolvedEncodings` from step 3, and the legend is the same one
-the `tipLabel` channel over the same field produces, so a figure that colors
-labels and branches by lineage lists lineage once. Half a day. Shipped
+the `rowLabelColor` channel over the same field produces, so a figure that
+colors labels and branches by lineage lists lineage once. Half a day. Shipped
 2026-09-16 as `model.branchColors`, a map from node id to color that
 `renderTree` and `renderCollapsedTriangles` read.
 

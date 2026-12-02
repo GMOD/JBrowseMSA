@@ -748,7 +748,7 @@ export type RowDataInput = Record<
 >
 
 /**
- * A color channel of a mark the viewer always draws. `tipLabel` colors each tip
+ * A color channel of a mark the viewer always draws. `rowLabelColor` colors each tip
  * label in the tree, `rowTint` washes the row across the tree gutter and the
  * alignment, and `branch` colors a tree edge whose tips all share one value;
  * all three read a field of `rowData`. `featureFill` colors each span of the
@@ -757,7 +757,7 @@ export type RowDataInput = Record<
  * the Newick file gives the node.
  */
 export type ColorEncodingChannel =
-  | 'tipLabel'
+  | 'rowLabelColor'
   | 'rowTint'
   | 'branch'
   | 'featureFill'

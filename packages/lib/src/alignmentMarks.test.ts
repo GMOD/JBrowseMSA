@@ -331,7 +331,7 @@ test('the domain fill needs some mark to draw a feature', () => {
 
 test('a row-table change or a re-sort leaves the marks as they are', () => {
   const model = makeModel([probability, genes])
-  model.setEncodings([{ channel: 'tipLabel', field: 'order' }])
+  model.setEncodings([{ channel: 'rowLabelColor', field: 'order' }])
   const drawn: unknown[] = []
   const dispose = autorun(() => {
     drawn.push(model.resolvedMarks)

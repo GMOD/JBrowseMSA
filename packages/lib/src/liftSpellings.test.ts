@@ -126,3 +126,18 @@ test('a features panel under x: "position" lifts to x: "residue"', () => {
   expect(model.resolvedRowPanels[0]).toMatchObject({ x: 'residue' })
   roundTrips(model)
 })
+
+test('the tipLabel channel lifts to rowLabelColor', () => {
+  const model = load({
+    data: {
+      msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+      treeMetadata: JSON.stringify({ duck: { clade: 'a' } }),
+    },
+    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+  })
+  expect(getSnapshot(model).encodings).toEqual([
+    { channel: 'rowLabelColor', field: 'clade' },
+  ])
+  expect(model.rowLabelColors?.has('duck')).toBe(true)
+  roundTrips(model)
+})

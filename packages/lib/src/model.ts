@@ -5773,12 +5773,12 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the color the `tipLabel` channel gives each row, by row name. Undefined
+       * the color the `rowLabelColor` channel gives each row, by row name. Undefined
        * when no encoding names the channel, which leaves the labels the theme's
        * text color.
        */
-      get tipLabelColors(): Map<string, string> | undefined {
-        const encoding = this.encodingFor('tipLabel')
+      get rowLabelColors(): Map<string, string> | undefined {
+        const encoding = this.encodingFor('rowLabelColor')
         return encoding
           ? colorByRow(self.rowData, encoding.field, encoding.colorOf)
           : undefined

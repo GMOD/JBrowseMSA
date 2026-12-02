@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The three channels the viewer's own marks carry: `tipLabel` colors each tip
+// The three channels the viewer's own marks carry: `rowLabelColor` colors each tip
 // label in the tree, `rowTint` washes the row across the tree gutter and the
 // alignment, and `branch` colors a tree edge. All read a field of the row
 // table, and all export.
@@ -49,9 +49,9 @@ const texts = (svg: string) =>
 
 const rects = (svg: string) => svg.match(/<rect[^>]*>/g) ?? []
 
-test('a tipLabel encoding colors each label by its field', async () => {
+test('a rowLabelColor encoding colors each label by its field', async () => {
   const { model, svg } = await exportWith([
-    { channel: 'tipLabel', field: 'clade' },
+    { channel: 'rowLabelColor', field: 'clade' },
   ])
   const scale = model.resolvedEncodings[0]!
   expect(scale.items).toEqual([

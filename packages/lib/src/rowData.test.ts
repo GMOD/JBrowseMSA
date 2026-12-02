@@ -87,12 +87,12 @@ test('a number or a boolean in the row table reads as its string', () => {
         seq2: { year: 2019 },
       }),
     },
-    encodings: [{ channel: 'tipLabel', field: 'year' }],
+    encodings: [{ channel: 'rowLabelColor', field: 'year' }],
     rowPanels: [{ mark: 'strip', encoding: { fill: { field: 'year' } } }],
   })
 
   expect(model.rowDataOf('seq1')).toEqual({ year: '2015', vaccinated: 'true' })
-  expect(model.tipLabelColors?.get('seq2')).toBe('#00BFC4')
+  expect(model.rowLabelColors?.get('seq2')).toBe('#00BFC4')
   expect(model.legends.map(l => l.items.map(e => e.label))).toEqual([
     ['2015', '2019'],
   ])
@@ -108,7 +108,7 @@ test('resolvedEncodings resolves each scale over the values in the table', () =>
     seq2: { clade: '20A' },
   })
   model.setEncodings([
-    { channel: 'tipLabel', field: 'clade' },
+    { channel: 'rowLabelColor', field: 'clade' },
     {
       channel: 'rowTint',
       field: 'clade',
@@ -125,7 +125,7 @@ test('resolvedEncodings resolves each scale over the values in the table', () =>
 test('a scale resolves once per change of its inputs, not per read', () => {
   const model = MsaView.create({ type: 'MsaView', data: { msa } })
   model.setRowData({ seq1: { clade: '19B' }, seq2: { clade: '20A' } })
-  model.setEncodings([{ channel: 'tipLabel', field: 'clade' }])
+  model.setEncodings([{ channel: 'rowLabelColor', field: 'clade' }])
 
   const resolved: unknown[] = []
   const stop = autorun(() => {
@@ -150,11 +150,11 @@ test('tip label colors and row tints follow the encodings', () => {
   model.setWidth(800)
   model.setRowData({ seq1: { clade: '19B' }, seq2: { clade: '20A' } })
 
-  expect(model.tipLabelColors).toBeUndefined()
+  expect(model.rowLabelColors).toBeUndefined()
   expect(model.rowTints).toBeUndefined()
 
   model.setEncodings([
-    { channel: 'tipLabel', field: 'clade' },
+    { channel: 'rowLabelColor', field: 'clade' },
     {
       channel: 'rowTint',
       field: 'clade',
@@ -162,7 +162,7 @@ test('tip label colors and row tints follow the encodings', () => {
     },
   ])
 
-  expect(model.tipLabelColors?.get('seq1')).toBe('#F8766D')
+  expect(model.rowLabelColors?.get('seq1')).toBe('#F8766D')
   expect(model.rowNames).toEqual(['seq1', 'seq2'])
   // the scale's color washed to the tint alpha, and nothing for the row the
   // map leaves out
@@ -244,7 +244,7 @@ test('a branch value the scale gives no color takes none', () => {
 test('reset drops the row table and the encodings', () => {
   const model = MsaView.create({ type: 'MsaView', data: { msa } })
   model.setRowData({ seq1: { clade: '19B' } })
-  model.setEncodings([{ channel: 'tipLabel', field: 'clade' }])
+  model.setEncodings([{ channel: 'rowLabelColor', field: 'clade' }])
   model.reset()
 
   // an encoding naming a field of the file that just closed would color nothing

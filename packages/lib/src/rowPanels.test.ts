@@ -89,7 +89,7 @@ test('a strip and an encoding over one field share one legend', () => {
   const model = makeModel([
     { mark: 'strip', encoding: { fill: { field: 'HA' } } },
   ])
-  model.setEncodings([{ channel: 'tipLabel', field: 'HA' }])
+  model.setEncodings([{ channel: 'rowLabelColor', field: 'HA' }])
   expect(model.legends).toHaveLength(1)
   expect(model.legends[0]!.title).toBe('HA')
   expect(model.legends[0]!.items.map(e => e.value)).toEqual(['H5', 'H7'])

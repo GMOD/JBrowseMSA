@@ -216,10 +216,11 @@ of the row it points at.
 ## 9. Color the tip labels by clade
 
 An `encodings` record names the channel to paint, the field feeding it and the
-scale between them. The `tipLabel` channel colors the label beside each tip:
+scale between them. The `rowLabelColor` channel colors the label beside each
+tip:
 
 ```json
-"encodings": [{ "channel": "tipLabel", "field": "clade" }]
+"encodings": [{ "channel": "rowLabelColor", "field": "clade" }]
 ```
 
 The 23 clade calls run past the end of every named palette, so leaving out
@@ -348,12 +349,12 @@ labels.
 
 The `year` field holds numbers, from 1977 to 2024, so a `linear` scale draws it
 on a ramp. A `strip` row panel puts one cell per row beside the tree, and the
-`tipLabel` channel colors the labels through the same scale:
+`rowLabelColor` channel colors the labels through the same scale:
 
 ```json
 "encodings": [
   {
-    "channel": "tipLabel",
+    "channel": "rowLabelColor",
     "field": "year",
     "scale": { "type": "linear", "scheme": "viridis", "domainMin": 1977, "domainMax": 2024 }
   }
@@ -393,7 +394,7 @@ The whole figure travels in one link, and the final view moves the tint to the
 
 ```json
 "encodings": [
-  { "channel": "tipLabel", "field": "clade" },
+  { "channel": "rowLabelColor", "field": "clade" },
   { "channel": "rowTint", "field": "region" }
 ]
 ```

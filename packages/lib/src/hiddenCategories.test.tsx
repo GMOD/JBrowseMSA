@@ -74,7 +74,7 @@ const strip: RowPanelSpec = {
 
 test('a hidden row value leaves its strip cell and tip label unpainted', () => {
   const model = makeModel({
-    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+    encodings: [{ channel: 'rowLabelColor', field: 'clade' }],
     rowPanels: [strip],
   })
   click(model, 'clade', 'bird')
@@ -84,8 +84,8 @@ test('a hidden row value leaves its strip cell and tip label unpainted', () => {
     'human',
     'mouse',
   ])
-  expect(model.tipLabelColors?.has('chicken')).toBe(false)
-  expect(model.tipLabelColors?.has('human')).toBe(true)
+  expect(model.rowLabelColors?.has('chicken')).toBe(false)
+  expect(model.rowLabelColors?.has('human')).toBe(true)
   expect(sectionTitled(model, 'clade').items).toEqual([
     { value: 'bird', label: 'bird', color: '#F8766D', hidden: true },
     { value: 'mammal', label: 'mammal', color: '#00BFC4' },
@@ -140,7 +140,7 @@ test('a ramp lists no row a click hides', () => {
   const model = makeModel({
     encodings: [
       {
-        channel: 'tipLabel',
+        channel: 'rowLabelColor',
         field: 'clade',
         scale: { type: 'threshold', domain: [1] },
       },

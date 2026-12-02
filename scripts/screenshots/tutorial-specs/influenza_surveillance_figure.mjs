@@ -165,7 +165,7 @@ const FINAL = {
   treeAreaWidth: 620,
   drawLabels: true,
   showTreeOverview: true,
-  encodings: [byState('tipLabel'), byState('branch')],
+  encodings: [byState('rowLabelColor'), byState('branch')],
   rowPanels: MATRIX,
   clades: [CALIFORNIA_HL, CALIFORNIA_BR, IDAHO, COLLAPSE, FOCUS],
   ...FILES,
@@ -197,12 +197,12 @@ export const specs = [
   },
   {
     name: 'influenza_surveillance_figure-lineage',
-    // tipLabel and branch over the state field, in the readable window
+    // rowLabelColor and branch over the state field, in the readable window
     viewportWidth: 1400,
     viewportHeight: 760,
     url: fileSnap({
       ...MIXED,
-      encodings: [byState('tipLabel'), byState('branch')],
+      encodings: [byState('rowLabelColor'), byState('branch')],
       ...FILES,
     }),
     settle: 3000,

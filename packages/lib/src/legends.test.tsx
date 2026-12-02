@@ -152,7 +152,7 @@ const encodingModel = (encodings: Encoding[]) =>
 
 test('an encoding legend draws in both renderings', async () => {
   const model = encodingModel([
-    { channel: 'tipLabel', field: 'clade', scale: { scheme: 'set1' } },
+    { channel: 'rowLabelColor', field: 'clade', scale: { scheme: 'set1' } },
   ])
   expect(model.legends).toEqual([
     {
@@ -176,7 +176,7 @@ test('an encoding legend draws in both renderings', async () => {
 
 test('two channels over one field produce one legend', () => {
   const model = encodingModel([
-    { channel: 'tipLabel', field: 'clade' },
+    { channel: 'rowLabelColor', field: 'clade' },
     { channel: 'rowTint', field: 'clade' },
   ])
 

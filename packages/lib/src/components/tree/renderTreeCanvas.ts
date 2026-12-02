@@ -378,7 +378,7 @@ function renderTreeLabels({
   const {
     fontSize,
     showBranchLenEffective: showBranchLen,
-    tipLabelColors,
+    rowLabelColors,
     blockSize,
     labelsAlignRight,
     drawTree,
@@ -422,7 +422,7 @@ function renderTreeLabels({
       // a label cut to nothing still gets a click box the font size wide
       const boxWidth = (width: number) => Math.max(width, fontSize)
 
-      ctx.fillStyle = tipLabelColors?.get(name) ?? theme.palette.text.primary
+      ctx.fillStyle = rowLabelColors?.get(name) ?? theme.palette.text.primary
       if (labelsAlignRight) {
         const smallPadding = 2
         const offset = treeAreaWidthMinusMargin - smallPadding

@@ -32,7 +32,7 @@ function makeModel() {
         range: ['#0000ff', '#ff0000'],
       },
     },
-    { channel: 'tipLabel', field: 'order' },
+    { channel: 'rowLabelColor', field: 'order' },
   ])
   return model
 }
@@ -55,9 +55,11 @@ test('a change of the row table or the row order keeps the feature colors and ba
 test('a row-table encoding still follows the row table', () => {
   const model = makeModel()
   model.setRowData({ a: { order: '1' }, b: { order: '2' } })
-  const before = model.resolvedEncodings.find(e => e.channel === 'tipLabel')
+  const before = model.resolvedEncodings.find(
+    e => e.channel === 'rowLabelColor',
+  )
   model.setRowData({ a: { order: '1' }, b: { order: '5' } })
-  const after = model.resolvedEncodings.find(e => e.channel === 'tipLabel')
+  const after = model.resolvedEncodings.find(e => e.channel === 'rowLabelColor')
   expect(after?.items.map(i => i.value)).not.toEqual(
     before?.items.map(i => i.value),
   )

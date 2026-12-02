@@ -124,14 +124,14 @@ five of the row's thirteen fields.
 
 ## 3. Color labels and branches by state
 
-Two encodings point the `tipLabel` and `branch` channels at the state field, as
-the
+Two encodings point the `rowLabelColor` and `branch` channels at the state
+field, as the
 [RSV tutorial](https://gmod.org/JBrowseMSA/tutorials/phylogeny_at_scale#9-color-the-tip-labels-by-clade)
 does with its clade field:
 
 ```json
 "encodings": [
-  { "channel": "tipLabel", "field": "state" },
+  { "channel": "rowLabelColor", "field": "state" },
   { "channel": "branch", "field": "state" }
 ]
 ```

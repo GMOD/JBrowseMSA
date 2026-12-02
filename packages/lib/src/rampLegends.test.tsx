@@ -181,7 +181,7 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
     ],
     [
       {
-        channel: 'tipLabel',
+        channel: 'rowLabelColor',
         field: 'year',
         scale: { type: 'threshold', domain: [2020], range: ['red'] },
       },

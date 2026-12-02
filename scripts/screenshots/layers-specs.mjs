@@ -457,7 +457,7 @@ export const specs = [
   },
   {
     name: 'layers-encodings',
-    // tipLabel and branch over the phenotype field, rowTint over subclass with
+    // rowLabelColor and branch over the phenotype field, rowTint over subclass with
     // a map naming one of its two values
     viewportWidth: 1400,
     viewportHeight: 850,
@@ -465,7 +465,7 @@ export const specs = [
       ...temBase,
       height: 760,
       encodings: [
-        { channel: 'tipLabel', field: 'phenotype', ...PHENOTYPE_COLORS },
+        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
         { channel: 'branch', field: 'phenotype', ...PHENOTYPE_COLORS },
         {
           channel: 'rowTint',
@@ -488,7 +488,7 @@ export const specs = [
       // six rows fewer than the other tem figures, since one clade is folded
       height: 700,
       encodings: [
-        { channel: 'tipLabel', field: 'phenotype', ...PHENOTYPE_COLORS },
+        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
       ],
       clades: [
         cladeMark(markedClade, 'highlight', { color: '#fff3c4' }),
@@ -513,7 +513,7 @@ export const specs = [
       // the rotated strip headers take a band the other tem figures do not
       height: 830,
       encodings: [
-        { channel: 'tipLabel', field: 'phenotype', ...PHENOTYPE_COLORS },
+        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
       ],
       rowPanels: temMatrix,
     }),
