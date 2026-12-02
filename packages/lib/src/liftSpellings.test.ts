@@ -617,6 +617,18 @@ test('a part that is no object is named and reads as the default', () => {
   ])
 })
 
+test('a snapshot writing its own snapshotInput is lifted, and the written one replaced', () => {
+  const model = load({
+    snapshotInput: { keys: [], notes: ['written by hand'] },
+    drawTree: false,
+    nosuchkey: 1,
+  })
+  expect(model.branchesShown).toBe(false)
+  expect(model.dataWarnings).toEqual([
+    'nosuchkey is no property of the view, so nothing reads it',
+  ])
+})
+
 test('a rows, rows.tree or facet member the viewer does not read is named', () => {
   const model = load({
     rows: { facet: 'clade', tree: { order: 'input', reroot: true } },

@@ -740,10 +740,13 @@ function pileMarks(snapshot: Spelled) {
  * docs/layers.md
  */
 export function liftSpellings(snapshot: unknown, host: LiftHost = {}) {
-  return isRecord(snapshot) && snapshot.snapshotInput === undefined
+  return isRecord(snapshot) && !liftedSnapshots.has(snapshot)
     ? liftSnapshot(snapshot, host)
     : snapshot
 }
+
+/** each snapshot `liftSnapshot` returned, which a second lift returns as it is */
+const liftedSnapshots = new WeakSet<object>()
 
 /** a snapshot record with each 11.x top-level key read into its 12.0 spelling */
 export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
@@ -768,5 +771,7 @@ export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
     ...liftFacet(snapshot),
     ...(residues === undefined ? {} : { residues }),
   }
-  return { ...lifted, ...liftParts(lifted, lifts) }
+  const result = { ...lifted, ...liftParts(lifted, lifts) }
+  liftedSnapshots.add(result)
+  return result
 }

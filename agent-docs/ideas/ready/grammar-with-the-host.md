@@ -138,6 +138,14 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   `op: "focus"` does. Folding them in is a lift of each into the other; parked
   until the hiding of a single feature and a reader's focus click have a
   spelling there.
+- **`snapshotInput` is a property, so it travels in patches.** The lift writes
+  what a snapshot wrote at its top level into the `snapshotInput` property,
+  which `postProcessSnapshot` leaves out of every snapshot. A value written from
+  outside is replaced, since the lift skips only the snapshots it returned
+  itself. `applySnapshot`, `reset()` among its callers, still emits a
+  `/snapshotInput` patch that a host's `onPatch` sees. Keeping it out of the
+  tree needs the lift to hand its notes to the instance by a route other than
+  the snapshot.
 - **The plugin names a launch key it does not read.** The view lists a top-level
   key no property reads; a launch key the plugin consumes before the snapshot
   needs the plugin's own notice.
