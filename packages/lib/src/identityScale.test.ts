@@ -37,11 +37,11 @@ test('with no domain the legend lists nothing', () => {
   expect(resolveScale({ type: 'identity' }, ['#e41a1c']).items).toEqual([])
 })
 
-test('a missingLabel names the rows with no color, in grey', () => {
+test('legend.invalid names the rows with no color, in grey', () => {
   const { colorOf, items } = resolveScale(
     { type: 'identity', domain: ['red'] },
     ['red', undefined],
-    { missingLabel: 'unscored' },
+    { invalid: 'unscored' },
   )
   expect(colorOf(undefined)).toBe('#d9d9d9')
   expect(items.at(-1)).toEqual({

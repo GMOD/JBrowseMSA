@@ -80,7 +80,7 @@ const scaleMembers = [
   'invalid',
 ]
 
-const legendMembers = ['title', 'missingLabel']
+const legendMembers = ['title', 'invalid']
 
 /** the members of a color object's `scale` and `legend` the viewer reads none of */
 function unreadColorMembers({ scale, legend }: ColorSpec): ScaleProblem[] {
@@ -89,7 +89,7 @@ function unreadColorMembers({ scale, legend }: ColorSpec): ScaleProblem[] {
     ...unreadMembers(
       legend,
       legendMembers,
-      { labels: 'scale.names' },
+      { labels: 'scale.names', missingLabel: 'legend.invalid' },
       'legend.',
     ),
   ].map(({ member, message }) => ({

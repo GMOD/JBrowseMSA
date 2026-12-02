@@ -83,6 +83,71 @@ test('a color object writing both spellings reads scale.names and names legend.l
   ])
 })
 
+test('legend.missingLabel lifts into legend.invalid on every color object', () => {
+  const model = load({
+    encodings: [
+      {
+        channel: 'tipLabel',
+        field: 'year',
+        scale: { type: 'linear' },
+        legend: { title: 'year', missingLabel: 'undated' },
+      },
+    ],
+    columnTracks: [
+      {
+        id: 'plddt',
+        name: 'pLDDT',
+        kind: 'strip',
+        data: [90, null],
+        encoding: {
+          color: {
+            scale: { type: 'threshold', domain: [70] },
+            legend: { missingLabel: 'unscored' },
+          },
+        },
+      },
+    ],
+  })
+  expect(getSnapshot(model).labels?.encoding?.color).toEqual({
+    field: 'year',
+    scale: { type: 'linear' },
+    legend: { title: 'year', invalid: 'undated' },
+  })
+  expect(getSnapshot(model).columnTracks?.[0]?.encoding?.color).toEqual({
+    scale: { type: 'threshold', domain: [70] },
+    legend: { invalid: 'unscored' },
+  })
+  expect(JSON.stringify(getSnapshot(model))).not.toContain('missingLabel')
+  expect(model.scaleProblems).toEqual([])
+  roundTrips(model)
+})
+
+test('a legend writing missingLabel beside invalid reads invalid and names missingLabel', () => {
+  const model = load({
+    encodings: [
+      {
+        channel: 'rowTint',
+        field: 'year',
+        scale: { type: 'linear' },
+        legend: { invalid: 'undated', missingLabel: 'no year' },
+      },
+    ],
+  })
+  expect(getSnapshot(model).rows?.color?.legend).toEqual({
+    invalid: 'undated',
+    missingLabel: 'no year',
+  })
+  expect(model.scaleProblems).toEqual([
+    {
+      record: 'rows.color',
+      rule: 'unread-member',
+      slot: 'legend.missingLabel',
+      message:
+        'legend.missingLabel is the 11.x spelling of legend.invalid, which the viewer reads in its place',
+    },
+  ])
+})
+
 test('kind lifts into mark on row panels, column tracks and alignment marks', () => {
   const model = load({
     rowPanels: [{ kind: 'strip', encoding: { fill: { field: 'HA' } } }],

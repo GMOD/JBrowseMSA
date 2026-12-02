@@ -15,8 +15,9 @@ holds the vocabulary of panels, marks and channels this builds on.
 - **Color object.** The members a channel declares to read a field into a color:
   `field`,
   `scale: {type, domain, range, scheme, domainMin, domainMax, domainMid, domainQuantile, reverse, names, unknown, invalid}`
-  and `legend: {title, missingLabel}`. jbrowse-components spells it this way on
-  every display (`packages/core/src/util/colorScale.ts` there, its
+  and `legend: {title, invalid}`. jbrowse-components spells it this way on every
+  display, with `legend.missingLabel` where this viewer writes `legend.invalid`
+  (`packages/core/src/util/colorScale.ts` there, its
   `config_guides/mark_display.md`, and its ADR-238 and ADR-240).
 - **Scale kind.** `scale.type`: `ordinal`, `linear`, `log`, `threshold` or
   `identity`. An ordinal scale hands a `range` color to each distinct value. A
@@ -49,17 +50,21 @@ title alone (`declarationKey`), `legend.title` or else the panel's or track's
 section, two records writing one color and name list it once, and the row
 carries no `value`, so a click on it hides nothing. A scale takes the `linear`,
 `log` and `threshold` kinds, a ramp `scheme`, the domain ends, `reverse`,
-`names` and `missingLabel`. `scale.names` names the key rows, the host's
+`names` and `legend.invalid`. `scale.names` names the key rows, the host's
 spelling (ADR-240 there declined `legend.labels`); 12.0 retired `legend.labels`,
-and `liftSpellings` reads it into `scale.names` on load.
+and `liftSpellings` reads it into `scale.names` on load. 12.0 also renamed
+`legend.missingLabel` to `legend.invalid`, the text of the row `scale.invalid`
+colors, which the host spells `legend.missingLabel` (the rename is proposed to
+jbrowse-components).
 
 `scale.unknown` and `scale.invalid` take the host's spelling (`colorScale.ts`
 and `categoricalField.ts` there), and three cases draw differently:
 
-- A record with no value, where neither `invalid` nor `missingLabel` is written,
-  draws the plain mark and lists no row. The host paints it `NO_CATEGORY_COLOR`
-  under `(no value)`. Matching the host would grey every 11.x figure whose
-  records leave a field out, such as a strip cell or a tip label.
+- A record with no value, where neither `scale.invalid` nor `legend.invalid` is
+  written, draws the plain mark and lists no row. The host paints it
+  `NO_CATEGORY_COLOR` under `(no value)`. Matching the host would grey every
+  11.x figure whose records leave a field out, such as a strip cell or a tip
+  label.
 - `unknown: ""` leaves every value `domain` leaves out the plain mark and lists
   no `Other` row. The host reads `""` as its no-category grey and lists those
   values under `Other`. The viewer's reading is how an 11.x `{domain, range}`
@@ -71,9 +76,12 @@ and `categoricalField.ts` there), and three cases draw differently:
 
 `unknown` with a color paints every value `domain` leaves out, keyed as one
 `Other` row with no toggle, as the host does. An empty value is always no value.
-`invalid` paints a record with no value and lists it under `missingLabel`, else
-`(no value)`; on a continuous or threshold scale a value that is no number keeps
-the grey `not a number` row. No lift writes `unknown: ""`: a snapshot carries no
+`invalid` paints a record with no value and lists it under `legend.invalid`,
+else `(no value)`. With `scale.invalid` unset the record draws grey where
+`legend.invalid` names its row, as the host's `categoricalField` paints its
+no-value key, else the plain mark. `legend.invalid` names that row alone: on a
+continuous or threshold scale a value that is no number always lists under the
+grey `not a number` row. No lift writes `unknown: ""`: a snapshot carries no
 version, so a lift could not tell an 11.x `{domain, range}` from a 12.0 one
 asking for the palette.
 
@@ -110,7 +118,7 @@ blue, is declined below.
 `resolveScale(spec, values)` returns a `ResolvedScale` of `kind`, `colorOf` and
 the legend `items`. `colorOf` takes the string the field holds, and the
 continuous kinds parse it, so `rowData`'s string coercion and GFF attributes
-need no change. A value that fails to parse falls under `missingLabel`, grey in
+need no change. A value that fails to parse lists under `not a number`, grey in
 the legend.
 
 ### A categorical scale over several records resolves one domain
@@ -163,7 +171,7 @@ The domain order is the one jbrowse-components' `compareGroupKeys` states
 before `chr2`: the values `domain` lists first in that order, then numbers by
 value, then every other value run by run with digit runs compared by magnitude,
 so `2.3.4.4b` sorts after `2.3.2.1a` and `H5N1` before `H5N8`. A value the field
-lacks takes no row, and `missingLabel` names the grey row for a row with no
+lacks takes no row, and `legend.invalid` names the grey row for a row with no
 value. The comparator is about forty lines and is copied, with its source path
 in the comment, under the rule below.
 

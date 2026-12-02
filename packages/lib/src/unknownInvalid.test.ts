@@ -68,7 +68,7 @@ test('invalid paints a missing number apart from one that is no number', () => {
   const { colorOf, items } = resolveScale(
     { type: 'threshold', domain: [1], invalid: '#000000' },
     ['0', 'NA', undefined],
-    { missingLabel: 'not sampled' },
+    { invalid: 'not sampled' },
   )
   expect(colorOf(undefined)).toBe('#000000')
   expect(colorOf('NA')).toBe(missingColor)

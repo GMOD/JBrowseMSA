@@ -875,9 +875,9 @@ leaves out take no wash. Each field lists its own legend.
 | `scale.reverse`        | `true` turns the ramp round                                                                                                                                               |
 | `scale.names`          | the legend's name for each ordinal or identity `domain` value, each threshold interval, or a ramp's two ends, `domainMin`'s then `domainMax`'s, in order                  |
 | `scale.unknown`        | an ordinal scale's color for every value its `domain` leaves out, listed as one `Other` row; `""` leaves them the plain mark, and unset each takes the next palette color |
-| `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.missingLabel` or `(no value)`                                                      |
+| `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.invalid` or `(no value)`                                                           |
 | `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                                 |
-| `legend.missingLabel`  | the legend row for a record with no value, which draws grey where `scale.invalid` names no color                                                                          |
+| `legend.invalid`       | the legend row for a record with no value, the row `scale.invalid` colors; that record draws grey where `scale.invalid` is unset                                          |
 
 | Color                     | What it sets                                                                                      | Reads a field of                   |
 | ------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------- |
@@ -905,7 +905,7 @@ no `domain` that is every value. `unknown: ""` leaves them the plain mark and
 lists no `Other` row: an uncolored tip label draws in the theme's text color, an
 uncolored row takes no wash, and an uncolored span draws grey. A record with no
 value, or an empty one, keeps the plain mark too and lists no row, until
-`scale.invalid` names its color or `legend.missingLabel` lists it in grey.
+`scale.invalid` names its color or `legend.invalid` lists it in grey.
 
 jbrowse-components reads three of these differently. It paints a record with no
 value grey under `(no value)` with nothing written, reads `unknown: ""` as that
@@ -1004,10 +1004,11 @@ ascending order, and colors each interval from `range`, which is one longer than
 ```
 
 On a continuous or threshold scale a value that is no number, such as `NA`,
-draws grey and lists under a grey `not a number` row. `legend.missingLabel`
-renames that row, and records with no value at all then draw grey under it too.
-`scale.invalid` gives the records with no value a color and a row of their own,
-under `legend.missingLabel` or `(no value)`, and leaves `not a number` grey.
+draws grey and lists under a grey `not a number` row. A record with no value at
+all draws in `scale.invalid` and lists under `legend.invalid`, or `(no value)`
+where `legend.invalid` is unset. With `scale.invalid` unset it draws grey where
+`legend.invalid` names its row, and the plain mark otherwise. `legend.invalid`
+names only that row, so `not a number` keeps its own grey row beside it.
 
 ### The identity scale
 
@@ -2021,6 +2022,7 @@ retired Python name, reaches the part it lifts into as a change to that part's
 | 11.x                                            | 12.0                                                                          | Where                                                                                                                |
 | ----------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `legend.labels`                                 | `scale.names`                                                                 | every color object: the parts, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks`                |
+| `legend.missingLabel`                           | `legend.invalid`                                                              | every color object; on a linear, log or threshold scale it names only the row of records with no value, see below    |
 | `kind`                                          | `mark`                                                                        | each record of `rowPanels`, `columnTracks` and `marks`                                                               |
 | `x: "column"`                                   | `coordinates: "alignment"`                                                    | a `features` record of `rowPanels`                                                                                   |
 | `x: "position"`                                 | `coordinates: "sequence"`                                                     | a `features` record of `rowPanels`                                                                                   |
@@ -2072,6 +2074,13 @@ retired Python name, reaches the part it lifts into as a change to that part's
 | `customColorScheme: {letter: color}`            | `scale.domain` and `scale.range` of the residue channel                       | the snapshot's top level, a link older than `residueColor`                                                           |
 | `scheme: "ggplot"`                              | `scheme: "hue"`                                                               | every categorical color object; `"ggplot"` still reads                                                               |
 | `scheme: "tableau"`                             | `scheme: "tableau10"`                                                         | every categorical color object; `"tableau"` and `"okabeIto"` still read                                              |
+
+An 11.x `legend.missingLabel` on a linear, log or threshold scale named one grey
+row holding both the values that are no number and the records with no value.
+12.0 draws both grey as 11.x did and lists two grey rows: `not a number` for the
+values that are no number, and the `legend.invalid` name for the records with no
+value. Where every grey record holds a value that is no number, the one row
+reads `not a number` in place of the 11.x name.
 
 A `residueColor` member left out reads as the host's 11.x default did: in the
 library, `channel: "fill"` and `field: "feature"`, and on a host whose

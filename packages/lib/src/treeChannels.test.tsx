@@ -163,7 +163,7 @@ test('node support reads the labelled internal nodes, so no tip counts as missin
       encoding: {
         color: {
           ...support,
-          legend: { title: 'support', missingLabel: 'no support' },
+          legend: { title: 'support', invalid: 'no support' },
         },
       },
     },

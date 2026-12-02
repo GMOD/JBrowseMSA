@@ -47,7 +47,7 @@ function respelled(record: Spelled, member: string, from: string, to: string) {
 }
 
 /** `legend.labels` read into `scale.names` */
-export function liftColor(color: Spelled) {
+function liftLabels(color: Spelled) {
   const { legend, scale } = color
   const labels = isRecord(legend) ? legend.labels : undefined
   const kept = isRecord(legend) ? withoutMember(legend, 'labels') : {}
@@ -60,6 +60,21 @@ export function liftColor(color: Spelled) {
     : Object.keys(kept).length > 0
       ? withMember(named, 'legend', kept)
       : withoutMember(named, 'legend')
+}
+
+/** `legend.missingLabel` read into `legend.invalid` */
+function liftMissingLabel(color: Spelled) {
+  const { legend } = color
+  return isRecord(legend) &&
+    legend.missingLabel !== undefined &&
+    legend.invalid === undefined
+    ? withMember(color, 'legend', renamed(legend, 'missingLabel', 'invalid'))
+    : color
+}
+
+/** an 11.x color object's legend members read into their 12.0 spellings */
+export function liftColor(color: Spelled) {
+  return liftLabels(liftMissingLabel(color))
 }
 
 /** each channel of an `encoding` with its color lifted */

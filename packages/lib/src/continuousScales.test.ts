@@ -115,13 +115,11 @@ test('a value that is no number draws grey under its own legend row', () => {
   })
 })
 
-test('missingLabel names the grey row, which then takes records with no value', () => {
+test('legend.invalid names the row of records with no value, which draw grey', () => {
   const { colorOf, items } = resolveScale(
     { type: 'linear' },
     ['1', undefined],
-    {
-      missingLabel: 'undated',
-    },
+    { invalid: 'undated' },
   )
   expect(colorOf(undefined)).toBe(missingColor)
   expect(items.at(-1)).toEqual({
@@ -132,6 +130,22 @@ test('missingLabel names the grey row, which then takes records with no value', 
   expect(
     resolveScale({ type: 'linear' }, ['1', undefined]).colorOf(undefined),
   ).toBeUndefined()
+})
+
+test('legend.invalid leaves the not a number row its own, and a value that is no number out of its row', () => {
+  const both = resolveScale({ type: 'linear' }, ['1', 'NA', undefined], {
+    invalid: 'undated',
+  })
+  expect(both.items.slice(-2)).toEqual([
+    { value: '', label: notANumberLabel, color: missingColor },
+    { value: '', label: 'undated', color: missingColor },
+  ])
+  const notANumber = resolveScale({ type: 'threshold', domain: [1] }, ['NA'], {
+    invalid: 'undated',
+  })
+  expect(notANumber.items).toEqual([
+    { value: '', label: notANumberLabel, color: missingColor },
+  ])
 })
 
 test('a threshold scale colors each interval and lists every one', () => {
