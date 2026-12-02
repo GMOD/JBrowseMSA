@@ -90,7 +90,7 @@ import {
   defaultShowDomainLegend,
   defaultShowDomains,
   domainFills,
-  defaultSubFeatureRows,
+  defaultMarkPosition,
   fontSizeFor,
   labelFitFontSize,
   maxCellSize,
@@ -255,6 +255,7 @@ import type {
   FeatureFilter,
   HiddenCategory,
   Highlight,
+  MarkPosition,
   MsaSelection,
   NodeWithIds,
   Region,
@@ -386,7 +387,7 @@ export const preservedOnReset = new Set([
   'trackHeights',
   'hideGaps',
   'allowedGappyness',
-  'subFeatureRows',
+  'markPosition',
   'showDomainLegend',
   'embeddedMode',
   'consensusInGaps',
@@ -658,8 +659,14 @@ function stateModelFactory({
         allowedGappyness: stripDefault(types.number, defaultAllowedGappyness),
         /**
          * #property
+         * how the spans of the alignment's `marks` share a row:
+         * `overlap` draws each over the row, longest first, and `pile`
+         * packs overlapping spans into sub-rows
          */
-        subFeatureRows: stripDefault(types.boolean, defaultSubFeatureRows),
+        markPosition: stripDefault(
+          types.enumeration<MarkPosition>(['overlap', 'pile']),
+          defaultMarkPosition,
+        ),
 
         /**
          * #property
@@ -1448,8 +1455,8 @@ function stateModelFactory({
       /**
        * #action
        */
-      setSubFeatureRows(arg: boolean) {
-        self.subFeatureRows = arg
+      setMarkPosition(position: MarkPosition) {
+        self.markPosition = position
       },
       /**
        * #action
@@ -5010,7 +5017,7 @@ function stateModelFactory({
         return (
           self.actuallyShowDomains &&
           self.cellFill !== 'domain' &&
-          !self.subFeatureRows &&
+          self.markPosition !== 'pile' &&
           self.showMsaLetters
         )
       },

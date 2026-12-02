@@ -285,12 +285,12 @@ UniProt takes from PDB 3W7Y.
 }
 ```
 
-| Field      | Meaning                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------- |
-| `features` | spans with a `start` and an `end`, 1-based and inclusive, in columns or in residues of `row`      |
-| `encoding` | `{fill: {field, scale, legend}, text: {field}}` over the spans' fields, or `fill: {value}`        |
-| `color`    | shorthand for `encoding.fill: {value}`, read while `fill` is unset (default light grey)           |
-| `position` | `identity` packs overlapping spans into lanes; `strandpile` puts forward spans above reverse ones |
+| Field      | Meaning                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `features` | spans with a `start` and an `end`, 1-based and inclusive, in columns or in residues of `row`                |
+| `encoding` | `{fill: {field, scale, legend}, text: {field}}` over the spans' fields, or `fill: {value}`                  |
+| `color`    | shorthand for `encoding.fill: {value}`, read while `fill` is unset (default light grey)                     |
+| `position` | `pile` (the default) packs overlapping spans into lanes; `strandpile` puts forward spans above reverse ones |
 
 A span's `strand` of `+` or `-` draws it as an arrow pointing that way. A span's
 own `color` wins over the scale and the track's `color`, as a GFF `color=`
@@ -1223,9 +1223,13 @@ jbrowse-components give a rect mark. An explicit `height` draws as written at
 every zoom. A mark with no `height` follows `residueColor`: as tall as the row
 under `field: "feature"`, a bar under `field: "residue"` or the `color` channel
 while the letters are drawn, and as tall as the row once they are too small to
-draw. Under **Sub-row layout** the spans of every mark in a row stack in one set
-of lanes and `height` is not read. **Show annotations** turns every mark on and
-off.
+draw.
+
+`markPosition`, a property beside `marks`, says how the spans of every mark in a
+row share it: `overlap`, the default, draws each over the row, the longest
+first, and `pile` stacks them in one set of lanes, gggenomes' `position_pile`,
+and reads no `height`. **Sub-row layout** in the annotations menu switches it
+between the two. **Show annotations** turns every mark on and off.
 
 `model.markProblems` lists a `mark` other than `features`, a `band` outside 0 to
 1, a height of 0 or less, and a filter naming no field or no test, each with its
@@ -1363,7 +1367,7 @@ attribute while `encoding.text` reads `Name`.
 | `filter`    | field predicates over fields of the features, every test passing, as a mark's `filter` takes    |
 | `encoding`  | `{fill: {field, scale, legend}, text: {field}}` over fields of the features, or `fill: {value}` |
 | `transform` | `[{type: "align", on: <Name value>}]`, only under `x: "residue"`                                |
-| `position`  | `identity` stacks overlapping features; `strandpile` splits the row by strand                   |
+| `position`  | `pile` (the default) stacks overlapping features; `strandpile` splits the row by strand         |
 
 `x: "residue"` maps every row's features onto one linear scale across the extent
 they cover, so a genome with no alignment has an x. With no `msa` the alignment
@@ -1401,7 +1405,7 @@ lists its legend from the features the filter passes, and a record with no
 [![](media/layers-strandpile.png)][live-layers-strandpile]
 
 The same panel under `position: "strandpile"`, which separates the divergently
-transcribed neighbours that read as one more arrow in a row under `identity`.
+transcribed neighbours that read as one more arrow in a row under `pile`.
 
 `position: "strandpile"` is gggenomes' `position_strandpile`. Each strand packs
 on its own, and the deepest row on each side sets the grid every row lays out
@@ -1697,12 +1701,14 @@ its next snapshot writes the new spelling. A record that writes both spellings
 is read in the 12.0 one, and `scaleProblems`, `markProblems` or `dataWarnings`
 name the 11.x member it also carries.
 
-| 11.x                  | 12.0                       | Where                                                                                                   |
-| --------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `legend.labels`       | `scale.names`              | every color object: `encodings`, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks` |
-| `kind`                | `mark`                     | each record of `rowPanels`, `columnTracks` and `marks`                                                  |
-| `x: "position"`       | `x: "residue"`             | a `features` record of `rowPanels`                                                                      |
-| `channel: "tipLabel"` | `channel: "rowLabelColor"` | `encodings`                                                                                             |
+| 11.x                   | 12.0                       | Where                                                                                                   |
+| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `legend.labels`        | `scale.names`              | every color object: `encodings`, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks` |
+| `kind`                 | `mark`                     | each record of `rowPanels`, `columnTracks` and `marks`                                                  |
+| `x: "position"`        | `x: "residue"`             | a `features` record of `rowPanels`                                                                      |
+| `subFeatureRows: true` | `markPosition: "pile"`     | the view                                                                                                |
+| `position: "identity"` | `position: "pile"`         | a `features` record of `rowPanels` and `columnTracks`                                                   |
+| `channel: "tipLabel"`  | `channel: "rowLabelColor"` | `encodings`                                                                                             |
 
 <!-- live-demo links (generated by genGuideLinks.mjs) -->
 

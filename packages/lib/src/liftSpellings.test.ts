@@ -141,3 +141,26 @@ test('the tipLabel channel lifts to rowLabelColor', () => {
   expect(model.rowLabelColors?.has('duck')).toBe(true)
   roundTrips(model)
 })
+
+test('subFeatureRows lifts to markPosition, and a position of identity to pile', () => {
+  const model = load({
+    subFeatureRows: true,
+    rowPanels: [{ kind: 'features', x: 'column', position: 'identity' }],
+    columnTracks: [
+      {
+        id: 'f',
+        name: 'F',
+        kind: 'features',
+        features: [{ start: 1, end: 2 }],
+        position: 'identity',
+      },
+    ],
+  })
+  const stored = getSnapshot(model)
+  expect(stored.markPosition).toBe('pile')
+  expect(stored).not.toHaveProperty('subFeatureRows')
+  expect(stored.rowPanels[0]).toMatchObject({ position: 'pile' })
+  expect(stored.columnTracks?.[0]).toMatchObject({ position: 'pile' })
+  roundTrips(model)
+  expect(load({ subFeatureRows: false }).markPosition).toBe('overlap')
+})

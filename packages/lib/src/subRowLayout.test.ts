@@ -22,7 +22,7 @@ function makeModel(gff: string) {
   model.setWidth(1000)
   model.setRowHeight(rowHeight)
   model.applyGFFText(gff)
-  model.setSubFeatureRows(true)
+  model.setMarkPosition('pile')
   return model
 }
 

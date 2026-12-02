@@ -125,6 +125,7 @@ export type {
   FeatureEncodingSpec,
   FeatureFilter,
   FeaturePosition,
+  MarkPosition,
   FeatureTrackModel,
   FieldChannel,
   HiddenCategory,

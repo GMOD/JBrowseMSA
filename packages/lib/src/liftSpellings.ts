@@ -2,6 +2,10 @@
 // model loads it. A record writing both spellings keeps the old one, which
 // the unread-member notices then name.
 
+import type { MarkPosition } from './types.ts'
+
+const pile: MarkPosition = 'pile'
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -87,7 +91,12 @@ function liftList<T extends object>(
 export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
     liftEncoding(
-      respelled(renamed(record, 'kind', 'mark'), 'x', 'position', 'residue'),
+      respelled(
+        respelled(renamed(record, 'kind', 'mark'), 'x', 'position', 'residue'),
+        'position',
+        'identity',
+        'pile',
+      ),
     ),
   )
 }
@@ -100,6 +109,8 @@ export function liftEncodings<T extends object>(encodings: readonly T[]) {
 }
 
 export interface SpelledSnapshot {
+  subFeatureRows?: boolean
+  markPosition?: string
   encodings?: readonly object[]
   rowPanels?: readonly object[]
   columnTracks?: readonly object[]
@@ -114,6 +125,10 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
   return isRecord(snapshot)
     ? {
         ...snapshot,
+        ...(snapshot.subFeatureRows === true &&
+        snapshot.markPosition === undefined
+          ? { markPosition: pile }
+          : {}),
         ...(snapshot.encodings
           ? { encodings: liftEncodings(snapshot.encodings) }
           : {}),

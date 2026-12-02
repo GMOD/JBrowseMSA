@@ -112,7 +112,7 @@ export const specs = [
       ...files,
       ...orfs,
       encodings: [orfFill],
-      subFeatureRows: true,
+      markPosition: 'pile',
       showDomainLegend: false,
     }),
     settle: 2500,

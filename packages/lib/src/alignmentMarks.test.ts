@@ -148,7 +148,7 @@ test('the filter dialog and a legend click apply before any mark', () => {
 
 test('every mark in a row packs into one set of lanes under the sub-row layout', () => {
   const model = makeModel([genes, probability])
-  model.setSubFeatureRows(true)
+  model.setMarkPosition('pile')
   const lanes = model.resolvedMarks.flatMap(mark =>
     (mark.bands.get('a') ?? []).map(b => [b.annotation.start, b.lane]),
   )

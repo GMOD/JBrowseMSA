@@ -298,6 +298,18 @@ keepReferenceColumns: stripDefault(
 )
 ```
 
+#### property: markPosition
+
+how the spans of the alignment's `marks` share a row: `overlap` draws each over
+the row, longest first, and `pile` packs overlapping spans into sub-rows
+
+```js
+markPosition: stripDefault(
+  types.enumeration < MarkPosition > ['overlap', 'pile'],
+  'overlap',
+)
+```
+
 #### property: marks
 
 the feature marks the alignment panel draws over its cells, in drawing order:
@@ -475,12 +487,6 @@ focus on particular subtree
 
 ```js
 showOnly: types.maybe(types.string)
-```
-
-#### property: subFeatureRows
-
-```js
-subFeatureRows: stripDefault(types.boolean, false)
 ```
 
 #### property: trackHeights
@@ -3153,6 +3159,12 @@ setLoadingMSA: (arg: boolean) => void
 setLoadingTree: (arg: boolean) => void
 ```
 
+#### action: setMarkPosition
+
+```js
+setMarkPosition: (position: MarkPosition) => void
+```
+
 #### action: setMarks
 
 replace the feature marks the alignment panel draws, or unset them, which draws
@@ -3321,12 +3333,6 @@ setShowOnly: (node?: string | undefined) => void
 
 ```js
 setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | undefined) => void
-```
-
-#### action: setSubFeatureRows
-
-```js
-setSubFeatureRows: (arg: boolean) => void
 ```
 
 #### action: setTrackHeight

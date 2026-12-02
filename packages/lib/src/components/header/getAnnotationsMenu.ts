@@ -21,7 +21,7 @@ export function openAnnotationFileItem(model: MsaViewModel): MenuItem {
 }
 
 export function annotationsSubMenu(model: MsaViewModel): MenuItem[] {
-  const { showDomains, actuallyShowDomains, subFeatureRows } = model
+  const { showDomains, actuallyShowDomains, markPosition } = model
   return [
     {
       label: 'Show annotations',
@@ -35,9 +35,9 @@ export function annotationsSubMenu(model: MsaViewModel): MenuItem[] {
       label: 'Sub-row layout',
       type: 'checkbox',
       disabled: !actuallyShowDomains,
-      checked: actuallyShowDomains && subFeatureRows,
+      checked: actuallyShowDomains && markPosition === 'pile',
       onClick: () => {
-        model.setSubFeatureRows(!subFeatureRows)
+        model.setMarkPosition(markPosition === 'pile' ? 'overlap' : 'pile')
       },
     },
     ...typeItems(model),

@@ -15,8 +15,8 @@ export const defaultShowDomains = true
 export const defaultShowDomainLegend = true
 export const defaultHideGaps = true
 export const defaultAllowedGappyness = 100
-export const defaultSubFeatureRows = false
-// height of one sub-row when subFeatureRows is on, unless the row has more
+export const defaultMarkPosition = 'overlap'
+// height of one sub-row under markPosition "pile", unless the row has more
 // lanes than fit at this height (see renderBoxFeatureCanvasBlock)
 export const subFeatureRowHeight = 4
 // height of the bar the overlay draws under a row in letter-color mode

@@ -135,7 +135,7 @@ test('letters under a domain take the color scheme, not a contrast color', () =>
 test('sub-row layout keeps its stacked boxes and still colors the letters', () => {
   const model = makeModel()
   model.setCellFill('none')
-  model.setSubFeatureRows(true)
+  model.setMarkPosition('pile')
   expect(model.domainUnderline).toBe(false)
 
   expect(drawOverlay(model).every(r => r.h < model.rowHeight)).toBe(true)
@@ -236,7 +236,7 @@ test('the settings check Domains or a scheme, never both', () => {
 test('sub-row boxes over residue colors sit under the letters', () => {
   const model = makeModel()
   model.setCellFill('residue')
-  model.setSubFeatureRows(true)
+  model.setMarkPosition('pile')
   const ops: string[] = []
   const { ctx } = recordingCtx()
   const logged = {

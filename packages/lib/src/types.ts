@@ -263,11 +263,17 @@ export interface AlignmentFeaturesSpec {
 export type AlignmentMarkSpec = AlignmentFeaturesSpec
 
 /**
- * How overlapping spans share a row's or a track's height: `identity` packs
- * them into lanes, and `strandpile` packs each strand on its own, the forward
- * spans above the reverse ones
+ * How overlapping spans share a row's or a track's height: `pile` packs them
+ * into lanes, gggenomes' `position_pile`, and `strandpile` packs each strand
+ * on its own, the forward spans above the reverse ones
  */
-export type FeaturePosition = 'identity' | 'strandpile'
+export type FeaturePosition = 'pile' | 'strandpile'
+
+/**
+ * How the alignment marks' spans share a row: `overlap` draws each over the
+ * row, longest first, and `pile` packs overlapping spans into sub-rows
+ */
+export type MarkPosition = 'overlap' | 'pile'
 
 /**
  * The scale a bar or point mark reads a number through into a length: `linear`

@@ -95,7 +95,7 @@ export function markRowTall(model: MsaViewModel, mark: ResolvedMark) {
  * outside the sub-row layout
  */
 export function markCoversCells(model: MsaViewModel, mark: ResolvedMark) {
-  return !model.subFeatureRows && markRowTall(model, mark)
+  return model.markPosition !== 'pile' && markRowTall(model, mark)
 }
 
 /**
@@ -123,7 +123,7 @@ export function domainOverlaySource(
 /**
  * One alignment mark's spans over `leaves`, in alignment pixels: filled rows,
  * a bar at the foot of the row, or thin sub-rows, as the mark's `height`,
- * `domainUnderline` and `subFeatureRows` decide. `bar` says the spans are
+ * `domainUnderline` and `markPosition` decide. `bar` says the spans are
  * shorter than the row.
  */
 export function markOverlaySource(
@@ -133,23 +133,24 @@ export function markOverlaySource(
 ): { source: SpanSource<DomainBand>; bar: boolean } {
   const {
     rowHeight,
-    subFeatureRows,
+    markPosition,
     colWidth,
     segmentLabels,
     showMsaLetters,
     domainUnderline,
   } = model
   const { bands, colors, labels } = mark
+  const piled = markPosition === 'pile'
   const span = markSpanHeight(mark.height, {
     rowHeight,
     underline: domainUnderline,
   })
-  const bar = !subFeatureRows && span.bar
+  const bar = !piled && span.bar
   // exon numbers label the bands only when residue letters aren't drawn (zoomed
   // out); when letters show, the alternating shades alone mark the boundaries
   // and a number would collide with the sequence. A label channel names what
   // every span carries instead
-  const drawSegmentLabels = !labels && !showMsaLetters && !subFeatureRows
+  const drawSegmentLabels = !labels && !showMsaLetters && !piled
   // a segment (exon) number labels its band once per block, on the topmost
   // visible row carrying that segment, so it reads as a column header for the
   // whole band. Keyed by accession rather than drawn on row 0, because the rows
@@ -164,11 +165,9 @@ export function markOverlaySource(
         // sub-rows are thin, but a row whose lanes would spill onto the row
         // below shares out the row height between them instead
         height: laneCount =>
-          subFeatureRows
-            ? Math.min(subFeatureRowHeight, rowHeight / laneCount)
-            : span.h,
+          piled ? Math.min(subFeatureRowHeight, rowHeight / laneCount) : span.h,
         top: (y, lane, h) =>
-          y - rowHeight + (subFeatureRows ? lane * h : bar ? rowHeight - h : 0),
+          y - rowHeight + (piled ? lane * h : bar ? rowHeight - h : 0),
         headLength: h => (bar ? rowHeight / 2 : h),
         // a head only as tall as an underline bar tapers over ten pixels of
         // three, which reads as nothing; it takes the lower two fifths of the
