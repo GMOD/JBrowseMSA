@@ -131,7 +131,7 @@ test('a features track exports its spans, labels and legend', async () => {
         { start: 3, end: 4, type: 'strand', name: 'E1', strand: '+' },
       ],
       encoding: {
-        fill: {
+        color: {
           field: 'type',
           scale: { domain: ['helix', 'strand'], range: ['#e41a1c', '#377eb8'] },
         },

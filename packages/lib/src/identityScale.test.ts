@@ -70,7 +70,7 @@ test('a GFF color= reads through an identity scale into a legend that names it',
     data: { msa: '>seq1\nACDEFGHIKL\n>seq2\nACDEFGHIKL' },
     encodings: [
       {
-        channel: 'featureFill',
+        channel: 'featureColor',
         field: 'color',
         scale: {
           type: 'identity',

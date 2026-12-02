@@ -211,7 +211,7 @@ test("a column track's color is shorthand for the color object its mark paints t
       name: 'Cells',
       mark: 'strip',
       values: [1],
-      encoding: { fill: { value: 'blue' } },
+      encoding: { color: { value: 'blue' } },
     },
   ])
 })

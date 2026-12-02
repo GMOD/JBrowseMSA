@@ -156,7 +156,7 @@ agent produces one that does not.
    indices for jbrowse-plugin-msaview, and the `MSAViewer` prop of that name
    takes 1-based columns and draws them as `highlights`.
 3. GFF `color`, then JSON features. `color=` shipped 2026-09-16 with the
-   `featureFill` encoding, and the JSON `features` layer on 2026-09-25. A
+   `featureColor` encoding, and the JSON `features` layer on 2026-09-25. A
    features record persists in the snapshot as JSON, so a host that computes its
    spans never writes GFF text; GFF stays the format for files.
 4. Row strips and tint. Shipped 2026-09-16 as the `strip` row panel and the

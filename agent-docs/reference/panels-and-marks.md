@@ -109,7 +109,7 @@ What the layout gives the API:
 | Tip-aligned categorical matrix   | `gheatmap`                       | missing                                                           |
 | Legend for a categorical scale   | `scale_*_manual`                 | `AnnotationLegend`, keyed to domain accessions only               |
 | Strand arrow spans per row       | `geom_gene_arrow`                | `drawFeatureSpans.ts`, over columns or over residue positions     |
-| Arrow filled by a field, labeled | `aes(fill=)`                     | `featureFill` and `featureLabel`, or a record's own `encoding`    |
+| Arrow filled by a field, labeled | `aes(fill=)`                     | `featureColor` and `featureLabel`, or a record's own `encoding`   |
 | Rows aligned on one gene         | `make_alignment_dummies`         | the `align` transform on a `features` panel                       |
 
 ## Decisions
@@ -120,19 +120,19 @@ What the layout gives the API:
 "rowPanels": [
   {
     "mark": "strip",
-    "encoding": { "fill": { "field": "HA", "scale": { "scheme": "ggplot" } } },
+    "encoding": { "color": { "field": "HA", "scale": { "scheme": "ggplot" } } },
     "width": 12
   },
   {
     "mark": "strip",
-    "encoding": { "fill": { "field": "NA" } },
+    "encoding": { "color": { "field": "NA" } },
     "name": "NA segment"
   },
   {
     "mark": "features",
     "x": "residue",
     "encoding": {
-      "fill": { "field": "Name", "scale": { "scheme": "ggplot" } },
+      "color": { "field": "Name", "scale": { "scheme": "ggplot" } },
       "text": { "field": "Name" }
     },
     "transform": [{ "type": "align", "on": "genE" }]
@@ -145,17 +145,17 @@ What the layout gives the API:
 a `gheatmap`, and one `features` record reproduces the gene figure. Each record
 carries its own `encoding`, the way each mark in `LinearMarkDisplay` does, so a
 panel's channels sit beside the panel they color. A channel is named for the
-part of the mark it paints, as `residueColor.channel` names it: `fill` for a
-strip's cell and a span's body, `color` for ink, `text` for a span's label, and
-`y` for a bar's height. Each channel nests its `scale` and `legend` the way
-jbrowse-components' displays do, so a bar's top is `y.scale.domainMax` and a
-color channel's palette is `scale.scheme`. jbrowse-components paints every body
-with `color`; `fill` stays here because a cell carries a letter, a second paint
-its marks lack, and Vega-Lite takes `fill` as the explicit body channel. A
-strip's `width` is in pixels and defaults to the row height, and `name` defaults
-to the field, covering `gheatmap`'s `width` and `custom_column_labels`. A strip
-over a field every row shares one scale, so eight strips of segment lineages
-share one legend when they declare the same scale and `legend.title`.
+part of the mark it paints: `color` for a strip's cell, a span's body or a bar,
+`text` for a span's label, and `y` for a bar's height. Each channel nests its
+`scale` and `legend` the way jbrowse-components' displays do, so a bar's top is
+`y.scale.domainMax` and a color channel's palette is `scale.scheme`.
+jbrowse-components paints every single-paint mark with `color`, and so does this
+viewer since 12.0; only the residue mark, a cell carrying a letter, keeps
+`residueColor.channel: fill | color` for its two paints. A strip's `width` is in
+pixels and defaults to the row height, and `name` defaults to the field,
+covering `gheatmap`'s `width` and `custom_column_labels`. A strip over a field
+every row shares one scale, so eight strips of segment lineages share one legend
+when they declare the same scale and `legend.title`.
 
 The top-level `encodings` array covers channels on the marks the viewer always
 draws:
@@ -169,7 +169,7 @@ draws:
     "scale": { "domain": ["19B"], "range": ["#e41a1c"] }
   },
   { "channel": "branch", "field": "clade" },
-  { "channel": "featureFill", "field": "Name" }
+  { "channel": "featureColor", "field": "Name" }
 ]
 ```
 
@@ -177,8 +177,8 @@ draws:
 by a field value when every tip below it shares the value, and leaves the edge
 in the default color otherwise, which is `groupClade` followed by
 `aes(color = group)` in ggtree, with the group read from the table.
-`featureFill` reads the feature table and replaces the accession palette for the
-domain overlay in the alignment panel, so a producer can color pathogenic
+`featureColor` reads the feature table and replaces the accession palette for
+the domain overlay in the alignment panel, so a producer can color pathogenic
 features red.
 
 Both properties are arrays of frozen records with a discriminator, the shape
@@ -232,7 +232,7 @@ that case, and the per-cell color matrix stays declined for the reasons
     "filter": [{ "field": "type", "oneOf": ["modified_base"] }],
     "height": { "band": 1 },
     "encoding": {
-      "fill": {
+      "color": {
         "field": "probability",
         "scale": { "type": "linear", "domainMin": 0, "domainMax": 100 }
       }
@@ -249,7 +249,7 @@ that case, and the per-cell color matrix stays declined for the reasons
 The alignment panel draws two marks: the residue mark, a cell and its letter,
 and the span mark. A row panel and a column track each had a record for the span
 mark with its own `encoding`, and the alignment had none: its channels sat in
-top-level `featureFill` and `featureLabel`, and its geometry followed
+top-level `featureColor` and `featureLabel`, and its geometry followed
 `residueColor.field`. A host could not fill one feature set over the residue
 colors, which base modifications over DNA reads need, or draw two feature sets
 differently. `marks` is the alignment's list of span-mark records, the shape
@@ -261,11 +261,11 @@ differently. `marks` is the alignment's list of span-mark records, the shape
   re-resolves nothing. `[]` draws no feature in the alignment.
 - **`filter`** keeps the features passing every field predicate, the shape of a
   `rowTransform` filter (`fieldPredicate.ts`), read off the feature table as
-  `featureFill` reads it. A feature may pass several marks and draws in each.
+  `featureColor` reads it. A feature may pass several marks and draws in each.
   The filter dialog and legend-click hides apply first.
 - **`encoding`** resolves as a `features` panel's does, falling back to
-  `featureFill`, `featureLabel` and the accession palette. A field fill is a
-  color record, `marks[i].encoding.fill`, whose values are the features its
+  `featureColor`, `featureLabel` and the accession palette. A field color is a
+  color record, `marks[i].encoding.color`, whose values are the features its
   filter passes, so its legend lists only those.
 - **`height`** is pixels or `{band}` of the row, the `height: {band: 0.8}`
   Vega-Lite and jbrowse-components give a rect mark. A row-tall span is a box
@@ -539,16 +539,16 @@ colors labels and branches by lineage lists lineage once. Half a day. Shipped
 2026-09-16 as `model.branchColors`, a map from node id to color that
 `renderTree` and `renderCollapsedTriangles` read.
 
-### 6. `featureFill`, `featureLabel` and GFF `color=`
+### 6. `featureColor`, `featureLabel` and GFF `color=`
 
-The `featureFill` encoding resolves a scale over a field of the feature table,
+The `featureColor` encoding resolves a scale over a field of the feature table,
 and `fillPalette` becomes the fallback when no encoding names one. A GFF
 `color=` attribute overrides per feature. `featureLabel` names the field drawn
 inside a span when it fits, with the same measure-then-draw test the exon number
 uses (`renderBoxFeatureCanvasBlock.ts:117`), so a gene arrow carries its name.
 Both apply to the alignment overlay first, and step 9 reads the same resolution.
 
-Closes `data-layers.md` item 3. One day. Shipped 2026-09-16: `featureFill`,
+Closes `data-layers.md` item 3. One day. Shipped 2026-09-16: `featureColor`,
 `featureLabel` and `Annotation.color` from a GFF `color=`, with the domain
 legend listing the scale's values under the field's name.
 
@@ -619,7 +619,7 @@ the panel each give it an x mapping, the colors, the labels and a row geometry.
 `resolvedRowPanels` resolves a panel's spans to panel pixels, `x: "residue"`
 mapping the extent every row covers, after the shift `featureAlignShifts` gives
 it, onto the panel width. A record's own `encoding` resolves the way
-`featureFill` and `featureLabel` do and falls back to them, and its legend
+`featureColor` and `featureLabel` do and falls back to them, and its legend
 merges by field. The domain key lists nothing at zero columns, so a tree, a GFF
 and a `features` panel draw the gene figure with one legend and no alignment.
 

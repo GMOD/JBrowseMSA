@@ -40,7 +40,7 @@ export interface ScaleProblem {
 
 /**
  * A problem with one record's color object. `record` is where the record sits
- * in the snapshot, such as `encodings[0]` or `rowPanels[2].encoding.fill`.
+ * in the snapshot, such as `encodings[0]` or `rowPanels[2].encoding.color`.
  */
 export interface RecordScaleProblem extends ScaleProblem {
   record: string

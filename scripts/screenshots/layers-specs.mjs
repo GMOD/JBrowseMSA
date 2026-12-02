@@ -273,13 +273,13 @@ const RESIDUE_COLORS = {
 const temMatrix = [
   {
     mark: 'strip',
-    encoding: { fill: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+    encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
     width: 14,
   },
   ...temAmblerPositions.map(p => ({
     mark: 'strip',
     encoding: {
-      fill: {
+      color: {
         field: `Ambler ${p}`,
         ...RESIDUE_COLORS,
         legend: { title: 'residue' },
@@ -352,7 +352,7 @@ const marksSnapshot = {
       filter: [{ field: 'type', oneOf: ['5mC'] }],
       height: { band: 1 },
       encoding: {
-        fill: {
+        color: {
           field: 'probability',
           scale: {
             type: 'linear',
@@ -368,7 +368,7 @@ const marksSnapshot = {
       mark: 'features',
       filter: [{ field: 'type', oneOf: ['exon'] }],
       height: 3,
-      encoding: { fill: { value: '#333333' } },
+      encoding: { color: { value: '#333333' } },
     },
   ],
 }
@@ -392,7 +392,7 @@ const trpPanel = extra => ({
   width: 1080,
   name: 'trp neighborhood',
   encoding: {
-    fill: { field: 'role', ...ROLE_COLORS },
+    color: { field: 'role', ...ROLE_COLORS },
     text: { field: 'Name' },
   },
   transform: [{ type: 'align', on: 'trpB' }],
@@ -539,7 +539,7 @@ export const specs = [
   },
   {
     name: 'layers-featurechannels',
-    // featureFill and featureLabel over the description attribute of the
+    // featureColor and featureLabel over the description attribute of the
     // domain GFF, so each box takes its color and its text from the same field
     viewportWidth: 1400,
     viewportHeight: 440,
@@ -552,7 +552,7 @@ export const specs = [
       turnedOffTracks: { 'property-conservation': true },
       encodings: [
         {
-          channel: 'featureFill',
+          channel: 'featureColor',
           field: 'description',
           scale: { scheme: 'set1' },
         },
@@ -700,7 +700,7 @@ export const linkSpecs = [
         { row: 'human', start: 2, end: 7, name: 'SH3', source: 'pfam' },
         { row: 'mouse', start: 3, end: 9, name: 'SH2', source: 'smart' },
       ],
-      encodings: [{ channel: 'featureFill', field: 'source' }],
+      encodings: [{ channel: 'featureColor', field: 'source' }],
     }),
   },
   {

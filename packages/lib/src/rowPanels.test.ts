@@ -36,7 +36,7 @@ test('a strip colors each row by its field', () => {
     {
       mark: 'strip',
       encoding: {
-        fill: {
+        color: {
           field: 'HA',
           scale: { domain: ['H5'], range: ['#e41a1c'], unknown: '' },
         },
@@ -56,8 +56,8 @@ test('a strip colors each row by its field', () => {
 
 test('a strip is as wide as a row is tall until it says otherwise', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
-    { mark: 'strip', encoding: { fill: { field: 'NA' } }, width: 30 },
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'strip', encoding: { color: { field: 'NA' } }, width: 30 },
   ])
   expect(model.rowHeight).toBe(16)
   expect(model.resolvedRowPanels.map(p => [p.width, p.offsetX])).toEqual([
@@ -71,7 +71,7 @@ test('a header names the column, defaulting to the field', () => {
   const model = makeModel([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'NA' } },
+      encoding: { color: { field: 'NA' } },
       name: 'NA segment',
     },
   ])
@@ -81,8 +81,8 @@ test('a header names the column, defaulting to the field', () => {
 test('the panels come out of the width the alignment gets', () => {
   const bare = makeModel([])
   const striped = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } }, width: 12 },
-    { mark: 'strip', encoding: { fill: { field: 'NA' } }, width: 12 },
+    { mark: 'strip', encoding: { color: { field: 'HA' } }, width: 12 },
+    { mark: 'strip', encoding: { color: { field: 'NA' } }, width: 12 },
   ])
   expect(striped.msaAreaWidth).toBe(bare.msaAreaWidth - 24)
   expect(striped.msaCanvasWidth).toBe(bare.msaCanvasWidth - 24)
@@ -90,7 +90,7 @@ test('the panels come out of the width the alignment gets', () => {
 
 test('a strip and an encoding over one field share one legend', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
   ])
   model.setEncodings([{ channel: 'rowLabelColor', field: 'HA' }])
   expect(model.legends).toHaveLength(1)
@@ -102,23 +102,23 @@ test('two strips declaring one scale over one field list it once', () => {
   const model = makeModel([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'HA', scale: { scheme: 'set1' } } },
+      encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
     {
       mark: 'strip',
-      encoding: { fill: { field: 'HA', scale: { scheme: 'set1' } } },
+      encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
-    { mark: 'strip', encoding: { fill: { field: 'NA' } } },
+    { mark: 'strip', encoding: { color: { field: 'NA' } } },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['HA', 'NA'])
 })
 
 test('two scales over one field list two legends', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
     {
       mark: 'strip',
-      encoding: { fill: { field: 'HA', scale: { scheme: 'set1' } } },
+      encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['HA', 'HA'])
@@ -135,8 +135,8 @@ test('strips naming one title list their values under it once', () => {
     legend: { title: 'lineage' },
   }
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA', ...colors } } },
-    { mark: 'strip', encoding: { fill: { field: 'NA', ...colors } } },
+    { mark: 'strip', encoding: { color: { field: 'HA', ...colors } } },
+    { mark: 'strip', encoding: { color: { field: 'NA', ...colors } } },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['lineage'])
   expect(model.legends[0]!.items.map(e => e.value)).toEqual(['H5', 'H7', 'N1'])
@@ -159,7 +159,7 @@ test('two strips over one palette and title color a shared value alike', () => {
       {
         mark: 'strip',
         encoding: {
-          fill: {
+          color: {
             field: 'PB2',
             scale: { scheme: 'set1' },
             legend: { title: 'segment lineage' },
@@ -169,7 +169,7 @@ test('two strips over one palette and title color a shared value alike', () => {
       {
         mark: 'strip',
         encoding: {
-          fill: {
+          color: {
             field: 'PB1',
             scale: { scheme: 'set1' },
             legend: { title: 'segment lineage' },
@@ -194,14 +194,14 @@ test('setRowPanels replaces the layer', () => {
   const model = makeModel([])
   expect(model.resolvedRowPanels).toEqual([])
   expect(model.rowPanelsHeaderHeight).toBe(0)
-  model.setRowPanels([{ mark: 'strip', encoding: { fill: { field: 'NA' } } }])
+  model.setRowPanels([{ mark: 'strip', encoding: { color: { field: 'NA' } } }])
   expect(model.resolvedRowPanels[0]!.field).toBe('NA')
   expect(model.rowPanelsHeaderHeight).toBeGreaterThan(0)
 })
 
 test('a zoom reuses the legends and the panel scales', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
     { mark: 'features', x: 'column' },
   ])
   model.applyGFFText(`##gff-version 3
@@ -236,7 +236,7 @@ duck\tPfam\tprotein_match\t1\t3\t.\t+\t.\tName=PF00001`)
 
 test('a field the table lacks colors nothing and lists nothing', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { fill: { field: 'host' } } },
+    { mark: 'strip', encoding: { color: { field: 'host' } } },
   ])
   expect(model.resolvedRowPanels[0]!.colors.size).toBe(0)
   expect(model.legends).toEqual([])

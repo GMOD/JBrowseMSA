@@ -41,7 +41,7 @@ const secondaryStructure: ColumnTrackSpec = {
     { start: 8, end: 10, type: 'helix', name: 'H2' },
   ],
   encoding: {
-    fill: { field: 'type', scale: { domain: ['helix', 'strand'] } },
+    color: { field: 'type', scale: { domain: ['helix', 'strand'] } },
     text: { field: 'name' },
   },
 }
@@ -165,7 +165,7 @@ test('fill reads a span field through the scale, and a span color wins', () => {
         { start: 2, end: 2, type: 'helix', name: 'site', color: '#ff0000' },
       ],
       encoding: {
-        fill: {
+        color: {
           field: 'type',
           scale: { domain: ['helix', 'strand'], range: ['#e41a1c', '#377eb8'] },
         },
@@ -192,7 +192,7 @@ test('a track whose fill holds one color draws every span in it', () => {
       id: 'plain',
       name: 'Plain',
       mark: 'features',
-      encoding: { fill: { value: '#123456' } },
+      encoding: { color: { value: '#123456' } },
       features: [{ start: 1, end: 3 }],
     },
   ])
@@ -215,8 +215,8 @@ test('a track and a features panel declaring one scale share it', () => {
     msaFormat: 'fasta',
     data: { msa },
     features: [{ row: 's2', start: 1, end: 4, type: 'domain' }],
-    rowPanels: [{ mark: 'features', x: 'column', encoding: { fill } }],
-    columnTracks: [{ ...secondaryStructure, encoding: { fill } }],
+    rowPanels: [{ mark: 'features', x: 'column', encoding: { color: fill } }],
+    columnTracks: [{ ...secondaryStructure, encoding: { color: fill } }],
   })
   const legends = model.legends.filter(l => l.title === 'type')
   expect(legends).toHaveLength(1)

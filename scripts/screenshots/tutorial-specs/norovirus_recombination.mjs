@@ -34,12 +34,12 @@ const parents = { gffFilehandle: { uri: 'data/norovirus/noro-parents.gff' } }
 
 // one color per ORF and one per parent, the colors the page's links carry
 const orfFill = {
-  channel: 'featureFill',
+  channel: 'featureColor',
   field: 'Name',
   ...domainRange({ ORF1: '#4e79a7', ORF2: '#e15759', ORF3: '#8c8c8c' }),
 }
 const parentFill = {
-  channel: 'featureFill',
+  channel: 'featureColor',
   field: 'Name',
   ...domainRange({
     'GII.P16': '#4e79a7',

@@ -35,7 +35,7 @@ background.
   `featureColors` can key on them outside a reaction. `allAnnotations` puts them
   after the GFF's, and every overlay reader takes that list.
 - A span takes its color from its own GFF `color=` attribute first, then from a
-  `featureFill` encoding's scale over a field of the feature table, then from
+  `featureColor` encoding's scale over a field of the feature table, then from
   `fillPalette` where no encoding is set and grey where one is.
   `model.featureColors` resolves that once per change of the features, the
   encodings or the palette. A declaration no row-table or node-table record
@@ -136,7 +136,7 @@ The color object, its scales and their legends and axes are in
   assignment and nothing else; no mode of it reaches `drawFeatureSpans`. The
   `align` transform's per-row shift comes from `featureAlignShifts`.
 - A record's own `encoding` resolves through `resolveScale` and
-  `featureFields.ts` the way the top-level `featureFill` and `featureLabel` do,
+  `featureFields.ts` the way the top-level `featureColor` and `featureLabel` do,
   and falls back to them.
 - A tree, a `gff` and a `features` panel make a figure with no alignment at all:
   `dataInitialized` is `msa || tree`, `numColumns` is 0, and the alignment panel
@@ -245,7 +245,7 @@ The color object, its scales and their legends and axes are in
   pack into lanes through `panelLanes`, so `position: "strandpile"` reads as it
   does on a row panel. `trackAnnotations` in `featuresLayer.ts` converts its
   spans to annotations once per record, and `featureTrackScales` colors them
-  through `featureColorMap` and the `fill` scale `resolvedScales` shares with
+  through `featureColorMap` and the `color` scale `resolvedScales` shares with
   the encodings and the row panels, so a scale the track and a panel both
   declare lists one legend.
 - A bar, strip, text or arc track's `encoding.color` reads the track's own

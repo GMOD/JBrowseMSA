@@ -27,7 +27,7 @@ const probability: AlignmentMarkSpec = {
   filter: [{ field: 'type', oneOf: ['modified_base'] }],
   height: { band: 1 },
   encoding: {
-    fill: {
+    color: {
       field: 'probability',
       scale: {
         type: 'linear',
@@ -172,7 +172,7 @@ test('a mark resolves its own fill and text, else the top-level encodings', () =
   model.setMarks([
     {
       mark: 'features',
-      encoding: { fill: { value: '#123456' }, text: { field: 'type' } },
+      encoding: { color: { value: '#123456' }, text: { field: 'type' } },
     },
   ])
   const [own] = model.resolvedMarks
@@ -205,14 +205,14 @@ test("a mark's scale lists a legend while drawn and merges with a panel declarin
   // and leaves out the calls the other mark colors
   expect(model.legends[1]!.items.map(i => i.label)).toEqual(['geneA', 'geneB'])
   expect(model.colorRecords.map(r => r.record)).toEqual([
-    'marks[0].encoding.fill',
+    'marks[0].encoding.color',
   ])
 
   model.setRowPanels([
     {
       mark: 'features',
       x: 'column',
-      encoding: { fill: probability.encoding!.fill },
+      encoding: { color: probability.encoding!.color },
     },
   ])
   expect(model.legends.filter(l => l.title === 'modification %')).toHaveLength(
@@ -228,7 +228,7 @@ test("a mark's color object reports its problems under its record", () => {
     {
       mark: 'features',
       encoding: {
-        fill: {
+        color: {
           field: 'probability',
           scale: { type: 'linear', domainMin: 100, domainMax: 0 },
         },
@@ -236,7 +236,7 @@ test("a mark's color object reports its problems under its record", () => {
     },
   ])
   expect(model.scaleProblems.map(p => `${p.record}.${p.slot}`)).toEqual([
-    'marks[0].encoding.fill.scale.domainMax',
+    'marks[0].encoding.color.scale.domainMax',
   ])
 })
 

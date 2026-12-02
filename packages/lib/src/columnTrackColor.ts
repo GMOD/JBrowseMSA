@@ -25,17 +25,9 @@ export function numberText(value: number | null | undefined) {
   return n === undefined ? undefined : String(n)
 }
 
-/**
- * The color object a bar, text or arc track paints its marks through,
- * `encoding.color`, and a strip its cells, `encoding.fill`
- */
+/** the color object a bar, strip, text or arc track paints through */
 export function trackColor(track: ColumnTrackSpec) {
-  return track.mark === 'strip' ? track.encoding?.fill : track.encoding?.color
-}
-
-/** where a track's color object sits in the snapshot, relative to the track */
-export function trackColorSlot(track: ColumnTrackSpec) {
-  return track.mark === 'strip' ? 'encoding.fill' : 'encoding.color'
+  return track.encoding?.color
 }
 
 /** the one color a bar, strip, text or arc track paints in, its color object's `value` */
@@ -46,7 +38,7 @@ export function trackConstantColor(track: ColumnTrackSpec) {
 /**
  * The color object a bar, strip, text or arc track reads its own values
  * through, with the track's name standing as its field: one holding no
- * `value`, and a strip's unset `fill`, which reads its values through the
+ * `value`, and a strip's unset one, which reads its values through the
  * default scale. This is jbrowse-components' `withImpliedField`.
  */
 export function trackColorChannel(

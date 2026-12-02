@@ -88,7 +88,7 @@ test('a number or a boolean in the row table reads as its string', () => {
       }),
     },
     encodings: [{ channel: 'rowLabelColor', field: 'year' }],
-    rowPanels: [{ mark: 'strip', encoding: { fill: { field: 'year' } } }],
+    rowPanels: [{ mark: 'strip', encoding: { color: { field: 'year' } } }],
   })
 
   expect(model.rowDataOf('seq1')).toEqual({ year: '2015', vaccinated: 'true' })

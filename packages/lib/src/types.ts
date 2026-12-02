@@ -155,15 +155,13 @@ export interface SpanSpec {
 
 /**
  * The channels a column track reads. `y.scale` maps a bar's value onto its
- * height. `color` on a bar, text or arc track, and `fill` on a strip, is one
- * color as `{value}`, or else reads the track's own values through its
- * `scale`: a bar's or a strip's numbers, an arc's `value`, a text track's
- * upper-case characters, painted on the channel `residueColor` names. A
- * features track reads `fill` and `text` off its spans' fields.
+ * height. `color` is one color as `{value}`, or else reads the track's own
+ * values through its `scale`: a bar's or a strip's numbers, an arc's `value`,
+ * a text track's upper-case characters, painted on the channel `residueColor`
+ * names. A features track reads `color` and `text` off its spans' fields.
  */
 export interface ColumnTrackEncoding {
-  color?: ColorSpec
-  fill?: ColorChannel | ColorSpec
+  color?: ColorChannel | ColorSpec
   text?: FieldChannel
   y?: { scale?: ValueScaleSpec }
 }
@@ -193,7 +191,7 @@ export interface FieldChannel {
 }
 
 /**
- * A strip panel: one cell per row, its `fill` read from a `rowData` field
+ * A strip panel: one cell per row, its `color` read from a `rowData` field
  * through a color object, which is ggtree's `gheatmap`. `width` is in pixels
  * and defaults to the row height, and `name` labels the column and defaults
  * to the field. Strips declaring the same scale and legend title share one
@@ -201,18 +199,18 @@ export interface FieldChannel {
  */
 export interface RowStripSpec {
   mark: 'strip'
-  encoding: { fill: ColorChannel }
+  encoding: { color: ColorChannel }
   width?: number
   name?: string
 }
 
 /**
- * The channels a `features` panel reads off the feature table: the `fill` of
+ * The channels a `features` panel reads off the feature table: the `color` of
  * each span, one color as `{value}` or a field through a scale, and the
  * `text` drawn inside it
  */
 export interface FeatureEncodingSpec {
-  fill?: ColorChannel | ColorValue
+  color?: ColorChannel | ColorValue
   text?: FieldChannel
 }
 
@@ -244,7 +242,7 @@ export interface RowFeaturesSpec {
   position?: FeaturePosition
 }
 
-/** A test a feature's field passes, read as `featureFill` reads it */
+/** A test a feature's field passes, read as `featureColor` reads it */
 export type FeatureFilter = RowFilter
 
 /**
@@ -592,7 +590,7 @@ export interface Highlight {
  * are residues of `row`, 1-based and inclusive. `name` is the key the legend,
  * the palette and the filter dialog group features by, `color` overrides the
  * palette and any scale, and a `strand` draws the span as an arrow. Every other
- * field is a column the `featureFill` and `featureLabel` encodings can read.
+ * field is a column the `featureColor` and `featureLabel` encodings can read.
  */
 export interface Feature extends SpanSpec {
   row: string
@@ -759,7 +757,7 @@ export type RowDataInput = Record<
  * A color channel of a mark the viewer always draws. `rowLabelColor` colors each tip
  * label in the tree, `rowTint` washes the row across the tree gutter and the
  * alignment, and `branch` colors a tree edge whose tips all share one value;
- * all three read a field of `rowData`. `featureFill` colors each span of the
+ * all three read a field of `rowData`. `featureColor` colors each span of the
  * annotation overlay from a field of the feature table. `nodePoint` fills the
  * bubble on each internal node of the tree from its `support` field, the label
  * the Newick file gives the node.
@@ -768,7 +766,7 @@ export type ColorEncodingChannel =
   | 'rowLabelColor'
   | 'rowTint'
   | 'branch'
-  | 'featureFill'
+  | 'featureColor'
   | 'nodePoint'
 
 /**

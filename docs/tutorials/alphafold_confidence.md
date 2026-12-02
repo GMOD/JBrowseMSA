@@ -247,7 +247,7 @@ step 4:
 
 ```python
 {'id': f'plddt-{label.lower()}', 'name': f'{label} pLDDT', 'mark': 'strip',
- 'row': label, 'values': plddt[label], 'encoding': {'fill': PLDDT}}
+ 'row': label, 'values': plddt[label], 'encoding': {'color': PLDDT}}
 ```
 
 ```

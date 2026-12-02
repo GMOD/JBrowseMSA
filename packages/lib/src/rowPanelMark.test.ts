@@ -11,11 +11,11 @@ test('a row panel with no mark, or one no panel draws, draws nothing and is name
     rowPanels: [
       { encoding: { x: { field: 'HA' } } },
       { mark: 'pie', width: 30 },
-      { mark: 'strip', encoding: { fill: { field: 'HA' } }, width: 12 },
+      { mark: 'strip', encoding: { color: { field: 'HA' } }, width: 12 },
     ],
   })
   expect(model.colorRecords.map(r => r.record)).toEqual([
-    'rowPanels[2].encoding.fill',
+    'rowPanels[2].encoding.color',
   ])
   expect(model.resolvedRowPanels.map(p => [p.id, p.mark])).toEqual([
     ['rowpanel-2', 'strip'],

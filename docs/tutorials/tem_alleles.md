@@ -161,8 +161,8 @@ control. Each is a `strip` row panel, and the eight share one `legend.title`:
 
 ```json
 "rowPanels": [
-  { "mark": "strip", "encoding": { "fill": { "field": "phenotype" } }, "width": 14, "name": "phenotype" },
-  { "mark": "strip", "encoding": { "fill": { "field": "Ambler 104", "legend": { "title": "residue" } } }, "width": 12, "name": "104" }
+  { "mark": "strip", "encoding": { "color": { "field": "phenotype" } }, "width": 14, "name": "phenotype" },
+  { "mark": "strip", "encoding": { "color": { "field": "Ambler 104", "legend": { "title": "residue" } } }, "width": 12, "name": "104" }
 ]
 ```
 

@@ -40,7 +40,7 @@ const roleColors = {
 }
 
 const byName = {
-  fill: { field: 'Name', ...domainRange(nameColors) },
+  color: { field: 'Name', ...domainRange(nameColors) },
   text: { field: 'Name' },
 }
 const alignOnTrpE = [{ type: 'align', on: 'trpE' }]
@@ -112,7 +112,7 @@ export const specs = [
       rowPanels: [
         panel(1120, {
           encoding: {
-            fill: { field: 'role', ...domainRange(roleColors) },
+            color: { field: 'role', ...domainRange(roleColors) },
             text: { field: 'Name' },
           },
           transform: alignOnTrpE,

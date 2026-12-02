@@ -55,7 +55,7 @@ export default function Insulin() {
           mark: 'features',
           features: precursor,
           encoding: {
-            fill: {
+            color: {
               field: 'part',
               scale: {
                 domain: ['signal peptide', 'insulin', 'propeptide'],
@@ -73,7 +73,7 @@ export default function Insulin() {
           mark: 'features',
           features: secondaryStructure,
           encoding: {
-            fill: {
+            color: {
               field: 'type',
               scale: {
                 domain: ['helix', 'strand'],

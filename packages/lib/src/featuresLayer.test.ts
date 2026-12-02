@@ -82,10 +82,10 @@ test('features draw beside the GFF annotations and share the legend', () => {
   expect(model.actuallyShowDomains).toBe(true)
 })
 
-test('featureFill colors features by a field of their own', () => {
+test('featureColor colors features by a field of their own', () => {
   const model = makeModel({
     features,
-    encodings: [{ channel: 'featureFill', field: 'group' }],
+    encodings: [{ channel: 'featureColor', field: 'group' }],
   })
   const fillOf = (accession: string) =>
     model.featureColors.get(

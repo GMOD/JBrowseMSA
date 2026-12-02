@@ -297,7 +297,7 @@ export const specs = [
     url: fileSnap({
       ...READABLE,
       encodings: [{ channel: 'rowLabelColor', ...YEAR }],
-      rowPanels: [{ mark: 'strip', encoding: { fill: YEAR }, width: 14 }],
+      rowPanels: [{ mark: 'strip', encoding: { color: YEAR }, width: 14 }],
       ...TABLED,
     }),
     settle: 2500,

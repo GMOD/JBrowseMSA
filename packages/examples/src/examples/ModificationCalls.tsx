@@ -68,7 +68,7 @@ const marks: AlignmentMarkSpec[] = [
     filter: [{ field: 'type', oneOf: ['modified_base'] }],
     height: { band: 1 },
     encoding: {
-      fill: {
+      color: {
         field: 'probability',
         scale: {
           type: 'linear',

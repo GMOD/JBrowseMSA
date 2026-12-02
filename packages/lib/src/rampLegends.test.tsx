@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The first readers of a continuous scale: a strip over a numeric rowData
-// field and featureFill over a numeric GFF attribute, each listing a gradient
+// field and featureColor over a numeric GFF attribute, each listing a gradient
 // legend, and the scale problems the model reports and the legend notes.
 import React from 'react'
 
@@ -56,7 +56,7 @@ test('a strip over a numeric field reads it through a ramp', () => {
   const model = stripModel([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'year', scale: { type: 'linear' } } },
+      encoding: { color: { field: 'year', scale: { type: 'linear' } } },
     },
   ])
   const colors = model.resolvedRowPanels.flatMap(panel =>
@@ -78,7 +78,7 @@ test('two strips over one pinned ramp share a legend, and open ones do not', () 
   const strip = (
     field: string,
     scale: typeof pinnedYears | { type: 'linear' },
-  ) => ({ mark: 'strip', encoding: { fill: { field, scale } } }) as const
+  ) => ({ mark: 'strip', encoding: { color: { field, scale } } }) as const
   expect(
     stripModel([strip('year', pinnedYears), strip('collected', pinnedYears)])
       .legends,
@@ -93,12 +93,12 @@ test('two strips over one pinned ramp share a legend, and open ones do not', () 
 
 test('a strip over numbers on the default scale notes the ramp member', () => {
   const model = stripModel([
-    { mark: 'strip', encoding: { fill: { field: 'year' } } },
+    { mark: 'strip', encoding: { color: { field: 'year' } } },
   ])
   expect(model.legends[0]!.note).toContain('scale: {type: "linear"}')
 })
 
-test('featureFill reads a numeric attribute through a threshold scale', () => {
+test('featureColor reads a numeric attribute through a threshold scale', () => {
   const model = createTestModel({
     id: 'ramp-feature-test',
     data: {
@@ -114,7 +114,7 @@ test('featureFill reads a numeric attribute through a threshold scale', () => {
   )
   model.setEncodings([
     {
-      channel: 'featureFill',
+      channel: 'featureColor',
       field: 'plddt',
       scale: {
         type: 'threshold',
@@ -139,7 +139,7 @@ test('the export draws a ramp as a linearGradient in defs', async () => {
   const model = stripModel([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'year', scale: pinnedYears } },
+      encoding: { color: { field: 'year', scale: pinnedYears } },
     },
   ])
   const svg = await exportEntire(model)
@@ -157,7 +157,7 @@ test('the overlay draws a ramp as a CSS gradient with its ends', () => {
   const model = stripModel([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'year', scale: pinnedYears } },
+      encoding: { color: { field: 'year', scale: pinnedYears } },
     },
   ])
   const html = renderToStaticMarkup(<AnnotationLegend model={model} />)
@@ -172,7 +172,7 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
       {
         mark: 'strip',
         encoding: {
-          fill: {
+          color: {
             field: 'year',
             scale: { type: 'linear', domainMin: 2023, domainMax: 2000 },
           },
@@ -191,7 +191,7 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
     model.scaleProblems.map(({ record, slot, rule }) => [record, slot, rule]),
   ).toEqual([
     ['encodings[0]', 'scale.range', 'threshold-range'],
-    ['rowPanels[0].encoding.fill', 'scale.domainMax', 'domain-ends'],
+    ['rowPanels[0].encoding.color', 'scale.domainMax', 'domain-ends'],
   ])
   const notes = model.legends.map(l => l.note)
   expect(notes[0]).toContain('range lists 1')

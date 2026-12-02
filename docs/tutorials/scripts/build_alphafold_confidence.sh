@@ -333,7 +333,7 @@ layers = {
                 'mark': 'strip',
                 'row': label,
                 'values': plddt[label],
-                'encoding': {'fill': PLDDT},
+                'encoding': {'color': PLDDT},
             }
             for label in strip_rows
         ),

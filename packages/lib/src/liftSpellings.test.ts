@@ -47,7 +47,7 @@ test('legend.labels lifts into scale.names on every color object', () => {
   })
   expect(getSnapshot(model).rowPanels[0]).toMatchObject({
     encoding: {
-      fill: {
+      color: {
         field: 'HA',
         scale: { type: 'threshold', domain: [1], names: ['low', 'high'] },
         legend: { title: 'HA' },
@@ -88,7 +88,7 @@ test('kind lifts into mark on row panels, column tracks and alignment marks', ()
   })
   const stored = getSnapshot(model)
   expect(stored.rowPanels).toEqual([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
   ])
   expect(stored.columnTracks).toEqual([
     { id: 'c', name: 'C', mark: 'bar', values: [1, 2] },
@@ -161,25 +161,33 @@ test('a record writing both spellings draws the 12.0 one and names the 11.x one'
   expect(model.markProblems.map(p => p.slot)).toEqual(['kind'])
 })
 
-test("a strip column track's encoding.color lifts to encoding.fill", () => {
+test('encoding.fill lifts to encoding.color, and the featureFill channel to featureColor', () => {
   const model = load({
+    encodings: [{ channel: 'featureFill', field: 'type' }],
+    rowPanels: [{ mark: 'strip', encoding: { fill: { field: 'HA' } } }],
     columnTracks: [
       {
-        id: 's',
-        name: 'S',
-        kind: 'strip',
-        values: [1, 2],
-        encoding: { color: { scale: { type: 'linear' } } },
+        id: 'f',
+        name: 'F',
+        mark: 'features',
+        features: [{ start: 1, end: 2 }],
+        encoding: { fill: { field: 'type' } },
       },
     ],
+    marks: [{ mark: 'features', encoding: { fill: { value: '#333333' } } }],
   })
-  expect(getSnapshot(model).columnTracks?.[0]).toMatchObject({
-    mark: 'strip',
-    encoding: { fill: { scale: { type: 'linear' } } },
-  })
-  expect(model.colorRecords.map(r => r.record)).toEqual([
-    'columnTracks[0].encoding.fill',
+  const stored = getSnapshot(model)
+  expect(stored.encodings).toEqual([{ channel: 'featureColor', field: 'type' }])
+  expect(stored.rowPanels).toEqual([
+    { mark: 'strip', encoding: { color: { field: 'HA' } } },
   ])
+  expect(stored.columnTracks?.[0]).toMatchObject({
+    encoding: { color: { field: 'type' } },
+  })
+  expect(stored.marks).toEqual([
+    { mark: 'features', encoding: { color: { value: '#333333' } } },
+  ])
+  expect(JSON.stringify(stored)).not.toContain('fill')
   roundTrips(model)
 })
 
@@ -190,7 +198,7 @@ test("a row panel's header lifts to name", () => {
     ],
   })
   expect(getSnapshot(model).rowPanels).toEqual([
-    { mark: 'strip', encoding: { fill: { field: 'HA' } }, name: 'HA' },
+    { mark: 'strip', encoding: { color: { field: 'HA' } }, name: 'HA' },
   ])
   expect(model.resolvedRowPanels[0]?.header).toBe('HA')
   roundTrips(model)
@@ -230,7 +238,7 @@ test("a column track's bare color lifts into its color object, which wins where 
       name: 'F',
       mark: 'features',
       features: [{ start: 1, end: 2 }],
-      encoding: { fill: { value: 'blue' } },
+      encoding: { color: { value: 'blue' } },
     },
     {
       id: 'c',
@@ -243,7 +251,7 @@ test("a column track's bare color lifts into its color object, which wins where 
   ])
   expect(model.columnTrackColors.get('c')?.columns).toEqual(['green'])
   expect(model.dataWarnings).toContain(
-    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, or encoding.fill.value on a strip or features track, which the viewer reads in its place',
+    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, which the viewer reads in its place',
   )
   roundTrips(model)
 })

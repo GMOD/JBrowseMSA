@@ -87,33 +87,22 @@ function liftList<T extends object>(
   return list.map(record => (isRecord(record) ? lift(record) : record))
 }
 
-/** a strip's `encoding.color` read into `encoding.fill`, a row panel's spelling */
-function stripFill<T extends object>(record: T) {
+/** an `encoding.fill` read into `encoding.color`, the host's one paint of a mark */
+function fillColor<T extends object>(record: T) {
   const encoding = memberOf(record, 'encoding')
-  return memberOf(record, 'mark') === 'strip' && isRecord(encoding)
-    ? withMember(record, 'encoding', renamed(encoding, 'color', 'fill'))
+  return isRecord(encoding)
+    ? withMember(record, 'encoding', renamed(encoding, 'fill', 'color'))
     : record
 }
 
-/**
- * A column track's bare `color` read into the color object its mark paints
- * through, `encoding.fill` on a strip or features track and `encoding.color`
- * on the others, where the record writes none
- */
+/** a column track's bare `color` read into `encoding.color`, where the record writes none */
 export function colorShorthand<T extends object>(record: T) {
   const color = memberOf(record, 'color')
-  const mark = memberOf(record, 'mark')
   const encoding = memberOf(record, 'encoding')
-  const slot = mark === 'strip' || mark === 'features' ? 'fill' : 'color'
   const written = isRecord(encoding) ? encoding : {}
-  return typeof color === 'string' &&
-    typeof mark === 'string' &&
-    written[slot] === undefined
+  return typeof color === 'string' && written.color === undefined
     ? withoutMember(
-        withMember(record, 'encoding', {
-          ...written,
-          [slot]: { value: color },
-        }),
+        withMember(record, 'encoding', { ...written, color: { value: color } }),
         'color',
       )
     : record
@@ -124,7 +113,7 @@ const recordLifts: (<T extends object>(record: T) => T)[] = [
   record => renamed(record, 'header', 'name'),
   record => respelled(record, 'x', 'position', 'residue'),
   record => respelled(record, 'position', 'identity', 'pile'),
-  stripFill,
+  fillColor,
   colorShorthand,
   liftEncoding,
 ]
@@ -139,7 +128,14 @@ export function liftRecords<T extends object>(records: readonly T[]) {
 /** encodings in their 12.0 spelling */
 export function liftEncodings<T extends object>(encodings: readonly T[]) {
   return liftList(encodings, encoding =>
-    liftColor(respelled(encoding, 'channel', 'tipLabel', 'rowLabelColor')),
+    liftColor(
+      respelled(
+        respelled(encoding, 'channel', 'tipLabel', 'rowLabelColor'),
+        'channel',
+        'featureFill',
+        'featureColor',
+      ),
+    ),
   )
 }
 

@@ -174,7 +174,7 @@
           "width": 760,
           "name": "trp neighborhood",
           "encoding": {
-            "fill": {
+            "color": {
               "field": "Name",
               "scale": {
                 "domain": [

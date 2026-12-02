@@ -26,7 +26,7 @@ const panels: RowPanelSpec[] = [
     width: 216,
     name: 'neighborhood',
     encoding: {
-      fill: {
+      color: {
         field: 'class',
         scale: { domain: ['core', 'accessory'], range: ['#e41a1c', '#377eb8'] },
       },

@@ -69,7 +69,7 @@ function click(model: MsaViewModel, title: string, value: string) {
 
 const strip: RowPanelSpec = {
   mark: 'strip',
-  encoding: { fill: { field: 'clade' } },
+  encoding: { color: { field: 'clade' } },
 }
 
 test('a hidden row value leaves its strip cell and tip label unpainted', () => {
@@ -109,8 +109,8 @@ test('a row of a legend two fields share hides the value in both', () => {
   const shared = { legend: { title: 'lineage' } }
   const model = makeModel({
     rowPanels: [
-      { mark: 'strip', encoding: { fill: { field: 'clade', ...shared } } },
-      { mark: 'strip', encoding: { fill: { field: 'host', ...shared } } },
+      { mark: 'strip', encoding: { color: { field: 'clade', ...shared } } },
+      { mark: 'strip', encoding: { color: { field: 'host', ...shared } } },
     ],
   })
   click(model, 'lineage', 'bird')
@@ -151,7 +151,7 @@ test('a ramp lists no row a click hides', () => {
 
 test('a hidden feature value leaves the overlay and stays in the legend', () => {
   const model = makeModel({
-    encodings: [{ channel: 'featureFill', field: 'group' }],
+    encodings: [{ channel: 'featureColor', field: 'group' }],
   })
   click(model, 'group', 'enzyme')
 
@@ -176,7 +176,7 @@ test('a hidden value drops the spans of a features track', () => {
           { start: 1, end: 3, name: 'a', site: 'active' },
           { start: 5, end: 7, name: 'b', site: 'binding' },
         ],
-        encoding: { fill: { field: 'site' } },
+        encoding: { color: { field: 'site' } },
       },
     ],
   })

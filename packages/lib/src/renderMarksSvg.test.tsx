@@ -21,7 +21,7 @@ test('a row-tall mark exports over the residue cells and under the letters', asy
       {
         mark: 'features',
         height: { band: 1 },
-        encoding: { fill: { value: '#0000ff' } },
+        encoding: { color: { value: '#0000ff' } },
       },
     ],
     residueColor: { field: 'residue' },

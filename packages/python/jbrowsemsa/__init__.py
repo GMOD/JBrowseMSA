@@ -22,7 +22,7 @@ positions and aligned on one gene, which needs no alignment at all::
                 "width": 320,
                 "name": "neighborhood",
                 "encoding": {
-                    "fill": {"field": "Name", "scale": {"scheme": "set1"}},
+                    "color": {"field": "Name", "scale": {"scheme": "set1"}},
                     "text": {"field": "Name"},
                 },
                 "transform": [{"type": "align", "on": "genE"}],

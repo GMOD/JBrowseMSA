@@ -153,7 +153,7 @@ one scale over amino acids, so a state keeps its color across the matrix:
 {
   "mark": "strip",
   "encoding": {
-    "fill": {
+    "color": {
       "field": "PB2 670",
       "scale": {
         "domain": ["G", "I", "K", "M", "N", "R", "S", "T", "V", "X"],

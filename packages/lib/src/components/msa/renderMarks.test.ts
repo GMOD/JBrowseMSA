@@ -132,7 +132,7 @@ test('the topmost row-tall span sets the ink where two marks cover a letter', ()
     {
       mark: 'features',
       height: { band: 1 },
-      encoding: { fill: { value: '#ffffff' } },
+      encoding: { color: { value: '#ffffff' } },
     },
     calls,
   ])

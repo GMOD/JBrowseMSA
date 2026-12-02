@@ -159,7 +159,7 @@ packs the spans into lanes per row:
     "width": 1120,
     "name": "trp neighborhood",
     "encoding": {
-      "fill": {
+      "color": {
         "field": "Name",
         "scale": { "domain": ["trpE"], "range": ["#4e79a7"], "unknown": "" }
       },
@@ -224,7 +224,7 @@ by role:
 
 ```json
 "encoding": {
-  "fill": {
+  "color": {
     "field": "role",
     "scale": { "domain": ["trp"], "range": ["#4e79a7"] }
   },

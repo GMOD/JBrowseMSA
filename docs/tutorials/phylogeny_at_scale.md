@@ -364,7 +364,7 @@ on a ramp. A `strip` row panel puts one cell per row beside the tree, and the
     "mark": "strip",
     "width": 14,
     "encoding": {
-      "fill": {
+      "color": {
         "field": "year",
         "scale": { "type": "linear", "scheme": "viridis", "domainMin": 1977, "domainMax": 2024 }
       }

@@ -23,7 +23,7 @@ function makeModel() {
   model.setAnnotations([call('a', 2, 10), call('b', 3, 90), call('c', 5, 50)])
   model.setEncodings([
     {
-      channel: 'featureFill',
+      channel: 'featureColor',
       field: 'probability',
       scale: {
         type: 'linear',

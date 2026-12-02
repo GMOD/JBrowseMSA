@@ -185,13 +185,13 @@ region at the right is gold from its color=255,205,0.
 
 ## 4. Fill the arrows by respiratory complex
 
-`featureFill` names the field the overlay colors each span by, and the scale's
+`featureColor` names the field the overlay colors each span by, and the scale's
 `domain` and `range` give each value of that field a color:
 
 ```json
 "encodings": [
   {
-    "channel": "featureFill",
+    "channel": "featureColor",
     "field": "complex",
     "scale": {
       "domain": ["I", "III", "IV", "V", "rRNA", "tRNA"],
@@ -294,7 +294,7 @@ the encodings to the snapshot:
     "gffFilehandle": { "uri": "https://example.org/mito-genes.gff" },
     "encodings": [
       {
-        "channel": "featureFill",
+        "channel": "featureColor",
         "field": "complex",
         "scale": {
           "domain": ["I", "III", "IV", "V", "rRNA", "tRNA"],

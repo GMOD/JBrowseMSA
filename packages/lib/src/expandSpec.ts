@@ -24,10 +24,7 @@ export type ColumnTrackShorthand = Omit<
     mark?: ColumnTrackSpec['mark']
     /** the 1-based position `values` or `data` begins at */
     start?: number
-    /**
-     * one color, read into `encoding.fill` on a strip or features track and
-     * `encoding.color` on the others where the track writes none
-     */
+    /** one color, read into `encoding.color` where the track writes none */
     color?: string
   }
 

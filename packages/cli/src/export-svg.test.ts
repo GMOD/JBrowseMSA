@@ -119,7 +119,7 @@ test('--spec prints each scale problem to stderr and still draws', async () => {
         {
           mark: 'strip',
           encoding: {
-            fill: {
+            color: {
               field: 'year',
               scale: { type: 'linear', domainMin: 2023, domainMax: 2019 },
             },
@@ -134,7 +134,7 @@ test('--spec prints each scale problem to stderr and still draws', async () => {
   warn.mockRestore()
   expect(lines).toEqual([
     expect.stringMatching(
-      /^rowPanels\[0\]\.encoding\.fill\.scale\.domainMax: domainMax is below domainMin/,
+      /^rowPanels\[0\]\.encoding\.color\.scale\.domainMax: domainMax is below domainMin/,
     ),
   ])
   expect(svg).toContain('linearGradient')

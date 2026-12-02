@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The two channels the feature table feeds: `featureFill` colors each span of
+// The two channels the feature table feeds: `featureColor` colors each span of
 // the annotation overlay by a field of the features, and `featureLabel` names
 // the field drawn inside a span. A feature carrying a GFF `color=` keeps that
 // color whatever the scale says.
@@ -42,15 +42,15 @@ function fillOf(model: MsaViewModel, accession: string) {
 }
 
 // the scale sorts its domain, so binder takes the palette's first color
-test('featureFill colors two features by the field they differ on', () => {
-  const model = makeModel([{ channel: 'featureFill', field: 'group' }])
+test('featureColor colors two features by the field they differ on', () => {
+  const model = makeModel([{ channel: 'featureColor', field: 'group' }])
 
   expect(fillOf(model, 'myb')).toBe('#F8766D')
   expect(fillOf(model, 'kinase')).toBe('#00BFC4')
 })
 
 test('a feature carrying color= keeps its own color under the scale', () => {
-  const scaled = makeModel([{ channel: 'featureFill', field: 'group' }])
+  const scaled = makeModel([{ channel: 'featureColor', field: 'group' }])
   expect(fillOf(scaled, 'flagged')).toBe('rgb(255,0,0)')
 
   const plain = makeModel()
@@ -66,7 +66,7 @@ test('the accession palette fills a span no encoding colors', () => {
 test('a value the map leaves out draws grey, not off the accession palette', () => {
   const model = makeModel([
     {
-      channel: 'featureFill',
+      channel: 'featureColor',
       field: 'group',
       scale: { domain: ['enzyme'], range: ['#e41a1c'], unknown: '' },
     },
@@ -76,10 +76,10 @@ test('a value the map leaves out draws grey, not off the accession palette', () 
   expect(fillOf(model, 'myb')).toBe('#d9d9d9')
 })
 
-test('the domain legend lists the values of the field featureFill reads', () => {
+test('the domain legend lists the values of the field featureColor reads', () => {
   const model = makeModel([
     {
-      channel: 'featureFill',
+      channel: 'featureColor',
       field: 'group',
       scale: {
         domain: ['enzyme', 'binder'],
@@ -103,7 +103,7 @@ test('the domain legend lists the values of the field featureFill reads', () => 
 })
 
 test('hiding a feature type leaves the rest in the colors they had', () => {
-  const model = makeModel([{ channel: 'featureFill', field: 'group' }])
+  const model = makeModel([{ channel: 'featureColor', field: 'group' }])
   model.setFilter('myb', false)
 
   expect(fillOf(model, 'kinase')).toBe('#00BFC4')
@@ -119,7 +119,7 @@ test('the domain legend keeps the accessions when no encoding names the channel'
 
 test('the export fills each span from the scale and labels it from the field', async () => {
   const model = makeModel([
-    { channel: 'featureFill', field: 'group' },
+    { channel: 'featureColor', field: 'group' },
     { channel: 'featureLabel', field: 'Name' },
   ])
   const band = model.domainBands.get('seq1')![0]!

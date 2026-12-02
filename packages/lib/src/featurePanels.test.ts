@@ -129,7 +129,7 @@ test('the panel colors its spans by its own field, and lists that scale', () => 
       mark: 'features',
       x: 'residue',
       encoding: {
-        fill: {
+        color: {
           field: 'class',
           scale: { domain: ['core'], range: ['#e41a1c'], unknown: '' },
         },
@@ -154,7 +154,7 @@ test('hiding a feature type leaves the panel colors of the rest as they were', (
     {
       mark: 'features',
       x: 'residue',
-      encoding: { fill: { field: 'class' } },
+      encoding: { color: { field: 'class' } },
     },
   ])
   model.setFilter('genA', false)
@@ -181,7 +181,7 @@ test('the panel falls back to the top-level encoding, sharing its legend', () =>
     msa,
   })
   model.setEncodings([
-    { channel: 'featureFill', field: 'class', scale: { scheme: 'set1' } },
+    { channel: 'featureColor', field: 'class', scale: { scheme: 'set1' } },
   ])
   const resolved = model.resolvedRowPanels[0] as ResolvedFeaturePanel
   expect(resolved.field).toBe('class')
@@ -364,7 +364,7 @@ test("a filtered panel's scale and domain key list the passing features", () => 
       mark: 'features',
       x: 'residue',
       filter: [{ field: 'class', oneOf: ['accessory'] }],
-      encoding: { fill: { field: 'class' } },
+      encoding: { color: { field: 'class' } },
     },
   ])
   expect(
@@ -407,7 +407,7 @@ function spannedRows(panel: ResolvedRowPanel | undefined) {
 
 test('a filter test that does not read is left out and named', () => {
   const { model } = featurePanel([
-    { mark: 'strip', encoding: { fill: { field: 'host' } } },
+    { mark: 'strip', encoding: { color: { field: 'host' } } },
     {
       mark: 'features',
       x: 'residue',

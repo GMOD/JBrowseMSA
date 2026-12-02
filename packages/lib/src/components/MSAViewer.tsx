@@ -122,16 +122,16 @@ export interface MSAViewerProps {
   /**
    * what the viewer's marks read from a table:
    * `{channel, field, scale?, legend?}`, where `channel` is
-   * `rowLabelColor`, `rowTint` or `branch` over `rowData`, `featureFill` over
+   * `rowLabelColor`, `rowTint` or `branch` over `rowData`, `featureColor` over
    * the annotations, or `nodePoint` over the tree's support values, and
    * `{channel: 'featureLabel' | 'rowLabel', field}` (see docs/layers.md)
    */
   encodings?: Encoding[]
   /**
    * panels between the tree and the alignment:
-   * `{mark: 'strip', encoding: {fill: {field, scale?, legend?}}}`
+   * `{mark: 'strip', encoding: {color: {field, scale?, legend?}}}`
    * fills one cell per row from a `rowData` field,
-   * `{mark: 'features', x, encoding?: {fill?, text?}}` draws the annotation
+   * `{mark: 'features', x, encoding?: {color?, text?}}` draws the annotation
    * spans per row, `{mark: 'bar' | 'point', encoding: {x: {field, scale?},
    * color?}}` draws a numeric field along an axis, and
    * `{mark: 'text', encoding: {text: {field}, color?}}` prints a field (see
@@ -148,7 +148,7 @@ export interface MSAViewerProps {
   rowTransform?: RowTransform
   /**
    * the feature marks the alignment panel draws over its cells, in drawing
-   * order: `{mark: 'features', filter?, encoding?: {fill?, text?}, height?}`
+   * order: `{mark: 'features', filter?, encoding?: {color?, text?}, height?}`
    * draws the spans of the features passing every `filter`, `height` pixels
    * tall or `{band}` of the row. Unset draws one mark over every feature, and
    * `[]` draws none (see docs/layers.md)

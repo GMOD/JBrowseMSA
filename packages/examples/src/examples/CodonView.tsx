@@ -17,7 +17,7 @@ import type { ColumnTrackSpec, Feature } from 'react-msaview'
 // picks. It translates that row with the standard genetic code and compares
 // the bases every other row has at the same three columns (geneticCode.ts).
 // The viewer draws the result as four column tracks and one row feature per
-// changed codon, which the featureFill encoding colors by its `change` field.
+// changed codon, which the featureColor encoding colors by its `change` field.
 // A bar row panel beside the tree counts each row's non-synonymous codons.
 //
 // Every track names the reference in `row`, so its data holds one character or
@@ -255,7 +255,7 @@ export default function CodonView() {
         }
         encodings={[
           {
-            channel: 'featureFill',
+            channel: 'featureColor',
             field: 'change',
             scale: {
               domain: Object.keys(changeColors),

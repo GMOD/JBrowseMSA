@@ -59,7 +59,6 @@ import {
   numberText,
   paintableColor,
   trackColorChannel,
-  trackColorSlot,
   trackColorValues,
   trackConstantColor,
 } from './columnTrackColor.ts'
@@ -407,10 +406,10 @@ export const preservedOnReset = new Set([
 const noDomains: Annotation[] = []
 const noClades: ResolvedClade[] = []
 
-// `featureFill` reads the feature table, `nodePoint` the tree's internal
+// `featureColor` reads the feature table, `nodePoint` the tree's internal
 // nodes, and every other color channel rowData
 function encodingTable({ channel }: ColorEncoding) {
-  return channel === 'featureFill'
+  return channel === 'featureColor'
     ? 'features'
     : channel === 'nodePoint'
       ? 'nodes'
@@ -984,7 +983,7 @@ function stateModelFactory({
         /**
          * #property
          * panels drawn between the tree and the alignment:
-         * `{mark: "strip", encoding: {fill}, width?, name?}` fills one cell
+         * `{mark: "strip", encoding: {color}, width?, name?}` fills one cell
          * per row from a `rowData` field,
          * `{mark: "features", x, filter?, encoding?, transform?, width?,
          * name?}` draws the spans the GFF carries that pass every `filter`
@@ -1731,8 +1730,8 @@ function stateModelFactory({
       /**
        * #getter
        * every record that reads a field through a color object: each color
-       * encoding, each strip's `fill`, each features panel's, features
-       * track's or alignment mark's `fill` naming a field, each bar, point or
+       * encoding, each strip's `color`, each features panel's, features
+       * track's or alignment mark's `color` naming a field, each bar, point or
        * text panel's `color`, and each other column track's `encoding.color`
        * reading the track's own values, with where it sits in the snapshot and
        * the table its field is read from
@@ -1752,17 +1751,17 @@ function stateModelFactory({
           ),
           ...self.drawnRowPanels.flatMap(
             ({ panel, index: i }): ColorRecord[] => {
-              const record = `rowPanels[${i}].encoding.fill`
+              const record = `rowPanels[${i}].encoding.color`
               const fill =
                 panel.mark === 'features'
-                  ? fieldChannel(panel.encoding?.fill)
+                  ? fieldChannel(panel.encoding?.color)
                   : undefined
               const filter =
                 panel.mark === 'features'
                   ? readFilters(panel.filter)
                   : undefined
               return panel.mark === 'strip'
-                ? [{ record, channel: panel.encoding.fill, table: 'rows' }]
+                ? [{ record, channel: panel.encoding.color, table: 'rows' }]
                 : panel.mark === 'features'
                   ? fill
                     ? [
@@ -1786,13 +1785,13 @@ function stateModelFactory({
             },
           ),
           ...self.columnTracks.flatMap((track, i): ColorRecord[] => {
-            const fill = fieldChannel(track.encoding?.fill)
+            const fill = fieldChannel(track.encoding?.color)
             const color = trackColorChannel(track)
             return track.mark === 'features'
               ? fill
                 ? [
                     {
-                      record: `columnTracks[${i}].encoding.fill`,
+                      record: `columnTracks[${i}].encoding.color`,
                       channel: fill,
                       table: 'features',
                       annotations: trackAnnotations(track),
@@ -1802,7 +1801,7 @@ function stateModelFactory({
               : color
                 ? [
                     {
-                      record: `columnTracks[${i}].${trackColorSlot(track)}`,
+                      record: `columnTracks[${i}].encoding.color`,
                       channel: color,
                       table: 'columns',
                       values: trackColorValues(
@@ -1814,11 +1813,11 @@ function stateModelFactory({
                 : []
           }),
           ...this.alignmentMarks.flatMap((mark): ColorRecord[] => {
-            const fill = fieldChannel(mark.encoding?.fill)
+            const fill = fieldChannel(mark.encoding?.color)
             return fill
               ? [
                   {
-                    record: `marks[${mark.index}].encoding.fill`,
+                    record: `marks[${mark.index}].encoding.color`,
                     channel: fill,
                     table: 'features',
                     ...(mark.filter ? { filter: mark.filter } : {}),
@@ -4744,12 +4743,12 @@ function stateModelFactory({
       /**
        * #getter
        * the rows of `domainLegendItems` for the accessions an alignment mark
-       * naming no fill draws: every one while such a mark has no filter
+       * naming no color draws: every one while such a mark has no filter
        */
       get markDomainLegendItems(): LegendItem[] {
         return this.domainLegendItemsPassing(
           self.alignmentMarks
-            .filter(mark => mark.encoding?.fill === undefined)
+            .filter(mark => mark.encoding?.color === undefined)
             .map(mark => mark.filter),
         )
       },
@@ -4791,9 +4790,9 @@ function stateModelFactory({
        * the encoding coloring the overlay's spans, undefined when none does,
        * which leaves each span the color its accession takes in `fillPalette`
        */
-      get featureFillEncoding() {
+      get featureColorEncoding() {
         const encoding = this.colorEncodings.find(
-          e => e.channel === 'featureFill',
+          e => e.channel === 'featureColor',
         )
         return encoding ? this.resolveEncoding(encoding) : undefined
       },
@@ -4801,13 +4800,13 @@ function stateModelFactory({
       /**
        * #getter
        * the fill and outline of every feature's span: its own GFF `color=`
-       * first, then the `featureFill` scale, then the accession palette.
+       * first, then the `featureColor` scale, then the accession palette.
        * Computed once per change of the features, the encodings or the palette
        */
       get featureColors(): Map<Annotation, { fill: string; stroke: string }> {
         return featureColorMap(
           self.filteredAnnotations,
-          this.featureFillEncoding,
+          this.featureColorEncoding,
           annotation => this.fillPalette[annotation.accession]!,
         )
       },
@@ -4856,7 +4855,7 @@ function stateModelFactory({
        * #getter
        * the color keys drawn for this view, one section per scale, shared by
        * the on-screen legend overlay and the SVG export's reserved column. The
-       * domain overlay produces the first, listing the `featureFill` scale
+       * domain overlay produces the first, listing the `featureColor` scale
        * where an encoding names one, else the domain key over every accession
        * a mark or a features panel naming no fill draws. Every scale a
        * row-table encoding, a row panel or a shown column track reads
@@ -4867,7 +4866,7 @@ function stateModelFactory({
        * else the scale's own note.
        */
       get legends(): LegendSection[] {
-        const { featureFillEncoding, scaleProblemNotes, categoryFields } = this
+        const { featureColorEncoding, scaleProblemNotes, categoryFields } = this
         const { hiddenCategories } = self
         const byKey = new Map<string, LegendSection>()
         const ids = new Set<string>()
@@ -4931,26 +4930,26 @@ function stateModelFactory({
         // features panel taking the same colors lists them instead
         if (self.actuallyShowDomains && self.numColumns > 0) {
           for (const mark of self.alignmentMarks) {
-            const written = mark.encoding?.fill
+            const written = mark.encoding?.color
             const fill = fieldChannel(written)
             if (fill) {
               const scale = this.scaleOf(fill, 'features')
               add(scale.key, scale.title, scale.items, scale.note)
             } else if (written === undefined) {
               add(
-                featureFillEncoding?.key,
-                featureFillEncoding?.title,
-                featureFillEncoding
-                  ? featureFillEncoding.items
+                featureColorEncoding?.key,
+                featureColorEncoding?.title,
+                featureColorEncoding
+                  ? featureColorEncoding.items
                   : this.markDomainLegendItems,
-                featureFillEncoding?.note,
+                featureColorEncoding?.note,
                 true,
               )
             }
           }
         }
         for (const encoding of this.resolvedEncodings) {
-          if (encoding.channel !== 'featureFill') {
+          if (encoding.channel !== 'featureColor') {
             add(encoding.key, encoding.title, encoding.items, encoding.note)
           }
         }
@@ -5170,14 +5169,14 @@ function stateModelFactory({
        * #getter
        * each alignment mark's fill per feature and its label channel,
        * resolved as a features panel resolves its own: the mark's
-       * `encoding.fill`, else the `featureFill` encoding, else the accession
+       * `encoding.color`, else the `featureColor` encoding, else the accession
        * palette, with a feature's own `color` first, and its `encoding.text`,
        * else the `featureLabel` encoding. A mark that names neither reuses
        * `featureColors` and `featureLabels`.
        */
       get markStyles() {
         return self.alignmentMarks.map((mark, i) => {
-          const written = mark.encoding?.fill
+          const written = mark.encoding?.color
           const fill = fieldChannel(written)
           const constant = constantColor(written)
           const features = self.markFeatures[i]!
@@ -5532,7 +5531,7 @@ function stateModelFactory({
        */
       get rowPanelScales(): RowPanelScale[] {
         const { rowData } = self
-        const { fillPalette, featureFillEncoding, featureLabels } = this
+        const { fillPalette, featureColorEncoding, featureLabels } = this
         const annotations = self.filteredAnnotations
         const hiddenRows = self.activeHiddenCategories.get('rows')
         const hiddenOf = (field: string) => hiddenRows?.get(field)
@@ -5589,14 +5588,14 @@ function stateModelFactory({
               ...colorPart(color),
             }
           } else if (panel.mark === 'features') {
-            const fill = fieldChannel(panel.encoding?.fill)
-            const constant = constantColor(panel.encoding?.fill)
+            const fill = fieldChannel(panel.encoding?.color)
+            const constant = constantColor(panel.encoding?.color)
             const filter = readFilters(panel.filter)
             const passing = markAnnotations(annotations, filter)
             const encoding = fill
               ? { field: fill.field, ...this.scaleOf(fill, 'features') }
               : constant === undefined
-                ? featureFillEncoding
+                ? featureColorEncoding
                 : undefined
             const label = panel.encoding?.text?.field
             return {
@@ -5624,22 +5623,22 @@ function stateModelFactory({
               legendNote: encoding?.note,
             }
           } else {
-            const { fill } = panel.encoding
+            const { color } = panel.encoding
             const { colorOf, items, note, key, title } = this.scaleOf(
-              fill,
+              color,
               'rows',
             )
             return {
               mark: panel.mark,
-              field: fill.field,
-              header: panel.name ?? fill.field,
+              field: color.field,
+              header: panel.name ?? color.field,
               legendKey: key,
               legendTitle: title,
               legendNote: note,
               colors: colorByRow(
                 rowData,
-                fill.field,
-                unhiddenColorOf(colorOf, hiddenOf(fill.field)),
+                color.field,
+                unhiddenColorOf(colorOf, hiddenOf(color.field)),
               ),
               legend: items,
             }
@@ -5650,8 +5649,8 @@ function stateModelFactory({
       /**
        * #getter
        * each features track's fill and label per span, keyed by track id: a
-       * span's own `color` first, then the `fill` scale over one of its
-       * fields, then `fill.value`, or the track's `color` while `fill` is
+       * span's own `color` first, then the `encoding.color` scale over one of
+       * its fields, then `encoding.color.value`, or the track's `color` while that is
        * unset. Reads no cell size or hidden column, so a zoom or a gap toggle
        * reuses it.
        */
@@ -5661,7 +5660,7 @@ function stateModelFactory({
             .filter(track => track.mark === 'features')
             .map(track => {
               const annotations = trackAnnotations(track)
-              const written = track.encoding?.fill
+              const written = track.encoding?.color
               const fill = fieldChannel(written)
               const scale = fill ? this.scaleOf(fill, 'features') : undefined
               const unscaled = constantColor(written) ?? UNSCALED_FEATURE

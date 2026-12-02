@@ -395,8 +395,8 @@ rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
 #### property: rowPanels
 
 panels drawn between the tree and the alignment:
-`{mark: "strip", encoding: {fill}, width?, name?}` fills one cell per row from a
-`rowData` field,
+`{mark: "strip", encoding: {color}, width?, name?}` fills one cell per row from
+a `rowData` field,
 `{mark: "features", x, filter?, encoding?, transform?, width?, name?}` draws the
 spans the GFF carries that pass every `filter` test,
 `{mark: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
@@ -1051,10 +1051,10 @@ colorRecordProblems: { record: string; key: string; problems: ScaleProblem[]; }[
 #### getter: colorRecords
 
 every record that reads a field through a color object: each color encoding,
-each strip's `fill`, each features panel's, features track's or alignment mark's
-`fill` naming a field, each bar, point or text panel's `color`, and each other
-column track's `encoding.color` reading the track's own values, with where it
-sits in the snapshot and the table its field is read from
+each strip's `color`, each features panel's, features track's or alignment
+mark's `color` naming a field, each bar, point or text panel's `color`, and each
+other column track's `encoding.color` reading the track's own values, with where
+it sits in the snapshot and the table its field is read from
 
 ```js
 colorRecords: ColorRecord[]
@@ -1294,23 +1294,23 @@ and keeps its own origin.
 featureAlignShifts: Map<string, Map<string, number>>
 ```
 
-#### getter: featureColors
-
-the fill and outline of every feature's span: its own GFF `color=` first, then
-the `featureFill` scale, then the accession palette. Computed once per change of
-the features, the encodings or the palette
-
-```js
-featureColors: Map<Annotation, { fill: string; stroke: string; }>
-```
-
-#### getter: featureFillEncoding
+#### getter: featureColorEncoding
 
 the encoding coloring the overlay's spans, undefined when none does, which
 leaves each span the color its accession takes in `fillPalette`
 
 ```js
-featureFillEncoding: ResolvedEncoding | undefined
+featureColorEncoding: ResolvedEncoding | undefined
+```
+
+#### getter: featureColors
+
+the fill and outline of every feature's span: its own GFF `color=` first, then
+the `featureColor` scale, then the accession palette. Computed once per change
+of the features, the encodings or the palette
+
+```js
+featureColors: Map<Annotation, { fill: string; stroke: string; }>
 ```
 
 #### getter: featureLabels
@@ -1326,9 +1326,9 @@ featureLabels: Map<Annotation, string> | undefined
 #### getter: featureTrackScales
 
 each features track's fill and label per span, keyed by track id: a span's own
-`color` first, then the `fill` scale over one of its fields, then `fill.value`,
-or the track's `color` while `fill` is unset. Reads no cell size or hidden
-column, so a zoom or a gap toggle reuses it.
+`color` first, then the `encoding.color` scale over one of its fields, then
+`encoding.color.value`, or the track's `color` while that is unset. Reads no
+cell size or hidden column, so a zoom or a gap toggle reuses it.
 
 ```js
 featureTrackScales: Map<string, { readonly colors: Map<Annotation, { fill: string; stroke: string; }>; readonly labels: Map<Annotation, string> | undefined; readonly scale: SharedScale | undefined; }>
@@ -1528,7 +1528,7 @@ leaves: HierarchyNode < NodeWithIds > []
 
 the color keys drawn for this view, one section per scale, shared by the
 on-screen legend overlay and the SVG export's reserved column. The domain
-overlay produces the first, listing the `featureFill` scale where an encoding
+overlay produces the first, listing the `featureColor` scale where an encoding
 names one, else the domain key over every accession a mark or a features panel
 naming no fill draws. Every scale a row-table encoding, a row panel or a shown
 column track reads produces one more, keyed by its declaration, so two channels
@@ -1573,7 +1573,7 @@ markBandsByStart: Map<string, DomainBand[]>[]
 #### getter: markDomainLegendItems
 
 the rows of `domainLegendItems` for the accessions an alignment mark naming no
-fill draws: every one while such a mark has no filter
+color draws: every one while such a mark has no filter
 
 ```js
 markDomainLegendItems: LegendItem[]
@@ -1613,10 +1613,10 @@ markProblems: MarkProblem[]
 #### getter: markStyles
 
 each alignment mark's fill per feature and its label channel, resolved as a
-features panel resolves its own: the mark's `encoding.fill`, else the
-`featureFill` encoding, else the accession palette, with a feature's own `color`
-first, and its `encoding.text`, else the `featureLabel` encoding. A mark that
-names neither reuses `featureColors` and `featureLabels`.
+features panel resolves its own: the mark's `encoding.color`, else the
+`featureColor` encoding, else the accession palette, with a feature's own
+`color` first, and its `encoding.text`, else the `featureLabel` encoding. A mark
+that names neither reuses `featureColors` and `featureLabels`.
 
 ```js
 markStyles: { colors: Map<Annotation, { fill: string; stroke: string; }>; labels: Map<Annotation, string> | undefined; }[]

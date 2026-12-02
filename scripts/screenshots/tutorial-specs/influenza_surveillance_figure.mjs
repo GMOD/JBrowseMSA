@@ -79,13 +79,13 @@ const SEGMENT_FIELDS = [
 ]
 const hostStrip = {
   mark: 'strip',
-  encoding: { fill: { field: 'host', ...HOST_COLORS } },
+  encoding: { color: { field: 'host', ...HOST_COLORS } },
   width: 12,
 }
 const segmentStrips = SEGMENT_FIELDS.map(field => ({
   mark: 'strip',
   encoding: {
-    fill: { field, ...RESIDUE_COLORS, legend: { title: 'amino acid' } },
+    color: { field, ...RESIDUE_COLORS, legend: { title: 'amino acid' } },
   },
   width: 11,
 }))
@@ -234,7 +234,7 @@ export const specs = [
       rowPanels: [
         {
           mark: 'strip',
-          encoding: { fill: { field: 'NP 119', ...RESIDUE_COLORS } },
+          encoding: { color: { field: 'NP 119', ...RESIDUE_COLORS } },
           width: 16,
         },
         { ...hostStrip, width: 16 },

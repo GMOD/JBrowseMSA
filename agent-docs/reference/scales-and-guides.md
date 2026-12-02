@@ -40,12 +40,12 @@ and channels this builds on.
 
 A color object is unset, one color as `value`, or a field read through `scale`,
 the three states of jbrowse-components' ADR-241. A column track's one color is
-`encoding.color.value`, or `encoding.fill.value` on a strip or features track; a
-bare `color` is `expandSpec`'s shorthand for it and no stored member. A scale
-takes the `linear`, `log` and `threshold` kinds, a ramp `scheme`, the domain
-ends, `reverse`, `names` and `missingLabel`. `scale.names` names the key rows,
-the host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
-`legend.labels`, and `liftSpellings` reads it into `scale.names` on load.
+`encoding.color.value`; a bare `color` is `expandSpec`'s shorthand for it and no
+stored member. A scale takes the `linear`, `log` and `threshold` kinds, a ramp
+`scheme`, the domain ends, `reverse`, `names` and `missingLabel`. `scale.names`
+names the key rows, the host's spelling (ADR-240 there declined
+`legend.labels`); 12.0 retired `legend.labels`, and `liftSpellings` reads it
+into `scale.names` on load.
 
 `scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts` and
 `categoricalField.ts` there). An ordinal value `domain` and `range` leave out
@@ -72,11 +72,10 @@ scale with neither `range` nor `scheme` samples `viridis`.
 
 ### One color object on every channel
 
-The object above is the type of every color channel: an `encodings` entry, a
-strip's `encoding.fill`, on a row panel or a column track, a `features` panel's
-`encoding.fill`, a bar, text or arc track's `encoding.color` and a `bar` or
-`point` row panel's `encoding.color`. A channel nests its `scale` and its
-`legend`, as jbrowse-components' ADR-238 and ADR-240 do, so `encoding.fill` is
+The object above is the type of every color channel: an `encodings` entry and
+the `encoding.color` of every row panel, column track and alignment mark, the
+host's one paint of a mark. A channel nests its `scale` and its `legend`, as
+jbrowse-components' ADR-238 and ADR-240 do, so `encoding.color` is
 `{field, scale: {scheme: "set1"}}`.
 
 `scale.type` left unset is `ordinal`, which is what every record written so far
@@ -199,7 +198,7 @@ filter already drops rows by field. The on-screen legend strikes a hidden row
 through, and `exportLegendEntries` leaves it out, since the figure draws none of
 it.
 
-The accession key, the overlay's palette where no `featureFill` names a field,
+The accession key, the overlay's palette where no `featureColor` names a field,
 toggles `turnedOffFeatures` through `setFilter`, the state the filter dialog
 writes, so a feature type has one switch. Its legend keeps a type the user
 turned off, struck through, and leaves out a type that starts hidden, such as a
@@ -237,7 +236,7 @@ channels.
 - **A `text` row panel** prints a `rowData` field beside the tips, the way a
   tip-aligned table does, in the panel's width.
 - **A `strip` column track** (`columnTrackColor.ts`): one cell per column
-  colored from `values` through `encoding.fill`, a heatmap row. pLDDT per
+  colored from `values` through `encoding.color`, a heatmap row. pLDDT per
   residue, disorder, a hydropathy scale. It is the column twin of the row strip
   and shares its legend machinery.
 - **`encoding.color` on a `bar` column track** over `values`, so a threshold
@@ -310,11 +309,11 @@ the scale samples. `dynamicColorSchemeName` is the test for one, and is
 undefined while a `domain` wins.
 
 The marks own the fill as `field: "feature"`, and the color of a span stays with
-the mark: a GFF `color=`, the mark's own `encoding.fill`, `featureFill` and the
-accession palette, which color it under every layout: a filled box, a bar under
-the row, a sub-row, a panel. A feature field named on the residue channel, such
-as `field: "type"` through its own scale, was declined, because it would give
-one span two colors, one in the cell and another in its bar. A feature set
+the mark: a GFF `color=`, the mark's own `encoding.color`, `featureColor` and
+the accession palette, which color it under every layout: a filled box, a bar
+under the row, a sub-row, a panel. A feature field named on the residue channel,
+such as `field: "type"` through its own scale, was declined, because it would
+give one span two colors, one in the cell and another in its bar. A feature set
 filled over the residue colors is a mark with `height: {band: 1}` under
 `field: "residue"`, which keeps one color per span.
 
@@ -340,7 +339,7 @@ colors an agent computed had no way to paint a strip or a tip label, and a GFF's
 own colors had no legend, since the legend lists a scale's rows and `color=`
 declared none. `scale: {type: "identity"}` paints each value as the color it
 names, and its `domain` and `scale.names` list and name the colors, so
-`featureFill` over `color` keys a GFF's own colors. Without a `domain` the
+`featureColor` over `color` keys a GFF's own colors. Without a `domain` the
 legend lists nothing, ADR-243 as its ADR-265 amends it.
 
 ## Open edges

@@ -39,21 +39,22 @@ export function unreadMembers(
 
 const retiredRecordMembers = { kind: 'mark' }
 
+const retiredChannels = { fill: 'encoding.color' }
+
 const retiredPanelMembers = { ...retiredRecordMembers, header: 'name' }
 
 const retiredTrackMembers = {
   ...retiredRecordMembers,
-  color:
-    'encoding.color.value, or encoding.fill.value on a strip or features track',
+  color: 'encoding.color.value',
 }
 
 const panelMembers: Readonly<
   Record<string, { members: string[]; channels: string[] }>
 > = {
-  strip: { members: ['width', 'name'], channels: ['fill'] },
+  strip: { members: ['width', 'name'], channels: ['color'] },
   features: {
     members: ['x', 'width', 'name', 'filter', 'transform', 'position'],
-    channels: ['fill', 'text'],
+    channels: ['color', 'text'],
   },
   bar: { members: ['width', 'name'], channels: ['x', 'color'] },
   point: { members: ['width', 'name', 'size'], channels: ['x', 'color'] },
@@ -74,7 +75,7 @@ const trackMembers = [
   'height',
 ]
 
-const trackChannels = ['color', 'y', 'fill', 'text']
+const trackChannels = ['color', 'y', 'text']
 
 const encodingMembers = ['channel', 'field', 'value', 'scale', 'legend']
 
@@ -88,8 +89,8 @@ export function unreadMarkMembers(mark: unknown) {
     ),
     ...unreadMembers(
       isRecord(mark) ? mark.encoding : undefined,
-      ['fill', 'text'],
-      {},
+      ['color', 'text'],
+      retiredChannels,
       'encoding.',
     ),
   ]
@@ -108,7 +109,7 @@ function recordLines(
     ...unreadMembers(
       isRecord(record) ? record.encoding : undefined,
       channels,
-      {},
+      retiredChannels,
       'encoding.',
     ),
   ].map(({ message }) => `${path}: ${message}`)

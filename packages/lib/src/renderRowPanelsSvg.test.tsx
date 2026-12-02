@@ -29,7 +29,7 @@ const panels: RowPanelSpec[] = [
   {
     mark: 'strip',
     encoding: {
-      fill: {
+      color: {
         field: 'HA',
         scale: { domain: ['H5', 'H7'], range: ['#e41a1c', '#377eb8'] },
       },
@@ -38,7 +38,7 @@ const panels: RowPanelSpec[] = [
   },
   {
     mark: 'strip',
-    encoding: { fill: { field: 'NA' } },
+    encoding: { color: { field: 'NA' } },
     name: 'NA segment',
     width: 12,
   },
@@ -113,7 +113,7 @@ test('a panel wider than the header band writes its header across', async () => 
   const { svg } = await exportWith([
     {
       mark: 'strip',
-      encoding: { fill: { field: 'NA' } },
+      encoding: { color: { field: 'NA' } },
       name: 'neighborhood',
       width: 200,
     },

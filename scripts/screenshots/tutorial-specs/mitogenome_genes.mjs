@@ -17,7 +17,7 @@ const files = {
 // One color per respiratory complex, the colors the tutorial's #data= links carry.
 // Key order is legend order, and a value the features never take draws nothing.
 const complexFill = {
-  channel: 'featureFill',
+  channel: 'featureColor',
   field: 'complex',
   ...domainRange({
     I: '#4e79a7',
@@ -111,7 +111,7 @@ export const specs = [
   },
   {
     name: 'mitogenome_genes-4',
-    // featureFill over complex, with the whole genome in the frame: six colors,
+    // featureColor over complex, with the whole genome in the frame: six colors,
     // a legend titled by the field, and the control region in its own color=.
     viewportWidth: 1600,
     url: fileSnap({
