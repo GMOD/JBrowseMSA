@@ -172,7 +172,7 @@
           "mark": "features",
           "x": "residue",
           "width": 760,
-          "header": "trp neighborhood",
+          "name": "trp neighborhood",
           "encoding": {
             "fill": {
               "field": "Name",

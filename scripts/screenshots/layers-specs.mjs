@@ -286,7 +286,7 @@ const temMatrix = [
       },
     },
     width: 12,
-    header: p,
+    name: p,
   })),
 ]
 
@@ -390,7 +390,7 @@ const trpPanel = extra => ({
   mark: 'features',
   x: 'residue',
   width: 1080,
-  header: 'trp neighborhood',
+  name: 'trp neighborhood',
   encoding: {
     fill: { field: 'role', ...ROLE_COLORS },
     text: { field: 'Name' },

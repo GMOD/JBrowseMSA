@@ -39,7 +39,7 @@ const panels: RowPanelSpec[] = [
   {
     mark: 'strip',
     encoding: { fill: { field: 'NA' } },
-    header: 'NA segment',
+    name: 'NA segment',
     width: 12,
   },
 ]
@@ -114,7 +114,7 @@ test('a panel wider than the header band writes its header across', async () => 
     {
       mark: 'strip',
       encoding: { fill: { field: 'NA' } },
-      header: 'neighborhood',
+      name: 'neighborhood',
       width: 200,
     },
   ])

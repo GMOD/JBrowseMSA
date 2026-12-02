@@ -182,3 +182,16 @@ test("a strip column track's encoding.color lifts to encoding.fill", () => {
   ])
   roundTrips(model)
 })
+
+test("a row panel's header lifts to name", () => {
+  const model = load({
+    rowPanels: [
+      { kind: 'strip', encoding: { fill: { field: 'HA' } }, header: 'HA' },
+    ],
+  })
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'strip', encoding: { fill: { field: 'HA' } }, name: 'HA' },
+  ])
+  expect(model.resolvedRowPanels[0]?.header).toBe('HA')
+  roundTrips(model)
+})

@@ -20,7 +20,7 @@ positions and aligned on one gene, which needs no alignment at all::
                 "mark": "features",
                 "x": "residue",
                 "width": 320,
-                "header": "neighborhood",
+                "name": "neighborhood",
                 "encoding": {
                     "fill": {"field": "Name", "scale": {"scheme": "set1"}},
                     "text": {"field": "Name"},

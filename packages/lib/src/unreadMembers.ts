@@ -42,14 +42,14 @@ const retiredRecordMembers = { kind: 'mark' }
 const panelMembers: Readonly<
   Record<string, { members: string[]; channels: string[] }>
 > = {
-  strip: { members: ['width', 'header'], channels: ['fill'] },
+  strip: { members: ['width', 'name'], channels: ['fill'] },
   features: {
-    members: ['x', 'width', 'header', 'filter', 'transform', 'position'],
+    members: ['x', 'width', 'name', 'filter', 'transform', 'position'],
     channels: ['fill', 'text'],
   },
-  bar: { members: ['width', 'header'], channels: ['x', 'color'] },
-  point: { members: ['width', 'header', 'size'], channels: ['x', 'color'] },
-  text: { members: ['width', 'header'], channels: ['text', 'color'] },
+  bar: { members: ['width', 'name'], channels: ['x', 'color'] },
+  point: { members: ['width', 'name', 'size'], channels: ['x', 'color'] },
+  text: { members: ['width', 'name'], channels: ['text', 'color'] },
 }
 
 const trackMembers = [

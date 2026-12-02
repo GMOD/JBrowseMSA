@@ -199,7 +199,7 @@ export interface FieldChannel {
 /**
  * A strip panel: one cell per row, its `fill` read from a `rowData` field
  * through a color object, which is ggtree's `gheatmap`. `width` is in pixels
- * and defaults to the row height, and `header` labels the column and defaults
+ * and defaults to the row height, and `name` labels the column and defaults
  * to the field. Strips declaring the same scale and legend title share one
  * scale and one legend.
  */
@@ -207,7 +207,7 @@ export interface RowStripSpec {
   mark: 'strip'
   encoding: { fill: ColorChannel }
   width?: number
-  header?: string
+  name?: string
 }
 
 /**
@@ -240,7 +240,7 @@ export interface RowFeaturesSpec {
   mark: 'features'
   x: 'column' | 'residue'
   width?: number
-  header?: string
+  name?: string
   filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
   transform?: AlignTransform[]
@@ -303,13 +303,13 @@ export interface ValueChannel {
 interface RowValueSpec {
   encoding: { x: ValueChannel; color?: ColorChannel }
   width?: number
-  header?: string
+  name?: string
 }
 
 /**
  * A bar per row, from the panel's left edge to its `x` field's value through
  * `encoding.x.scale`, filled through `encoding.color` where one is set, which
- * is ggtree's `geom_facet(geom_col)`. `width` defaults to 80, and `header`,
+ * is ggtree's `geom_facet(geom_col)`. `width` defaults to 80, and `name`,
  * the title of the axis the header band draws, to the field. A linear scale
  * with no `domainMin` starts at 0.
  */
@@ -330,13 +330,13 @@ export interface RowPointSpec extends RowValueSpec {
 /**
  * A `rowData` field printed beside each row in the panel's width, colored
  * through `encoding.color` where one is set. `width` defaults to 80, and
- * `header` to the field.
+ * `name` to the field.
  */
 export interface RowTextSpec {
   mark: 'text'
   encoding: { text: FieldChannel; color?: ColorChannel }
   width?: number
-  header?: string
+  name?: string
 }
 
 /**

@@ -118,7 +118,7 @@ test('a value scale reports its ends', () => {
 
 test('a text panel prints its field, for the rows holding one', () => {
   const model = makeModel([
-    { mark: 'text', encoding: { text: { field: 'clade' } }, header: 'clade' },
+    { mark: 'text', encoding: { text: { field: 'clade' } }, name: 'clade' },
   ])
   const panel = model.resolvedRowPanels[0] as ResolvedTextPanel
   expect(panel.width).toBe(80)

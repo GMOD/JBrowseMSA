@@ -24,7 +24,7 @@ const panels: RowPanelSpec[] = [
     mark: 'features',
     x: 'residue',
     width: 216,
-    header: 'neighborhood',
+    name: 'neighborhood',
     encoding: {
       fill: {
         field: 'class',

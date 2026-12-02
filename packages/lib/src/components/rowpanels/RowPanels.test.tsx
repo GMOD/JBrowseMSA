@@ -86,7 +86,7 @@ test('each header names its column, and defaults to the field', () => {
     {
       mark: 'strip',
       encoding: { fill: { field: 'HA' } },
-      header: 'HA segment',
+      name: 'HA segment',
     },
   ])
   expect(headers).toContain('vertical-rl')

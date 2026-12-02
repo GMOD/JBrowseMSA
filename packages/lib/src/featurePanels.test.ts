@@ -198,7 +198,7 @@ test('the panel falls back to the top-level encoding, sharing its legend', () =>
 test('a features panel is wider than a strip until it says otherwise', () => {
   const { model } = featurePanel([
     { mark: 'features', x: 'residue' },
-    { mark: 'features', x: 'residue', width: 40, header: 'neighborhood' },
+    { mark: 'features', x: 'residue', width: 40, name: 'neighborhood' },
   ])
   expect(model.resolvedRowPanels.map(p => [p.width, p.offsetX])).toEqual([
     [200, 0],

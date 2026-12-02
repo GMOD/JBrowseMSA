@@ -93,7 +93,7 @@ test('the axis draws in the header band, under the header as its title', async (
     {
       mark: 'bar',
       encoding: { x: { field: 'size' } },
-      header: 'genome',
+      name: 'genome',
     },
   ])
   const axis = group(svg, 'rowpanel-axis-0')
@@ -150,7 +150,7 @@ test('a narrow text panel keeps its numbers on rows taller than 16px', async () 
       {
         mark: 'text',
         width: 28,
-        header: 'n',
+        name: 'n',
         encoding: { text: { field: 'copies' } },
       },
     ],

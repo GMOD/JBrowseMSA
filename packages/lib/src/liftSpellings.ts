@@ -102,7 +102,7 @@ export function liftRecords<T extends object>(records: readonly T[]) {
       stripFill(
         respelled(
           respelled(
-            renamed(record, 'kind', 'mark'),
+            renamed(renamed(record, 'kind', 'mark'), 'header', 'name'),
             'x',
             'position',
             'residue',

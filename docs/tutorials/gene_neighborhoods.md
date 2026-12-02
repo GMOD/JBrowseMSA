@@ -157,7 +157,7 @@ packs the spans into lanes per row:
     "mark": "features",
     "x": "residue",
     "width": 1120,
-    "header": "trp neighborhood",
+    "name": "trp neighborhood",
     "encoding": {
       "fill": {
         "field": "Name",

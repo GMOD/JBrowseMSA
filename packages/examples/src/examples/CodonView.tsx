@@ -239,7 +239,7 @@ export default function CodonView() {
                 {
                   mark: 'bar',
                   encoding: { x: { field: 'nonSynonymous' } },
-                  header: 'non-synonymous',
+                  name: 'non-synonymous',
                   width: 110,
                 },
               ]

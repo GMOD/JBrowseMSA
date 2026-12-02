@@ -126,7 +126,7 @@ What the layout gives the API:
   {
     "mark": "strip",
     "encoding": { "fill": { "field": "NA" } },
-    "header": "NA segment"
+    "name": "NA segment"
   },
   {
     "mark": "features",
@@ -152,10 +152,10 @@ jbrowse-components' displays do, so a bar's top is `y.scale.domainMax` and a
 color channel's palette is `scale.scheme`. jbrowse-components paints every body
 with `color`; `fill` stays here because a cell carries a letter, a second paint
 its marks lack, and Vega-Lite takes `fill` as the explicit body channel. A
-strip's `width` is in pixels and defaults to the row height, and `header`
-defaults to the field, covering `gheatmap`'s `width` and `custom_column_labels`.
-A strip over a field every row shares one scale, so eight strips of segment
-lineages share one legend when they declare the same scale and `legend.title`.
+strip's `width` is in pixels and defaults to the row height, and `name` defaults
+to the field, covering `gheatmap`'s `width` and `custom_column_labels`. A strip
+over a field every row shares one scale, so eight strips of segment lineages
+share one legend when they declare the same scale and `legend.title`.
 
 The top-level `encodings` array covers channels on the marks the viewer always
 draws:

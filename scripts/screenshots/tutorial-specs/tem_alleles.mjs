@@ -103,7 +103,7 @@ const phenotypeStrip = {
   mark: 'strip',
   encoding: { fill: { field: 'phenotype', ...PHENOTYPE_COLORS } },
   width: 14,
-  header: 'phenotype',
+  name: 'phenotype',
 }
 const positionStrips = positions.map(p => ({
   mark: 'strip',
@@ -117,7 +117,7 @@ const positionStrips = positions.map(p => ({
   width: 12,
   // the header band is as tall as the minimap, so a header longer than the
   // Ambler number is cut off in it
-  header: String(p),
+  name: String(p),
 }))
 const MATRIX = [phenotypeStrip, ...positionStrips]
 

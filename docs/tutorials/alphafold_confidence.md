@@ -287,7 +287,7 @@ in the header band:
 "rowPanels": [
   {
     "mark": "bar",
-    "header": "residues < 50",
+    "name": "residues < 50",
     "encoding": { "x": { "field": "under50" } },
     "width": 130
   }

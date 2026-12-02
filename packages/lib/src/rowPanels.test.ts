@@ -69,7 +69,7 @@ test('a header names the column, defaulting to the field', () => {
     {
       mark: 'strip',
       encoding: { fill: { field: 'NA' } },
-      header: 'NA segment',
+      name: 'NA segment',
     },
   ])
   expect(model.resolvedRowPanels[0]!.header).toBe('NA segment')

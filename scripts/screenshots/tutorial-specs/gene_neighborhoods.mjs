@@ -52,7 +52,7 @@ const panel = (width, extra) => ({
   mark: 'features',
   x: 'residue',
   width,
-  header: 'trp neighborhood',
+  name: 'trp neighborhood',
   ...extra,
 })
 

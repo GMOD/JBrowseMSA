@@ -982,10 +982,10 @@ function stateModelFactory({
         /**
          * #property
          * panels drawn between the tree and the alignment:
-         * `{mark: "strip", encoding: {fill}, width?, header?}` fills one cell
+         * `{mark: "strip", encoding: {fill}, width?, name?}` fills one cell
          * per row from a `rowData` field,
          * `{mark: "features", x, filter?, encoding?, transform?, width?,
-         * header?}` draws the spans the GFF carries that pass every `filter`
+         * name?}` draws the spans the GFF carries that pass every `filter`
          * test, `{mark: "bar" | "point",
          * encoding: {x: {field, scale?}, color?}}` draws a numeric field along
          * an axis, and `{mark: "text", encoding: {text: {field}, color?}}`
@@ -5536,7 +5536,7 @@ function stateModelFactory({
             return {
               mark: panel.mark,
               field: x.field,
-              header: panel.header ?? x.field,
+              header: panel.name ?? x.field,
               values,
               valueScale: resolveValueScale(
                 x.scale,
@@ -5555,7 +5555,7 @@ function stateModelFactory({
             return {
               mark: panel.mark,
               field: text.field,
-              header: panel.header ?? text.field,
+              header: panel.name ?? text.field,
               texts,
               widestText: widestLabel([...texts.values()], labelFitFontSize),
               ...colorPart(color),
@@ -5574,7 +5574,7 @@ function stateModelFactory({
             return {
               mark: panel.mark,
               x: panel.x,
-              header: panel.header ?? '',
+              header: panel.name ?? '',
               field: encoding?.field,
               legendKey: encoding?.key,
               legendTitle: encoding?.title,
@@ -5604,7 +5604,7 @@ function stateModelFactory({
             return {
               mark: panel.mark,
               field: fill.field,
-              header: panel.header ?? fill.field,
+              header: panel.name ?? fill.field,
               legendKey: key,
               legendTitle: title,
               legendNote: note,
