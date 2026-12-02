@@ -175,7 +175,7 @@ run('pnpm build')
 run('pnpm --filter jbrowsemsa build')
 
 // Commit the version bump, tag, and push. The pushed tag triggers publish.yml
-// (npm and PyPI), and the push to main triggers deploy-docs.yml (GitHub Pages).
+// (npm), and the push to main triggers deploy-docs.yml (GitHub Pages).
 const tag = `v${newVersion}`
 
 // Write this release's section from the commits it contains, so the changelog
@@ -196,6 +196,4 @@ run(`git commit -m "${tag}"`)
 run(`git tag -a "${tag}" -m "${tag}"`)
 run('git push && git push --tags')
 
-console.log(
-  `\n✓ Released ${tag} — CI will publish to npm and PyPI and deploy the site`,
-)
+console.log(`\n✓ Released ${tag} — CI will publish to npm and deploy the site`)
