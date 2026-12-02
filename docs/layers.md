@@ -754,8 +754,8 @@ Vega-Lite's, and jbrowse-components' displays write the same records.
 
 The same 46 alleles with three channels over the row table: `rowLabelColor` and
 `branch` over the phenotype field, and `rowTint` over the subclass field through
-a `domain` that names one of its two values, so the alleles it leaves out take
-no tint. Each field lists its own legend.
+a `domain` that names one of its two values and `unknown: ""`, so the alleles it
+leaves out take no tint. Each field lists its own legend.
 
 ```json
 {
@@ -770,30 +770,30 @@ no tint. Each field lists its own legend.
     {
       "channel": "rowTint",
       "field": "clade",
-      "scale": { "domain": ["2.3.4.4b"], "range": ["#e41a1c"] }
+      "scale": { "domain": ["2.3.4.4b"], "range": ["#e41a1c"], "unknown": "" }
     }
   ]
 }
 ```
 
-| Field                  | Meaning                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `channel`              | one of the seven below                                                                                                                                       |
-| `field`                | the field the channel reads                                                                                                                                  |
-| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                          |
-| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists |
-| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                               |
-| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                 |
-| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                        |
-| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                      |
-| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                |
-| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                      |
-| `scale.reverse`        | `true` turns the ramp round                                                                                                                                  |
-| `scale.names`          | the legend's name for each ordinal or identity `domain` value, each threshold interval, or a ramp's two ends, `domainMin`'s then `domainMax`'s, in order     |
-| `scale.unknown`        | an ordinal scale's color for every value its `domain` leaves out, listed as one `Other` row; `""` is the grey                                                |
-| `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.missingLabel` or `(no value)`                                         |
-| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                    |
-| `legend.missingLabel`  | the legend row for a record with no value, which draws grey where `scale.invalid` names no color                                                             |
+| Field                  | Meaning                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel`              | one of the seven below                                                                                                                                                    |
+| `field`                | the field the channel reads                                                                                                                                               |
+| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                                       |
+| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists              |
+| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                                            |
+| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                              |
+| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                                     |
+| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                                   |
+| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                             |
+| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                                   |
+| `scale.reverse`        | `true` turns the ramp round                                                                                                                                               |
+| `scale.names`          | the legend's name for each ordinal or identity `domain` value, each threshold interval, or a ramp's two ends, `domainMin`'s then `domainMax`'s, in order                  |
+| `scale.unknown`        | an ordinal scale's color for every value its `domain` leaves out, listed as one `Other` row; `""` leaves them the plain mark, and unset each takes the next palette color |
+| `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.missingLabel` or `(no value)`                                                      |
+| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                                 |
+| `legend.missingLabel`  | the legend row for a record with no value, which draws grey where `scale.invalid` names no color                                                                          |
 
 | Channel         | What it sets                                                  | Reads a field of          |
 | --------------- | ------------------------------------------------------------- | ------------------------- |
@@ -814,16 +814,16 @@ digit runs by magnitude, so `2` sorts before `10` and `2.3.2.1a` before
 re-ordered. Past the end of a named palette every value takes an evenly spaced
 hue instead, which keeps a forty-clade field readable.
 
-A `range` colors as many values as it holds, so a `domain` and a `range` of one
-length color the values they name, and a value they leave out keeps the plain
-mark: an uncolored tip label draws in the theme's text color, an uncolored row
-takes no tint, and an uncolored span draws grey. `scale.unknown` paints every
-value the `domain` leaves out in one color instead, under a scheme as well as a
-`range`, and the legend lists those values as one `Other` row; with no `domain`
-that is every value. A record with no value keeps the plain mark too, until
-`scale.invalid` names its color or `legend.missingLabel` lists it in grey. Once
-`scale.unknown` or `scale.invalid` is written, an empty value is no value, as in
-jbrowse-components; without them it is a value of its own, as in 11.x.
+Every value takes a color. A `range` colors the values in order, the ones
+`domain` lists first, and a value past the end of `range` takes the palette
+color at its place, from `scheme` or else the ggplot palette. `scale.unknown`
+paints every value the `domain` leaves out in one color instead, under a scheme
+as well as a `range`, and the legend lists those values as one `Other` row; with
+no `domain` that is every value. `unknown: ""` leaves them the plain mark: an
+uncolored tip label draws in the theme's text color, an uncolored row takes no
+tint, and an uncolored span draws grey. A record with no value, or an empty one,
+keeps the plain mark too, until `scale.invalid` names its color or
+`legend.missingLabel` lists it in grey.
 
 A tint draws at 25% opacity so the residues under it stay readable. A color
 carrying its own alpha, such as `rgba(228,26,28,0.5)`, draws at that alpha.
@@ -1768,7 +1768,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 [live-layers-features]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Ehuman%5CnMKAANSEMKAANSE%5Cn%3Emouse%5CnMKA-NSEMKA-NSE%22%7D%2C%22features%22%3A%5B%7B%22row%22%3A%22human%22%2C%22start%22%3A2%2C%22end%22%3A7%2C%22name%22%3A%22SH3%22%2C%22source%22%3A%22pfam%22%7D%2C%7B%22row%22%3A%22mouse%22%2C%22start%22%3A3%2C%22end%22%3A9%2C%22name%22%3A%22SH2%22%2C%22source%22%3A%22smart%22%7D%5D%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22featureFill%22%2C%22field%22%3A%22source%22%7D%5D%7D%7D
 [live-layers-encodings]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22turnedOffTracks%22%3A%7B%22property-conservation%22%3Atrue%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A760%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%2C%7B%22channel%22%3A%22branch%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%2C%7B%22channel%22%3A%22rowTint%22%2C%22field%22%3A%22subclass%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22CEPHALOSPORIN%22%5D%2C%22range%22%3A%5B%22%23e15759%22%5D%7D%7D%5D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22turnedOffTracks%22%3A%7B%22property-conservation%22%3Atrue%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A760%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%2C%7B%22channel%22%3A%22branch%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%2C%7B%22channel%22%3A%22rowTint%22%2C%22field%22%3A%22subclass%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22CEPHALOSPORIN%22%5D%2C%22range%22%3A%5B%22%23e15759%22%5D%2C%22unknown%22%3A%22%22%7D%7D%5D%7D%7D
 [live-layers-featurechannels]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A340%2C%22treeAreaWidth%22%3A215%2C%22colWidth%22%3A1.8%2C%22rowHeight%22%3A24%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22turnedOffTracks%22%3A%7B%22property-conservation%22%3Atrue%7D%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22featureFill%22%2C%22field%22%3A%22description%22%2C%22scale%22%3A%7B%22scheme%22%3A%22set1%22%7D%7D%2C%7B%22channel%22%3A%22featureLabel%22%2C%22field%22%3A%22description%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fkinase.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fkinase.nh%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fkinase-domains.gff%22%7D%7D%7D
 [live-layers-residuecolor]:

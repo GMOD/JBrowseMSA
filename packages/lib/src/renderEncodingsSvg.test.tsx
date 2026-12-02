@@ -71,7 +71,7 @@ test('a rowTint encoding washes the row in the tree and the alignment', async ()
     {
       channel: 'rowTint',
       field: 'clade',
-      scale: { domain: ['bird'], range: ['#0000ff'] },
+      scale: { domain: ['bird'], range: ['#0000ff'], unknown: '' },
     },
   ])
   const { rowHeight, effectiveTreeAreaWidth, totalWidth } = model
@@ -100,7 +100,7 @@ test('a branch encoding strokes the clade edge in the scale color', async () => 
     {
       channel: 'branch',
       field: 'clade',
-      scale: { domain: ['mammal'], range: ['#ff0000'] },
+      scale: { domain: ['mammal'], range: ['#ff0000'], unknown: '' },
     },
   ])
 

@@ -470,7 +470,7 @@ export const specs = [
         {
           channel: 'rowTint',
           field: 'subclass',
-          scale: { domain: ['CEPHALOSPORIN'], range: ['#e15759'] },
+          scale: { domain: ['CEPHALOSPORIN'], range: ['#e15759'], unknown: '' },
         },
       ],
     }),

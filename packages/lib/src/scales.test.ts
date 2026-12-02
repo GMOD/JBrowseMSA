@@ -52,9 +52,9 @@ test('a domain past a named palette gets a hue of its own per value', () => {
   expect(items).toHaveLength(12)
 })
 
-test('domain and range color the values they name and no others', () => {
+test('domain, range and unknown: "" color the values they name and no others', () => {
   const { colorOf, items } = resolveScale(
-    { domain: ['19B', '20A'], range: ['#e41a1c', '#377eb8'] },
+    { domain: ['19B', '20A'], range: ['#e41a1c', '#377eb8'], unknown: '' },
     ['19B', '21K'],
   )
   expect(colorOf('19B')).toBe('#e41a1c')
@@ -64,16 +64,15 @@ test('domain and range color the values they name and no others', () => {
   expect(items).toEqual([{ value: '19B', label: '19B', color: '#e41a1c' }])
 })
 
-test('a range list colors as many values as it holds', () => {
-  const { colorOf } = resolveScale({ range: ['#111111', '#222222'] }, [
-    'c',
-    'a',
-    'b',
-  ])
+test('a value past the end of range takes the palette color at its place', () => {
+  const { colorOf } = resolveScale(
+    { range: ['#111111', '#222222'], scheme: 'set1' },
+    ['c', 'a', 'b'],
+  )
   expect(['a', 'b', 'c'].map(colorOf)).toEqual([
     '#111111',
     '#222222',
-    undefined,
+    namedPalettes.set1![2],
   ])
 })
 

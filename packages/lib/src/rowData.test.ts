@@ -112,7 +112,7 @@ test('resolvedEncodings resolves each scale over the values in the table', () =>
     {
       channel: 'rowTint',
       field: 'clade',
-      scale: { domain: ['19B'], range: ['#e41a1c'] },
+      scale: { domain: ['19B'], range: ['#e41a1c'], unknown: '' },
     },
   ])
 
@@ -158,7 +158,7 @@ test('tip label colors and row tints follow the encodings', () => {
     {
       channel: 'rowTint',
       field: 'clade',
-      scale: { domain: ['19B'], range: ['#ff0000'] },
+      scale: { domain: ['19B'], range: ['#ff0000'], unknown: '' },
     },
   ])
 
@@ -180,7 +180,7 @@ test('a tint color that carries its own alpha keeps it', () => {
     {
       channel: 'rowTint',
       field: 'clade',
-      scale: { domain: ['19B'], range: ['rgba(0,0,255,0.6)'] },
+      scale: { domain: ['19B'], range: ['rgba(0,0,255,0.6)'], unknown: '' },
     },
   ])
   expect(model.rowTints?.[0]).toBe('rgba(0,0,255,0.6)')
@@ -208,7 +208,11 @@ test('the branch channel colors each clade whose tips agree', () => {
     {
       channel: 'branch',
       field: 'clade',
-      scale: { domain: ['left', 'right'], range: ['#ff0000', '#0000ff'] },
+      scale: {
+        domain: ['left', 'right'],
+        range: ['#ff0000', '#0000ff'],
+        unknown: '',
+      },
     },
   ])
 
@@ -232,7 +236,7 @@ test('a branch value the scale gives no color takes none', () => {
     {
       channel: 'branch',
       field: 'clade',
-      scale: { domain: ['19B'], range: ['#ff0000'] },
+      scale: { domain: ['19B'], range: ['#ff0000'], unknown: '' },
     },
   ])
 

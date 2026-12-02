@@ -35,6 +35,10 @@ export function residueColumns(row) {
 // `domain`, in key order, which is legend order, and their colors as `range`
 export function domainRange(colors) {
   return {
-    scale: { domain: Object.keys(colors), range: Object.values(colors) },
+    scale: {
+      domain: Object.keys(colors),
+      range: Object.values(colors),
+      unknown: '',
+    },
   }
 }

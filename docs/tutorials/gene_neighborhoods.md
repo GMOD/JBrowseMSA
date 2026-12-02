@@ -161,7 +161,7 @@ packs the spans into lanes per row:
     "encoding": {
       "fill": {
         "field": "Name",
-        "scale": { "domain": ["trpE"], "range": ["#4e79a7"] }
+        "scale": { "domain": ["trpE"], "range": ["#4e79a7"], "unknown": "" }
       },
       "text": { "field": "Name" }
     }
@@ -169,8 +169,9 @@ packs the spans into lanes per row:
 ]
 ```
 
-A gene the `domain` leaves out draws grey, so a `domain` of ten trp names colors
-66 of the 176 genes. `text` writes the name inside each arrow wherever it fits.
+`unknown: ""` draws a gene the `domain` leaves out grey, so a `domain` of ten
+trp names colors 66 of the 176 genes. `text` writes the name inside each arrow
+wherever it fits.
 
 With no alignment loaded, the alignment panel is zero columns wide, and the
 conservation, logo and ruler tracks draw nothing.

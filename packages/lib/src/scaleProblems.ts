@@ -270,7 +270,7 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
         message:
           "unknown paints the values an ordinal scale's domain leaves out, and this color paints through no ordinal scale",
       })
-    } else if (domain.length === 0) {
+    } else if (domain.length === 0 && unknown !== '') {
       problems.push({
         rule: 'unknown-domain',
         slot: 'scale.unknown',

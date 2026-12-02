@@ -36,7 +36,10 @@ test('a strip colors each row by its field', () => {
     {
       mark: 'strip',
       encoding: {
-        fill: { field: 'HA', scale: { domain: ['H5'], range: ['#e41a1c'] } },
+        fill: {
+          field: 'HA',
+          scale: { domain: ['H5'], range: ['#e41a1c'], unknown: '' },
+        },
       },
     },
   ])
@@ -127,6 +130,7 @@ test('strips naming one title list their values under it once', () => {
     scale: {
       domain: ['H5', 'H7', 'N1'],
       range: ['#e41a1c', '#377eb8', '#4daf4a'],
+      unknown: '',
     },
     legend: { title: 'lineage' },
   }

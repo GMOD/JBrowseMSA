@@ -131,7 +131,7 @@ test('the panel colors its spans by its own field, and lists that scale', () => 
       encoding: {
         fill: {
           field: 'class',
-          scale: { domain: ['core'], range: ['#e41a1c'] },
+          scale: { domain: ['core'], range: ['#e41a1c'], unknown: '' },
         },
         text: { field: 'Name' },
       },

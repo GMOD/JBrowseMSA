@@ -45,8 +45,8 @@ export type ScaleType = 'ordinal' | 'linear' | 'log' | 'threshold' | 'identity'
  *   threshold interval, or a ramp's two ends, `domainMin`'s then
  *   `domainMax`'s, in order
  * - `unknown`: the color of every value an ordinal scale's `domain` leaves
- *   out, d3's `ordinal.unknown`, keyed as one `Other` row; `""` is the
- *   no-value grey
+ *   out, d3's `ordinal.unknown`, keyed as one `Other` row; `""` leaves those
+ *   values the plain mark. Unset, each takes the next palette color
  * - `invalid`: the color of a record with no value, Vega-Lite's `invalid`,
  *   on every scale but identity
  */
@@ -158,13 +158,14 @@ function isNumeric(value: string) {
   return value.trim() !== '' && Number.isFinite(Number(value))
 }
 
+/**
+ * Each value's color: the `range` color at its place in `order`, and past the
+ * end of `range` the palette color at that place
+ */
 function scaleColors(scale: ColorScale | undefined, order: string[]) {
-  const list = scale?.range
-  return list
-    ? new Map(order.slice(0, list.length).map((value, i) => [value, list[i]!]))
-    : new Map(
-        Object.entries(createPaletteMap(order, paletteNamed(scale?.scheme))),
-      )
+  const range = scale?.range ?? []
+  const palette = createPaletteMap(order, paletteNamed(scale?.scheme))
+  return new Map(order.map((value, i) => [value, range[i] ?? palette[value]!]))
 }
 
 /**
@@ -257,15 +258,15 @@ function continuousColor(
   }
 }
 
+function isAbsent(value: string | undefined): value is '' | undefined {
+  return value === undefined || value === ''
+}
+
 function resolveOrdinal(
   scale: ColorScale | undefined,
   legend: ColorLegend | undefined,
   values: Iterable<string | undefined>,
 ): ResolvedScale {
-  const blankIsAbsent =
-    scale?.unknown !== undefined || scale?.invalid !== undefined
-  const isAbsent = (value: string | undefined): value is '' | undefined =>
-    value === undefined || (blankIsAbsent && value === '')
   const present = new Set<string>()
   let absent = false
   for (const value of values) {
@@ -281,9 +282,8 @@ function resolveOrdinal(
     ...listed,
     ...[...present].filter(v => !listed.has(v)).toSorted(compareGroupKeys),
   ]
-  const other =
-    scale?.unknown === undefined ? undefined : scale.unknown || missingColor
-  const colors = scaleColors(scale, other === undefined ? order : [...listed])
+  const unknown = scale?.unknown
+  const colors = scaleColors(scale, unknown === undefined ? order : [...listed])
   const names = new Map(
     declared.flatMap((value, i) => {
       const label = scale?.names?.[i]
@@ -298,8 +298,8 @@ function resolveOrdinal(
     colorOf: value =>
       isAbsent(value)
         ? absentColor
-        : other !== undefined && !listed.has(value)
-          ? other
+        : unknown !== undefined && !listed.has(value)
+          ? unknown || undefined
           : colors.get(value),
     items: [
       ...order
@@ -309,8 +309,8 @@ function resolveOrdinal(
           label: names.get(value) ?? value,
           color: colors.get(value)!,
         })),
-      ...(other !== undefined && unlisted
-        ? [{ label: otherValuesLabel, color: other }]
+      ...(unknown && unlisted
+        ? [{ label: otherValuesLabel, color: unknown }]
         : []),
       ...(absentColor !== undefined && absent
         ? [
@@ -493,10 +493,11 @@ function resolveThreshold(
  *
  * An ordinal scale's domain lists the values `domain` names first, then the
  * rest in natural order, so a value keeps its color when rows are re-ordered,
- * collapsed or filtered. A `scheme`, or no `range` at all, colors every value:
- * past the end of the palette each takes an evenly spaced hue. A `range`
- * leaves the values past its end uncolored, so `{domain, range}` colors the
- * values it names and no others.
+ * collapsed or filtered. Every value takes a color: its `range` color, past
+ * the end of `range` the palette color at its place, and past the end of the
+ * palette an evenly spaced hue. `unknown` colors every value `domain` leaves
+ * out alike, and `unknown: ""` leaves them the plain mark. An empty value is
+ * no value.
  *
  * A linear or log scale parses each value and samples its ramp between the
  * domain's ends, each pinned by `domainMin` or `domainMax` or else following

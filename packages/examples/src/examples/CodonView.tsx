@@ -93,7 +93,7 @@ function codonTracks(
         name: 'Codon',
         mark: 'text',
         data: numbers.join(''),
-        encoding: { color: { scale: { domain: [], range: [] } } },
+        encoding: { color: { scale: { unknown: '' } } },
         row: reference,
       },
     ],
@@ -104,7 +104,9 @@ function codonTracks(
         mark: 'text',
         data: translation.join(''),
         encoding: {
-          color: { scale: { domain: ['*'], range: [changeColors.stop] } },
+          color: {
+            scale: { domain: ['*'], range: [changeColors.stop], unknown: '' },
+          },
         },
         row: reference,
       },

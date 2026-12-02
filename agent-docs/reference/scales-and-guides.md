@@ -47,16 +47,17 @@ ends, `reverse`, `names` and `missingLabel`. `scale.names` names the key rows,
 the host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
 `legend.labels`, and `liftSpellings` reads it into `scale.names` on load.
 
-`scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts`
-there). `unknown` paints every value an ordinal scale's `domain` leaves out,
-keyed as one `Other` row with no toggle, and with no `domain` that is every
-value. Either member makes an empty value no value, as the host reads `''`;
-without them it stays a value, as in 11.x. `invalid` paints a record with no
-value and lists it under `missingLabel`, else `(no value)`; on a continuous or
-threshold scale a value that is no number keeps the grey `not a number` row.
-With neither written the drawing is 11.x's: a `{domain, range}` leaves the
-values past it plain, and a record with no value stays plain until
-`missingLabel` lists it in grey.
+`scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts` and
+`categoricalField.ts` there). An ordinal value `domain` and `range` leave out
+takes the next palette color, `unknown` paints every value `domain` leaves out,
+keyed as one `Other` row with no toggle, and `unknown: ""` leaves them the plain
+mark, which is how an 11.x `{domain, range}` that colored only its own values is
+written in 12.0. An empty value is always no value. `invalid` paints a record
+with no value and lists it under `missingLabel`, else `(no value)`; on a
+continuous or threshold scale a value that is no number keeps the grey
+`not a number` row. No lift writes `unknown: ""`: a snapshot carries no version,
+so a lift could not tell an 11.x `{domain, range}` from a 12.0 one asking for
+the palette.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
 `ggplot`, this viewer's own hue ramp, and Vega's `set1`, `dark2`, `okabeito` and

@@ -29,22 +29,23 @@ test('unknown paints every value the domain leaves out, keyed as one Other row',
   ])
 })
 
-test('a scheme colors the domain values in order beside unknown', () => {
+test('a scheme colors the domain values in order, and unknown: "" leaves the rest the plain mark', () => {
   const { colorOf, items } = resolveScale(
     { domain: ['b'], scheme: 'set1', unknown: '' },
     ['a', 'b'],
   )
   expect(colorOf('b')).toBe('#e41a1c')
-  expect(colorOf('a')).toBe(missingColor)
-  expect(items.map(i => i.label)).toEqual(['b', otherValuesLabel])
+  expect(colorOf('a')).toBeUndefined()
+  expect(items.map(i => i.label)).toEqual(['b'])
 })
 
-test('no Other row while every value is listed, and without unknown a range leaves the rest plain', () => {
+test('no Other row while every value is listed, and without unknown a value past the range takes the next palette color', () => {
   const scale = { domain: ['a'], range: ['#e41a1c'] }
   expect(
     resolveScale({ ...scale, unknown: '#999999' }, ['a']).items,
   ).toHaveLength(1)
-  expect(resolveScale(scale, ['a', 'b']).colorOf('b')).toBeUndefined()
+  expect(resolveScale(scale, ['a', 'b']).colorOf('b')).toBeDefined()
+  expect(resolveScale(scale, ['a', 'b']).colorOf('b')).not.toBe('#e41a1c')
 })
 
 test('invalid paints a record with no value on an ordinal scale', () => {
@@ -84,6 +85,7 @@ test('unknown and invalid where nothing reads them, and an unread member, are pr
     'unknown-scale',
   ])
   expect(rules({ scale: { unknown: '#999' } })).toEqual(['unknown-domain'])
+  expect(rules({ scale: { unknown: '' } })).toEqual([])
   expect(rules({ scale: { type: 'identity', invalid: '#000' } })).toEqual([
     'invalid-scale',
   ])
@@ -108,7 +110,7 @@ test('unknown with no domain paints every value, keyed as one Other row', () => 
   expect(items).toEqual([{ label: otherValuesLabel, color: '#999999' }])
 })
 
-test('an empty value is no value once unknown or invalid is written, and a value in 11.x otherwise', () => {
+test('an empty value is no value, with or without unknown and invalid', () => {
   const withUnknown = resolveScale(
     { domain: ['a'], range: ['#e41a1c'], unknown: '#999999' },
     ['a', ''],
@@ -123,8 +125,8 @@ test('an empty value is no value once unknown or invalid is written, and a value
     color: '#000000',
   })
   const neither = resolveScale(undefined, ['a', ''])
-  expect(neither.colorOf('')).toBeDefined()
-  expect(neither.items.map(i => i.value)).toEqual(['a', ''])
+  expect(neither.colorOf('')).toBeUndefined()
+  expect(neither.items.map(i => i.value)).toEqual(['a'])
 })
 
 test('invalid-color compares colors, not their spellings', () => {
