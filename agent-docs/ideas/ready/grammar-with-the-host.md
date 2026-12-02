@@ -39,12 +39,13 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
     writes `coordinates` and `position: "pile"`; `geom_msa_point(size =)` writes
     `encoding.size`; `geom_msa_clade(mark =)` takes `"band"` and a new `op =`;
     `scale_row_color(channel =)` writes the part members;
-    `scale_residue_color(field =)` writes `residues.encoding.fill | color` with
-    `field` `"letter"` or `"feature"`; `coord_tree`, `filter_msa_rows`,
-    `arrange_msa_rows` and `facet_msa_rows` write `rows.tree`, `rows.filter`,
-    `rows.sort` and `facet`; `labels =` writes `scale.names` and
-    `missing_label =` writes `legend.invalid`. A `domain` that lists a subset of
-    values writes `scale.unknown: ""` where the figure wants the plain mark.
+    `scale_residue_color(field =)` writes `residues.encoding.fill | color`, with
+    `field: "letter"` for `"residue"` and no `field` for `"feature"`, the
+    default, or on `color`; `coord_tree`, `filter_msa_rows`, `arrange_msa_rows`
+    and `facet_msa_rows` write `rows.tree`, `rows.filter`, `rows.sort` and
+    `facet`; `labels =` writes `scale.names` and `missing_label =` writes
+    `legend.invalid`. A `domain` that lists a subset of values writes
+    `scale.unknown: ""` where the figure wants the plain mark.
   - `R/figure.R` compares a clade's `mark` with `"band"`.
   - `js/bridge.ts` reads, by name: `panel.kind` → `panel.mark`;
     `"strip"`/`"arc"` → `"rect"`/`"link"` for panels and `track.model.kind`;
@@ -70,7 +71,11 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   track id. The view lifts each 11.x key, so a saved session opens as before.
   `runLaunch.ts` and its tests read and write `self.rows` as `[name, sequence]`
   pairs (now `rowSequences`). `launchConnectedView.ts` and
-  `PreLoadedMSADataPanel.tsx` write `drawNodeBubbles` (now `nodes: {show}`), and
+  `PreLoadedMSADataPanel.tsx` write `drawNodeBubbles` (now `nodes: {show}`); the
+  panel also writes `labelsAlignRight: true` and
+  `residueColor: {scale: {scheme: "percent_identity_dynamic"}}`, now
+  `labels: {align: "right"}` and
+  `residues: {encoding: {fill: {scale: {scheme}}}}` with no `field`; and
   `LaunchMsaViewExtensionPoint/index.test.ts` writes a column track's
   `kind: 'bar'`. This repo's `website/src/lib/jbrowseLinks.ts` and
   `scripts/screenshots/f12-combined-figure.mjs` write `colorSchemeName` and
@@ -81,7 +86,9 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   `labels: {align: "right"}`,
   `residues: {encoding: {fill: {field: "letter", scale: {scheme: "jbrowse_dna"}}}}`
   and `tracks: {"position-ruler": {show: true}, conservation: {show: false}}`;
-  the three stop compiling against 12.0. It imports `RowTransform` and calls
+  the three stop compiling against 12.0. The lift reads `defaults.labels.align`
+  to lift a saved `labelsAlignRight: false` into `labels: {align: "left"}`, so
+  the defaults name it. It imports `RowTransform` and calls
   `setRowTransform({facet, sort})`, now `setRows({sort})` and `setFacet(facet)`;
   its row panels write `kind` and `header`, now `mark` and `name`, and the
   strip's `encoding.fill`, now `encoding.color`.
