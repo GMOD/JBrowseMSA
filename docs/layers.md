@@ -71,7 +71,7 @@ through unchanged.
 | a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
 | a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
 | a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
-| a column track's `color`   | `encoding.color: {value}` on a rect or features track, `encoding.color: {value}` on the others  |
+| a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`                                          |
 
 Without `query`, the same highlight forms are alignment columns and a single one
 gets no label. `"row": null` on an object entry takes it off the query row onto
