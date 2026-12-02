@@ -164,3 +164,17 @@ test('subFeatureRows lifts to markPosition, and a position of identity to pile',
   roundTrips(model)
   expect(load({ subFeatureRows: false }).markPosition).toBe('overlap')
 })
+
+test('a record writing both spellings draws the 12.0 one and names the 11.x one', () => {
+  const model = load({
+    rowPanels: [
+      { mark: 'strip', kind: 'bar', encoding: { fill: { field: 'HA' } } },
+    ],
+    marks: [{ mark: 'features', kind: 'features' }],
+  })
+  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
+  expect(model.dataWarnings).toContain(
+    'rowPanels[0]: kind is the 11.x spelling of mark, and the viewer reads only mark',
+  )
+  expect(model.markProblems.map(p => p.slot)).toEqual(['kind'])
+})

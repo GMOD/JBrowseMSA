@@ -1232,11 +1232,17 @@ and reads no `height`. **Sub-row layout** in the annotations menu switches it
 between the two. **Show annotations** turns every mark on and off.
 
 `model.markProblems` lists a `mark` other than `features`, a `band` outside 0 to
-1, a height of 0 or less, and a filter naming no field or no test, each with its
-`record` (`marks[1]`), its `slot` and a message. The mark draws with that member
-left out, a record of another mark draws nothing, and
-`react-msaview-cli export-svg` prints each problem to stderr beside the scale
-problems.
+1, a height of 0 or less, a filter naming no field or no test, and a member the
+mark does not read, each with its `record` (`marks[1]`), its `slot` and a
+message. The mark draws with that member left out, a record of another mark
+draws nothing, and `react-msaview-cli export-svg` prints each problem to stderr
+beside the scale problems.
+
+A member of an `encodings`, `rowPanels` or `columnTracks` record, or of its
+`encoding`, that the viewer does not read is listed in `model.dataWarnings` as
+`rowPanels[0]: widht is not read here: the viewer reads mark, encoding, width, header`,
+and an 11.x member under its 12.0 spelling. The viewer's header shows these, and
+`react-msaview-cli export-svg` prints them to stderr.
 
 React: `marks={[{ mark: 'features', height: { band: 1 } }]}` on `MSAViewer`, or
 `model.setMarks(marks)`. Python: `marks=[{"mark": "features", "height": 3}]`.

@@ -194,6 +194,11 @@ import {
   tipRange,
 } from './treeDisplay.ts'
 import {
+  columnTrackWarnings,
+  encodingWarnings,
+  rowPanelWarnings,
+} from './unreadMembers.ts'
+import {
   blanksWithin,
   computeRowInsertions,
   clampedSpan,
@@ -4090,7 +4095,9 @@ function stateModelFactory({
        * #getter
        * warnings that follow from the loaded data and clear when it changes. A
        * GFF whose first column names rows of some other alignment parses
-       * without error and draws nothing
+       * without error and draws nothing. A member of an `encodings`,
+       * `rowPanels` or `columnTracks` record the viewer does not read is
+       * listed too, an 11.x one under its 12.0 spelling
        */
       get dataWarnings(): string[] {
         const { annotations, dataInitialized } = self
@@ -4111,6 +4118,9 @@ function stateModelFactory({
                 ...panelFilterWarnings(self.rowPanels),
               ]
             : []),
+          ...encodingWarnings(self.encodings),
+          ...rowPanelWarnings(self.rowPanels),
+          ...columnTrackWarnings(self.columnTracks),
         ]
       },
       /**

@@ -246,6 +246,9 @@ export async function exportSvg({
   for (const problem of [...model.scaleProblems, ...model.markProblems]) {
     console.warn(problemLine(problem))
   }
+  for (const warning of model.dataWarnings) {
+    console.warn(warning)
+  }
 
   const block = selection ? selectionBlock(model) : undefined
   if (selection && !block) {

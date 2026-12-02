@@ -3,6 +3,7 @@ import { domainUnderlineHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
 import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
+import { unreadMarkMembers } from './unreadMembers.ts'
 
 import type {
   AlignmentMarkSpec,
@@ -25,7 +26,7 @@ export interface AlignmentMark {
 
 /** a `marks` record the viewer cannot draw as written, and what it drew */
 export interface MarkProblem {
-  rule: 'mark-type' | 'mark-height' | 'mark-filter'
+  rule: 'mark-type' | 'mark-height' | 'mark-filter' | 'mark-member'
   /** where the record sits in the snapshot, such as `marks[1]` */
   record: string
   /** the member to look at, relative to the record */
@@ -71,8 +72,8 @@ function filterProblem(filter: unknown) {
 
 /**
  * The problems of each `marks` record: a `mark` the alignment panel does not
- * draw, a `height` of no pixels or a `band` outside (0, 1], and a filter
- * naming no field or no test
+ * draw, a `height` of no pixels or a `band` outside (0, 1], a filter naming no
+ * field or no test, and a member the mark does not read
  */
 export function markProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
@@ -85,6 +86,12 @@ export function markProblems(marks: readonly unknown[]) {
           ...(height
             ? [{ rule: 'mark-height' as const, record, ...height }]
             : []),
+          ...unreadMarkMembers(mark).map(({ member, message }) => ({
+            rule: 'mark-member' as const,
+            record,
+            slot: member,
+            message,
+          })),
           ...filters.flatMap((filter, j) => {
             const message = filterProblem(filter) ?? ignoredMembers(filter)
             return message

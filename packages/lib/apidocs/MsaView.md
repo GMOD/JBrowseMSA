@@ -1158,7 +1158,8 @@ dataInitialized: boolean
 
 warnings that follow from the loaded data and clear when it changes. A GFF whose
 first column names rows of some other alignment parses without error and draws
-nothing
+nothing. A member of an `encodings`, `rowPanels` or `columnTracks` record the
+viewer does not read is listed too, an 11.x one under its 12.0 spelling
 
 ```js
 dataWarnings: string[]
