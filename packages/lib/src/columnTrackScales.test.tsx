@@ -75,7 +75,7 @@ test('a threshold at 1 colors a bar red above and blue below', () => {
   })
 })
 
-test('encoding.color.value is one color, and color is its shorthand', () => {
+test('encoding.color.value is one color', () => {
   const model = makeModel([
     {
       id: 'a',
@@ -84,20 +84,17 @@ test('encoding.color.value is one color, and color is its shorthand', () => {
       values: [1, 1],
       encoding: { color: { value: red } },
     },
-    { id: 'b', name: 'B', mark: 'bar', values: [1, 1], color: blue },
     {
-      id: 'c',
-      name: 'C',
+      id: 'b',
+      name: 'B',
       mark: 'bar',
       values: [1, 1],
-      color: blue,
-      encoding: { color: { value: red } },
+      encoding: { color: { value: blue } },
     },
   ])
   const columns = (id: string) => model.columnTrackColors.get(id)?.columns
   expect(columns('a')).toEqual([red, red])
   expect(columns('b')).toEqual([blue, blue])
-  expect(columns('c')).toEqual([red, red])
   expect(model.colorRecords).toEqual([])
   expect(model.legends).toEqual([])
 })
@@ -260,7 +257,6 @@ test('a features track fill takes one color as value, ahead of the color shortha
         { start: 1, end: 2, type: 'helix' },
         { start: 3, end: 4, type: 'strand', color: '#00ff00' },
       ],
-      color: blue,
       encoding: { fill: { value: red } },
     },
   ])

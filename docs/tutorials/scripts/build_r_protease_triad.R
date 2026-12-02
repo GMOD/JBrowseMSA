@@ -151,12 +151,16 @@ tracks <- list(
   list(
     id = "blosum", name = "Mean pairwise BLOSUM62", mark = "bar",
     values = pmax(blosum, 0),
-    encoding = list(y = list(scale = list(domainMax = 9))),
-    color = "#6a51a3", height = 60
+    encoding = list(
+      y = list(scale = list(domainMax = 9)),
+      color = list(value = "#6a51a3")
+    ),
+    height = 60
   ),
   list(
     id = "ss", name = "Disulfide bonds (chymotrypsinogen)", mark = "arc",
-    arcs = bonds, row = "Chymotrypsinogen", color = "#b35806", height = 50
+    arcs = bonds, row = "Chymotrypsinogen",
+    encoding = list(color = list(value = "#b35806")), height = 50
   )
 )
 bands <- Map(

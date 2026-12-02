@@ -42,8 +42,10 @@ own conservation has nowhere to put it.
     "name": "dN/dS",
     "mark": "bar",
     "values": [0.1, 0.4, ...],
-    "encoding": { "y": { "scale": { "domainMax": 2 } } },
-    "color": "#6a51a3",
+    "encoding": {
+      "y": { "scale": { "domainMax": 2 } },
+      "color": { "value": "#6a51a3" }
+    },
     "row": "human"
   },
   { "id": "frame", "name": "Codon frame", "mark": "text", "data": "123123...",

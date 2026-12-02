@@ -75,7 +75,13 @@ test('hiding gappy columns drops them from the values and the text', () => {
 
 test('data tracks join the track list with their own color and height', () => {
   const model = makeModel([
-    { id: 't', name: 'dN/dS', mark: 'bar', values: [1], color: 'red' },
+    {
+      id: 't',
+      name: 'dN/dS',
+      mark: 'bar',
+      values: [1],
+      encoding: { color: { value: 'red' } },
+    },
     {
       id: 'f',
       name: 'Frame',

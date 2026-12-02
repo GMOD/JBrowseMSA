@@ -172,9 +172,6 @@ export interface ColumnTrackEncoding {
 // alignment. `values` (bar, strip) or `data` (text) index alignment columns,
 // or the 1-based residues of `row` when it names one; `arcs` (arc) name two
 // such positions each, and `features` (features) the two ends of a span.
-// `color` is shorthand for `encoding.color: {value}` on a bar, text or arc
-// track and for `encoding.fill: {value}` on a features track, read while that
-// member is unset.
 export interface ColumnTrackSpec {
   id: string
   name: string
@@ -183,7 +180,6 @@ export interface ColumnTrackSpec {
   data?: string
   arcs?: ArcSpec[]
   features?: SpanSpec[]
-  color?: string
   encoding?: ColumnTrackEncoding
   /** how a features track's overlapping spans share its height */
   position?: FeaturePosition

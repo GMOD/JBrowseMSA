@@ -98,7 +98,7 @@ test('an arc track joins the track list with its own height and color', () => {
       name: 'Contacts',
       mark: 'arc',
       arcs: [{ start: 1, end: 4 }],
-      color: 'red',
+      encoding: { color: { value: 'red' } },
     },
   ])
   const track = model.tracks.find(t => t.model.id === 'a')!.model

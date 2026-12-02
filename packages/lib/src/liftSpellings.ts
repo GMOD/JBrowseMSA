@@ -95,24 +95,44 @@ function stripFill<T extends object>(record: T) {
     : record
 }
 
+/**
+ * A column track's bare `color` read into the color object its mark paints
+ * through, `encoding.fill` on a strip or features track and `encoding.color`
+ * on the others, where the record writes none
+ */
+export function colorShorthand<T extends object>(record: T) {
+  const color = memberOf(record, 'color')
+  const mark = memberOf(record, 'mark')
+  const encoding = memberOf(record, 'encoding')
+  const slot = mark === 'strip' || mark === 'features' ? 'fill' : 'color'
+  const written = isRecord(encoding) ? encoding : {}
+  return typeof color === 'string' &&
+    typeof mark === 'string' &&
+    written[slot] === undefined
+    ? withoutMember(
+        withMember(record, 'encoding', {
+          ...written,
+          [slot]: { value: color },
+        }),
+        'color',
+      )
+    : record
+}
+
+const recordLifts: (<T extends object>(record: T) => T)[] = [
+  record => renamed(record, 'kind', 'mark'),
+  record => renamed(record, 'header', 'name'),
+  record => respelled(record, 'x', 'position', 'residue'),
+  record => respelled(record, 'position', 'identity', 'pile'),
+  stripFill,
+  colorShorthand,
+  liftEncoding,
+]
+
 /** row panels, column tracks or alignment marks in their 12.0 spelling */
 export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
-    liftEncoding(
-      stripFill(
-        respelled(
-          respelled(
-            renamed(renamed(record, 'kind', 'mark'), 'header', 'name'),
-            'x',
-            'position',
-            'residue',
-          ),
-          'position',
-          'identity',
-          'pile',
-        ),
-      ),
-    ),
+    recordLifts.reduce((lifted, lift) => lift(lifted), record),
   )
 }
 

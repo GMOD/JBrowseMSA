@@ -197,8 +197,10 @@ export function distanceTrack(
     mark: 'bar',
     row: result.referenceRow,
     values: result.distanceValues,
-    encoding: { y: { scale: { domainMax: max } } },
-    color: '#d55e00',
+    encoding: {
+      y: { scale: { domainMax: max } },
+      color: { value: '#d55e00' },
+    },
     height: 60,
   }
 }

@@ -262,9 +262,10 @@ The color object, its scales and their legends and axes are in
   tooltip.
 - A color object is unset, a constant `value`, or a field read through a scale,
   jbrowse-components' ADR-241. A column track's object with no `value` reads the
-  track's values, its `withImpliedField`, and a bare `color` is shorthand for
-  `{value}`. A strip's unset object reads its values too, since a strip has no
-  plain color.
+  track's values, its `withImpliedField`. A link's bare `color` is
+  `expandSpec`'s shorthand for `{value}`, and `liftSpellings` reads an 11.x one
+  the same way. A strip's unset object reads its values too, since a strip has
+  no plain color.
 - `components/Track.tsx` hosts every kind's hover: `useTrackHover` sets the
   model's mouse column and anchors the tooltip, so the column statistics live on
   the tracks that draw them and the alignment's own tooltip stays about the cell

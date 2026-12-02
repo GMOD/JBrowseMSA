@@ -115,14 +115,20 @@ function codonTracks(
         id: 'synonymous',
         name: 'Synonymous',
         values: synonymous,
-        color: changeColors.synonymous,
+        encoding: {
+          ...bar.encoding,
+          color: { value: changeColors.synonymous },
+        },
       },
       {
         ...bar,
         id: 'non-synonymous',
         name: 'Non-synonymous',
         values: nonSynonymous,
-        color: changeColors['non-synonymous'],
+        encoding: {
+          ...bar.encoding,
+          color: { value: changeColors['non-synonymous'] },
+        },
       },
     ],
   }

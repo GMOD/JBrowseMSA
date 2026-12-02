@@ -72,8 +72,10 @@ const HemoglobinChains = observer(function HemoglobinChains() {
           mark: 'bar',
           row: beta,
           values: sickle.alphaMissense.values,
-          encoding: { y: { scale: { domainMax: sickle.alphaMissense.max } } },
-          color: '#8e44ad',
+          encoding: {
+            y: { scale: { domainMax: sickle.alphaMissense.max } },
+            color: { value: '#8e44ad' },
+          },
           height: 60,
         },
       ],

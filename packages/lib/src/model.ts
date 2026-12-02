@@ -5636,10 +5636,7 @@ function stateModelFactory({
               const written = track.encoding?.fill
               const fill = fieldChannel(written)
               const scale = fill ? this.scaleOf(fill, 'features') : undefined
-              const unscaled =
-                constantColor(written) ??
-                (written === undefined ? track.color : undefined) ??
-                UNSCALED_FEATURE
+              const unscaled = constantColor(written) ?? UNSCALED_FEATURE
               const label = track.encoding?.text?.field
               return [
                 track.id,

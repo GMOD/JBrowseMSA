@@ -190,3 +190,28 @@ test('a residue highlight is labeled with the letter at that position', () => {
   // residue 3 of s1 is D, which the gap puts in column 4
   expect(model.resolvedHighlights.map(h => h.label)).toEqual(['D3', 'C at 2'])
 })
+
+test("a column track's color is shorthand for the color object its mark paints through", () => {
+  const { columnTracks } = expandSpec({
+    columnTracks: [
+      { name: 'Bars', values: [1], color: 'red' },
+      { name: 'Cells', mark: 'strip', values: [1], color: 'blue' },
+    ],
+  })
+  expect(columnTracks).toEqual([
+    {
+      id: 'bars',
+      name: 'Bars',
+      mark: 'bar',
+      values: [1],
+      encoding: { color: { value: 'red' } },
+    },
+    {
+      id: 'cells',
+      name: 'Cells',
+      mark: 'strip',
+      values: [1],
+      encoding: { fill: { value: 'blue' } },
+    },
+  ])
+})

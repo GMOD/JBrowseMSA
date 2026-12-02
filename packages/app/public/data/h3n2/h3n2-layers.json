@@ -579,9 +579,11 @@
      "scale": {
       "domainMax": 11
      }
+    },
+    "color": {
+     "value": "#c0392b"
     }
    },
-   "color": "#c0392b",
    "height": 60
   }
  ],

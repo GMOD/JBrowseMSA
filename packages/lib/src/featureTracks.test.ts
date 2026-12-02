@@ -186,13 +186,13 @@ test('fill reads a span field through the scale, and a span color wins', () => {
   expect([...labels!.values()]).toEqual(['H1', 'E1', 'H2', 'site'])
 })
 
-test('a track without a fill encoding takes its own color', () => {
+test('a track whose fill holds one color draws every span in it', () => {
   const model = makeModel([
     {
       id: 'plain',
       name: 'Plain',
       mark: 'features',
-      color: '#123456',
+      encoding: { fill: { value: '#123456' } },
       features: [{ start: 1, end: 3 }],
     },
   ])

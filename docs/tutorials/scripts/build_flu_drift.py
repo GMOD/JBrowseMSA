@@ -172,8 +172,10 @@ layers = {
             "name": "Changes between consecutive strains",
             "mark": "bar",
             "values": changes.tolist(),
-            "encoding": {"y": {"scale": {"domainMax": int(changes.max())}}},
-            "color": "#c0392b",
+            "encoding": {
+                "y": {"scale": {"domainMax": int(changes.max())}},
+                "color": {"value": "#c0392b"},
+            },
             "height": 60,
         }
     ],

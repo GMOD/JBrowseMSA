@@ -272,18 +272,18 @@ jq -n \
     columnTracks: [
       {
         id: "clinvar", name: "ClinVar pathogenic missense", mark: "bar",
-        row: "Human", color: "#c0392b", height: 60,
-        encoding: { y: { scale: { domainMax: $clinvarMax } } }, values: ($clinvar | split(",") | map(tonumber))
+        row: "Human", height: 60,
+        encoding: { y: { scale: { domainMax: $clinvarMax } }, color: { value: "#c0392b" } }, values: ($clinvar | split(",") | map(tonumber))
       },
       {
         id: "alphamissense", name: "AlphaMissense mean (x100)", mark: "bar",
-        row: "Human", color: "#1565c0", height: 60,
-        encoding: { y: { scale: { domainMax: 100 } } }, values: ($am | split(",") | map(tonumber * 100 | round))
+        row: "Human", height: 60,
+        encoding: { y: { scale: { domainMax: 100 } }, color: { value: "#1565c0" } }, values: ($am | split(",") | map(tonumber * 100 | round))
       },
       {
         id: "mavedb", name: "MaveDB nutlin-3, p53WT", mark: "bar",
-        row: "Human", color: "#2e7d32", height: 60,
-        encoding: { y: { scale: { domainMax: 2 } } }, values: ($mave | split(",") | map(tonumber))
+        row: "Human", height: 60,
+        encoding: { y: { scale: { domainMax: 2 } }, color: { value: "#2e7d32" } }, values: ($mave | split(",") | map(tonumber))
       }
     ]
   }' > p53-layers.json

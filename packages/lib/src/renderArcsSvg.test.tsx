@@ -57,7 +57,7 @@ test('an arc track exports one quadratic path per pair', async () => {
         { start: 1, end: 8 },
         { start: 3, end: 6 },
       ],
-      color: arcColor,
+      encoding: { color: { value: arcColor } },
     },
   ])
   const paths = pathsStroked(await exportSvg(model), arcColor)
@@ -81,7 +81,7 @@ test('a per-arc color overrides the track color', async () => {
         { start: 1, end: 8 },
         { start: 2, end: 7, color: '#abcdef' },
       ],
-      color: arcColor,
+      encoding: { color: { value: arcColor } },
     },
   ])
   const svg = await exportSvg(model)

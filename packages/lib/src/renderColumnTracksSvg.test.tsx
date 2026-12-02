@@ -58,7 +58,7 @@ test('a bar track from values exports one bar per column in its color', async ()
       name: 'dN/dS',
       mark: 'bar',
       values: [1, 0.5, 0, 0.25],
-      color: barColor,
+      encoding: { color: { value: barColor } },
     },
   ])
   const bars = rectsFilled(await exportSvg(model), barColor).toSorted(
@@ -108,7 +108,13 @@ test('a text track from data exports its letters, its own colors and its legend'
 
 test('a data track that is toggled off stays out of the export', async () => {
   const model = makeModel([
-    { id: 'dnds', name: 'dN/dS', mark: 'bar', values: [1], color: barColor },
+    {
+      id: 'dnds',
+      name: 'dN/dS',
+      mark: 'bar',
+      values: [1],
+      encoding: { color: { value: barColor } },
+    },
   ])
   model.toggleTrack('dnds')
   expect(rectsFilled(await exportSvg(model), barColor)).toEqual([])

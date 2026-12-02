@@ -75,7 +75,7 @@ test('a color object writing both spellings reads scale.names and names legend.l
       rule: 'unread-member',
       slot: 'legend.labels',
       message:
-        'legend.labels is the 11.x spelling of scale.names, and the viewer reads only scale.names',
+        'legend.labels is the 11.x spelling of scale.names, which the viewer reads in its place',
     },
   ])
 })
@@ -156,7 +156,7 @@ test('a record writing both spellings draws the 12.0 one and names the 11.x one'
   })
   expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
   expect(model.dataWarnings).toContain(
-    'rowPanels[0]: kind is the 11.x spelling of mark, and the viewer reads only mark',
+    'rowPanels[0]: kind is the 11.x spelling of mark, which the viewer reads in its place',
   )
   expect(model.markProblems.map(p => p.slot)).toEqual(['kind'])
 })
@@ -193,5 +193,57 @@ test("a row panel's header lifts to name", () => {
     { mark: 'strip', encoding: { fill: { field: 'HA' } }, name: 'HA' },
   ])
   expect(model.resolvedRowPanels[0]?.header).toBe('HA')
+  roundTrips(model)
+})
+
+test("a column track's bare color lifts into its color object, which wins where both are written", () => {
+  const model = load({
+    columnTracks: [
+      { id: 'b', name: 'B', kind: 'bar', values: [1], color: 'red' },
+      {
+        id: 'f',
+        name: 'F',
+        kind: 'features',
+        features: [{ start: 1, end: 2 }],
+        color: 'blue',
+      },
+      {
+        id: 'c',
+        name: 'C',
+        mark: 'bar',
+        values: [1],
+        color: 'red',
+        encoding: { color: { value: 'green' } },
+      },
+    ],
+  })
+  expect(getSnapshot(model).columnTracks).toEqual([
+    {
+      id: 'b',
+      name: 'B',
+      mark: 'bar',
+      values: [1],
+      encoding: { color: { value: 'red' } },
+    },
+    {
+      id: 'f',
+      name: 'F',
+      mark: 'features',
+      features: [{ start: 1, end: 2 }],
+      encoding: { fill: { value: 'blue' } },
+    },
+    {
+      id: 'c',
+      name: 'C',
+      mark: 'bar',
+      values: [1],
+      color: 'red',
+      encoding: { color: { value: 'green' } },
+    },
+  ])
+  expect(model.columnTrackColors.get('c')?.columns).toEqual(['green'])
+  expect(model.dataWarnings).toContain(
+    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, or encoding.fill.value on a strip or features track, which the viewer reads in its place',
+  )
   roundTrips(model)
 })

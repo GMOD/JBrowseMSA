@@ -310,8 +310,10 @@ def track(query, parent):
         'name': f'{query} vs {parent}',
         'mark': 'bar',
         'values': scans[(query, parent)][lo:hi],
-        'encoding': {'y': {'scale': {'domainMax': ceiling(query)}}},
-        'color': COLORS[parent],
+        'encoding': {
+            'y': {'scale': {'domainMax': ceiling(query)}},
+            'color': {'value': COLORS[parent]},
+        },
         'height': 70,
     }
 

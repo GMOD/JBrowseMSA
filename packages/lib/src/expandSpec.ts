@@ -1,3 +1,5 @@
+import { colorShorthand } from './liftSpellings.ts'
+
 import type { ColumnTrackSpec, Highlight, Region } from './types.ts'
 
 /**
@@ -22,6 +24,11 @@ export type ColumnTrackShorthand = Omit<
     mark?: ColumnTrackSpec['mark']
     /** the 1-based position `values` or `data` begins at */
     start?: number
+    /**
+     * one color, read into `encoding.fill` on a strip or features track and
+     * `encoding.color` on the others where the track writes none
+     */
+    color?: string
   }
 
 /**
@@ -192,7 +199,11 @@ export function expandSpec(spec: MsaSpec): Record<string, unknown> {
       : {}),
     ...(region === undefined ? {} : { region: expandRegion(region, query) }),
     ...(columnTracks
-      ? { columnTracks: columnTracks.map(t => expandTrack(t, query, ids)) }
+      ? {
+          columnTracks: columnTracks.map(t =>
+            colorShorthand(expandTrack(t, query, ids)),
+          ),
+        }
       : {}),
   }
 }

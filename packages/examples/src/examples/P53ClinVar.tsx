@@ -64,8 +64,10 @@ export default function P53ClinVar() {
             name: 'ClinVar pathogenic',
             mark: 'bar',
             values: clinvar.counts,
-            encoding: { y: { scale: { domainMax: clinvar.max } } },
-            color: '#c0392b',
+            encoding: {
+              y: { scale: { domainMax: clinvar.max } },
+              color: { value: '#c0392b' },
+            },
             row: clinvar.row,
           },
         ]}

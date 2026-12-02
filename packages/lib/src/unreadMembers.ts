@@ -31,13 +31,21 @@ export function unreadMembers(
             message:
               spelled === undefined
                 ? `${prefix}${member} is not read here: the viewer reads ${known.map(m => `${prefix}${m}`).join(', ')}`
-                : `${prefix}${member} is the 11.x spelling of ${spelled}, and the viewer reads only ${spelled}`,
+                : `${prefix}${member} is the 11.x spelling of ${spelled}, which the viewer reads in its place`,
           }
         })
     : []
 }
 
 const retiredRecordMembers = { kind: 'mark' }
+
+const retiredPanelMembers = { ...retiredRecordMembers, header: 'name' }
+
+const retiredTrackMembers = {
+  ...retiredRecordMembers,
+  color:
+    'encoding.color.value, or encoding.fill.value on a strip or features track',
+}
 
 const panelMembers: Readonly<
   Record<string, { members: string[]; channels: string[] }>
@@ -60,7 +68,6 @@ const trackMembers = [
   'data',
   'arcs',
   'features',
-  'color',
   'encoding',
   'position',
   'row',
@@ -94,9 +101,10 @@ function recordLines(
   path: string,
   members: readonly string[],
   channels: readonly string[],
+  retired: Readonly<Record<string, string>>,
 ) {
   return [
-    ...unreadMembers(record, members, retiredRecordMembers),
+    ...unreadMembers(record, members, retired),
     ...unreadMembers(
       isRecord(record) ? record.encoding : undefined,
       channels,
@@ -124,6 +132,7 @@ export function rowPanelWarnings(panels: readonly unknown[]) {
           path,
           ['mark', 'encoding', ...read.members],
           read.channels,
+          retiredPanelMembers,
         )
       : [
           `${path}: mark is ${JSON.stringify(mark)}, and a row panel is one of ${Object.keys(panelMembers).join(', ')}`,
@@ -134,7 +143,13 @@ export function rowPanelWarnings(panels: readonly unknown[]) {
 /** the members of each `columnTracks` record no track reads */
 export function columnTrackWarnings(tracks: readonly unknown[]) {
   return tracks.flatMap((track, i) =>
-    recordLines(track, `columnTracks[${i}]`, trackMembers, trackChannels),
+    recordLines(
+      track,
+      `columnTracks[${i}]`,
+      trackMembers,
+      trackChannels,
+      retiredTrackMembers,
+    ),
   )
 }
 

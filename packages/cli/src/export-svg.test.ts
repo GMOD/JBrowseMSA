@@ -74,8 +74,10 @@ test('--spec draws the columnTracks example from docs/layers.md', async () => {
           name: 'dN/dS',
           mark: 'bar',
           values: [0.1, 0.4, 1.8, 0.2, 0.3, 0.1],
-          encoding: { y: { scale: { domainMax: 2 } } },
-          color: '#6a51a3',
+          encoding: {
+            y: { scale: { domainMax: 2 } },
+            color: { value: '#6a51a3' },
+          },
           row: 'human',
         },
         {

@@ -89,7 +89,7 @@ export default function Insulin() {
           name: 'Disulfide bonds',
           mark: 'arc',
           arcs: disulfides,
-          color: '#b8860b',
+          encoding: { color: { value: '#b8860b' } },
           row: 'Human',
           height: 40,
         },

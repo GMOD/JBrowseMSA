@@ -38,17 +38,9 @@ export function trackColorSlot(track: ColumnTrackSpec) {
   return track.mark === 'strip' ? 'encoding.fill' : 'encoding.color'
 }
 
-/**
- * The one color a bar, strip, text or arc track paints in: its color
- * object's `value`, else the `color` shorthand while the object is unset
- */
+/** the one color a bar, strip, text or arc track paints in, its color object's `value` */
 export function trackConstantColor(track: ColumnTrackSpec) {
-  const color = trackColor(track)
-  return track.mark === 'features'
-    ? undefined
-    : color
-      ? color.value
-      : track.color
+  return track.mark === 'features' ? undefined : trackColor(track)?.value
 }
 
 /**
@@ -67,7 +59,7 @@ export function trackColorChannel(
       ? color.value === undefined
         ? { ...color, field: track.name }
         : undefined
-      : track.mark === 'strip' && track.color === undefined
+      : track.mark === 'strip'
         ? { field: track.name }
         : undefined
 }

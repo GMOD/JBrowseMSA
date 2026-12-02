@@ -346,8 +346,10 @@ for row, tag in ((QUERY, 'query'), (CONTROL, 'control')):
             'name': f'to {subject}',
             'mark': 'bar',
             'values': track_values(row, subject),
-            'encoding': {'y': {'scale': {'domainMax': 100}}},
-            'color': color,
+            'encoding': {
+                'y': {'scale': {'domainMax': 100}},
+                'color': {'value': color},
+            },
             'height': 60,
         })
         print(f'{row} to {subject} ({parent}): {len(tracks[-1]["values"])} values, '

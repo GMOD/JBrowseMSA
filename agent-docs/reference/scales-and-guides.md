@@ -40,10 +40,11 @@ and channels this builds on.
 
 A color object is unset, one color as `value`, or a field read through `scale`,
 the three states of jbrowse-components' ADR-241. A column track's one color is
-`encoding.color.value`, with `color` kept as the shorthand, and a scale takes
-the `linear`, `log` and `threshold` kinds, a ramp `scheme`, the domain ends,
-`reverse`, `names` and `missingLabel`. `scale.names` names the key rows, the
-host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
+`encoding.color.value`, or `encoding.fill.value` on a strip or features track; a
+bare `color` is `expandSpec`'s shorthand for it and no stored member. A scale
+takes the `linear`, `log` and `threshold` kinds, a ramp `scheme`, the domain
+ends, `reverse`, `names` and `missingLabel`. `scale.names` names the key rows,
+the host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
 `legend.labels`, and `liftSpellings` reads it into `scale.names` on load.
 
 `scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts`

@@ -484,9 +484,9 @@ msaview(
   column_tracks = list(
     list(id = "kd", name = "Hydropathy (human)", mark = "bar",
          values = hydropathy[residues] + 4.5,
-         encoding = list(y = list(scale = list(domainMax = 9))),
-         row = "GPCR_human",
-         color = "#6a51a3")
+         encoding = list(y = list(scale = list(domainMax = 9)),
+                         color = list(value = "#6a51a3")),
+         row = "GPCR_human")
   )
 )
 ```

@@ -15,14 +15,14 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
       { mark: 'pie' },
     ]),
   ).toEqual([
-    'rowPanels[0]: kind is the 11.x spelling of mark, and the viewer reads only mark',
+    'rowPanels[0]: kind is the 11.x spelling of mark, which the viewer reads in its place',
     'rowPanels[1]: encoding.color is not read here: the viewer reads encoding.fill, encoding.text',
     'rowPanels[2]: mark is "pie", and a row panel is one of strip, features, bar, point, text',
   ])
   expect(
     columnTrackWarnings([{ id: 'a', name: 'A', mark: 'bar', valeus: [1] }]),
   ).toEqual([
-    'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, data, arcs, features, color, encoding, position, row, height',
+    'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, data, arcs, features, encoding, position, row, height',
   ])
   expect(
     encodingWarnings([{ channel: 'rowTint', field: 'a', scheme: 'set1' }]),

@@ -632,9 +632,11 @@
           "scale": {
             "domainMax": 100
           }
+        },
+        "color": {
+          "value": "#4e79a7"
         }
       },
-      "color": "#4e79a7",
       "height": 60
     },
     {
@@ -1248,9 +1250,11 @@
           "scale": {
             "domainMax": 100
           }
+        },
+        "color": {
+          "value": "#e15759"
         }
       },
-      "color": "#e15759",
       "height": 60
     },
     {
@@ -1864,9 +1868,11 @@
           "scale": {
             "domainMax": 100
           }
+        },
+        "color": {
+          "value": "#4e79a7"
         }
       },
-      "color": "#4e79a7",
       "height": 60
     },
     {
@@ -2480,9 +2486,11 @@
           "scale": {
             "domainMax": 100
           }
+        },
+        "color": {
+          "value": "#e15759"
         }
       },
-      "color": "#e15759",
       "height": 60
     }
   ]

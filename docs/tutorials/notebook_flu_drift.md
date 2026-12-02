@@ -181,8 +181,10 @@ drift = {
     "name": "Changes between consecutive strains",
     "mark": "bar",
     "values": changes,
-    "encoding": {"y": {"scale": {"domainMax": int(changes.max())}}},
-    "color": "#c0392b",
+    "encoding": {
+        "y": {"scale": {"domainMax": int(changes.max())}},
+        "color": {"value": "#c0392b"},
+    },
     "height": 60,
 }
 ```
@@ -380,7 +382,7 @@ w <- msaview(msa = paste0(data, "h3n2-ha.aln"),
     tree = paste0(data, "h3n2-ha.nh"),
     residue_color = "clustalx_protein_dynamic") +
   geom_msa_track(drift$values[[1]], name = drift$name, id = drift$id,
-    domain_max = drift$encoding$y$scale$domainMax, color = drift$color,
+    domain_max = drift$encoding$y$scale$domainMax, color = drift$encoding$color$value,
     height = drift$height) +
   geom_msa_highlight(bands)
 w
