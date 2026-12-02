@@ -208,8 +208,8 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
       slot: namesSlot,
       message:
         named === undefined
-          ? "labels names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them"
-          : `labels gives each ${what} its name in the legend, and ${labels.length} ${labels.length === 1 ? 'label meets' : 'labels meet'} ${named} ${named === 1 ? what : `${what}s`}`,
+          ? `${namesSlot} names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them`
+          : `${namesSlot} gives each ${what} its name in the legend, and ${labels.length} ${labels.length === 1 ? 'label meets' : 'labels meet'} ${named} ${named === 1 ? what : `${what}s`}`,
     })
   }
   if (scale?.names !== undefined && legend?.labels !== undefined) {

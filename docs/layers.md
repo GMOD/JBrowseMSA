@@ -918,16 +918,16 @@ read, and `scaleProblems` reports it.
 Some combinations of members contradict each other, and the viewer draws what it
 can and reports them: a `domainMax` below its `domainMin`, threshold cuts out of
 ascending order, a threshold `range` that is not one longer than its `domain`, a
-`domainQuantile` outside 0.5 to 1, `legend.labels` of a different length from
-what it names, a `scheme` no table holds, and a `range` or `scheme` on an
-identity scale. `model.scaleProblems` lists each one with the `record` that
-declares it (`encodings[0]`, `rowPanels[2].encoding.fill`), the member (`slot`)
-and a message. The scale's legend carries the first as a note, and
-`react-msaview-cli export-svg --spec` prints every one to stderr as
-`record.slot: message`. The rules and their messages are jbrowse-components'
-`colorProblems`. A bar or point panel's value scale reports its ends' problems
-the same way, under `rowPanels[i].encoding.x`, and a bar track's under
-`columnTracks[i].encoding.y`.
+`domainQuantile` outside 0.5 to 1, `scale.names` or `legend.labels` of a
+different length from what it names, both written at once, a `scheme` no table
+holds, and a `range` or `scheme` on an identity scale. `model.scaleProblems`
+lists each one with the `record` that declares it (`encodings[0]`,
+`rowPanels[2].encoding.fill`), the member (`slot`) and a message. The scale's
+legend carries the first as a note, and `react-msaview-cli export-svg --spec`
+prints every one to stderr as `record.slot: message`. The rules and their
+messages are jbrowse-components' `colorProblems`. A bar or point panel's value
+scale reports its ends' problems the same way, under `rowPanels[i].encoding.x`,
+and a bar track's under `columnTracks[i].encoding.y`.
 
 ### Hiding a category
 
@@ -1379,7 +1379,8 @@ record with no `fill` takes the colors the overlay gives the same features, and
 `encoding.text` falls back to the `featureLabel` encoding the same way. A
 feature's own GFF `color=` wins over either. A `fill` scale takes its values and
 lists its legend from the features the filter passes, and a record with no
-`fill` lists the domain key for the accessions those features carry.
+`fill` lists the domain key for the accessions those features carry; under a
+`featureFill` encoding it lists that encoding's legend over every feature.
 
 [![](media/layers-strandpile.png)][live-layers-strandpile]
 

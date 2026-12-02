@@ -4791,10 +4791,10 @@ function stateModelFactory({
        * the on-screen legend overlay and the SVG export's reserved column. The
        * domain overlay produces the first, listing the `featureFill` scale
        * where an encoding names one, else the domain key over every accession
-       * a mark or a features panel naming no fill draws. Every scale a row-table encoding, a row
-       * panel or a shown column track reads produces one more, keyed by its
-       * declaration, so two
-       * channels or two strips declaring one scale list it once, and strips
+       * a mark or a features panel naming no fill draws. Every scale a
+       * row-table encoding, a row panel or a shown column track reads
+       * produces one more, keyed by its declaration, so two channels or two
+       * strips declaring one scale list it once, and strips
        * over eight fields naming one `legend.title` list one legend between
        * them. A section's note is the first of its records' `scaleProblems`,
        * else the scale's own note.
