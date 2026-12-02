@@ -52,12 +52,26 @@ export interface ColorScale {
   domainMid?: number
   domainQuantile?: number
   reverse?: boolean
+  /**
+   * the key's name for each ordinal or identity `domain` value, or each
+   * threshold interval, in order: jbrowse-components' spelling of
+   * `legend.labels`
+   */
+  names?: string[]
+}
+
+/** the names a color object gives its key rows, `scale.names` first */
+export function keyNames(
+  scale: ColorScale | undefined,
+  legend: ColorLegend | undefined,
+) {
+  return scale?.names ?? legend?.labels
 }
 
 /**
  * The guide a color scale draws. `title` is the field when unset. `labels`
  * names an ordinal or identity scale's `domain` values or a threshold scale's
- * intervals in order, and `missingLabel` names the grey row a record with no value, or one
+ * intervals in order, as `scale.names` does, which is read first, and `missingLabel` names the grey row a record with no value, or one
  * that is no number, draws under.
  */
 export interface ColorLegend {
@@ -229,7 +243,7 @@ function resolveOrdinal(
   const colors = scaleColors(scale, order)
   const names = new Map(
     declared.flatMap((value, i) => {
-      const label = legend?.labels?.[i]
+      const label = keyNames(scale, legend)?.[i]
       return label === undefined ? [] : [[value, label] as const]
     }),
   )
@@ -307,7 +321,7 @@ function resolveIdentity(
           ? [
               {
                 value: color,
-                label: legend?.labels?.[i] ?? String(entry),
+                label: keyNames(scale, legend)?.[i] ?? String(entry),
                 color,
               },
             ]
@@ -407,7 +421,7 @@ function resolveThreshold(
       ...(met.numbers.length > 0
         ? labels.map((label, i) => ({
             value: label,
-            label: legend?.labels?.[i] ?? label,
+            label: keyNames(scale, legend)?.[i] ?? label,
             color: palette[i]!,
           }))
         : []),
@@ -529,7 +543,7 @@ export function declarationKey({
     scale?.domainMid,
     scale?.domainQuantile,
     scale?.reverse,
-    legend?.labels,
+    keyNames(scale, legend),
     legend?.missingLabel,
     title,
     ends === 'open' ? field : undefined,

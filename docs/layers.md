@@ -773,22 +773,23 @@ no tint. Each field lists its own legend.
 }
 ```
 
-| Field                  | Meaning                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `channel`              | one of the seven below                                                                                                                                       |
-| `field`                | the field the channel reads                                                                                                                                  |
-| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                          |
-| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists |
-| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                               |
-| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                 |
-| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                        |
-| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                      |
-| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                |
-| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                      |
-| `scale.reverse`        | `true` turns the ramp round                                                                                                                                  |
-| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                    |
-| `legend.labels`        | the legend's name for each ordinal or identity `domain` value or each threshold interval, in order                                                           |
-| `legend.missingLabel`  | the grey legend row for a record with no value, which then draws grey                                                                                        |
+| Field                  | Meaning                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `channel`              | one of the seven below                                                                                                                                        |
+| `field`                | the field the channel reads                                                                                                                                   |
+| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                           |
+| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists  |
+| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                                |
+| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                  |
+| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                         |
+| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                       |
+| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                 |
+| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                       |
+| `scale.reverse`        | `true` turns the ramp round                                                                                                                                   |
+| `scale.names`          | the legend's name for each ordinal or identity `domain` value or each threshold interval, in order; jbrowse-components' spelling, read before `legend.labels` |
+| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                     |
+| `legend.labels`        | the same names as `scale.names`, the spelling of 11.2 and earlier; writing both is noted, and `scale.names` is read                                           |
+| `legend.missingLabel`  | the grey legend row for a record with no value, which then draws grey                                                                                         |
 
 | Channel        | What it sets                                                  | Reads a field of          |
 | -------------- | ------------------------------------------------------------- | ------------------------- |

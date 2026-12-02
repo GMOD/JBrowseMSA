@@ -18,11 +18,11 @@ value over cost:
 - **A features panel and a features track take `filter`.** Alignment `marks`
   filter features; a `kind: 'features'` row panel and column track draw every
   feature. The panel's legend has to read the same filtered features. Additive.
-- **Key labels move to `scale.names`.** react-msaview writes `legend.labels`
-  (`scales.ts`); the host and jbrowse-plugin-protein3d write `scale.names`, and
-  the plugin's `connectedDomains` already emits `names`. A lift in
-  `preProcessSnapshot`, as `liftResidueColor` does, keeps old links. Add the
-  host's `unknown` and `invalid` at the same time.
+- **Key labels move to `scale.names`.** `scale.names` reads since 11.3, first,
+  beside `legend.labels`. Moving `legend.labels` out takes a lift in
+  `preProcessSnapshot`, as `liftResidueColor` does, and ggmsaview's `labels =`
+  argument and the tutorials writing to `scale.names`. Add the host's `unknown`
+  and `invalid` at the same time.
 - **`scheme` names one thing.** It is a categorical palette here, a ramp in the
   host (`core/util/colorSchemes.ts`), and a residue color scheme on
   `residueColor`. Categorical names in the host's `scheme` would make this

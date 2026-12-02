@@ -5,7 +5,7 @@
 
 import { rampSchemes, isRampScheme } from './colorRamp.ts'
 import { namedPalettes, paletteNamed } from './ggplotPalettes.ts'
-import { scaleKind } from './scales.ts'
+import { keyNames, scaleKind } from './scales.ts'
 
 import type { ColorSpec } from './scales.ts'
 import type { ValueChannel } from './types.ts'
@@ -22,6 +22,7 @@ export interface ScaleProblem {
     | 'domain-quantile'
     | 'log-floor'
     | 'labels-domain'
+    | 'names-twice'
     | 'unknown-scheme'
     | 'identity-colors'
   /** the member to look at, relative to the color object */
@@ -125,7 +126,8 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
   const kind = scaleKind(scale)
   const domain = scale?.domain ?? []
   const range = scale?.range ?? []
-  const labels = legend?.labels ?? []
+  const labels = keyNames(scale, legend) ?? []
+  const namesSlot = scale?.names === undefined ? 'legend.labels' : 'scale.names'
   const problems: ScaleProblem[] = []
   if (scale?.type !== undefined && scale.type !== kind) {
     problems.push({
@@ -203,11 +205,19 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
       kind === 'ordinal' ? 'value' : kind === 'identity' ? 'color' : 'interval'
     problems.push({
       rule: 'labels-domain',
-      slot: 'legend.labels',
+      slot: namesSlot,
       message:
         named === undefined
           ? "labels names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them"
           : `labels gives each ${what} its name in the legend, and ${labels.length} ${labels.length === 1 ? 'label meets' : 'labels meet'} ${named} ${named === 1 ? what : `${what}s`}`,
+    })
+  }
+  if (scale?.names !== undefined && legend?.labels !== undefined) {
+    problems.push({
+      rule: 'names-twice',
+      slot: 'legend.labels',
+      message:
+        'scale.names and legend.labels both name the key rows, and the key reads scale.names',
     })
   }
   if (kind !== 'identity') {

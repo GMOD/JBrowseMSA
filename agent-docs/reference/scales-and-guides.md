@@ -42,7 +42,10 @@ A color object is unset, one color as `value`, or a field read through `scale`,
 the three states of jbrowse-components' ADR-241. A column track's one color is
 `encoding.color.value`, with `color` kept as the shorthand, and a scale takes
 the `linear`, `log` and `threshold` kinds, a ramp `scheme`, the domain ends,
-`reverse`, `labels` and `missingLabel`.
+`reverse`, `labels` and `missingLabel`. `scale.names` names the key rows as
+`legend.labels` does and is read first: it is the host's spelling (ADR-240 there
+declined `legend.labels`), taken additively so links keep working; moving
+`legend.labels` out waits for a major.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
 `ggplot`, `set1`, `dark2`, `okabeito` and `tableau`, and `okabeIto` and

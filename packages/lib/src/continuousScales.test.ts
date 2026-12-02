@@ -185,6 +185,34 @@ test('legend.labels names the domain values of an ordinal scale', () => {
   expect(items.map(i => i.label)).toEqual(['forward', 'reverse'])
 })
 
+test('scale.names names the key rows as legend.labels does, and is read first', () => {
+  const scale = {
+    domain: ['1', '-1'],
+    range: ['tomato', 'cornflowerblue'],
+    names: ['forward', 'reverse'],
+  }
+  expect(resolveScale(scale, ['-1', '1']).items.map(i => i.label)).toEqual([
+    'forward',
+    'reverse',
+  ])
+  expect(
+    resolveScale(scale, ['-1', '1'], { labels: ['plus', 'minus'] }).items.map(
+      i => i.label,
+    ),
+  ).toEqual(['forward', 'reverse'])
+  expect(
+    resolveScale(
+      {
+        type: 'threshold',
+        domain: [50],
+        range: ['#ff7d45', '#0053d6'],
+        names: ['low', 'high'],
+      },
+      ['30'],
+    ).items.map(i => i.label),
+  ).toEqual(['low', 'high'])
+})
+
 const yearUse = (field: string, values: string[], domainMax?: number) => ({
   spec: { scale: { type: 'linear' as const, domainMin: 2000, domainMax } },
   field,
@@ -248,6 +276,15 @@ test('each combination of members no one member can refuse is a problem', () => 
   expect(
     rules({ scale: { domain: ['a', 'b'] }, legend: { labels: ['A'] } }),
   ).toEqual(['labels-domain'])
+  expect(rules({ scale: { domain: ['a', 'b'], names: ['A'] } })).toEqual([
+    'labels-domain',
+  ])
+  expect(
+    rules({
+      scale: { domain: ['a', 'b'], names: ['A', 'B'] },
+      legend: { labels: ['A', 'B'] },
+    }),
+  ).toEqual(['names-twice'])
   expect(rules({ scale: { type: 'linear', scheme: 'rainbow' } })).toEqual([
     'unknown-scheme',
   ])
