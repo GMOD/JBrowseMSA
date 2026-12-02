@@ -1352,8 +1352,15 @@ scale from `fill` to `color` and back. Each keeps the scale in effect, and an
 action that returns the part to its default leaves `residues` out of the
 snapshot.
 
-The model's `resolvedResidues` holds each channel in effect, with its `field`. A
-host that composes `MSAModelF` sets the `residues` a view leaving it out draws
+The model's `resolvedResidues` holds each channel in effect, with its `field`.
+`cellsFilledBy` names what fills the cells now, `residues`, `marks` or `none`,
+and `requestedCellsFilledBy` names what `residues` asks for in the same values,
+which `setCellsFilledBy` takes. Under a `fill` reading `feature` with no feature
+drawn, `cellsFilledBy` reads `residues` and `requestedCellsFilledBy` reads
+`marks`, so a host's "cells filled by marks" toggle reads
+`requestedCellsFilledBy`.
+
+A host that composes `MSAModelF` sets the `residues` a view leaving it out draws
 with `MSAModelF({ defaults: { residues } })` (`USAGE.md`). A channel on that
 host naming no `scheme` takes the scheme the default names, so a view handing
 the cells to the marks on a nucleotide host keeps the nucleotide scheme for the

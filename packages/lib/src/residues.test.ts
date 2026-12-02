@@ -48,6 +48,17 @@ test('a view writing no residues hands the cells to a mark drawing a feature', (
   expect(model.domainUnderline).toBe(false)
 })
 
+test('requestedCellsFilledBy reads what setCellsFilledBy wrote, with no feature to draw', () => {
+  const model = makeModel()
+  expect(model.requestedCellsFilledBy).toBe('marks')
+  expect(model.cellsFilledBy).toBe('residues')
+  for (const by of ['residues', 'none', 'marks'] as const) {
+    model.setCellsFilledBy(by)
+    expect(model.requestedCellsFilledBy).toBe(by)
+  }
+  expect(model.cellsFilledBy).toBe('residues')
+})
+
 test('a fill writing no field reads feature, and a snapshot writes none', () => {
   const model = makeModel({
     data: { msa, gff },

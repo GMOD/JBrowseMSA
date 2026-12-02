@@ -4252,10 +4252,23 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * what `residues` asks to fill the cells, in the values
+       * `setCellsFilledBy` takes: `marks` for a `fill` reading `feature`,
+       * `residues` for one reading `letter`, and `none` where `color` alone is
+       * written. It holds `marks` while no mark draws a feature, where
+       * `cellsFilledBy` reads `residues`, so a host's toggle reads it
+       */
+      get requestedCellsFilledBy(): CellsFilledBy {
+        const { fill } = self.resolvedResidues
+        return fill ? (fill.field === 'feature' ? 'marks' : 'residues') : 'none'
+      },
+      /**
+       * #getter
        * what colors the alignment's cells: the residues' `fill`, the feature
        * marks covering them, or nothing. The marks take the cells while
        * `fill` reads `feature` and one draws a feature, so a file whose
-       * annotations all start hidden keeps its residue colors
+       * annotations all start hidden keeps its residue colors.
+       * `requestedCellsFilledBy` reads what `residues` asks for
        */
       get cellsFilledBy(): CellsFilledBy {
         const { fill } = self.resolvedResidues
