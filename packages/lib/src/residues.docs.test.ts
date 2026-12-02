@@ -118,3 +118,29 @@ test('every docs and showcase snapshot writes residues as the model writes them 
     }
   }
 })
+
+test("each docs/layers.md JSON block writes the snapshot its 'Open this snapshot' link opens", () => {
+  const text = readFileSync(new URL('docs/layers.md', repo), 'utf8')
+  const urls = new Map(
+    [...text.matchAll(/^\[([\w-]+)\]:\s*<?(\S+?)>?$/gm)].map(m => [
+      m[1]!,
+      m[2]!,
+    ]),
+  )
+  const opened = [
+    ...text.matchAll(/\[Open this snapshot in the app\]\[([\w-]+)\]/g),
+  ].map(m => {
+    const blocks = [
+      ...text.slice(0, m.index).matchAll(/```json\n([\s\S]*?)```/g),
+    ]
+    const block = parsed(blocks.at(-1)?.[1] ?? '')
+    const link = linkSnapshot(urls.get(m[1]!)?.split('#data=')[1] ?? '')
+    const unwrap = (value: unknown) =>
+      isRecord(value) && isRecord(value.msaview) ? value.msaview : value
+    return { ref: m[1], block: unwrap(block), link: unwrap(link) }
+  })
+  expect(opened.length).toBeGreaterThan(5)
+  for (const { ref, block, link } of opened) {
+    expect({ ref, block }).toEqual({ ref, block: link })
+  }
+})

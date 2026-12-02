@@ -1280,7 +1280,6 @@ stays `encoding.color`, and **Settings → Show letters** writes it.
   "residues": {
     "encoding": {
       "fill": {
-        "field": "letter",
         "scale": {
           "domain": ["K", "R", "D", "E"],
           "range": ["#1f77b4", "#1f77b4", "#d62728", "#d62728"]
