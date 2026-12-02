@@ -1261,17 +1261,26 @@ The residues of the alignment, a part with its channels under `encoding`:
 - `encoding.fill` paints each cell.
 - `encoding.color` paints each letter.
 
-Each channel is a color object over the residue letter,
-`{"field": "letter", "scale": ...}`. `scale` holds `scheme`, a built-in scheme
-name (`maeditor` where unset), or `domain` and `range`, a color per residue
-letter. A `domain` wins over `scheme`. A view may write both channels, such as
-cells by one scheme and letters by another.
+Each channel is a color object over the residue letter, `{"field", "scale"}`.
+`scale` holds `scheme`, a built-in scheme name (`maeditor` where unset), or
+`domain` and `range`, a color per residue letter. A `domain` wins over `scheme`.
+A view may write both channels, such as cells by one scheme and letters by
+another.
 
-`fill` also takes `"field": "feature"`, which gives each cell the color of the
-feature mark covering it. With `residues.encoding` left out, the part takes the
-host's default encoding, `{"fill": {"field": "feature"}}` in the library.
-`"letters": {"show": false}` leaves the letters out at every zoom; their color
-stays `encoding.color`, and **Settings → Show letters** writes it.
+The cells show what the `field` of `fill` names, `feature` where it is left out:
+
+- `feature`: while a feature mark draws a feature, the marks take the cells.
+  Each cell a feature covers takes that feature's color, and each cell no
+  feature covers draws plain. While no mark draws a feature, the cells show the
+  `scale`.
+- `letter`: every cell shows the `scale`, and the marks draw over it.
+
+The `color` channel reads the letter whatever its `field`. Under either `field`,
+the `scale` colors the sequence logo, the reference row and a connected
+structure. With `residues.encoding` left out, the part takes the host's default
+encoding, `{"fill": {}}` in the library. `"letters": {"show": false}` leaves the
+letters out at every zoom; their color stays `encoding.color`, and **Settings →
+Show letters** writes it.
 
 ```json
 {
@@ -1292,16 +1301,13 @@ stays `encoding.color`, and **Settings → Show letters** writes it.
 
 [Open this snapshot in the app][live-layers-residuecolor].
 
-A `fill` reading `feature` colors the cells through its `scale` while no mark
-draws a feature. Once a mark draws one, the feature [`marks`](#marks) take the
-cells: a mark with no `height` is as tall as the row, so a loaded GFF fills the
-cells its spans cover, and every cell no span covers draws on the plain
-background, without its residue color or the grey cell of a `relativeTo` match.
-An alignment with no annotations, with no feature any mark draws, or with the
-overlay off, takes the `scale` in every cell. The sequence logo, the reference
-row and a connected structure take the `scale` throughout. A span takes its
-color from the mark: its GFF `color=`, the mark's own `encoding.color`, the
-top-level `encoding.color`, or the accession palette.
+Under a `feature` fill, a [`marks`](#marks) record with no `height` is as tall
+as the row, so a loaded GFF fills the cells its spans cover, and every cell no
+span covers draws on the plain background, without its residue color or the grey
+cell of a `relativeTo` match. An alignment with no annotations, with no feature
+any mark draws, or with the overlay off, shows the `scale` in every cell. A span
+takes its color from the mark: its GFF `color=`, the mark's own
+`encoding.color`, the top-level `encoding.color`, or the accession palette.
 
 A `fill` reading `letter` gives every cell its residue color under the marks,
 and a mark with no `height` draws each span as a bar under its row while the
