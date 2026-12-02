@@ -1821,13 +1821,15 @@ function stateModelFactory({
       get rowAxis() {
         return readRows(self.rows)
       },
+    }))
+    .views(self => ({
       /**
        * #getter
        * the order each node's children draw in, `rows.tree.order` or
        * `branchLength` where it is unset
        */
       get treeOrder(): TreeOrder {
-        return this.rowAxis.tree?.order ?? defaultTreeOrder
+        return self.rowAxis.tree?.order ?? defaultTreeOrder
       },
       /**
        * #getter
@@ -1835,7 +1837,7 @@ function stateModelFactory({
        * file's root
        */
       get treeRoot() {
-        return this.rowAxis.tree?.root
+        return self.rowAxis.tree?.root
       },
       /**
        * #getter
@@ -1843,7 +1845,7 @@ function stateModelFactory({
        * filter, the sort or the tree leaves what reads the color as it is
        */
       get rowColor() {
-        return this.rowAxis.color
+        return self.rowAxis.color
       },
       /**
        * #getter
