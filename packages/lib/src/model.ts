@@ -82,7 +82,6 @@ import {
   defaultAllowedGappyness,
   defaultColWidth,
   defaultCurrentAlignment,
-  defaultDrawMsaLetters,
   defaultHeight,
   defaultHideGaps,
   defaultRowHeight,
@@ -175,7 +174,6 @@ import { calculateNeighborJoiningTree } from './neighborJoining.ts'
 import { branchesWith, constantByKey, labelsWith, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
-  baseScheme,
   letterTable,
   residuesFilledBy,
   residuesWithScale,
@@ -450,7 +448,6 @@ export const preservedOnReset = new Set([
   'id',
   'type',
   'height',
-  'drawMsaLetters',
   'scrollZoom',
   'scrollZoomAxis',
   'residues',
@@ -670,7 +667,6 @@ function stateModelFactory({
   maxInlineSnapshotBytes = defaultMaxInlineSnapshotBytes,
   defaults = {},
 }: { maxInlineSnapshotBytes?: number; defaults?: MsaViewDefaults } = {}) {
-  const hostScheme = baseScheme(defaults.residues ?? {})
   const hostLabelsAlign = defaults.labels?.align ?? defaultLabelsAlign
   const homeColWidth = defaults.colWidth ?? defaultColWidth
   const homeRowHeight = defaults.rowHeight ?? defaultRowHeight
@@ -721,11 +717,6 @@ function stateModelFactory({
          * hardcoded view type
          */
         type: types.literal('MsaView'),
-
-        /**
-         * #property
-         */
-        drawMsaLetters: stripDefault(types.boolean, defaultDrawMsaLetters),
 
         /**
          * #property
@@ -1510,7 +1501,7 @@ function stateModelFactory({
        * `residues.encoding` out, and `residues` writes `encoding.fill`
        */
       setCellsFilledBy(by: CellsFilledBy) {
-        self.setResidues(residuesFilledBy(self.residues, by))
+        self.setResidues(residuesFilledBy(self.residues, by, defaults.residues))
       },
       /**
        * #action
@@ -1518,7 +1509,9 @@ function stateModelFactory({
        * `residues.encoding` writes `color` alone
        */
       setResidueScale(scale: ResidueScale) {
-        self.setResidues(residuesWithScale(self.residues, scale))
+        self.setResidues(
+          residuesWithScale(self.residues, scale, defaults.residues),
+        )
       },
       /**
        * #action
@@ -1757,6 +1750,14 @@ function stateModelFactory({
     }))
 
     .views(self => ({
+      /**
+       * #getter
+       * whether the residue letters draw where they fit,
+       * `residues.letters.show`, true where it is unset
+       */
+      get lettersShown() {
+        return self.residues.letters?.show ?? true
+      },
       /**
        * #getter
        * whether the tip labels draw, `labels.show`, true where it is unset
@@ -2053,7 +2054,7 @@ function stateModelFactory({
        * no scheme takes the host's default one
        */
       get resolvedResidues() {
-        return resolveResidues(self.residues, hostScheme)
+        return resolveResidues(self.residues, defaults.residues)
       },
 
       /**
@@ -3222,7 +3223,7 @@ function stateModelFactory({
        */
       get showMsaLetters() {
         return (
-          self.drawMsaLetters &&
+          self.lettersShown &&
           self.rowHeight >= minLetterRowHeight &&
           self.colWidth >= minLetterColWidth &&
           self.colWidth > self.rowHeight / 2
@@ -4532,9 +4533,10 @@ function stateModelFactory({
     .actions(self => ({
       /**
        * #action
+       * draw or leave out the residue letters, `residues.letters.show`
        */
-      setDrawMsaLetters(arg: boolean) {
-        self.drawMsaLetters = arg
+      setLettersShown(show: boolean) {
+        self.setResidues({ ...self.residues, letters: { show } })
       },
 
       /**

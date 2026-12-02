@@ -247,6 +247,7 @@ export const liftedKeys = new Set([
   'showBranchLen',
   'showTreeOverview',
   'overviewHeight',
+  'drawMsaLetters',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -558,8 +559,8 @@ function liftResidues(snapshot: Record<string, unknown>, host: Residues) {
     host,
   )
   return snapshot.residues === undefined && lifts && residues !== host
-    ? { residues }
-    : {}
+    ? residues
+    : undefined
 }
 
 /** the 12.0 path each 11.x `encodings` channel lifts to */
@@ -588,6 +589,11 @@ const settingPaths: [string, string, (value: unknown) => unknown][] = [
   ['drawTree', 'branches.show', boolean],
   ['showBranchLen', 'branches.lengths', boolean],
   ['showTreeOverview', 'overview.show', boolean],
+  [
+    'drawMsaLetters',
+    'residues.letters.show',
+    value => (value === false ? false : undefined),
+  ],
   [
     'overviewHeight',
     'overview.height',
@@ -727,6 +733,12 @@ export function liftSpellings(snapshot: unknown, hostResidues: Residues = {}) {
 
 function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
   const { lifts, notes } = partLifts(snapshot)
+  const residues =
+    snapshot.residues ??
+    liftResidues(snapshot, hostResidues) ??
+    (lifts.some(({ to }) => to.startsWith('residues.'))
+      ? hostResidues
+      : undefined)
   const lifted = {
     ...Object.fromEntries(
       Object.entries(snapshot).filter(([key]) => !liftedKeys.has(key)),
@@ -741,7 +753,7 @@ function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
     ...liftTracks(snapshot),
     ...rowsOf(snapshot),
     ...liftFacet(snapshot),
-    ...liftResidues(snapshot, hostResidues),
+    ...(residues === undefined ? {} : { residues }),
   }
   return { ...lifted, ...liftParts(lifted, lifts) }
 }

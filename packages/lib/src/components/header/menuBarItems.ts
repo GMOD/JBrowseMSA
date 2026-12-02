@@ -270,8 +270,8 @@ export function trackSettingsItems(model: MsaViewModel): MenuItem[] {
 // the settings panel's toggles for how the alignment draws
 export function alignmentSettingsItems(model: MsaViewModel): MenuItem[] {
   return [
-    toggle('Show letters', model.drawMsaLetters, arg => {
-      model.setDrawMsaLetters(arg)
+    toggle('Show letters', model.lettersShown, arg => {
+      model.setLettersShown(arg)
     }),
   ]
 }

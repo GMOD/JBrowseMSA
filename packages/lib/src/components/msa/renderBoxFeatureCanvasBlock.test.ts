@@ -26,7 +26,7 @@ function drawnLabels(rowHeight = 20) {
   model.setWidth(1000)
   model.setRowHeight(rowHeight)
   // segment numbers are drawn in place of residue letters, never on top of them
-  model.setDrawMsaLetters(false)
+  model.setLettersShown(false)
   model.applyGFFText(gff)
   expect(model.rowNames).toEqual(['mouse', 'human'])
 

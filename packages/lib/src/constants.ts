@@ -62,7 +62,6 @@ export const domainFills = [
   '#8fd1cb',
 ]
 export const siteFills = ['#0f6e52', '#a84a00', '#5a54a0', '#3f6b12', '#7a5514']
-export const defaultDrawMsaLetters = true
 export const defaultScrollZoom = false
 
 // Which cell dimensions a wheel zoom scales. 'horizontal' holds the row height,

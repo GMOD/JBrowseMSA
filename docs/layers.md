@@ -1268,8 +1268,10 @@ letter. A `domain` wins over `scheme`. A view may write both channels, such as
 cells by one scheme and letters by another.
 
 `fill` also takes `"field": "feature"`, which gives each cell the color of the
-feature mark covering it. With `residues.encoding` left out, `fill` is
-`{"field": "feature"}`.
+feature mark covering it. With `residues.encoding` left out, the part takes the
+host's default encoding, `{"fill": {"field": "feature"}}` in the library.
+`"letters": {"show": false}` leaves the letters out at every zoom; their color
+stays `encoding.color`, and **Settings → Show letters** writes it.
 
 ```json
 {
@@ -2022,6 +2024,7 @@ objects it holds, as the record setters do.
 | `showBranchLen`                                 | `branches.lengths`                                                            | the snapshot's top level, the `MSAViewer` prop and the Python `show_branch_len` keyword argument                     |
 | `showTreeOverview`                              | `overview.show`                                                               | the snapshot's top level                                                                                             |
 | `overviewHeight`                                | `overview.height`                                                             | the snapshot's top level                                                                                             |
+| `drawMsaLetters: false`                         | `residues.letters.show: false`                                                | the snapshot's top level, beside the host's default encoding                                                         |
 | `encoding.fill`                                 | `encoding.color`                                                              | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
 | `header`                                        | `name`                                                                        | each record of `rowPanels`, the name a column track already takes                                                    |
 | `color`                                         | `encoding.color: {value}`                                                     | each record of `columnTracks`, left out beside a written `encoding.color`; the URL shorthand still takes it          |
@@ -2114,6 +2117,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `model.showBranchLen`, `model.setShowBranchLen(on)`, `model.showBranchLenEffective`     | `model.branchLengths`, `model.setBranchLengths(on)`, writing `branches.lengths`, and `model.branchLengthsEffective`                                                       |
 | `MSAViewer` props `drawTree`, `showBranchLen`                                           | `branches: {show, lengths}`; the 11.x props lift as the view is created                                                                                                   |
 | `model.showTreeOverview`, `model.setShowTreeOverview(on)`                               | `model.overviewShown`, `model.setOverviewShown(on)`, writing `overview.show`; `model.overviewHeight` reads `overview.height`                                              |
+| `model.drawMsaLetters`, `model.setDrawMsaLetters(on)`                                   | `model.lettersShown`, `model.setLettersShown(on)`, writing `residues.letters.show`                                                                                        |
 | Python traits `draw_tree`, `show_branch_len`                                            | `branches={"show": ..., "lengths": ...}`; the 11.x keyword arguments lift                                                                                                 |
 | `model.tipLabelColors`                                                                  | `model.labelColors`                                                                                                                                                       |
 | `model.rowTints`                                                                        | `model.rowColors`                                                                                                                                                         |

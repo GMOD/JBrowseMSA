@@ -1216,3 +1216,25 @@ test('showTreeOverview and overviewHeight lift into overview, which reset keeps'
   model.setOverviewShown(false)
   expect(getSnapshot(model).overview).toEqual({ height: 80 })
 })
+
+test('drawMsaLetters lifts into residues.letters.show beside the host default encoding, and a scheme pick keeps it', () => {
+  const model = load({ drawMsaLetters: false })
+  expect(getSnapshot(model).residues).toEqual({ letters: { show: false } })
+  expect(model.lettersShown).toBe(false)
+  model.setResidueScale({ scheme: 'clustal' })
+  expect(model.lettersShown).toBe(false)
+  model.setResidueScale({ scheme: 'maeditor' })
+  model.setLettersShown(true)
+  expect(getSnapshot(model).residues).toBeUndefined()
+
+  const dna = dnaHost.create(
+    jsonSnapshot({ data: { msa: '>a\nACGT' }, drawMsaLetters: false }),
+  )
+  expect(dna.resolvedResidues.fill).toMatchObject({
+    field: 'letter',
+    scheme: 'jbrowse_dna',
+  })
+  expect(dna.lettersShown).toBe(false)
+  dna.setLettersShown(true)
+  expect(getSnapshot(dna).residues).toBeUndefined()
+})

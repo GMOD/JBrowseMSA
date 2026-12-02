@@ -23,7 +23,7 @@ test('the size warning follows the model while the dialog is open', () => {
   const model = createTestModel({
     data: { msa: syntheticProteinMsa(600, 200) },
   })
-  model.setDrawMsaLetters(false)
+  model.setLettersShown(false)
   const container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
@@ -36,7 +36,7 @@ test('the size warning follows the model while the dialog is open', () => {
   expect(document.body.textContent).not.toContain('residue letters')
 
   act(() => {
-    model.setDrawMsaLetters(true)
+    model.setLettersShown(true)
   })
   expect(model.showMsaLetters).toBe(true)
   expect(document.body.textContent).toContain('120k residue letters')

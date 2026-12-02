@@ -27,11 +27,13 @@ export interface ResidueChannel {
 
 /**
  * The residues of the alignment. `encoding.fill` paints each cell and
- * `encoding.color` each letter. `encoding` left out is
+ * `encoding.color` each letter, and `letters.show: false` leaves the letters
+ * out. `encoding` left out is the host's default encoding, else
  * `{fill: {field: "feature"}}`. See docs/layers.md
  */
 export interface Residues {
   encoding?: { fill?: ResidueChannel; color?: ResidueChannel }
+  letters?: { show?: boolean }
 }
 
 export type ResidueChannelName = 'fill' | 'color'
@@ -40,6 +42,16 @@ type ResidueEncoding = NonNullable<Residues['encoding']>
 
 export const defaultResidueEncoding: ResidueEncoding = {
   fill: { field: 'feature' },
+}
+
+/** the channels `residues` draws: its `encoding`, else the host's, else the library's */
+function encodingOf({ encoding }: Residues, host: Residues) {
+  return encoding ?? host.encoding ?? defaultResidueEncoding
+}
+
+/** `letters` where it hides the letters, the one value it is written with */
+function lettersOf({ letters }: Residues) {
+  return letters?.show === false ? { letters: { show: false } } : {}
 }
 
 /** the scheme a channel naming none takes: the one a host's default `residues` names, else `maeditor` */
@@ -85,11 +97,9 @@ export function letterTable({ letters, scheme }: ResolvedResidueChannel) {
  * Each channel of `residues` the renderers read, a channel naming no scheme
  * taking `base`. The letters' channel reads the letter whatever its `field`.
  */
-export function resolveResidues(
-  { encoding }: Residues,
-  base = defaultColorSchemeName,
-) {
-  const { fill, color } = encoding ?? defaultResidueEncoding
+export function resolveResidues(residues: Residues, host: Residues = {}) {
+  const base = baseScheme(host)
+  const { fill, color } = encodingOf(residues, host)
   return {
     fill:
       fill &&
@@ -106,16 +116,19 @@ export function resolveResidues(
  * `residues` with `scale` on the channel the cells take, else on the letters'
  * where only `color` is written, keeping the channel's `field`
  */
-export function residuesWithScale(residues: Residues, scale: ResidueScale) {
-  const { fill, color } = residues.encoding ?? defaultResidueEncoding
+export function residuesWithScale(
+  residues: Residues,
+  scale: ResidueScale,
+  host: Residues = {},
+) {
+  const encoding = encodingOf(residues, host)
+  const { fill, color } = encoding
   return {
+    ...lettersOf(residues),
     encoding:
       !fill && color
         ? { color: { ...color, scale } }
-        : {
-            ...residues.encoding,
-            fill: { field: fill?.field ?? 'feature', scale },
-          },
+        : { ...encoding, fill: { field: fill?.field ?? 'feature', scale } },
   }
 }
 
@@ -127,8 +140,8 @@ function withoutBaseScale(channel: ResidueChannel, base: string) {
     : channel
 }
 
-function normalEncoding({ encoding }: Residues, base: string) {
-  const { fill, color } = encoding ?? defaultResidueEncoding
+function normalEncoding(residues: Residues, host: Residues, base: string) {
+  const { fill, color } = encodingOf(residues, host)
   return {
     ...(fill ? { fill: withoutBaseScale(fill, base) } : {}),
     ...(color ? { color: withoutBaseScale(color, base) } : {}),
@@ -142,10 +155,15 @@ function normalEncoding({ encoding }: Residues, base: string) {
  */
 export function normalResidues(residues: Residues, host: Residues) {
   const base = baseScheme(host)
-  const encoding = normalEncoding(residues, base)
-  return JSON.stringify(encoding) === JSON.stringify(normalEncoding(host, base))
-    ? host
-    : { encoding }
+  const normal = {
+    encoding: normalEncoding(residues, host, base),
+    ...lettersOf(residues),
+  }
+  const hostNormal = {
+    encoding: normalEncoding(host, host, base),
+    ...lettersOf(host),
+  }
+  return JSON.stringify(normal) === JSON.stringify(hostNormal) ? host : normal
 }
 
 /** which of the residues and the feature marks color the cells */
@@ -156,14 +174,19 @@ export type CellsFilledBy = 'residues' | 'marks' | 'none'
  * `marks` writes `fill` reading `feature`, `residues` writes `fill` reading
  * `letter`, and `none` moves the cells' scale to the letters
  */
-export function residuesFilledBy(residues: Residues, by: CellsFilledBy) {
-  const { fill, color } = residues.encoding ?? defaultResidueEncoding
+export function residuesFilledBy(
+  residues: Residues,
+  by: CellsFilledBy,
+  host: Residues = {},
+) {
+  const { fill, color } = encodingOf(residues, host)
   const scale = (fill ?? color)?.scale
   const channel = (field: ResidueChannel['field']) => ({
     field,
     ...(scale ? { scale } : {}),
   })
   return {
+    ...lettersOf(residues),
     encoding:
       by === 'none'
         ? { color: channel('letter') }
