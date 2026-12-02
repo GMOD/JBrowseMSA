@@ -14,8 +14,12 @@ export interface Accession {
   name: string
   description: string
 }
-// every kind draws into the same per-column space; drawTracks.ts dispatches on
-// it to pick the draw function
+/**
+ * The draw routine a track takes, which drawTracks.ts dispatches on: a data
+ * track's `mark`, or one of the tracks the viewer computes, the ruler, the
+ * logo, the reference row and the highlight strip. It never reaches a
+ * snapshot, where a column track names its geometry as `mark`.
+ */
 export type TrackKind =
   | 'text'
   | 'bar'
