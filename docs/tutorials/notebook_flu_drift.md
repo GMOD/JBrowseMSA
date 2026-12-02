@@ -179,7 +179,7 @@ takes the numpy array as it is:
 drift = {
     "id": "drift",
     "name": "Changes between consecutive strains",
-    "kind": "bar",
+    "mark": "bar",
     "values": changes,
     "encoding": {"y": {"scale": {"domainMax": int(changes.max())}}},
     "color": "#c0392b",

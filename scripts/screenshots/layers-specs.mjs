@@ -81,7 +81,7 @@ const insulinTracks = [
   {
     id: 'hydropathy',
     name: 'Hydropathy',
-    kind: 'bar',
+    mark: 'bar',
     values: [...insulinHuman].map(aa => (HYDROPATHY[aa] ?? 0) + 4.5),
     encoding: { y: { scale: { domainMax: 9 } } },
     color: '#6a51a3',
@@ -91,7 +91,7 @@ const insulinTracks = [
   {
     id: 'chain',
     name: 'Chain',
-    kind: 'text',
+    mark: 'text',
     data: [...insulinHuman].map((_, i) => chainOf(i + 1)).join(''),
     encoding: {
       color: {
@@ -109,7 +109,7 @@ const insulinTracks = [
     // processing cuts out; A6-A11 closes a loop inside the A chain.
     id: 'disulfides',
     name: 'Disulfide bonds',
-    kind: 'arc',
+    mark: 'arc',
     arcs: [
       { start: 31, end: 96 },
       { start: 43, end: 109 },
@@ -272,12 +272,12 @@ const RESIDUE_COLORS = {
 
 const temMatrix = [
   {
-    kind: 'strip',
+    mark: 'strip',
     encoding: { fill: { field: 'phenotype', ...PHENOTYPE_COLORS } },
     width: 14,
   },
   ...temAmblerPositions.map(p => ({
-    kind: 'strip',
+    mark: 'strip',
     encoding: {
       fill: {
         field: `Ambler ${p}`,
@@ -348,7 +348,7 @@ const marksSnapshot = {
   ],
   marks: [
     {
-      kind: 'features',
+      mark: 'features',
       filter: [{ field: 'type', oneOf: ['5mC'] }],
       height: { band: 1 },
       encoding: {
@@ -365,7 +365,7 @@ const marksSnapshot = {
       },
     },
     {
-      kind: 'features',
+      mark: 'features',
       filter: [{ field: 'type', oneOf: ['exon'] }],
       height: 3,
       encoding: { fill: { value: '#333333' } },
@@ -387,7 +387,7 @@ const ROLE_COLORS = {
   },
 }
 const trpPanel = extra => ({
-  kind: 'features',
+  mark: 'features',
   x: 'position',
   width: 1080,
   header: 'trp neighborhood',

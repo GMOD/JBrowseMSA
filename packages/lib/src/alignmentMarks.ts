@@ -25,7 +25,7 @@ export interface AlignmentMark {
 
 /** a `marks` record the viewer cannot draw as written, and what it drew */
 export interface MarkProblem {
-  rule: 'mark-kind' | 'mark-height' | 'mark-filter'
+  rule: 'mark-type' | 'mark-height' | 'mark-filter'
   /** where the record sits in the snapshot, such as `marks[1]` */
   record: string
   /** the member to look at, relative to the record */
@@ -39,8 +39,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function drawnKind(mark: unknown) {
-  return isRecord(mark) && mark.kind === 'features'
+function drawnMark(mark: unknown) {
+  return isRecord(mark) && mark.mark === 'features'
 }
 
 function heightProblem(height: unknown) {
@@ -70,7 +70,7 @@ function filterProblem(filter: unknown) {
 }
 
 /**
- * The problems of each `marks` record: a `kind` the alignment panel does not
+ * The problems of each `marks` record: a `mark` the alignment panel does not
  * draw, a `height` of no pixels or a `band` outside (0, 1], and a filter
  * naming no field or no test
  */
@@ -80,7 +80,7 @@ export function markProblems(marks: readonly unknown[]) {
     const height = isRecord(mark) ? heightProblem(mark.height) : undefined
     const filters: unknown[] =
       isRecord(mark) && Array.isArray(mark.filter) ? mark.filter : []
-    return drawnKind(mark)
+    return drawnMark(mark)
       ? [
           ...(height
             ? [{ rule: 'mark-height' as const, record, ...height }]
@@ -101,10 +101,10 @@ export function markProblems(marks: readonly unknown[]) {
         ]
       : [
           {
-            rule: 'mark-kind',
+            rule: 'mark-type',
             record,
-            slot: 'kind',
-            message: `the alignment panel draws marks of kind "features", and ${JSON.stringify(isRecord(mark) ? mark.kind : mark)} is not one, so the record draws nothing`,
+            slot: 'mark',
+            message: `the alignment panel draws the mark "features", and ${JSON.stringify(isRecord(mark) ? mark.mark : mark)} is not one, so the record draws nothing`,
           },
         ]
   })
@@ -113,7 +113,7 @@ export function markProblems(marks: readonly unknown[]) {
 /**
  * The marks the alignment panel draws: one over every feature while `marks`
  * is unset, else each `features` record with the members `markProblems`
- * refuses left out. A record of another kind draws nothing.
+ * refuses left out. A record of another mark draws nothing.
  */
 export function alignmentMarks(
   marks: readonly AlignmentMarkSpec[] | undefined,
@@ -122,7 +122,7 @@ export function alignmentMarks(
     ? unsetMarks
     : marks.flatMap((mark, index) => {
         const filter = readFilters(mark.filter)
-        return drawnKind(mark)
+        return drawnMark(mark)
           ? [
               {
                 index,

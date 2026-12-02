@@ -52,7 +52,7 @@ const attr = (tag: string, name: string) =>
 test('a bar per row, as long as its value along the axis', async () => {
   const { svg } = await exportWith([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: {
         x: { field: 'size' },
         color: {
@@ -78,7 +78,7 @@ test('a bar whose color value is hidden draws nothing', async () => {
   const { svg } = await exportWith(
     [
       {
-        kind: 'bar',
+        mark: 'bar',
         encoding: { x: { field: 'size' }, color: { field: 'host' } },
       },
     ],
@@ -91,7 +91,7 @@ test('a bar whose color value is hidden draws nothing', async () => {
 test('the axis draws in the header band, under the header as its title', async () => {
   const { model, svg } = await exportWith([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: { x: { field: 'size' } },
       header: 'genome',
     },
@@ -116,7 +116,7 @@ test('the axis draws in the header band, under the header as its title', async (
 
 test('a dot per row at its value', async () => {
   const { svg } = await exportWith([
-    { kind: 'point', encoding: { x: { field: 'size' } }, size: 6 },
+    { mark: 'point', encoding: { x: { field: 'size' } }, size: 6 },
   ])
   const dots = group(svg, 'rowpanel-0').match(/<path[^>]*>/g) ?? []
   expect(dots).toHaveLength(2)
@@ -124,7 +124,7 @@ test('a dot per row at its value', async () => {
 
 test('a text panel prints its field, with no axis', async () => {
   const { svg } = await exportWith([
-    { kind: 'text', encoding: { text: { field: 'clade' } } },
+    { mark: 'text', encoding: { text: { field: 'clade' } } },
   ])
   const texts = [
     ...group(svg, 'rowpanel-0').matchAll(/<text[^>]*>([^<]*)<\/text>/g),
@@ -148,7 +148,7 @@ test('a narrow text panel keeps its numbers on rows taller than 16px', async () 
     rowHeight: 22,
     rowPanels: [
       {
-        kind: 'text',
+        mark: 'text',
         width: 28,
         header: 'n',
         encoding: { text: { field: 'copies' } },

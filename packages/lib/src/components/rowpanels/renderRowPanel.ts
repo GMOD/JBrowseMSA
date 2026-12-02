@@ -23,11 +23,11 @@ interface PanelArgs {
  * panel on screen, and a clipped group per panel in the export.
  */
 export function renderRowPanel({ panel, ...rest }: PanelArgs) {
-  if (panel.kind === 'features') {
+  if (panel.mark === 'features') {
     renderFeaturePanel({ panel, ...rest })
-  } else if (panel.kind === 'text') {
+  } else if (panel.mark === 'text') {
     renderTextPanel({ panel, ...rest })
-  } else if (panel.kind === 'strip') {
+  } else if (panel.mark === 'strip') {
     renderStrip({ panel, ...rest })
   } else {
     renderValuePanel({ panel, ...rest })

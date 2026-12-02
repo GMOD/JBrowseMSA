@@ -246,7 +246,7 @@ longest run under 50, each reading the model's pLDDT through the color object of
 step 4:
 
 ```python
-{'id': f'plddt-{label.lower()}', 'name': f'{label} pLDDT', 'kind': 'strip',
+{'id': f'plddt-{label.lower()}', 'name': f'{label} pLDDT', 'mark': 'strip',
  'row': label, 'values': plddt[label], 'encoding': {'color': PLDDT}}
 ```
 
@@ -286,7 +286,7 @@ in the header band:
 ```json
 "rowPanels": [
   {
-    "kind": "bar",
+    "mark": "bar",
     "header": "residues < 50",
     "encoding": { "x": { "field": "under50" } },
     "width": 130

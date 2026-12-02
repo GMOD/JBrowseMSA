@@ -71,7 +71,7 @@ test('?data= takes the shorthand expandSpec reads', async () => {
   expect(app.msaview.resolvedHighlights[0]?.label).toBe('A3')
   expect(app.msaview.columnTracks[0]).toMatchObject({
     id: 'score',
-    kind: 'bar',
+    mark: 'bar',
     row: 'human',
     values: [0, 1, 0.5],
   })

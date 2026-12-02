@@ -68,7 +68,7 @@ function click(model: MsaViewModel, title: string, value: string) {
 }
 
 const strip: RowPanelSpec = {
-  kind: 'strip',
+  mark: 'strip',
   encoding: { fill: { field: 'clade' } },
 }
 
@@ -80,7 +80,7 @@ test('a hidden row value leaves its strip cell and tip label unpainted', () => {
   click(model, 'clade', 'bird')
 
   const [panel] = model.resolvedRowPanels
-  expect(panel?.kind === 'strip' && [...panel.colors.keys()]).toEqual([
+  expect(panel?.mark === 'strip' && [...panel.colors.keys()]).toEqual([
     'human',
     'mouse',
   ])
@@ -102,15 +102,15 @@ test('the hide travels in the snapshot, and a second click shows the value', () 
   click(model, 'clade', 'bird')
   expect(getSnapshot(model).hiddenCategories).toBeUndefined()
   const [panel] = model.resolvedRowPanels
-  expect(panel?.kind === 'strip' && panel.colors.has('chicken')).toBe(true)
+  expect(panel?.mark === 'strip' && panel.colors.has('chicken')).toBe(true)
 })
 
 test('a row of a legend two fields share hides the value in both', () => {
   const shared = { legend: { title: 'lineage' } }
   const model = makeModel({
     rowPanels: [
-      { kind: 'strip', encoding: { fill: { field: 'clade', ...shared } } },
-      { kind: 'strip', encoding: { fill: { field: 'host', ...shared } } },
+      { mark: 'strip', encoding: { fill: { field: 'clade', ...shared } } },
+      { mark: 'strip', encoding: { fill: { field: 'host', ...shared } } },
     ],
   })
   click(model, 'lineage', 'bird')
@@ -120,7 +120,7 @@ test('a row of a legend two fields share hides the value in both', () => {
     { field: 'host', value: 'bird' },
   ])
   const colored = model.resolvedRowPanels.map(panel =>
-    panel.kind === 'strip' ? [...panel.colors.keys()] : [],
+    panel.mark === 'strip' ? [...panel.colors.keys()] : [],
   )
   expect(colored).toEqual([['human', 'mouse'], ['human']])
 })
@@ -171,7 +171,7 @@ test('a hidden value drops the spans of a features track', () => {
       {
         id: 'sites',
         name: 'sites',
-        kind: 'features',
+        mark: 'features',
         features: [
           { start: 1, end: 3, name: 'a', site: 'active' },
           { start: 5, end: 7, name: 'b', site: 'binding' },

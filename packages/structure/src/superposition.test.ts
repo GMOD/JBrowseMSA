@@ -341,7 +341,7 @@ describe('distanceTrack', () => {
     })
     expect(track).toMatchObject({
       id: 'ca-distance',
-      kind: 'bar',
+      mark: 'bar',
       row: 'HBA_HUMAN',
       encoding: { y: { scale: { domainMax: 8 } } },
       name: 'CA distance to HBA_HUMAN (0–8 Å)',

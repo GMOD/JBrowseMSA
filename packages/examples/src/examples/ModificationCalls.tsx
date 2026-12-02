@@ -64,7 +64,7 @@ const features: Feature[] = [
 
 const marks: AlignmentMarkSpec[] = [
   {
-    kind: 'features',
+    mark: 'features',
     filter: [{ field: 'type', oneOf: ['modified_base'] }],
     height: { band: 1 },
     encoding: {
@@ -81,7 +81,7 @@ const marks: AlignmentMarkSpec[] = [
     },
   },
   {
-    kind: 'features',
+    mark: 'features',
     filter: [{ field: 'type', oneOf: ['exon'] }],
     height: 3,
   },

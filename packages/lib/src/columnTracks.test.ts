@@ -29,7 +29,7 @@ test('column-indexed values normalize by max and clamp to 0..1', () => {
     {
       id: 't',
       name: 'T',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 2, 4, -1],
       encoding: { y: { scale: { domainMax: 2 } } },
     },
@@ -39,7 +39,7 @@ test('column-indexed values normalize by max and clamp to 0..1', () => {
 
 test('row-indexed values land on the residues of that row', () => {
   const model = makeModel([
-    { id: 't', name: 'T', kind: 'bar', values: [0.1, 0.2, 0.3], row: 's1' },
+    { id: 't', name: 'T', mark: 'bar', values: [0.1, 0.2, 0.3], row: 's1' },
   ])
   // residues 1..3 of s1 are A, C, D at global columns 0, 2, 3
   expect(model.columnTrackContent.get('t')?.values).toEqual([
@@ -49,7 +49,7 @@ test('row-indexed values land on the residues of that row', () => {
 
 test('a row-indexed text track spreads its letters the same way', () => {
   const model = makeModel([
-    { id: 'f', name: 'Frame', kind: 'text', data: '123', row: 's2' },
+    { id: 'f', name: 'Frame', mark: 'text', data: '123', row: 's2' },
   ])
   // residues of s2 sit at columns 0, 1, 3
   expect(model.columnTrackContent.get('f')?.data).toBe('12 3   ')
@@ -60,11 +60,11 @@ test('hiding gappy columns drops them from the values and the text', () => {
     {
       id: 't',
       name: 'T',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 2, 3, 4, 5, 6, 7],
       encoding: { y: { scale: { domainMax: 7 } } },
     },
-    { id: 'f', name: 'F', kind: 'text', data: 'abcdefg' },
+    { id: 'f', name: 'F', mark: 'text', data: 'abcdefg' },
   ])
   model.setHideGaps(true)
   model.setAllowedGappyness(99)
@@ -75,11 +75,11 @@ test('hiding gappy columns drops them from the values and the text', () => {
 
 test('data tracks join the track list with their own color and height', () => {
   const model = makeModel([
-    { id: 't', name: 'dN/dS', kind: 'bar', values: [1], color: 'red' },
+    { id: 't', name: 'dN/dS', mark: 'bar', values: [1], color: 'red' },
     {
       id: 'f',
       name: 'Frame',
-      kind: 'text',
+      mark: 'text',
       data: '1',
       encoding: { color: { scale: { domain: ['1'], range: ['blue'] } } },
     },
@@ -103,16 +103,16 @@ test('data tracks join the track list with their own color and height', () => {
 test('setColumnTracks replaces the set and the snapshot carries it', () => {
   const model = makeModel([])
   expect(getSnapshot(model)).not.toHaveProperty('columnTracks')
-  model.setColumnTracks([{ id: 't', name: 'T', kind: 'bar', values: [0.5] }])
+  model.setColumnTracks([{ id: 't', name: 'T', mark: 'bar', values: [0.5] }])
   expect(getSnapshot(model).columnTracks).toEqual([
-    { id: 't', name: 'T', kind: 'bar', values: [0.5] },
+    { id: 't', name: 'T', mark: 'bar', values: [0.5] },
   ])
 })
 
 test('a track too large to share leaves the snapshot but keeps drawing', () => {
   const model = makeModel([
-    { id: 'big', name: 'Big', kind: 'bar', values: Array(20_000).fill(0.5) },
-    { id: 'small', name: 'Small', kind: 'bar', values: [0.5] },
+    { id: 'big', name: 'Big', mark: 'bar', values: Array(20_000).fill(0.5) },
+    { id: 'small', name: 'Small', mark: 'bar', values: [0.5] },
   ])
   expect(model.columnTrackContent.get('big')?.values).toHaveLength(20_000)
   expect(getSnapshot(model).columnTracks?.map(t => t.id)).toEqual(['small'])
@@ -120,8 +120,8 @@ test('a track too large to share leaves the snapshot but keeps drawing', () => {
 
 test('a vertical zoom rebuilds the text track alone, and a bar track skips its redraw', () => {
   const model = makeModel([
-    { id: 't', name: 'dN/dS', kind: 'bar', values: [1] },
-    { id: 'f', name: 'Frame', kind: 'text', data: '1' },
+    { id: 't', name: 'dN/dS', mark: 'bar', values: [1] },
+    { id: 'f', name: 'Frame', mark: 'text', data: '1' },
   ])
   model.setWidth(800)
   const seen: BasicTrack[][] = []

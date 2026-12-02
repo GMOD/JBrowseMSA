@@ -81,7 +81,7 @@ function codonTracks(
     nonSynonymous.fill(count('non-synonymous'), first, first + 3)
   }
   const bar = {
-    kind: 'bar' as const,
+    mark: 'bar' as const,
     encoding: { y: { scale: { domainMax: rows.length - 1 } } },
     height: 30,
     row: reference,
@@ -91,7 +91,7 @@ function codonTracks(
       {
         id: 'codon-number',
         name: 'Codon',
-        kind: 'text',
+        mark: 'text',
         data: numbers.join(''),
         encoding: { color: { scale: { domain: [], range: [] } } },
         row: reference,
@@ -101,7 +101,7 @@ function codonTracks(
       {
         id: 'translation',
         name: `${reference} protein`,
-        kind: 'text',
+        mark: 'text',
         data: translation.join(''),
         encoding: {
           color: { scale: { domain: ['*'], range: [changeColors.stop] } },
@@ -237,7 +237,7 @@ export default function CodonView() {
           shown.rowCounts
             ? [
                 {
-                  kind: 'bar',
+                  mark: 'bar',
                   encoding: { x: { field: 'nonSynonymous' } },
                   header: 'non-synonymous',
                   width: 110,

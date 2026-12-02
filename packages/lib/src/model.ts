@@ -145,7 +145,7 @@ import {
   leaves,
   nodeCoveringRows,
 } from './hierarchy.ts'
-import { liftSpellings } from './liftSpellings.ts'
+import { liftEncodings, liftRecords, liftSpellings } from './liftSpellings.ts'
 import { measureTextCanvas } from './measureTextCanvas.ts'
 import { DataModelF } from './model/DataModel.ts'
 import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
@@ -968,13 +968,13 @@ function stateModelFactory({
         /**
          * #property
          * panels drawn between the tree and the alignment:
-         * `{kind: "strip", encoding: {fill}, width?, header?}` fills one cell
+         * `{mark: "strip", encoding: {fill}, width?, header?}` fills one cell
          * per row from a `rowData` field,
-         * `{kind: "features", x, filter?, encoding?, transform?, width?,
+         * `{mark: "features", x, filter?, encoding?, transform?, width?,
          * header?}` draws the spans the GFF carries that pass every `filter`
-         * test, `{kind: "bar" | "point",
+         * test, `{mark: "bar" | "point",
          * encoding: {x: {field, scale?}, color?}}` draws a numeric field along
-         * an axis, and `{kind: "text", encoding: {text: {field}, color?}}`
+         * an axis, and `{mark: "text", encoding: {text: {field}, color?}}`
          * prints a field. See docs/layers.md
          */
         rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), []),
@@ -991,7 +991,7 @@ function stateModelFactory({
         /**
          * #property
          * the feature marks the alignment panel draws over its cells, in
-         * drawing order: `{kind: "features", filter?, encoding?, height?}`
+         * drawing order: `{mark: "features", filter?, encoding?, height?}`
          * draws the spans of the features passing every `filter`. Unset draws
          * one mark over every feature, and `[]` draws none. See
          * docs/layers.md
@@ -1680,12 +1680,12 @@ function stateModelFactory({
 
       /**
        * #getter
-       * why a `marks` record draws other than it says: a `kind` the
+       * why a `marks` record draws other than it says: a `mark` the
        * alignment panel does not draw, a `height` of no pixels or a `band`
        * outside (0, 1], a filter that does not read, or a filter member that
        * is not a test. The mark draws with the height or filter left out, a
        * filter applying its tests without a member that is not one, and a
-       * record of another kind draws nothing.
+       * record of another mark draws nothing.
        */
       get markProblems() {
         return markProblems(self.marks ?? [])
@@ -1716,14 +1716,14 @@ function stateModelFactory({
           ...self.rowPanels.flatMap((panel, i): ColorRecord[] => {
             const record = `rowPanels[${i}].encoding.fill`
             const fill =
-              panel.kind === 'features'
+              panel.mark === 'features'
                 ? fieldChannel(panel.encoding?.fill)
                 : undefined
             const filter =
-              panel.kind === 'features' ? readFilters(panel.filter) : undefined
-            return panel.kind === 'strip'
+              panel.mark === 'features' ? readFilters(panel.filter) : undefined
+            return panel.mark === 'strip'
               ? [{ record, channel: panel.encoding.fill, table: 'rows' }]
-              : panel.kind === 'features'
+              : panel.mark === 'features'
                 ? fill
                   ? [
                       {
@@ -1747,7 +1747,7 @@ function stateModelFactory({
           ...self.columnTracks.flatMap((track, i): ColorRecord[] => {
             const fill = fieldChannel(track.encoding?.fill)
             const color = trackColorChannel(track)
-            return track.kind === 'features'
+            return track.mark === 'features'
               ? fill
                 ? [
                     {
@@ -3072,7 +3072,7 @@ function stateModelFactory({
             }
           >(
             self.columnTracks.map(track => {
-              if (track.kind === 'features') {
+              if (track.mark === 'features') {
                 const unlaned = trackAnnotations(track)
                   .filter(annotation => !self.annotationHidden(annotation))
                   .map(annotation => spanCols(track, annotation))
@@ -3083,7 +3083,7 @@ function stateModelFactory({
                   ) ?? []
                 return [track.id, { spans }] as const
               }
-              if (track.kind === 'arc') {
+              if (track.mark === 'arc') {
                 const arcs = (track.arcs ?? [])
                   .map(arc => {
                     const given = {
@@ -3108,7 +3108,7 @@ function stateModelFactory({
                   .filter(notEmpty)
                 return [track.id, { arcs }] as const
               }
-              if (track.kind === 'bar' || track.kind === 'strip') {
+              if (track.mark === 'bar' || track.mark === 'strip') {
                 const raw = skip(
                   project(
                     track,
@@ -3124,7 +3124,7 @@ function stateModelFactory({
                 const log = valueScale.type === 'log'
                 return [
                   track.id,
-                  track.kind === 'bar'
+                  track.mark === 'bar'
                     ? {
                         raw,
                         values: raw.map(v =>
@@ -3166,7 +3166,7 @@ function stateModelFactory({
           let computedModel = columnTrackModels.get(track)
           if (!computedModel) {
             computedModel = computed(() => {
-              const heightKey = resizableKinds.has(track.kind)
+              const heightKey = resizableKinds.has(track.mark)
                 ? ownHeightKey(track.id)
                 : undefined
               const content = this.columnTrackContent.get(track.id)
@@ -3175,13 +3175,13 @@ function stateModelFactory({
                 model: {
                   id: track.id,
                   name: track.name,
-                  kind: track.kind,
+                  kind: track.mark,
                   heightKey,
                   height: this.trackHeight(
-                    track.kind,
+                    track.mark,
                     heightKey,
                     track.height ??
-                      (track.kind === 'features'
+                      (track.mark === 'features'
                         ? lanes * featureLaneHeight
                         : undefined),
                   ),
@@ -4477,7 +4477,7 @@ function stateModelFactory({
        * #action
        */
       setColumnTracks(tracks: ColumnTrackSpec[]) {
-        self.columnTracks.replace(tracks)
+        self.columnTracks.replace(liftRecords(tracks))
       },
       /**
        * #action
@@ -4492,14 +4492,14 @@ function stateModelFactory({
        * replace what the viewer's marks read from the row table
        */
       setEncodings(encodings: Encoding[]) {
-        self.encodings.replace(encodings)
+        self.encodings.replace(liftEncodings(encodings))
       },
       /**
        * #action
        * replace the panels drawn between the tree and the alignment
        */
       setRowPanels(panels: RowPanelSpec[]) {
-        self.rowPanels.replace(panels)
+        self.rowPanels.replace(liftRecords(panels))
       },
       /**
        * #action
@@ -4514,7 +4514,7 @@ function stateModelFactory({
        * which draws one mark over every feature
        */
       setMarks(marks?: AlignmentMarkSpec[]) {
-        self.marks = marks
+        self.marks = marks && liftRecords(marks)
       },
       /**
        * #action
@@ -4950,7 +4950,7 @@ function stateModelFactory({
             problems.map(problem => ({ record, ...problem })),
           ),
           ...self.rowPanels.flatMap((panel, i) =>
-            panel.kind === 'bar' || panel.kind === 'point'
+            panel.mark === 'bar' || panel.mark === 'point'
               ? valueScaleProblems(panel.encoding.x).map(problem => ({
                   record: `rowPanels[${i}].encoding.x`,
                   ...problem,
@@ -4958,7 +4958,7 @@ function stateModelFactory({
               : [],
           ),
           ...self.columnTracks.flatMap((track, i) =>
-            track.kind === 'bar' && track.encoding?.y
+            track.mark === 'bar' && track.encoding?.y
               ? valueScaleProblems(track.encoding.y).map(problem => ({
                   record: `columnTracks[${i}].encoding.y`,
                   ...problem,
@@ -5492,37 +5492,37 @@ function stateModelFactory({
           }
         }
         return self.rowPanels.map((panel): RowPanelScale => {
-          if (panel.kind === 'bar' || panel.kind === 'point') {
+          if (panel.mark === 'bar' || panel.mark === 'point') {
             const { x, color } = panel.encoding
             const values = rowNumbers(rowData, x.field)
             return {
-              kind: panel.kind,
+              mark: panel.mark,
               field: x.field,
               header: panel.header ?? x.field,
               values,
               valueScale: resolveValueScale(
                 x.scale,
                 values.values(),
-                panel.kind === 'bar',
+                panel.mark === 'bar',
               ),
               size:
-                panel.kind === 'point'
+                panel.mark === 'point'
                   ? (panel.size ?? defaultPointSize)
                   : defaultPointSize,
               ...colorPart(color),
             }
-          } else if (panel.kind === 'text') {
+          } else if (panel.mark === 'text') {
             const { text, color } = panel.encoding
             const texts = rowTexts(rowData, text.field)
             return {
-              kind: panel.kind,
+              mark: panel.mark,
               field: text.field,
               header: panel.header ?? text.field,
               texts,
               widestText: widestLabel([...texts.values()], labelFitFontSize),
               ...colorPart(color),
             }
-          } else if (panel.kind === 'features') {
+          } else if (panel.mark === 'features') {
             const fill = fieldChannel(panel.encoding?.fill)
             const constant = constantColor(panel.encoding?.fill)
             const filter = readFilters(panel.filter)
@@ -5534,7 +5534,7 @@ function stateModelFactory({
                 : undefined
             const label = panel.encoding?.text?.field
             return {
-              kind: panel.kind,
+              mark: panel.mark,
               x: panel.x,
               header: panel.header ?? '',
               field: encoding?.field,
@@ -5564,7 +5564,7 @@ function stateModelFactory({
               'rows',
             )
             return {
-              kind: panel.kind,
+              mark: panel.mark,
               field: fill.field,
               header: panel.header ?? fill.field,
               legendKey: key,
@@ -5592,7 +5592,7 @@ function stateModelFactory({
       get featureTrackScales() {
         return new Map(
           self.columnTracks
-            .filter(track => track.kind === 'features')
+            .filter(track => track.mark === 'features')
             .map(track => {
               const annotations = trackAnnotations(track)
               const written = track.encoding?.fill
@@ -5684,7 +5684,7 @@ function stateModelFactory({
                         ? raw?.map(v => isHidden(numberText(v)))
                         : undefined,
                       letters:
-                        track.kind === 'text'
+                        track.mark === 'text'
                           ? Object.fromEntries(letters)
                           : undefined,
                     },
@@ -5710,7 +5710,7 @@ function stateModelFactory({
           const base = { id: `rowpanel-${index}`, width, offsetX }
           offsetX += width
           const scale = scales[index]!
-          if (panel.kind === 'features' && scale.kind === 'features') {
+          if (panel.mark === 'features' && scale.mark === 'features') {
             const align = panel.transform?.[0]
             return {
               ...base,
@@ -5726,16 +5726,16 @@ function stateModelFactory({
                   : undefined,
               }),
             }
-          } else if (scale.kind === 'features') {
+          } else if (scale.mark === 'features') {
             throw new Error(`row panel ${index} has a features scale`)
-          } else if (scale.kind === 'strip' || scale.kind === 'text') {
+          } else if (scale.mark === 'strip' || scale.mark === 'text') {
             return { ...base, ...scale }
           } else {
             const { valueScale, ...rest } = scale
             return {
               ...base,
               ...rest,
-              axis: valuePanelAxis(scale.kind, valueScale, width, scale.size),
+              axis: valuePanelAxis(scale.mark, valueScale, width, scale.size),
             }
           }
         })
@@ -5751,7 +5751,7 @@ function stateModelFactory({
       get featureAlignShifts(): Map<string, Map<string, number>> {
         const names = new Set(
           self.rowPanels.flatMap(panel =>
-            panel.kind === 'features' && panel.x === 'position'
+            panel.mark === 'features' && panel.x === 'position'
               ? (panel.transform ?? []).map(t => t.on)
               : [],
           ),

@@ -336,7 +336,7 @@ for h in highlights:
 track = {
     'id': f'{pdb}-coverage',
     'name': f'{pdb.upper()} chain {chain}',
-    'kind': 'text',
+    'mark': 'text',
     'row': ROW,
     'data': state,
     'encoding': {

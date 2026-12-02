@@ -172,7 +172,7 @@ export interface ColumnTrackEncoding extends FeatureEncodingSpec {
 export interface ColumnTrackSpec {
   id: string
   name: string
-  kind: 'bar' | 'strip' | 'text' | 'arc' | 'features'
+  mark: 'bar' | 'strip' | 'text' | 'arc' | 'features'
   values?: number[]
   data?: string
   arcs?: ArcSpec[]
@@ -198,7 +198,7 @@ export interface FieldChannel {
  * scale and one legend.
  */
 export interface RowStripSpec {
-  kind: 'strip'
+  mark: 'strip'
   encoding: { fill: ColorChannel }
   width?: number
   header?: string
@@ -231,7 +231,7 @@ export interface AlignTransform {
  * positions on one linear scale, so a genome with no alignment has an x.
  */
 export interface RowFeaturesSpec {
-  kind: 'features'
+  mark: 'features'
   x: 'column' | 'position'
   width?: number
   header?: string
@@ -253,7 +253,7 @@ export type FeatureFilter = RowFilter
  * row. See docs/layers.md
  */
 export interface AlignmentFeaturesSpec {
-  kind: 'features'
+  mark: 'features'
   filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
   height?: number | { band: number }
@@ -302,7 +302,7 @@ interface RowValueSpec {
  * with no `domainMin` starts at 0.
  */
 export interface RowBarSpec extends RowValueSpec {
-  kind: 'bar'
+  mark: 'bar'
 }
 
 /**
@@ -311,7 +311,7 @@ export interface RowBarSpec extends RowValueSpec {
  * `geom_facet(geom_point)`
  */
 export interface RowPointSpec extends RowValueSpec {
-  kind: 'point'
+  mark: 'point'
   size?: number
 }
 
@@ -321,7 +321,7 @@ export interface RowPointSpec extends RowValueSpec {
  * `header` to the field.
  */
 export interface RowTextSpec {
-  kind: 'text'
+  mark: 'text'
   encoding: { text: FieldChannel; color?: ColorChannel }
   width?: number
   header?: string
@@ -366,7 +366,7 @@ interface ResolvedPanelBase {
  * name, and the pixel column the panel draws in.
  */
 export interface ResolvedStripPanel extends ResolvedPanelBase {
-  kind: 'strip'
+  mark: 'strip'
   field: string
   colors: Map<string, string>
 }
@@ -387,7 +387,7 @@ export interface RowPanelSpan {
  * which its legend is titled by.
  */
 export interface ResolvedFeaturePanel extends ResolvedPanelBase {
-  kind: 'features'
+  mark: 'features'
   x: 'column' | 'position'
   field?: string
   spans: Map<string, RowPanelSpan[]>
@@ -403,7 +403,7 @@ export interface ResolvedFeaturePanel extends ResolvedPanelBase {
  * mark.
  */
 export interface ResolvedValuePanel extends ResolvedPanelBase {
-  kind: 'bar' | 'point'
+  mark: 'bar' | 'point'
   field: string
   colorField?: string
   values: Map<string, number>
@@ -419,7 +419,7 @@ export interface ResolvedValuePanel extends ResolvedPanelBase {
  * nothing.
  */
 export interface ResolvedTextPanel extends ResolvedPanelBase {
-  kind: 'text'
+  mark: 'text'
   field: string
   colorField?: string
   texts: Map<string, string>

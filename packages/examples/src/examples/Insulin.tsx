@@ -52,7 +52,7 @@ export default function Insulin() {
         {
           id: 'precursor',
           name: 'Precursor',
-          kind: 'features',
+          mark: 'features',
           features: precursor,
           encoding: {
             fill: {
@@ -70,7 +70,7 @@ export default function Insulin() {
         {
           id: 'secondary-structure',
           name: 'Secondary structure',
-          kind: 'features',
+          mark: 'features',
           features: secondaryStructure,
           encoding: {
             fill: {
@@ -87,7 +87,7 @@ export default function Insulin() {
         {
           id: 'disulfides',
           name: 'Disulfide bonds',
-          kind: 'arc',
+          mark: 'arc',
           arcs: disulfides,
           color: '#b8860b',
           row: 'Human',

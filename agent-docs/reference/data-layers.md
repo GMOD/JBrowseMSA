@@ -40,13 +40,13 @@ own conservation has nowhere to put it.
   {
     "id": "dnds",
     "name": "dN/dS",
-    "kind": "bar",
+    "mark": "bar",
     "values": [0.1, 0.4, ...],
     "encoding": { "y": { "scale": { "domainMax": 2 } } },
     "color": "#6a51a3",
     "row": "human"
   },
-  { "id": "frame", "name": "Codon frame", "kind": "text", "data": "123123...",
+  { "id": "frame", "name": "Codon frame", "mark": "text", "data": "123123...",
     "encoding": { "color": { "scale": { "domain": ["1", "2", "3"], "range": ["#ddd", "#bbb", "#999"] } } } }
 ]
 ```
@@ -77,7 +77,7 @@ one.
 `treeMetadata` holds the data, but no code draws it. A strip is a named metadata
 key drawn as a colored column between the tree and the alignment, with a legend.
 [panels-and-marks](panels-and-marks.md) carries the current design: the strip is
-a `rowPanels` record of `kind: "strip"`, and the tint is a `rowTint` encoding.
+a `rowPanels` record of `mark: "strip"`, and the tint is a `rowTint` encoding.
 
 ```json
 "rowStrips": [

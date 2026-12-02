@@ -38,9 +38,9 @@ export function rowPanelWidth(
 ) {
   return (
     panel.width ??
-    (panel.kind === 'features'
+    (panel.mark === 'features'
       ? defaultFeaturePanelWidth
-      : panel.kind === 'strip'
+      : panel.mark === 'strip'
         ? view.rowHeight
         : defaultValuePanelWidth)
   )
@@ -203,7 +203,7 @@ export function panelLanes<T extends Unlaned>(
 export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
   return panels.flatMap((panel, i) => {
     const filters: unknown[] =
-      panel.kind === 'features' && Array.isArray(panel.filter)
+      panel.mark === 'features' && Array.isArray(panel.filter)
         ? panel.filter
         : []
     return filters.flatMap((filter, j) => {

@@ -34,7 +34,7 @@ function spansOf(model: ReturnType<typeof makeModel>, id: string) {
 const secondaryStructure: ColumnTrackSpec = {
   id: 'ss',
   name: 'Secondary structure',
-  kind: 'features',
+  mark: 'features',
   features: [
     { start: 1, end: 3, type: 'helix', name: 'H1' },
     { start: 4, end: 7, type: 'strand', name: 'E1', strand: '+' },
@@ -60,7 +60,7 @@ test('row spans land on that row s residues', () => {
     {
       id: 'pfam',
       name: 'Pfam',
-      kind: 'features',
+      mark: 'features',
       row: 's1',
       features: [{ start: 2, end: 4, name: 'SH3' }],
     },
@@ -76,7 +76,7 @@ test('an end past the row clamps, and a start past it drops the span', () => {
     {
       id: 'pfam',
       name: 'Pfam',
-      kind: 'features',
+      mark: 'features',
       row: 's1',
       features: [
         { start: 6, end: 99, name: 'tail' },
@@ -95,7 +95,7 @@ test('overlapping spans pack into lanes and the track grows a lane each', () => 
     {
       id: 'exons',
       name: 'Exons',
-      kind: 'features',
+      mark: 'features',
       features: [
         { start: 1, end: 6, name: 'a' },
         { start: 4, end: 9, name: 'b' },
@@ -116,7 +116,7 @@ test('strandpile puts forward spans above reverse ones', () => {
     {
       id: 'genes',
       name: 'Genes',
-      kind: 'features',
+      mark: 'features',
       position: 'strandpile',
       features: [
         { start: 1, end: 4, name: 'rev', strand: '-' },
@@ -147,7 +147,7 @@ test('a span on hidden columns alone draws nothing', () => {
     {
       id: 'gap',
       name: 'Gap',
-      kind: 'features',
+      mark: 'features',
       features: [{ start: 6, end: 6, name: 'gap' }],
     },
   ])
@@ -191,7 +191,7 @@ test('a track without a fill encoding takes its own color', () => {
     {
       id: 'plain',
       name: 'Plain',
-      kind: 'features',
+      mark: 'features',
       color: '#123456',
       features: [{ start: 1, end: 3 }],
     },
@@ -215,7 +215,7 @@ test('a track and a features panel declaring one scale share it', () => {
     msaFormat: 'fasta',
     data: { msa },
     features: [{ row: 's2', start: 1, end: 4, type: 'domain' }],
-    rowPanels: [{ kind: 'features', x: 'column', encoding: { fill } }],
+    rowPanels: [{ mark: 'features', x: 'column', encoding: { fill } }],
     columnTracks: [{ ...secondaryStructure, encoding: { fill } }],
   })
   const legends = model.legends.filter(l => l.title === 'type')

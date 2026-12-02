@@ -78,7 +78,7 @@ test('highlights, column tracks and residues follow the trim', () => {
       { start: 1, end: 2, label: 'outside' },
       { start: 5, end: 9, label: 'across' },
     ],
-    columnTracks: [{ id: 'f', name: 'F', kind: 'text', data: 'abcdefghi' }],
+    columnTracks: [{ id: 'f', name: 'F', mark: 'text', data: 'abcdefghi' }],
   })
   expect(
     model.resolvedHighlights.map(h => [h.label, h.startCol, h.endCol]),

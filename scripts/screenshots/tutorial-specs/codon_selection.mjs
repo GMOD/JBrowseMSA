@@ -31,7 +31,7 @@ const dndsValues = JSON.parse(
 const dndsTrack = {
   id: 'dnds',
   name: 'dN/dS (FEL)',
-  kind: 'bar',
+  mark: 'bar',
   values: dndsValues,
   encoding: {
     y: { scale: { domainMax: 5 } },

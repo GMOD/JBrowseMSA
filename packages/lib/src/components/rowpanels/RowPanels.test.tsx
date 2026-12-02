@@ -48,8 +48,8 @@ function mount(rowPanels: RowPanelSpec[]) {
 
 test('one column per record, each as wide as the record says', () => {
   const { panels } = mount([
-    { kind: 'strip', encoding: { fill: { field: 'HA' } }, width: 12 },
-    { kind: 'strip', encoding: { fill: { field: 'HA' } }, width: 30 },
+    { mark: 'strip', encoding: { fill: { field: 'HA' } }, width: 12 },
+    { mark: 'strip', encoding: { fill: { field: 'HA' } }, width: 30 },
   ])
   const columns = [
     ...panels.matchAll(/data-testid="rowpanel_([^"]+)"[^>]*style="([^"]*)"/g),
@@ -63,7 +63,7 @@ test('one column per record, each as wide as the record says', () => {
 
 test('the columns scroll with the alignment', () => {
   const { model } = mount([
-    { kind: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
   ])
   model.setScrollY(-40)
   const scrolled = renderToStaticMarkup(
@@ -82,9 +82,9 @@ test('no records mounts nothing', () => {
 
 test('each header names its column, and defaults to the field', () => {
   const { headers } = mount([
-    { kind: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
     {
-      kind: 'strip',
+      mark: 'strip',
       encoding: { fill: { field: 'HA' } },
       header: 'HA segment',
     },
@@ -98,7 +98,7 @@ test('each header names its column, and defaults to the field', () => {
 
 test('the headers sit at the foot of the top band, as the export draws them', () => {
   const { headers } = mount([
-    { kind: 'strip', encoding: { fill: { field: 'HA' } } },
+    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
   ])
   expect(headers).toMatch(/^<div style="[^"]*align-self: flex-end/)
 })

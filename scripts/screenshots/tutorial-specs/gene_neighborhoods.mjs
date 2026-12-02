@@ -49,7 +49,7 @@ const alignOnTrpE = [{ type: 'align', on: 'trpE' }]
 const base = { height: 430, treeAreaWidth: 250, rowHeight: 26 }
 
 const panel = (width, extra) => ({
-  kind: 'features',
+  mark: 'features',
   x: 'position',
   width,
   header: 'trp neighborhood',

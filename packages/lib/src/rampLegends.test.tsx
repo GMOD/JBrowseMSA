@@ -55,12 +55,12 @@ function exportEntire(model: MsaViewModel) {
 test('a strip over a numeric field reads it through a ramp', () => {
   const model = stripModel([
     {
-      kind: 'strip',
+      mark: 'strip',
       encoding: { fill: { field: 'year', scale: { type: 'linear' } } },
     },
   ])
   const colors = model.resolvedRowPanels.flatMap(panel =>
-    panel.kind === 'strip' ? [panel.colors] : [],
+    panel.mark === 'strip' ? [panel.colors] : [],
   )[0]
   expect(colors?.get('duck')).toBe('#440154')
   expect(colors?.get('chicken')).toBe('#fde725')
@@ -78,7 +78,7 @@ test('two strips over one pinned ramp share a legend, and open ones do not', () 
   const strip = (
     field: string,
     scale: typeof pinnedYears | { type: 'linear' },
-  ) => ({ kind: 'strip', encoding: { fill: { field, scale } } }) as const
+  ) => ({ mark: 'strip', encoding: { fill: { field, scale } } }) as const
   expect(
     stripModel([strip('year', pinnedYears), strip('collected', pinnedYears)])
       .legends,
@@ -93,7 +93,7 @@ test('two strips over one pinned ramp share a legend, and open ones do not', () 
 
 test('a strip over numbers on the default scale notes the ramp member', () => {
   const model = stripModel([
-    { kind: 'strip', encoding: { fill: { field: 'year' } } },
+    { mark: 'strip', encoding: { fill: { field: 'year' } } },
   ])
   expect(model.legends[0]!.note).toContain('scale: {type: "linear"}')
 })
@@ -138,7 +138,7 @@ test('featureFill reads a numeric attribute through a threshold scale', () => {
 test('the export draws a ramp as a linearGradient in defs', async () => {
   const model = stripModel([
     {
-      kind: 'strip',
+      mark: 'strip',
       encoding: { fill: { field: 'year', scale: pinnedYears } },
     },
   ])
@@ -156,7 +156,7 @@ test('the export draws a ramp as a linearGradient in defs', async () => {
 test('the overlay draws a ramp as a CSS gradient with its ends', () => {
   const model = stripModel([
     {
-      kind: 'strip',
+      mark: 'strip',
       encoding: { fill: { field: 'year', scale: pinnedYears } },
     },
   ])
@@ -170,7 +170,7 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
   const model = stripModel(
     [
       {
-        kind: 'strip',
+        mark: 'strip',
         encoding: {
           fill: {
             field: 'year',

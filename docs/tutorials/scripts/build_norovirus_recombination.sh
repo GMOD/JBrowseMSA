@@ -344,7 +344,7 @@ for row, tag in ((QUERY, 'query'), (CONTROL, 'control')):
         tracks.append({
             'id': f'{tag}-{"a" if subject == PARENT_A else "b"}',
             'name': f'to {subject}',
-            'kind': 'bar',
+            'mark': 'bar',
             'values': track_values(row, subject),
             'encoding': {'y': {'scale': {'domainMax': 100}}},
             'color': color,

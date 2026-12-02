@@ -183,7 +183,7 @@ test('the data layers follow their props', () => {
   show({
     height: 300,
     highlights: [{ start: 2, end: 4, label: 'motif' }],
-    columnTracks: [{ id: 't', name: 'T', kind: 'bar', values: [1, 0, 1] }],
+    columnTracks: [{ id: 't', name: 'T', mark: 'bar', values: [1, 0, 1] }],
     residueMappings: [
       {
         row: 'human',
@@ -203,7 +203,7 @@ test('the data layers follow their props', () => {
 })
 
 test('marks follow their prop, an empty list drawing none and no prop the default', () => {
-  const marks = [{ kind: 'features', height: { band: 1 } }]
+  const marks = [{ mark: 'features', height: { band: 1 } }]
   const model = show({ marks })
   expect(model.marks).toEqual(marks)
   show({ marks: [] })

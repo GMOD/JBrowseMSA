@@ -19,7 +19,7 @@ test('a row-tall mark exports over the residue cells and under the letters', asy
     features: [{ row: 'a', start: 3, end: 4, type: 'modified_base' }],
     marks: [
       {
-        kind: 'features',
+        mark: 'features',
         height: { band: 1 },
         encoding: { fill: { value: '#0000ff' } },
       },

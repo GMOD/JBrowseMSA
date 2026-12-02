@@ -4,7 +4,7 @@
   {
    "id": "drift",
    "name": "Changes between consecutive strains",
-   "kind": "bar",
+   "mark": "bar",
    "values": [
     0,
     0,

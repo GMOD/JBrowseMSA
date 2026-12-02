@@ -29,7 +29,7 @@ s2 GGGAAACCCUUU
 
 test('column-indexed arcs are 1-based and inclusive', () => {
   const model = makeModel([
-    { id: 'a', name: 'A', kind: 'arc', arcs: [{ start: 1, end: 7 }] },
+    { id: 'a', name: 'A', mark: 'arc', arcs: [{ start: 1, end: 7 }] },
   ])
   expect(model.columnTrackContent.get('a')?.arcs).toEqual([
     { start: 0, end: 6, given: { start: 1, end: 7 } },
@@ -41,7 +41,7 @@ test('row-indexed arcs land on that row s residues', () => {
     {
       id: 'a',
       name: 'A',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [{ start: 1, end: 3, color: 'red', name: 'A-D' }],
       row: 's1',
     },
@@ -64,7 +64,7 @@ test('a reversed or degenerate pair is normalized or dropped', () => {
     {
       id: 'a',
       name: 'A',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 5, end: 2 },
         { start: 3, end: 3 },
@@ -79,7 +79,7 @@ test('a reversed or degenerate pair is normalized or dropped', () => {
 
 test('hiding gappy columns collapses an arc rather than dropping it', () => {
   const model = makeModel([
-    { id: 'a', name: 'A', kind: 'arc', arcs: [{ start: 1, end: 6 }] },
+    { id: 'a', name: 'A', mark: 'arc', arcs: [{ start: 1, end: 6 }] },
   ])
   model.setHideGaps(true)
   model.setAllowedGappyness(99)
@@ -96,7 +96,7 @@ test('an arc track joins the track list with its own height and color', () => {
     {
       id: 'a',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [{ start: 1, end: 4 }],
       color: 'red',
     },

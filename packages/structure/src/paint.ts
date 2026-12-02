@@ -83,9 +83,9 @@ function rampColor(value: number | undefined) {
 export function paintableTracks(model: MsaViewModel): ColumnTrackSpec[] {
   return model.columnTracks.filter(
     t =>
-      t.kind === 'bar' ||
-      t.kind === 'strip' ||
-      (t.kind === 'text' && model.columnTrackColors.get(t.id)?.letters),
+      t.mark === 'bar' ||
+      t.mark === 'strip' ||
+      (t.mark === 'text' && model.columnTrackColors.get(t.id)?.letters),
   )
 }
 
@@ -105,10 +105,10 @@ function trackColumnColor(model: MsaViewModel, track: ColumnTrackSpec) {
   const content = model.columnTrackContent.get(track.id)
   const colors = model.columnTrackColors.get(track.id)
   const columns =
-    colors?.scale || track.kind === 'strip' ? colors?.columns : undefined
+    colors?.scale || track.mark === 'strip' ? colors?.columns : undefined
   const { row } = track
   const colorOf =
-    track.kind === 'text'
+    track.mark === 'text'
       ? letterColor(colors?.letters, content?.data)
       : columns
         ? (col: number) => cssHex(columns[col])

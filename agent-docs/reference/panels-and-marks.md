@@ -68,11 +68,11 @@ takes no record in either list.
 
 What the layout gives the API:
 
-- **One kind vocabulary on both axes.** A `bar` of one value per column is a
+- **One mark vocabulary on both axes.** A `bar` of one value per column is a
   `columnTracks` record today. A `bar` of one value per row, such as genome
   size, is a `rowPanels` record reading a `rowData` field. `text` and `strip`
   work the same way, `features` and `arc` index positions along the axis, and
-  the record fields match across the two lists: `kind`, `id`, `name`, `encoding`
+  the record fields match across the two lists: `mark`, `id`, `name`, `encoding`
   keyed by channel, and `height` or `width` for the extent across the shared
   axis.
 - **`side` for the other two sides.** `side: "right"` on a row panel puts it
@@ -85,7 +85,7 @@ What the layout gives the API:
   `hideGaps`) is column-only. A single `panels` list with an `axis` field would
   deprecate a property to gain a name.
 - **The body has a list too.** `marks` holds the feature marks the alignment
-  draws over its cells, with the record fields the other two lists use: `kind`,
+  draws over its cells, with the record fields the other two lists use: `mark`,
   `encoding` keyed by channel, `height`, plus a `filter` over the feature table.
   See the decision below.
 
@@ -116,17 +116,17 @@ What the layout gives the API:
 ```json
 "rowPanels": [
   {
-    "kind": "strip",
+    "mark": "strip",
     "encoding": { "fill": { "field": "HA", "scale": { "scheme": "ggplot" } } },
     "width": 12
   },
   {
-    "kind": "strip",
+    "mark": "strip",
     "encoding": { "fill": { "field": "NA" } },
     "header": "NA segment"
   },
   {
-    "kind": "features",
+    "mark": "features",
     "x": "position",
     "encoding": {
       "fill": { "field": "Name", "scale": { "scheme": "ggplot" } },
@@ -137,7 +137,7 @@ What the layout gives the API:
 ]
 ```
 
-`columnTracks` is already an array of `{kind}` records on the column scale, and
+`columnTracks` is already an array of `{mark}` records on the column scale, and
 `rowPanels` is its counterpart on the row scale. Eight `strip` records reproduce
 a `gheatmap`, and one `features` record reproduces the gene figure. Each record
 carries its own `encoding`, the way each mark in `LinearMarkDisplay` does, so a
@@ -186,7 +186,7 @@ names as sets, so a per-key object counts as one name and lets a wrapper expose
 `strip`, omit `features`, and keep both tests green.
 
 `data-layers.md` sketches `rowStrips: [{key, colors}]`. `rowPanels` with
-`kind: "strip"` is that property under the name the other kinds share.
+`mark: "strip"` is that property under the name the other kinds share.
 
 ### One span mark draws domains, genes and color blocks
 
@@ -224,7 +224,7 @@ that case, and the per-cell color matrix stays declined for the reasons
 ```json
 "marks": [
   {
-    "kind": "features",
+    "mark": "features",
     "filter": [{ "field": "type", "oneOf": ["modified_base"] }],
     "height": { "band": 1 },
     "encoding": {
@@ -235,7 +235,7 @@ that case, and the per-cell color matrix stays declined for the reasons
     }
   },
   {
-    "kind": "features",
+    "mark": "features",
     "filter": [{ "field": "type", "oneOf": ["exon"] }],
     "height": 3
   }
@@ -251,7 +251,7 @@ colors, which base modifications over DNA reads need, or draw two feature sets
 differently. `marks` is the alignment's list of span-mark records, the shape
 `columnTracks` and `rowPanels` take.
 
-- **Unset is the overlay.** `marks` left out resolves to `[{kind: "features"}]`,
+- **Unset is the overlay.** `marks` left out resolves to `[{mark: "features"}]`,
   which reuses `domainBands`, `featureColors` and `featureLabels` by reference,
   so a view without the property draws as before and a row-table change
   re-resolves nothing. `[]` draws no feature in the alignment.
@@ -274,14 +274,14 @@ differently. `marks` is the alignment's list of span-mark records, the shape
   letters, on screen and in the SVG export.
 
 `residueColor` stays the residue mark's color object, outside the list, and a
-`kind: "residue"` record was declined. The residue fill is only useful as the
+`mark: "residue"` record was declined. The residue fill is only useful as the
 bottom layer and the letters as the top, so a list position for them would be a
 way to draw a figure wrong. `marks` lists what may sit between them.
 
 What could join the list later: an `opacity` channel on the span mark, which
 [scales-and-guides](scales-and-guides.md) lists as declined until a figure asks
 for it, and a `point` kind for single sites, drawn as a dot. `markProblems`
-reports any other `kind` and the record draws nothing, so an older viewer
+reports any other `mark` and the record draws nothing, so an older viewer
 reading a newer link draws the rest.
 
 ### The `align` transform

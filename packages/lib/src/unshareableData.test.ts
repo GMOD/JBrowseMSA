@@ -116,7 +116,7 @@ test('a data track too large for the snapshot is reported, not dropped in silenc
     {
       id: 'big',
       name: 'Big',
-      kind: 'bar',
+      mark: 'bar',
       values: Array.from({ length: maxInlineSnapshotBytes }, () => 1),
     },
   ])
@@ -134,7 +134,7 @@ test('a snapshot measures each data track once, however often it is taken', () =
     data: { msa: smallMsa },
   })
   const values = Array.from({ length: 100 }, () => 1)
-  model.setColumnTracks([{ id: 'small', name: 'Small', kind: 'bar', values }])
+  model.setColumnTracks([{ id: 'small', name: 'Small', mark: 'bar', values }])
   const stringify = vi.spyOn(JSON, 'stringify')
   try {
     getSnapshot(model)

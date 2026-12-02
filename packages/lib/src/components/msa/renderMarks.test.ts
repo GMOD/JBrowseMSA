@@ -21,13 +21,13 @@ const features: Feature[] = [
 ]
 
 const calls: AlignmentMarkSpec = {
-  kind: 'features',
+  mark: 'features',
   filter: [{ field: 'type', oneOf: ['modified_base'] }],
   height: { band: 1 },
 }
 
 const genes: AlignmentMarkSpec = {
-  kind: 'features',
+  mark: 'features',
   filter: [{ field: 'type', oneOf: ['gene'] }],
   height: 3,
 }
@@ -130,7 +130,7 @@ test('a letter under a row-tall span contrasts against it under the residue fill
 test('the topmost row-tall span sets the ink where two marks cover a letter', () => {
   const model = makeModel([
     {
-      kind: 'features',
+      mark: 'features',
       height: { band: 1 },
       encoding: { fill: { value: '#ffffff' } },
     },

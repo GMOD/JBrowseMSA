@@ -24,7 +24,7 @@
     {
       "id": "query-a",
       "name": "to GII.P16-GII.2/CN/2016",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         99,
         99,
@@ -640,7 +640,7 @@
     {
       "id": "query-b",
       "name": "to GII.Pe-GII.4/JP/2012",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         85,
         86,
@@ -1256,7 +1256,7 @@
     {
       "id": "control-a",
       "name": "to GII.P16-GII.2/CN/2016",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         82,
         83,
@@ -1872,7 +1872,7 @@
     {
       "id": "control-b",
       "name": "to GII.Pe-GII.4/JP/2012",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         98,
         98,

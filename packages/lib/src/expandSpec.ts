@@ -15,11 +15,11 @@ export type RegionShorthand = string | (Omit<Region, 'row'> & RowChoice)
 
 export type ColumnTrackShorthand = Omit<
   ColumnTrackSpec,
-  'id' | 'kind' | 'row'
+  'id' | 'mark' | 'row'
 > &
   RowChoice & {
     id?: string
-    kind?: ColumnTrackSpec['kind']
+    mark?: ColumnTrackSpec['mark']
     /** the 1-based position `values` or `data` begins at */
     start?: number
   }
@@ -104,10 +104,7 @@ function slug(name: string) {
     .replaceAll(/^-|-$/g, '')
 }
 
-function kindOf(track: ColumnTrackShorthand) {
-  if (track.kind) {
-    return track.kind
-  }
+function markOf(track: ColumnTrackShorthand) {
   if (track.values) {
     return 'bar'
   }
@@ -121,7 +118,7 @@ function kindOf(track: ColumnTrackShorthand) {
     return 'features'
   }
   throw new Error(
-    `column track "${track.name}" has no values, data, arcs or features to take its kind from`,
+    `column track "${track.name}" has no values, data, arcs or features to take its mark from`,
   )
 }
 
@@ -129,7 +126,7 @@ function expandTrack(
   track: ColumnTrackShorthand,
   query: string | undefined,
   ids: Set<string>,
-): ColumnTrackSpec {
+): Omit<ColumnTrackSpec, 'mark'> & { mark?: ColumnTrackSpec['mark'] } {
   const { start, ...rest } = track
   const pad = start && start > 1 ? start - 1 : 0
   let id = track.id ?? (slug(track.name) || 'track')
@@ -138,9 +135,11 @@ function expandTrack(
   }
   ids.add(id)
   return {
-    ...(withRow(rest, query) as Omit<ColumnTrackSpec, 'id' | 'kind'>),
+    ...(withRow(rest, query) as Omit<ColumnTrackSpec, 'id' | 'mark'>),
     id,
-    kind: kindOf(track),
+    ...(track.mark === undefined && !('kind' in track)
+      ? { mark: markOf(track) }
+      : {}),
     ...(pad && track.values
       ? { values: [...Array<number>(pad).fill(0), ...track.values] }
       : {}),

@@ -301,7 +301,7 @@ keepReferenceColumns: stripDefault(
 #### property: marks
 
 the feature marks the alignment panel draws over its cells, in drawing order:
-`{kind: "features", filter?, encoding?, height?}` draws the spans of the
+`{mark: "features", filter?, encoding?, height?}` draws the spans of the
 features passing every `filter`. Unset draws one mark over every feature, and
 `[]` draws none. See docs/layers.md
 
@@ -383,13 +383,13 @@ rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
 #### property: rowPanels
 
 panels drawn between the tree and the alignment:
-`{kind: "strip", encoding: {fill}, width?, header?}` fills one cell per row from
+`{mark: "strip", encoding: {fill}, width?, header?}` fills one cell per row from
 a `rowData` field,
-`{kind: "features", x, filter?, encoding?, transform?, width?, header?}` draws
+`{mark: "features", x, filter?, encoding?, transform?, width?, header?}` draws
 the spans the GFF carries that pass every `filter` test,
-`{kind: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
+`{mark: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
 numeric field along an axis, and
-`{kind: "text", encoding: {text: {field}, color?}}` prints a field. See
+`{mark: "text", encoding: {text: {field}, color?}}` prints a field. See
 docs/layers.md
 
 ```js
@@ -1573,11 +1573,11 @@ markFeatures: Annotation[][]
 
 #### getter: markProblems
 
-why a `marks` record draws other than it says: a `kind` the alignment panel does
+why a `marks` record draws other than it says: a `mark` the alignment panel does
 not draw, a `height` of no pixels or a `band` outside (0, 1], a filter that does
 not read, or a filter member that is not a test. The mark draws with the height
 or filter left out, a filter applying its tests without a member that is not
-one, and a record of another kind draws nothing.
+one, and a record of another mark draws nothing.
 
 ```js
 markProblems: MarkProblem[]

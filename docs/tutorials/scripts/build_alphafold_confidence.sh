@@ -321,7 +321,7 @@ layers = {
         {
             'id': 'plddt-mean',
             'name': 'Mean pLDDT',
-            'kind': 'bar',
+            'mark': 'bar',
             'values': means,
             'encoding': {'y': {'scale': {'domainMax': 100}}, 'color': PLDDT},
             'height': 60,
@@ -330,7 +330,7 @@ layers = {
             {
                 'id': f'plddt-{label.lower()}',
                 'name': f'{label} pLDDT',
-                'kind': 'strip',
+                'mark': 'strip',
                 'row': label,
                 'values': plddt[label],
                 'encoding': {'color': PLDDT},
@@ -341,7 +341,7 @@ layers = {
     'highlights': highlights,
     'rowPanels': [
         {
-            'kind': 'bar',
+            'mark': 'bar',
             'header': 'residues < 50',
             'encoding': {'x': {'field': 'under50'}},
             'width': 130,

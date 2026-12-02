@@ -268,7 +268,7 @@ layers = {
         {
             'id': f'{PDB.lower()}-contacts',
             'name': f'{PDB} chain contacts',
-            'kind': 'arc',
+            'mark': 'arc',
             'row': ROW,
             'arcs': arcs,
             'height': 70,
@@ -276,7 +276,7 @@ layers = {
         {
             'id': f'{PDB.lower()}-class',
             'name': f'{PDB} residue class',
-            'kind': 'text',
+            'mark': 'text',
             'row': ROW,
             'data': classes,
             'encoding': {

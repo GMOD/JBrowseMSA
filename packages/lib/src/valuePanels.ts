@@ -113,12 +113,12 @@ export function barTrackScale(
  * pixel in from the edges, and in from a dot's radius
  */
 export function valuePanelAxis(
-  kind: 'bar' | 'point',
+  mark: 'bar' | 'point',
   scale: ValueScale,
   width: number,
   size: number,
 ): PanelAxis {
-  const inset = edgePadding + (kind === 'point' ? size / 2 : 0)
+  const inset = edgePadding + (mark === 'point' ? size / 2 : 0)
   return {
     scale,
     extent: [inset, Math.max(inset, width - inset)],

@@ -72,7 +72,7 @@ test('--spec draws the columnTracks example from docs/layers.md', async () => {
         {
           id: 'dnds',
           name: 'dN/dS',
-          kind: 'bar',
+          mark: 'bar',
           values: [0.1, 0.4, 1.8, 0.2, 0.3, 0.1],
           encoding: { y: { scale: { domainMax: 2 } } },
           color: '#6a51a3',
@@ -81,7 +81,7 @@ test('--spec draws the columnTracks example from docs/layers.md', async () => {
         {
           id: 'frame',
           name: 'Codon frame',
-          kind: 'text',
+          mark: 'text',
           data: '1231231',
           encoding: {
             color: {
@@ -115,7 +115,7 @@ test('--spec prints each scale problem to stderr and still draws', async () => {
       },
       rowPanels: [
         {
-          kind: 'strip',
+          mark: 'strip',
           encoding: {
             fill: {
               field: 'year',
@@ -145,7 +145,7 @@ test('--spec prints each mark problem to stderr and still draws', async () => {
       type: 'MsaView',
       data: { msa: MSA },
       features: [{ row: 'seq1', start: 2, end: 5, name: 'SH3' }],
-      marks: [{ kind: 'features', height: { band: 2 } }],
+      marks: [{ mark: 'features', height: { band: 2 } }],
     }),
   )
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)

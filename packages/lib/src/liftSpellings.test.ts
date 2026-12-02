@@ -97,3 +97,21 @@ test('a color object writing both spellings reads scale.names and names legend.l
     },
   ])
 })
+
+test('kind lifts into mark on row panels, column tracks and alignment marks', () => {
+  const model = load({
+    rowPanels: [{ kind: 'strip', encoding: { fill: { field: 'HA' } } }],
+    columnTracks: [{ id: 'c', name: 'C', kind: 'bar', values: [1, 2] }],
+    marks: [{ kind: 'features', height: 3 }],
+  })
+  const stored = getSnapshot(model)
+  expect(stored.rowPanels).toEqual([
+    { mark: 'strip', encoding: { fill: { field: 'HA' } } },
+  ])
+  expect(stored.columnTracks).toEqual([
+    { id: 'c', name: 'C', mark: 'bar', values: [1, 2] },
+  ])
+  expect(stored.marks).toEqual([{ mark: 'features', height: 3 }])
+  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
+  roundTrips(model)
+})

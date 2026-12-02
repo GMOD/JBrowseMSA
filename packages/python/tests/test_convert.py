@@ -95,8 +95,8 @@ def test_numpy_and_pandas_values_become_lists():
     pd = pytest.importorskip("pandas")
     view = MSAView(
         column_tracks=[
-            {"id": "a", "name": "A", "kind": "bar", "values": np.array([0.5, np.nan])},
-            {"id": "b", "name": "B", "kind": "bar", "values": pd.Series([1, 2])},
+            {"id": "a", "name": "A", "mark": "bar", "values": np.array([0.5, np.nan])},
+            {"id": "b", "name": "B", "mark": "bar", "values": pd.Series([1, 2])},
         ]
     )
     assert view.column_tracks[0]["values"] == [0.5, None]
@@ -106,7 +106,7 @@ def test_numpy_and_pandas_values_become_lists():
 
 def test_a_float_list_keeps_its_values_and_drops_nan():
     view = MSAView(
-        column_tracks=[{"id": "a", "name": "A", "kind": "bar", "values": [1.5, math.nan]}]
+        column_tracks=[{"id": "a", "name": "A", "mark": "bar", "values": [1.5, math.nan]}]
     )
     assert view.column_tracks[0]["values"] == [1.5, None]
 
@@ -145,7 +145,7 @@ def test_a_features_track_takes_a_dataframe_of_spans():
     )
     view = MSAView(
         column_tracks=[
-            {"id": "ss", "name": "SS", "kind": "features", "features": frame}
+            {"id": "ss", "name": "SS", "mark": "features", "features": frame}
         ]
     )
     assert view.column_tracks[0]["features"] == [

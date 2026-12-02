@@ -102,7 +102,7 @@ export default function P53Predictors() {
         highlights={showMarks ? marks : []}
         columnTracks={tracks.map(track => ({
           ...track,
-          kind: 'bar',
+          mark: 'bar',
           row,
           height: 50,
           encoding: {

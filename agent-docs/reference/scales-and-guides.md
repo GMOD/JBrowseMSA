@@ -220,7 +220,7 @@ with no `domainMax` draws `values` as fractions of 1.
 
 ### New marks on both axes
 
-Both axes share one kind vocabulary, and the scales above give each kind its
+Both axes share one mark vocabulary, and the scales above give each mark its
 channels.
 
 - **`bar` and `point` row panels** over a numeric `rowData` field, the value

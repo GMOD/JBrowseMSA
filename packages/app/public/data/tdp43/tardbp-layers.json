@@ -3,7 +3,7 @@
   {
    "id": "plddt-mean",
    "name": "Mean pLDDT",
-   "kind": "bar",
+   "mark": "bar",
    "values": [
     48,
     55,
@@ -474,7 +474,7 @@
   {
    "id": "plddt-human",
    "name": "Human pLDDT",
-   "kind": "strip",
+   "mark": "strip",
    "row": "Human",
    "values": [
     51.47,
@@ -923,7 +923,7 @@
   {
    "id": "plddt-zebrafish",
    "name": "Zebrafish pLDDT",
-   "kind": "strip",
+   "mark": "strip",
    "row": "Zebrafish",
    "values": [
     46.53,
@@ -1370,7 +1370,7 @@
   {
    "id": "plddt-ghostshark",
    "name": "Ghostshark pLDDT",
-   "kind": "strip",
+   "mark": "strip",
    "row": "Ghostshark",
    "values": [
     79.81,
@@ -1839,7 +1839,7 @@
  ],
  "rowPanels": [
   {
-   "kind": "bar",
+   "mark": "bar",
    "header": "residues < 50",
    "encoding": {
     "x": {

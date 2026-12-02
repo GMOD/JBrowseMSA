@@ -65,7 +65,7 @@ beforeEach(() => {
     data: { tree, gff },
     rowPanels: [
       {
-        kind: 'features',
+        mark: 'features',
         x: 'position',
         width: 216,
         encoding: { text: { field: 'Name' } },

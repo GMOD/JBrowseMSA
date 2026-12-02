@@ -27,7 +27,7 @@ const rowData = {
 
 const panels: RowPanelSpec[] = [
   {
-    kind: 'strip',
+    mark: 'strip',
     encoding: {
       fill: {
         field: 'HA',
@@ -37,7 +37,7 @@ const panels: RowPanelSpec[] = [
     width: 12,
   },
   {
-    kind: 'strip',
+    mark: 'strip',
     encoding: { fill: { field: 'NA' } },
     header: 'NA segment',
     width: 12,
@@ -112,7 +112,7 @@ test('each header draws over its column, turned on its side', async () => {
 test('a panel wider than the header band writes its header across', async () => {
   const { svg } = await exportWith([
     {
-      kind: 'strip',
+      mark: 'strip',
       encoding: { fill: { field: 'NA' } },
       header: 'neighborhood',
       width: 200,

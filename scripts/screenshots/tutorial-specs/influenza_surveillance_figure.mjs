@@ -78,12 +78,12 @@ const SEGMENT_FIELDS = [
   'NS1 67',
 ]
 const hostStrip = {
-  kind: 'strip',
+  mark: 'strip',
   encoding: { fill: { field: 'host', ...HOST_COLORS } },
   width: 12,
 }
 const segmentStrips = SEGMENT_FIELDS.map(field => ({
-  kind: 'strip',
+  mark: 'strip',
   encoding: {
     fill: { field, ...RESIDUE_COLORS, legend: { title: 'amino acid' } },
   },
@@ -233,7 +233,7 @@ export const specs = [
       ...WHOLE,
       rowPanels: [
         {
-          kind: 'strip',
+          mark: 'strip',
           encoding: { fill: { field: 'NP 119', ...RESIDUE_COLORS } },
           width: 16,
         },

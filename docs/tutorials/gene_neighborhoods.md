@@ -154,7 +154,7 @@ packs the spans into lanes per row:
 ```json
 "rowPanels": [
   {
-    "kind": "features",
+    "mark": "features",
     "x": "position",
     "width": 1120,
     "header": "trp neighborhood",
@@ -252,7 +252,7 @@ width out of the alignment's:
   "treeFilehandle": { "uri": "data/neighborhoods/trpB.nwk" },
   "gffFilehandle": { "uri": "data/neighborhoods/trp-neighborhoods.gff" },
   "showDomains": false,
-  "rowPanels": [{ "kind": "features", "x": "position", "width": 760 }]
+  "rowPanels": [{ "mark": "features", "x": "position", "width": 760 }]
 }
 ```
 

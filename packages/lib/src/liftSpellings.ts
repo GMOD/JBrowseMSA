@@ -22,6 +22,14 @@ function withoutMember<T extends object>(record: T, key: string) {
   return copy
 }
 
+/** `from` moved to `to`, where the record writes `from` and not `to` */
+function renamed<T extends object>(record: T, from: string, to: string) {
+  return memberOf(record, from) !== undefined &&
+    memberOf(record, to) === undefined
+    ? withoutMember(withMember(record, to, memberOf(record, from)), from)
+    : record
+}
+
 /** `legend.labels` read into `scale.names` */
 export function liftColor<T extends object>(color: T) {
   const legend = memberOf(color, 'legend')
@@ -57,10 +65,22 @@ function liftEncoding<T extends object>(record: T) {
 }
 
 function liftList<T extends object>(
-  list: readonly T[] | undefined,
+  list: readonly T[],
   lift: (record: T) => T,
 ) {
-  return list?.map(record => (isRecord(record) ? lift(record) : record))
+  return list.map(record => (isRecord(record) ? lift(record) : record))
+}
+
+/** row panels, column tracks or alignment marks in their 12.0 spelling */
+export function liftRecords<T extends object>(records: readonly T[]) {
+  return liftList(records, record =>
+    liftEncoding(renamed(record, 'kind', 'mark')),
+  )
+}
+
+/** encodings in their 12.0 spelling */
+export function liftEncodings<T extends object>(encodings: readonly T[]) {
+  return liftList(encodings, liftColor)
 }
 
 export interface SpelledSnapshot {
@@ -79,17 +99,15 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
     ? {
         ...snapshot,
         ...(snapshot.encodings
-          ? { encodings: liftList(snapshot.encodings, liftColor) }
+          ? { encodings: liftEncodings(snapshot.encodings) }
           : {}),
         ...(snapshot.rowPanels
-          ? { rowPanels: liftList(snapshot.rowPanels, liftEncoding) }
+          ? { rowPanels: liftRecords(snapshot.rowPanels) }
           : {}),
         ...(snapshot.columnTracks
-          ? { columnTracks: liftList(snapshot.columnTracks, liftEncoding) }
+          ? { columnTracks: liftRecords(snapshot.columnTracks) }
           : {}),
-        ...(snapshot.marks
-          ? { marks: liftList(snapshot.marks, liftEncoding) }
-          : {}),
+        ...(snapshot.marks ? { marks: liftRecords(snapshot.marks) } : {}),
       }
     : snapshot
 }

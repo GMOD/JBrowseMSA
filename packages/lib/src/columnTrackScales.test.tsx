@@ -54,7 +54,7 @@ test('a threshold at 1 colors a bar red above and blue below', () => {
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: [0.2, 1, 3, 0.9],
       encoding: { color: dndsColor, y: { scale: { domainMax: 5 } } },
     },
@@ -80,15 +80,15 @@ test('encoding.color.value is one color, and color is its shorthand', () => {
     {
       id: 'a',
       name: 'A',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 1],
       encoding: { color: { value: red } },
     },
-    { id: 'b', name: 'B', kind: 'bar', values: [1, 1], color: blue },
+    { id: 'b', name: 'B', mark: 'bar', values: [1, 1], color: blue },
     {
       id: 'c',
       name: 'C',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 1],
       color: blue,
       encoding: { color: { value: red } },
@@ -103,7 +103,7 @@ test('encoding.color.value is one color, and color is its shorthand', () => {
 })
 
 test('a bar with neither color nor encoding.color keeps the default gray', () => {
-  const model = makeModel([{ id: 'a', name: 'A', kind: 'bar', values: [1] }])
+  const model = makeModel([{ id: 'a', name: 'A', mark: 'bar', values: [1] }])
   expect(model.columnTrackColors.has('a')).toBe(false)
   expect(model.columnTrackModel(model.columnTracks[0]!).model.barColor).toBe(
     undefined,
@@ -115,14 +115,14 @@ test('a log value scale follows the positive values, and domainMin lifts the flo
     {
       id: 'log',
       name: 'Log',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 10, 100, 0],
       encoding: { y: { scale: { type: 'log' } } },
     },
     {
       id: 'floor',
       name: 'Floor',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 2, 3, 4],
       encoding: { y: { scale: { domainMin: 2, domainMax: 4 } } },
     },
@@ -136,7 +136,7 @@ test('a strip colors each column through its scale, and draws nothing where a va
     {
       id: 'plddt',
       name: 'pLDDT',
-      kind: 'strip',
+      mark: 'strip',
       values: [95, 80, 60, Number.NaN],
       encoding: {
         color: {
@@ -163,7 +163,7 @@ test('a strip colors each column through its scale, and draws nothing where a va
 
 test('a strip with no color reads its values through the default scale', () => {
   const model = makeModel([
-    { id: 's', name: 'Disorder', kind: 'strip', values: [0, 1, 1, 0] },
+    { id: 's', name: 'Disorder', mark: 'strip', values: [0, 1, 1, 0] },
   ])
   expect(model.colorRecords.map(r => r.record)).toEqual([
     'columnTracks[0].encoding.color',
@@ -179,14 +179,14 @@ test('a bar and a strip declaring one scale and title list one legend', () => {
     {
       id: 'bar',
       name: 'dN/dS bars',
-      kind: 'bar',
+      mark: 'bar',
       values: [0.5, 2],
       encoding: { color: dndsColor },
     },
     {
       id: 'strip',
       name: 'dN/dS strip',
-      kind: 'strip',
+      mark: 'strip',
       values: [3, 0.1],
       encoding: { color: dndsColor },
     },
@@ -200,7 +200,7 @@ test('a text track lists the legend of the scale its characters read', () => {
     {
       id: 'ss',
       name: 'Secondary structure',
-      kind: 'text',
+      mark: 'text',
       data: 'hh e',
       encoding: {
         color: { scale: { domain: ['H', 'E'], range: [red, blue] } },
@@ -225,7 +225,7 @@ test("an arc track's color reads each arc's value, and an arc's own color wins",
     {
       id: 'contacts',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 1, end: 3, value: 0.9 },
         { start: 2, end: 4, value: 0.2 },
@@ -255,7 +255,7 @@ test('a features track fill takes one color as value, ahead of the color shortha
     {
       id: 'spans',
       name: 'Spans',
-      kind: 'features',
+      mark: 'features',
       features: [
         { start: 1, end: 2, type: 'helix' },
         { start: 3, end: 4, type: 'strand', color: '#00ff00' },
@@ -279,28 +279,28 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
     {
       id: 'bar',
       name: 'Bar',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 2, 1, 2],
       encoding: { color: ordinal },
     },
     {
       id: 'strip',
       name: 'Strip',
-      kind: 'strip',
+      mark: 'strip',
       values: [2, 1, 2, 1],
       encoding: { color: ordinal },
     },
     {
       id: 'text',
       name: 'Text',
-      kind: 'text',
+      mark: 'text',
       data: '1212',
       encoding: { color: ordinal },
     },
     {
       id: 'arcs',
       name: 'Arcs',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 1, end: 3, value: 1 },
         { start: 2, end: 4, value: 2 },
@@ -333,7 +333,7 @@ test("an identity scale on an arc track lists the arcs' own colors", () => {
     {
       id: 'contacts',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 1, end: 3, color: red },
         { start: 2, end: 4, color: blue },
@@ -368,7 +368,7 @@ test('an identity scale on a strip paints each value that names a color', () => 
     {
       id: 's',
       name: 'S',
-      kind: 'strip',
+      mark: 'strip',
       values: [1, 2],
       encoding: { color: { scale: { type: 'identity' } } },
     },
@@ -384,7 +384,7 @@ test("a bar track's value scale reports its problems under encoding.y", () => {
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: [1],
       encoding: { y: { scale: { domainMin: 2, domainMax: 1 } } },
     },
@@ -399,7 +399,7 @@ test('a column track scale reports its problems under its record', () => {
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: [1],
       encoding: {
         color: { scale: { type: 'threshold', domain: [1], range: [red] } },
@@ -416,7 +416,7 @@ test('the export draws a strip cell per column in its scale color', async () => 
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'strip',
+      mark: 'strip',
       values: [0.2, 2, 3, 0.4],
       encoding: { color: dndsColor },
     },
@@ -447,14 +447,14 @@ test('a row panel and a column track declaring one threshold list one legend', (
       {
         id: 'dnds',
         name: 'dN/dS',
-        kind: 'bar',
+        mark: 'bar',
         values: [0.2, 1, 3, 0.9],
         encoding: { color: dndsColor },
       },
     ],
     rowPanels: [
       {
-        kind: 'bar',
+        mark: 'bar',
         encoding: {
           x: { field: 'low' },
           color: { field: 'low', ...dndsColor },

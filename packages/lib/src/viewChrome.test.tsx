@@ -212,7 +212,7 @@ test('clicking the scrollbar track centers the view there', () => {
 test("dragging a data track's divider resizes that track alone", async () => {
   act(() => {
     model.setColumnTracks([
-      { id: 'dnds', name: 'dN/dS', kind: 'bar', values: [1, 0.5, 0.25] },
+      { id: 'dnds', name: 'dN/dS', mark: 'bar', values: [1, 0.5, 0.25] },
     ])
   })
   const conservation = model.trackHeight('bar')

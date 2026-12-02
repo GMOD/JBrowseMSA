@@ -23,7 +23,7 @@ const features: Feature[] = [
 ]
 
 const probability: AlignmentMarkSpec = {
-  kind: 'features',
+  mark: 'features',
   filter: [{ field: 'type', oneOf: ['modified_base'] }],
   height: { band: 1 },
   encoding: {
@@ -41,7 +41,7 @@ const probability: AlignmentMarkSpec = {
 }
 
 const genes: AlignmentMarkSpec = {
-  kind: 'features',
+  mark: 'features',
   filter: [{ field: 'type', oneOf: ['gene'] }],
   height: 3,
 }
@@ -99,7 +99,7 @@ test('a filter keeps the features passing every test, read off the feature table
 
   model.setMarks([
     {
-      kind: 'features',
+      mark: 'features',
       filter: [
         { field: 'type', oneOf: ['modified_base'] },
         { field: 'probability', range: [50, null] },
@@ -110,7 +110,7 @@ test('a filter keeps the features passing every test, read off the feature table
 
   model.setMarks([
     {
-      kind: 'features',
+      mark: 'features',
       filter: [
         { field: 'type', equal: 'modified_base' },
         { field: 'probability', lt: 50 },
@@ -119,13 +119,13 @@ test('a filter keeps the features passing every test, read off the feature table
   ])
   expect(accessionsOf(model.resolvedMarks[0]!.bands.get('a'))).toEqual([5])
   model.setMarks([
-    { kind: 'features', filter: [{ field: 'probability', valid: false }] },
+    { mark: 'features', filter: [{ field: 'probability', valid: false }] },
   ])
   expect(accessionsOf(model.resolvedMarks[0]!.bands.get('a'))).toEqual([1])
 })
 
 test('a feature passing two marks draws in each, and one passing none in neither', () => {
-  const model = makeModel([genes, { kind: 'features' }])
+  const model = makeModel([genes, { mark: 'features' }])
   const [first, second] = model.resolvedMarks
   expect(accessionsOf(first!.bands.get('a'))).toEqual([1])
   expect(accessionsOf(second!.bands.get('a'))).toEqual([1, 3, 5])
@@ -141,7 +141,7 @@ test('a feature passing two marks draws in each, and one passing none in neither
 })
 
 test('the filter dialog and a legend click apply before any mark', () => {
-  const model = makeModel([probability, { kind: 'features' }])
+  const model = makeModel([probability, { mark: 'features' }])
   model.setFilter('geneA', false)
   expect(accessionsOf(model.resolvedMarks[1]!.bands.get('a'))).toEqual([3, 5])
 })
@@ -161,7 +161,7 @@ test('every mark in a row packs into one set of lanes under the sub-row layout',
 })
 
 test('a mark resolves its own fill and text, else the top-level encodings', () => {
-  const model = makeModel([probability, { kind: 'features' }])
+  const model = makeModel([probability, { mark: 'features' }])
   model.setEncodings([{ channel: 'featureLabel', field: 'name' }])
   const [calls, all] = model.resolvedMarks
   const call = calls!.bands.get('a')![0]!.annotation
@@ -171,7 +171,7 @@ test('a mark resolves its own fill and text, else the top-level encodings', () =
 
   model.setMarks([
     {
-      kind: 'features',
+      mark: 'features',
       encoding: { fill: { value: '#123456' }, text: { field: 'type' } },
     },
   ])
@@ -210,7 +210,7 @@ test("a mark's scale lists a legend while drawn and merges with a panel declarin
 
   model.setRowPanels([
     {
-      kind: 'features',
+      mark: 'features',
       x: 'column',
       encoding: { fill: probability.encoding!.fill },
     },
@@ -226,7 +226,7 @@ test("a mark's scale lists a legend while drawn and merges with a panel declarin
 test("a mark's color object reports its problems under its record", () => {
   const model = makeModel([
     {
-      kind: 'features',
+      mark: 'features',
       encoding: {
         fill: {
           field: 'probability',
@@ -242,28 +242,28 @@ test("a mark's color object reports its problems under its record", () => {
 
 test('a record the viewer cannot draw as written is reported and drawn without the member', () => {
   const marks: unknown[] = [
-    { kind: 'point' },
-    { kind: 'features', height: { band: 1.5 } },
-    { kind: 'features', height: 0 },
+    { mark: 'point' },
+    { mark: 'features', height: { band: 1.5 } },
+    { mark: 'features', height: 0 },
     {
-      kind: 'features',
+      mark: 'features',
       filter: [{ oneOf: ['exon'] }, { field: 'type', oneOf: ['exon'] }],
     },
   ]
   expect(
     markProblems(marks).map(p => [p.rule, `${p.record}.${p.slot}`]),
   ).toEqual([
-    ['mark-kind', 'marks[0].kind'],
+    ['mark-type', 'marks[0].mark'],
     ['mark-height', 'marks[1].height.band'],
     ['mark-height', 'marks[2].height'],
     ['mark-filter', 'marks[3].filter[0]'],
   ])
   const model = makeModel()
   model.setMarks([
-    { kind: 'features', height: { band: 1.5 } },
-    { kind: 'features', height: -2 },
+    { mark: 'features', height: { band: 1.5 } },
+    { mark: 'features', height: -2 },
     {
-      kind: 'features',
+      mark: 'features',
       filter: [
         { field: '', oneOf: ['x'] },
         { field: 'type', oneOf: ['exon'] },
@@ -296,7 +296,7 @@ test('height takes pixels or a band of the row, drawn as written at every zoom',
 })
 
 test('an unset height follows the cell fill and the letters', () => {
-  const model = makeModel([{ kind: 'features' }])
+  const model = makeModel([{ mark: 'features' }])
   const layoutOf = () => {
     const leaf = model.leaves[0]!
     const { source, bar } = markOverlaySource(model, model.resolvedMarks[0]!, [
@@ -322,7 +322,7 @@ test('an unset height follows the cell fill and the letters', () => {
 
 test('the domain fill needs some mark to draw a feature', () => {
   const model = makeModel([
-    { kind: 'features', filter: [{ field: 'type', oneOf: ['repeat'] }] },
+    { mark: 'features', filter: [{ field: 'type', oneOf: ['repeat'] }] },
   ])
   expect(model.cellFill).toBe('residue')
   model.setMarks([genes])

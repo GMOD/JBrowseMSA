@@ -308,7 +308,7 @@ def track(query, parent):
     return {
         'id': f'{query}-{parent}'.lower().replace('.', ''),
         'name': f'{query} vs {parent}',
-        'kind': 'bar',
+        'mark': 'bar',
         'values': scans[(query, parent)][lo:hi],
         'encoding': {'y': {'scale': {'domainMax': ceiling(query)}}},
         'color': COLORS[parent],

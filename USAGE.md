@@ -159,7 +159,7 @@ shared URL and the SVG export draws it.
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: dnds,
       encoding: { y: { scale: { domainMax: 2 } } },
       row: 'human',

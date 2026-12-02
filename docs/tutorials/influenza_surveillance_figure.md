@@ -151,7 +151,7 @@ one scale over amino acids, so a state keeps its color across the matrix:
 
 ```json
 {
-  "kind": "strip",
+  "mark": "strip",
   "encoding": {
     "fill": {
       "field": "PB2 670",

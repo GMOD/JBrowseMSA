@@ -24,7 +24,7 @@ function makeModel(tree?: string) {
     {
       id: 'divergence',
       name: 'Divergence',
-      kind: 'bar',
+      mark: 'bar',
       row: 'a',
       values: [0, 0, 0, 2, 4, 0, 0],
       encoding: { y: { scale: { domainMax: 4 } } },
@@ -32,13 +32,13 @@ function makeModel(tree?: string) {
     {
       id: 'pocket',
       name: 'Pocket',
-      kind: 'text',
+      mark: 'text',
       data: '  Pp   ',
       encoding: {
         color: { scale: { domain: ['P'], range: ['rgb(213, 94, 0)'] } },
       },
     },
-    { id: 'plain', name: 'Plain', kind: 'text', data: 'abcdefg' },
+    { id: 'plain', name: 'Plain', mark: 'text', data: 'abcdefg' },
   ])
   return model
 }
@@ -54,7 +54,7 @@ test('a bar track paints each residue through the ramp at its column', () => {
 test("a column where the track's own row has a gap takes no color", () => {
   const model = makeModel()
   model.setColumnTracks([
-    { id: 'gapped', name: 'Gapped', kind: 'bar', row: 'b', values: [1, 1, 1] },
+    { id: 'gapped', name: 'Gapped', mark: 'bar', row: 'b', values: [1, 1, 1] },
   ])
   const colorOf = residueColor(model, 'track:gapped')
   expect(colorOf('a', 3)).toBe(conservationRamp.at(-1))
@@ -64,7 +64,7 @@ test("a column where the track's own row has a gap takes no color", () => {
 test('a track row inside a collapsed clade still blanks its gap columns', () => {
   const model = makeModel('((b:1,c:1):1,a:1);')
   model.setColumnTracks([
-    { id: 'gapped', name: 'Gapped', kind: 'bar', row: 'b', values: [1, 1, 1] },
+    { id: 'gapped', name: 'Gapped', mark: 'bar', row: 'b', values: [1, 1, 1] },
   ])
   model.toggleCollapsed(model.root.children![0]!.data.id)
   expect(model.columns.has('b')).toBe(false)
@@ -94,14 +94,14 @@ test('a bar or strip with a color scale paints each residue in its scale color',
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: [0.5, 2, 0, 0, 0, 0, 0],
       encoding: { color },
     },
     {
       id: 'plddt',
       name: 'pLDDT',
-      kind: 'strip',
+      mark: 'strip',
       values: [2, 0.5, 0, 0, 0, 0, 0],
       encoding: { color },
     },

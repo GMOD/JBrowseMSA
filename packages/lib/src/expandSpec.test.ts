@@ -13,7 +13,7 @@ test('a long-form snapshot passes through unchanged', () => {
       { row: 'a', start: 2, end: 2 },
     ],
     columnTracks: [
-      { id: 't', name: 'T', kind: 'bar' as const, values: [1], row: 'a' },
+      { id: 't', name: 'T', mark: 'bar' as const, values: [1], row: 'a' },
     ],
   }
   expect(expandSpec(snapshot)).toEqual(snapshot)
@@ -22,7 +22,7 @@ test('a long-form snapshot passes through unchanged', () => {
 test('marks pass through as written, an empty list included', () => {
   const marks = [
     {
-      kind: 'features',
+      mark: 'features',
       filter: [{ field: 'type', oneOf: ['modified_base'] }],
       height: { band: 1 },
     },
@@ -132,28 +132,28 @@ test('column tracks take id, kind and row from what they carry', () => {
     {
       id: 'clinvar-pathogenic',
       name: 'ClinVar pathogenic',
-      kind: 'bar',
+      mark: 'bar',
       row: 'H',
       values: [1],
     },
     {
       id: 'clinvar-pathogenic-2',
       name: 'ClinVar pathogenic',
-      kind: 'bar',
+      mark: 'bar',
       row: 'H',
       values: [2],
     },
-    { id: 'ss', name: 'SS', kind: 'text', row: 'H', data: 'HHE' },
+    { id: 'ss', name: 'SS', mark: 'text', row: 'H', data: 'HHE' },
     {
       id: 'contacts',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [{ start: 1, end: 5 }],
     },
     {
       id: 'pfam',
       name: 'Pfam',
-      kind: 'features',
+      mark: 'features',
       row: 'H',
       features: [{ start: 2, end: 9, name: 'SH3' }],
     },

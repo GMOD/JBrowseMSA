@@ -52,7 +52,7 @@ test('an arc track exports one quadratic path per pair', async () => {
     {
       id: 'contacts',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 1, end: 8 },
         { start: 3, end: 6 },
@@ -76,7 +76,7 @@ test('a per-arc color overrides the track color', async () => {
     {
       id: 'contacts',
       name: 'Contacts',
-      kind: 'arc',
+      mark: 'arc',
       arcs: [
         { start: 1, end: 8 },
         { start: 2, end: 7, color: '#abcdef' },

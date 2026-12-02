@@ -3,7 +3,7 @@
     {
       "id": "xbb1-bj1",
       "name": "XBB.1 vs BJ.1",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         0,
         0,
@@ -613,7 +613,7 @@
     {
       "id": "xbb1-bm111",
       "name": "XBB.1 vs BM.1.1.1",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         0,
         0,
@@ -1225,7 +1225,7 @@
     {
       "id": "ba5-bj1",
       "name": "BA.5 vs BJ.1",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         2,
         2,
@@ -1835,7 +1835,7 @@
     {
       "id": "ba5-bm111",
       "name": "BA.5 vs BM.1.1.1",
-      "kind": "bar",
+      "mark": "bar",
       "values": [
         2,
         2,

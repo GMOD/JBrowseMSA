@@ -8,7 +8,7 @@ https://github.com/GMOD/JBrowseMSA/blob/main/USAGE.md, and `highlights` and
 
     MSAView(msa="globin.aln", tree="globin.nh", hide_header=True)
 
-A `row_panels` record draws beside the tree. `kind="features"` draws the spans
+A `row_panels` record draws beside the tree. `mark="features"` draws the spans
 the GFF carries as arrows in a column of their own, over each row's residue
 positions and aligned on one gene, which needs no alignment at all::
 
@@ -17,7 +17,7 @@ positions and aligned on one gene, which needs no alignment at all::
         gff="neighborhoods.gff",
         row_panels=[
             {
-                "kind": "features",
+                "mark": "features",
                 "x": "position",
                 "width": 320,
                 "header": "neighborhood",
@@ -114,7 +114,7 @@ class MSAView(anywidget.AnyWidget):
     # {"filter": [...], "sort": [...], "facet": {"field": ...}}
     row_transform = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     # the feature marks drawn over the alignment's cells, each
-    # {"kind": "features", "filter", "encoding", "height"}; None draws one
+    # {"mark": "features", "filter", "encoding", "height"}; None draws one
     # over every feature, and [] draws none
     marks = traitlets.List(traitlets.Dict(), default_value=None, allow_none=True).tag(sync=True)
     relative_to = traitlets.Unicode(None, allow_none=True).tag(sync=True)

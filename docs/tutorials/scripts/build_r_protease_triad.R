@@ -149,13 +149,13 @@ cat(sprintf("\n%d disulfide bonds inside the domain\n", nrow(bonds)))
 # 8. the viewer, with the layers R just computed
 tracks <- list(
   list(
-    id = "blosum", name = "Mean pairwise BLOSUM62", kind = "bar",
+    id = "blosum", name = "Mean pairwise BLOSUM62", mark = "bar",
     values = pmax(blosum, 0),
     encoding = list(y = list(scale = list(domainMax = 9))),
     color = "#6a51a3", height = 60
   ),
   list(
-    id = "ss", name = "Disulfide bonds (chymotrypsinogen)", kind = "arc",
+    id = "ss", name = "Disulfide bonds (chymotrypsinogen)", mark = "arc",
     arcs = bonds, row = "Chymotrypsinogen", color = "#b35806", height = 50
   )
 )

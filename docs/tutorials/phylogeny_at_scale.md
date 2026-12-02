@@ -360,7 +360,7 @@ on a ramp. A `strip` row panel puts one cell per row beside the tree, and the
 ],
 "rowPanels": [
   {
-    "kind": "strip",
+    "mark": "strip",
     "width": 14,
     "encoding": {
       "fill": {

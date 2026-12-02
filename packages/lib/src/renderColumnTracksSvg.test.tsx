@@ -56,7 +56,7 @@ test('a bar track from values exports one bar per column in its color', async ()
     {
       id: 'dnds',
       name: 'dN/dS',
-      kind: 'bar',
+      mark: 'bar',
       values: [1, 0.5, 0, 0.25],
       color: barColor,
     },
@@ -80,7 +80,7 @@ test('a text track from data exports its letters, its own colors and its legend'
     {
       id: 'frame',
       name: 'Codon frame',
-      kind: 'text',
+      mark: 'text',
       data: '1231',
       encoding: {
         color: {
@@ -108,7 +108,7 @@ test('a text track from data exports its letters, its own colors and its legend'
 
 test('a data track that is toggled off stays out of the export', async () => {
   const model = makeModel([
-    { id: 'dnds', name: 'dN/dS', kind: 'bar', values: [1], color: barColor },
+    { id: 'dnds', name: 'dN/dS', mark: 'bar', values: [1], color: barColor },
   ])
   model.toggleTrack('dnds')
   expect(rectsFilled(await exportSvg(model), barColor)).toEqual([])
@@ -119,7 +119,7 @@ test('a features track exports its spans, labels and legend', async () => {
     {
       id: 'ss',
       name: 'Secondary structure',
-      kind: 'features',
+      mark: 'features',
       features: [
         { start: 1, end: 2, type: 'helix', name: 'H1' },
         { start: 3, end: 4, type: 'strand', name: 'E1', strand: '+' },

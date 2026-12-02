@@ -32,7 +32,7 @@ export function numberText(value: number | null | undefined) {
  */
 export function trackConstantColor(track: ColumnTrackSpec) {
   const color = track.encoding?.color
-  return track.kind === 'features'
+  return track.mark === 'features'
     ? undefined
     : color
       ? color.value
@@ -49,13 +49,13 @@ export function trackColorChannel(
   track: ColumnTrackSpec,
 ): ColorChannel | undefined {
   const color = track.encoding?.color
-  return track.kind === 'features'
+  return track.mark === 'features'
     ? undefined
     : color
       ? color.value === undefined
         ? { ...color, field: track.name }
         : undefined
-      : track.kind === 'strip' && track.color === undefined
+      : track.mark === 'strip' && track.color === undefined
         ? { field: track.name }
         : undefined
 }
@@ -77,9 +77,9 @@ export function arcColorValue(
  * upper case, a blank standing for no value
  */
 export function trackColorValues(track: ColumnTrackSpec, identity: boolean) {
-  return track.kind === 'arc'
+  return track.mark === 'arc'
     ? (track.arcs ?? []).map(arc => arcColorValue(arc, identity))
-    : track.kind === 'text'
+    : track.mark === 'text'
       ? [...new Set(track.data ?? '')].map(letterValue)
       : (track.values ?? []).map(numberText)
 }

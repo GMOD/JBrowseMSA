@@ -37,16 +37,16 @@ function hoverLines({
   const row = model.rowDataOf(name)
   const value = (field: string) => row?.[field]
   const hidden =
-    panel.kind === 'strip'
+    panel.mark === 'strip'
       ? rowValueHidden(model, panel.field, value(panel.field))
-      : panel.kind !== 'features' && panel.hiddenRows.has(name)
-  return panel.kind === 'features'
+      : panel.mark !== 'features' && panel.hiddenRows.has(name)
+  return panel.mark === 'features'
     ? spanLines(panel, spanAt(panel, name, x))
     : hidden
       ? []
       : [
           `${panel.header}: ${value(panel.field) ?? '(none)'}`,
-          ...(panel.kind !== 'strip' &&
+          ...(panel.mark !== 'strip' &&
           panel.colorField !== undefined &&
           panel.colorField !== panel.field
             ? [`${panel.colorField}: ${value(panel.colorField) ?? '(none)'}`]
@@ -147,7 +147,7 @@ const RowPanelBlock = observer(function ({
                   lines,
                   leaf,
                   span:
-                    panel.kind === 'features'
+                    panel.mark === 'features'
                       ? spanAt(panel, name, x)
                       : undefined,
                 },
@@ -159,7 +159,7 @@ const RowPanelBlock = observer(function ({
           model.setMousePos(undefined, undefined)
         }}
       />
-      {anchor?.value.span && panel.kind === 'features' ? (
+      {anchor?.value.span && panel.mark === 'features' ? (
         <SpanTint
           source={featurePanelSource(model, panel, [anchor.value.leaf])}
           annotations={[anchor.value.span.annotation]}

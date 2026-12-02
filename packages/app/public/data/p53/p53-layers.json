@@ -22,7 +22,7 @@
     {
       "id": "clinvar",
       "name": "ClinVar pathogenic missense",
-      "kind": "bar",
+      "mark": "bar",
       "row": "Human",
       "color": "#c0392b",
       "height": 60,
@@ -432,7 +432,7 @@
     {
       "id": "alphamissense",
       "name": "AlphaMissense mean (x100)",
-      "kind": "bar",
+      "mark": "bar",
       "row": "Human",
       "color": "#1565c0",
       "height": 60,
@@ -842,7 +842,7 @@
     {
       "id": "mavedb",
       "name": "MaveDB nutlin-3, p53WT",
-      "kind": "bar",
+      "mark": "bar",
       "row": "Human",
       "color": "#2e7d32",
       "height": 60,

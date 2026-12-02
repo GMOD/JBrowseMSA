@@ -194,7 +194,7 @@ export function distanceTrack(
   return {
     id,
     name: `CA distance to ${result.referenceRow} (0–${max} Å)`,
-    kind: 'bar',
+    mark: 'bar',
     row: result.referenceRow,
     values: result.distanceValues,
     encoding: { y: { scale: { domainMax: max } } },

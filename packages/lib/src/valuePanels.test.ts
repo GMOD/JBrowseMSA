@@ -36,7 +36,7 @@ function makeModel(rowPanels: RowPanelSpec[]) {
 }
 
 test('a bar panel reads each row number, and starts its scale at 0', () => {
-  const model = makeModel([{ kind: 'bar', encoding: { x: { field: 'size' } } }])
+  const model = makeModel([{ mark: 'bar', encoding: { x: { field: 'size' } } }])
   const panel = model.resolvedRowPanels[0] as ResolvedValuePanel
   expect(panel.width).toBe(80)
   expect(panel.header).toBe('size')
@@ -50,7 +50,7 @@ test('a bar panel reads each row number, and starts its scale at 0', () => {
 
 test('a point panel follows its values at both ends, inset by its radius', () => {
   const model = makeModel([
-    { kind: 'point', encoding: { x: { field: 'size' } }, size: 8, width: 100 },
+    { mark: 'point', encoding: { x: { field: 'size' } }, size: 8, width: 100 },
   ])
   const panel = model.resolvedRowPanels[0] as ResolvedValuePanel
   expect(panel.size).toBe(8)
@@ -61,7 +61,7 @@ test('a point panel follows its values at both ends, inset by its radius', () =>
 test('pinned ends and a log scale', () => {
   const model = makeModel([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: {
         x: {
           field: 'size',
@@ -77,7 +77,7 @@ test('pinned ends and a log scale', () => {
 test('a bar colored by another field lists that scale in the legends', () => {
   const model = makeModel([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: {
         x: { field: 'size' },
         color: {
@@ -97,7 +97,7 @@ test('a bar colored by another field lists that scale in the legends', () => {
 })
 
 test('a bar with no color lists no legend', () => {
-  const model = makeModel([{ kind: 'bar', encoding: { x: { field: 'size' } } }])
+  const model = makeModel([{ mark: 'bar', encoding: { x: { field: 'size' } } }])
   expect(model.legends).toEqual([])
   expect((model.resolvedRowPanels[0] as ResolvedValuePanel).colors.size).toBe(0)
 })
@@ -105,7 +105,7 @@ test('a bar with no color lists no legend', () => {
 test('a value scale reports its ends', () => {
   const model = makeModel([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: {
         x: { field: 'size', scale: { domainMin: 10, domainMax: 1 } },
       },
@@ -118,7 +118,7 @@ test('a value scale reports its ends', () => {
 
 test('a text panel prints its field, for the rows holding one', () => {
   const model = makeModel([
-    { kind: 'text', encoding: { text: { field: 'clade' } }, header: 'clade' },
+    { mark: 'text', encoding: { text: { field: 'clade' } }, header: 'clade' },
   ])
   const panel = model.resolvedRowPanels[0] as ResolvedTextPanel
   expect(panel.width).toBe(80)
@@ -132,7 +132,7 @@ test('a text panel prints its field, for the rows holding one', () => {
 test('a features panel over positions carries an axis, zero at the aligned feature', () => {
   const model = makeModel([
     {
-      kind: 'features',
+      mark: 'features',
       x: 'position',
       width: 300,
       transform: [{ type: 'align', on: 'genB' }],
@@ -149,7 +149,7 @@ chicken\tx\tgene\t1\t1000\t.\t+\t.\tName=genB`)
 })
 
 test('a features panel over columns carries no axis', () => {
-  const model = makeModel([{ kind: 'features', x: 'column' }])
+  const model = makeModel([{ mark: 'features', x: 'column' }])
   model.applyGFFText(`##gff-version 3
 duck\tx\tgene\t1\t3\t.\t+\t.\tName=genA`)
   expect(model.resolvedRowPanels[0]!.axis).toBeUndefined()
@@ -158,11 +158,11 @@ duck\tx\tgene\t1\t3\t.\t+\t.\tName=genA`)
 test('a color value hidden through the legend hides the marks reading it', () => {
   const model = makeModel([
     {
-      kind: 'bar',
+      mark: 'bar',
       encoding: { x: { field: 'size' }, color: { field: 'host' } },
     },
     {
-      kind: 'text',
+      mark: 'text',
       encoding: { text: { field: 'clade' }, color: { field: 'host' } },
     },
   ])
@@ -191,7 +191,7 @@ test('an identity scale paints each mark the color its field names', () => {
     },
     rowPanels: [
       {
-        kind: 'point',
+        mark: 'point',
         encoding: {
           x: { field: 'size' },
           color: {

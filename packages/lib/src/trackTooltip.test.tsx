@@ -179,7 +179,7 @@ test('hovering a features track names the spans at that column', () => {
       {
         id: 'ss',
         name: 'Secondary structure',
-        kind: 'features',
+        mark: 'features',
         row: 'a',
         features: [
           { start: 1, end: 3, name: 'H1', type: 'helix' },
@@ -206,7 +206,7 @@ test('the span under the pointer darkens with the readout turned off', () => {
       {
         id: 'ss',
         name: 'Secondary structure',
-        kind: 'features',
+        mark: 'features',
         row: 'a',
         features: [{ start: 1, end: 3, name: 'H1', type: 'helix' }],
       },
@@ -226,14 +226,14 @@ test('hovering a bar or strip track reports the value it was given', () => {
       {
         id: 'dnds',
         name: 'dN/dS',
-        kind: 'bar',
+        mark: 'bar',
         values: [0.5, 3.25, 1, 0, 0, 0],
         encoding: { y: { scale: { domainMax: 5 } } },
       },
       {
         id: 'plddt',
         name: 'pLDDT',
-        kind: 'strip',
+        mark: 'strip',
         values: [91.27, 40, 70, 0, 0, 0],
       },
     ])

@@ -89,7 +89,7 @@ test('a text track letter contrasts against its own color, not the alignment sch
     {
       id: 'frame',
       name: 'Codon frame',
-      kind: 'text',
+      mark: 'text',
       data: '1122',
       encoding: {
         color: { scale: { domain: ['1', '2'], range: ['#000080', '#ffff00'] } },

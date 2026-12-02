@@ -482,7 +482,7 @@ residues <- strsplit(gsub("-", "", seqs[["GPCR_human"]]), "")[[1]]
 msaview(
   msa = seqs,
   column_tracks = list(
-    list(id = "kd", name = "Hydropathy (human)", kind = "bar",
+    list(id = "kd", name = "Hydropathy (human)", mark = "bar",
          values = hydropathy[residues] + 4.5,
          encoding = list(y = list(scale = list(domainMax = 9))),
          row = "GPCR_human",

@@ -51,7 +51,7 @@ export function renderValuePanel({
       // leaf.x is the row's center, at rowHeight*(index+0.5)
       const y = leaf.x!
       ctx.fillStyle = panel.colors.get(name) ?? unencodedMark
-      if (panel.kind === 'bar') {
+      if (panel.mark === 'bar') {
         ctx.fillRect(
           Math.min(base, x),
           y - barHeight / 2,
