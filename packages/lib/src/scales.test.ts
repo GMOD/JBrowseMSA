@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { createPaletteMap } from './createPaletteMap.ts'
 import { namedPalettes } from './ggplotPalettes.ts'
 import { compareGroupKeys } from './groupKeys.ts'
+import { colorProblems } from './scaleProblems.ts'
 import {
   declarationKey,
   letterColors,
@@ -171,4 +172,12 @@ test('createPaletteMap without a palette keeps the ggplot ramp', () => {
     b: '#00BA38',
     c: '#619CFF',
   })
+})
+
+test('hue, and 11.x ggplot, name the default hue palette with no problem', () => {
+  expect(resolveScale({ scheme: 'hue' }, ['a', 'b']).colorOf('a')).toBe(
+    resolveScale(undefined, ['a', 'b']).colorOf('a'),
+  )
+  expect(colorProblems({ scale: { scheme: 'hue' } })).toEqual([])
+  expect(colorProblems({ scale: { scheme: 'ggplot' } })).toEqual([])
 })

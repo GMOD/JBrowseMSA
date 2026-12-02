@@ -55,7 +55,7 @@ export function problemLine({
   return `${record}.${slot}: ${message}`
 }
 
-const palettes = ['ggplot', ...Object.keys(namedPalettes)]
+const palettes = ['hue', ...Object.keys(namedPalettes)]
 
 extend([namesPlugin])
 
@@ -105,7 +105,7 @@ function schemeProblems(
 ): ScaleProblem[] {
   return scheme === undefined ||
     (ordinal
-      ? scheme === 'ggplot' || !!paletteNamed(scheme)
+      ? scheme === 'hue' || scheme === 'ggplot' || !!paletteNamed(scheme)
       : isRampScheme(scheme))
     ? []
     : [
@@ -113,7 +113,7 @@ function schemeProblems(
           rule: 'unknown-scheme',
           slot: 'scale.scheme',
           message: ordinal
-            ? `an ordinal scale takes the palettes ${palettes.join(', ')}, and "${scheme}" is ${isRampScheme(scheme) ? 'a ramp, which a linear, log or threshold scale samples' : 'none of them'}, so the scale draws the ggplot palette`
+            ? `an ordinal scale takes the palettes ${palettes.join(', ')}, and "${scheme}" is ${isRampScheme(scheme) ? 'a ramp, which a linear, log or threshold scale samples' : 'none of them'}, so the scale draws the hue palette`
             : `a linear, log or threshold scale takes the ramps ${rampSchemes.join(', ')}, and "${scheme}" is none of them, so the scale samples viridis`,
         },
       ]

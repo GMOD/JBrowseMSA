@@ -60,13 +60,14 @@ so a lift could not tell an 11.x `{domain, range}` from a 12.0 one asking for
 the palette.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
-`ggplot`, this viewer's own hue ramp, and Vega's `set1`, `dark2`, `okabeito` and
-`tableau10`, the lowercase names jbrowse-components' categorical `scheme` is
-taking with `tableau20`, `category10`, `set2`, `tolbright` and `tolmuted`;
-`okabeIto` and 11.x's `tableau` read as aliases. On a linear scale `scheme`
-names a ramp from the table jbrowse-components bakes: `viridis`, `magma`,
-`inferno`, `cividis`, `reds`, `blues`, `redblue` and `purpleorange`. A linear
-scale with neither `range` nor `scheme` samples `viridis`.
+`hue`, this viewer's own hue ramp (11.x's `ggplot`, still read), and Vega's
+`set1`, `dark2`, `okabeito` and `tableau10`, the lowercase names
+jbrowse-components' categorical `scheme` is taking with `tableau20`,
+`category10`, `set2`, `tolbright` and `tolmuted`; `okabeIto` and 11.x's
+`tableau` read as aliases. On a linear scale `scheme` names a ramp from the
+table jbrowse-components bakes: `viridis`, `magma`, `inferno`, `cividis`,
+`reds`, `blues`, `redblue` and `purpleorange`. A linear scale with neither
+`range` nor `scheme` samples `viridis`.
 
 ## Decisions
 

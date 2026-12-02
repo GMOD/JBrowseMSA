@@ -21,8 +21,9 @@ const palettes = [
 export default palettes
 
 /**
- * Fixed categorical palettes a scale names. `ggplot` is not one of them: it is
- * the ramp above, which picks its colors from the number of keys.
+ * Fixed categorical palettes a scale names. `hue` (11.x's `ggplot`) is not one
+ * of them: it is the ramp above, which picks its colors from the number of
+ * keys.
  */
 export const namedPalettes: Record<string, readonly string[]> = {
   set1: [
@@ -79,7 +80,7 @@ const aliases: Record<string, string> = {
 }
 
 /**
- * The colors a palette name asks for. `ggplot`, an unknown name, and no name at
+ * The colors a palette name asks for. `hue`, an unknown name, and no name at
  * all give undefined, which `createPaletteMap` answers with the hue ramp.
  */
 export function paletteNamed(name?: string) {

@@ -120,7 +120,7 @@ What the layout gives the API:
 "rowPanels": [
   {
     "mark": "strip",
-    "encoding": { "color": { "field": "HA", "scale": { "scheme": "ggplot" } } },
+    "encoding": { "color": { "field": "HA", "scale": { "scheme": "hue" } } },
     "width": 12
   },
   {
@@ -132,7 +132,7 @@ What the layout gives the API:
     "mark": "features",
     "x": "residue",
     "encoding": {
-      "color": { "field": "Name", "scale": { "scheme": "ggplot" } },
+      "color": { "field": "Name", "scale": { "scheme": "hue" } },
       "text": { "field": "Name" }
     },
     "transform": [{ "type": "align", "on": "genE" }]
@@ -162,7 +162,7 @@ draws:
 
 ```json
 "encodings": [
-  { "channel": "rowLabelColor", "field": "lineage", "scale": { "scheme": "ggplot" } },
+  { "channel": "rowLabelColor", "field": "lineage", "scale": { "scheme": "hue" } },
   {
     "channel": "rowTint",
     "field": "clade",
