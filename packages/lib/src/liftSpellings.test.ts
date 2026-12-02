@@ -1,0 +1,99 @@
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { expect, test } from 'vitest'
+
+import MSAModelF from './model.ts'
+
+type Snapshot = NonNullable<
+  Parameters<ReturnType<typeof MSAModelF>['create']>[0]
+>
+
+function isViewSnapshot(value: unknown): value is Snapshot {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    value.type === 'MsaView'
+  )
+}
+
+// an 11.3 link's snapshot, read as the app reads a #data= fragment
+function load(snapshot: Record<string, unknown>) {
+  const parsed: unknown = JSON.parse(
+    JSON.stringify({
+      type: 'MsaView',
+      data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE' },
+      ...snapshot,
+    }),
+  )
+  return MSAModelF().create(
+    isViewSnapshot(parsed) ? parsed : { type: 'MsaView' },
+  )
+}
+
+function roundTrips(model: ReturnType<typeof load>) {
+  const stored = getSnapshot(model)
+  expect(getSnapshot(MSAModelF().create(stored))).toEqual(stored)
+}
+
+test('legend.labels lifts into scale.names on every color object', () => {
+  const model = load({
+    encodings: [
+      {
+        channel: 'rowTint',
+        field: 'clade',
+        scale: { domain: ['a'], range: ['#e41a1c'] },
+        legend: { labels: ['clade A'] },
+      },
+    ],
+    rowPanels: [
+      {
+        kind: 'strip',
+        encoding: {
+          fill: {
+            field: 'HA',
+            scale: { type: 'threshold', domain: [1] },
+            legend: { title: 'HA', labels: ['low', 'high'] },
+          },
+        },
+      },
+    ],
+  })
+  expect(model.encodings[0]).toEqual({
+    channel: 'rowTint',
+    field: 'clade',
+    scale: { domain: ['a'], range: ['#e41a1c'], names: ['clade A'] },
+  })
+  expect(getSnapshot(model).rowPanels[0]).toMatchObject({
+    encoding: {
+      fill: {
+        field: 'HA',
+        scale: { type: 'threshold', domain: [1], names: ['low', 'high'] },
+        legend: { title: 'HA' },
+      },
+    },
+  })
+  expect(JSON.stringify(getSnapshot(model))).not.toContain('labels')
+  roundTrips(model)
+})
+
+test('a color object writing both spellings reads scale.names and names legend.labels', () => {
+  const model = load({
+    encodings: [
+      {
+        channel: 'rowTint',
+        field: 'clade',
+        scale: { domain: ['a'], names: ['A'] },
+        legend: { labels: ['other'] },
+      },
+    ],
+  })
+  expect(model.scaleProblems).toEqual([
+    {
+      record: 'encodings[0]',
+      rule: 'unread-member',
+      slot: 'legend.labels',
+      message:
+        'legend.labels is the 11.x spelling of scale.names, and the viewer reads only scale.names',
+    },
+  ])
+})

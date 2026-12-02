@@ -456,16 +456,16 @@
        "#ffdb13",
        "#65cbf3",
        "#0053d6"
-      ]
-     },
-     "legend": {
-      "title": "pLDDT",
-      "labels": [
+      ],
+      "names": [
        "Very low",
        "Low",
        "Confident",
        "Very high"
       ]
+     },
+     "legend": {
+      "title": "pLDDT"
      }
     }
    },
@@ -906,16 +906,16 @@
        "#ffdb13",
        "#65cbf3",
        "#0053d6"
-      ]
-     },
-     "legend": {
-      "title": "pLDDT",
-      "labels": [
+      ],
+      "names": [
        "Very low",
        "Low",
        "Confident",
        "Very high"
       ]
+     },
+     "legend": {
+      "title": "pLDDT"
      }
     }
    }
@@ -1353,16 +1353,16 @@
        "#ffdb13",
        "#65cbf3",
        "#0053d6"
-      ]
-     },
-     "legend": {
-      "title": "pLDDT",
-      "labels": [
+      ],
+      "names": [
        "Very low",
        "Low",
        "Confident",
        "Very high"
       ]
+     },
+     "legend": {
+      "title": "pLDDT"
      }
     }
    }
@@ -1792,16 +1792,16 @@
        "#ffdb13",
        "#65cbf3",
        "#0053d6"
-      ]
-     },
-     "legend": {
-      "title": "pLDDT",
-      "labels": [
+      ],
+      "names": [
        "Very low",
        "Low",
        "Confident",
        "Very high"
       ]
+     },
+     "legend": {
+      "title": "pLDDT"
      }
     }
    }

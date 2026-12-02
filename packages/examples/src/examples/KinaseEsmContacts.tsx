@@ -85,11 +85,12 @@ export default function KinaseEsmContacts() {
             height: 90,
             encoding: {
               color: {
-                scale: { type: 'identity', domain: [found, missed] },
-                legend: {
-                  title: '2SRC contacts',
-                  labels: [`in ESM-2's top ${resolved}`, 'not predicted'],
+                scale: {
+                  type: 'identity',
+                  domain: [found, missed],
+                  names: [`in ESM-2's top ${resolved}`, 'not predicted'],
                 },
+                legend: { title: '2SRC contacts' },
               },
             },
           },

@@ -340,8 +340,12 @@ test("an identity scale on an arc track lists the arcs' own colors", () => {
       ],
       encoding: {
         color: {
-          scale: { type: 'identity', domain: [red, blue] },
-          legend: { title: 'Contact', labels: ['salt bridge', 'disulfide'] },
+          scale: {
+            type: 'identity',
+            domain: [red, blue],
+            names: ['salt bridge', 'disulfide'],
+          },
+          legend: { title: 'Contact' },
         },
       },
     },

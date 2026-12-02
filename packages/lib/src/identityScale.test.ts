@@ -18,11 +18,14 @@ test('each value paints as the color it names', () => {
   expect(colorOf(undefined)).toBeUndefined()
 })
 
-test('the legend lists the colors domain names that the values hold, under labels', () => {
+test('the legend lists the colors domain names that the values hold, under scale.names', () => {
   const { items } = resolveScale(
-    { type: 'identity', domain: ['#e41a1c', '#377eb8', '#4daf4a'] },
+    {
+      type: 'identity',
+      domain: ['#e41a1c', '#377eb8', '#4daf4a'],
+      names: ['pathogenic', 'benign', 'uncertain'],
+    },
     ['#377eb8', '#e41a1c', '#ffff00'],
-    { labels: ['pathogenic', 'benign', 'uncertain'] },
   )
   expect(items).toEqual([
     { value: '#e41a1c', label: 'pathogenic', color: '#e41a1c' },
@@ -69,8 +72,11 @@ test('a GFF color= reads through an identity scale into a legend that names it',
       {
         channel: 'featureFill',
         field: 'color',
-        scale: { type: 'identity', domain: ['255,0,0', '#0000ff'] },
-        legend: { labels: ['pathogenic', 'benign'] },
+        scale: {
+          type: 'identity',
+          domain: ['255,0,0', '#0000ff'],
+          names: ['pathogenic', 'benign'],
+        },
       },
     ],
   })
@@ -90,7 +96,7 @@ test('a GFF color= reads through an identity scale into a legend that names it',
   expect(model.filteredAnnotations.map(a => a.accession)).toEqual(['b'])
 })
 
-test('a range, a scheme or labels past the domain are problems', () => {
+test('a range, a scheme or names past the domain are problems', () => {
   const rules = (spec: Parameters<typeof colorProblems>[0]) =>
     colorProblems(spec).map(p => p.rule)
   expect(rules({ scale: { type: 'identity', range: ['red'] } })).toEqual([
@@ -101,10 +107,9 @@ test('a range, a scheme or labels past the domain are problems', () => {
   ])
   expect(
     rules({
-      scale: { type: 'identity', domain: ['red'] },
-      legend: { labels: ['hot', 'cold'] },
+      scale: { type: 'identity', domain: ['red'], names: ['hot', 'cold'] },
     }),
-  ).toEqual(['labels-domain'])
+  ).toEqual(['names-domain'])
   expect(rules({ scale: { type: 'identity', domain: ['red'] } })).toEqual([])
 })
 

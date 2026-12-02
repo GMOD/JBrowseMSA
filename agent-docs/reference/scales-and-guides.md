@@ -14,9 +14,9 @@ and channels this builds on.
 
 - **Color object.** The members a channel declares to read a field into a color:
   `field`,
-  `scale: {type, domain, range, scheme, domainMin, domainMax, domainMid, domainQuantile, reverse}`
-  and `legend: {title, labels, missingLabel}`. jbrowse-components spells it this
-  way on every display (`packages/core/src/util/colorScale.ts` there, its
+  `scale: {type, domain, range, scheme, domainMin, domainMax, domainMid, domainQuantile, reverse, names, unknown, invalid}`
+  and `legend: {title, missingLabel}`. jbrowse-components spells it this way on
+  every display (`packages/core/src/util/colorScale.ts` there, its
   `config_guides/mark_display.md`, and its ADR-238 and ADR-240).
 - **Scale kind.** `scale.type`: `ordinal`, `linear`, `log`, `threshold` or
   `identity`. An ordinal scale hands a `range` color to each distinct value. A
@@ -42,10 +42,18 @@ A color object is unset, one color as `value`, or a field read through `scale`,
 the three states of jbrowse-components' ADR-241. A column track's one color is
 `encoding.color.value`, with `color` kept as the shorthand, and a scale takes
 the `linear`, `log` and `threshold` kinds, a ramp `scheme`, the domain ends,
-`reverse`, `labels` and `missingLabel`. `scale.names` names the key rows as
-`legend.labels` does and is read first: it is the host's spelling (ADR-240 there
-declined `legend.labels`), taken additively so links keep working; moving
-`legend.labels` out waits for a major.
+`reverse`, `names` and `missingLabel`. `scale.names` names the key rows, the
+host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
+`legend.labels`, and `liftSpellings` reads it into `scale.names` on load.
+
+`scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts`
+there). `unknown` paints every value an ordinal scale's `domain` leaves out,
+keyed as one `Other` row with no toggle, so it changes nothing until a record
+writes a `domain`. `invalid` paints a record with no value and lists it under
+`missingLabel`, else `(no value)`; on a continuous or threshold scale a value
+that is no number keeps the grey `not a number` row. With neither written the
+drawing is 11.x's: a `{domain, range}` leaves the values past it plain, and a
+record with no value stays plain until `missingLabel` lists it in grey.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
 `ggplot`, `set1`, `dark2`, `okabeito` and `tableau`, and `okabeIto` and
@@ -156,12 +164,14 @@ accession key stays the one producer with no field.
 `scaleProblems` on the model (`scaleProblems.ts`) lists, per record, the
 combinations no single member can refuse: `domainMax` below `domainMin`, a
 threshold whose `domain` is unsorted or whose `range` is not one longer, a
-`domainQuantile` outside 0.5 to 1, `labels` of a different length from `domain`,
-a `scheme` no table holds. The legend carries the first as its section's note,
-the CLI's `export-svg --spec` prints them all to stderr, and `MSAViewer` exposes
-them through `ref` and `onModel`, the way it exposes `residueMappingProblems`.
-The rules and their messages are jbrowse-components' `colorProblems` and
-`scaleEndProblems`, copied.
+`domainQuantile` outside 0.5 to 1, `names` of a different length from `domain`,
+a `scheme` no table holds, `unknown` or `invalid` where nothing reads them, and
+a member of `scale` or `legend` the viewer does not read, a retired one naming
+its 12.0 spelling (`unreadMembers.ts`). The legend carries the first as its
+section's note, the CLI's `export-svg --spec` prints them all to stderr, and
+`MSAViewer` exposes them through `ref` and `onModel`, the way it exposes
+`residueMappingProblems`. The rules and their messages are jbrowse-components'
+`colorProblems` and `scaleEndProblems`, copied.
 
 ### A legend row hides its category
 
@@ -323,7 +333,7 @@ two cases the GFF path does not cover decided it here. A `rowData` field of
 colors an agent computed had no way to paint a strip or a tip label, and a GFF's
 own colors had no legend, since the legend lists a scale's rows and `color=`
 declared none. `scale: {type: "identity"}` paints each value as the color it
-names, and its `domain` and `legend.labels` list and name the colors, so
+names, and its `domain` and `scale.names` list and name the colors, so
 `featureFill` over `color` keys a GFF's own colors. Without a `domain` the
 legend lists nothing, ADR-243 as its ADR-265 amends it.
 

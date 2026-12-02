@@ -8,9 +8,10 @@ Background on every subsystem below:
   (`showDomainLegend`), or read the old key in `preProcessSnapshot` the way
   `liftResidueColor` does. Property names travel in shared URLs and snapshots,
   and MST drops an unknown key without a word.
-- **A spelling change to a channel rewrites every producer in the same change**:
-  tutorials, screenshot specs, `packages/app/public/data`, ggmsaview. No reader
-  is kept for an earlier spelling.
+- **A spelling change rewrites every producer in the same change**: tutorials,
+  screenshot specs, `packages/app/public/data`, ggmsaview. The snapshot reads
+  the old spelling only in `liftSpellings`, and `unreadMembers` names it
+  wherever else it arrives.
 - Read `effectiveTreeAreaWidth` and `effectiveTreeWidth`; `treeAreaWidth` and
   `treeWidth` are undefined until something sets them.
 - Test for a per-column scheme with `dynamicColorSchemeName`; the `residueColor`

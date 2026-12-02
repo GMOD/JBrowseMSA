@@ -140,9 +140,9 @@ test('a threshold scale colors each interval and lists every one', () => {
       type: 'threshold',
       domain: [50, 70, 90],
       range: ['#ff7d45', '#ffdb13', '#65cbf3', '#0053d6'],
+      names: ['Very low', 'Low', 'Confident', 'Very high'],
     },
     ['95', '30'],
-    { labels: ['Very low', 'Low', 'Confident', 'Very high'] },
   )
   expect(kind).toBe('threshold')
   expect(['30', '50', '69.9', '70', '90', '99'].map(colorOf)).toEqual([
@@ -176,16 +176,7 @@ test('an ordinal scale over numbers notes the member that makes a ramp', () => {
   expect(resolveScale(undefined, ['2019', 'NA']).note).toBeUndefined()
 })
 
-test('legend.labels names the domain values of an ordinal scale', () => {
-  const { items } = resolveScale(
-    { domain: ['1', '-1'], range: ['tomato', 'cornflowerblue'] },
-    ['-1', '1'],
-    { labels: ['forward', 'reverse'] },
-  )
-  expect(items.map(i => i.label)).toEqual(['forward', 'reverse'])
-})
-
-test('scale.names names the key rows as legend.labels does, and is read first', () => {
+test('scale.names names the key rows of an ordinal and a threshold scale', () => {
   const scale = {
     domain: ['1', '-1'],
     range: ['tomato', 'cornflowerblue'],
@@ -195,11 +186,6 @@ test('scale.names names the key rows as legend.labels does, and is read first', 
     'forward',
     'reverse',
   ])
-  expect(
-    resolveScale(scale, ['-1', '1'], { labels: ['plus', 'minus'] }).items.map(
-      i => i.label,
-    ),
-  ).toEqual(['forward', 'reverse'])
   expect(
     resolveScale(
       {
@@ -273,26 +259,20 @@ test('each combination of members no one member can refuse is a problem', () => 
   expect(rules({ scale: { type: 'linear', domainQuantile: 99 } })).toEqual([
     'domain-quantile',
   ])
-  expect(
-    rules({ scale: { domain: ['a', 'b'] }, legend: { labels: ['A'] } }),
-  ).toEqual(['labels-domain'])
   expect(rules({ scale: { domain: ['a', 'b'], names: ['A'] } })).toEqual([
-    'labels-domain',
+    'names-domain',
   ])
-  expect(
-    rules({
-      scale: { domain: ['a', 'b'], names: ['A', 'B'] },
-      legend: { labels: ['A', 'B'] },
-    }),
-  ).toEqual(['names-twice'])
   expect(rules({ scale: { type: 'linear', scheme: 'rainbow' } })).toEqual([
     'unknown-scheme',
   ])
   expect(rules({ scale: { scheme: 'viridis' } })).toEqual(['unknown-scheme'])
   expect(
     rules({
-      scale: { type: 'threshold', domain: [50, 70, 90] },
-      legend: { labels: ['a', 'b', 'c', 'd'] },
+      scale: {
+        type: 'threshold',
+        domain: [50, 70, 90],
+        names: ['a', 'b', 'c', 'd'],
+      },
     }),
   ).toEqual([])
 })

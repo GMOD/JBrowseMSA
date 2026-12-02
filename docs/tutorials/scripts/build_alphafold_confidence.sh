@@ -146,11 +146,9 @@ PLDDT = {
         'type': 'threshold',
         'domain': CUTS,
         'range': ['#ff7d45', '#ffdb13', '#65cbf3', '#0053d6'],
+        'names': ['Very low', 'Low', 'Confident', 'Very high'],
     },
-    'legend': {
-        'title': 'pLDDT',
-        'labels': ['Very low', 'Low', 'Confident', 'Very high'],
-    },
+    'legend': {'title': 'pLDDT'},
 }
 
 

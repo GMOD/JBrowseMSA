@@ -87,11 +87,9 @@ export default function KinaseContacts() {
                 scale: {
                   type: 'identity',
                   domain: legend.map(g => g.color),
+                  names: legend.map(g => g.label),
                 },
-                legend: {
-                  title: 'Contacts in 2SRC',
-                  labels: legend.map(g => g.label),
-                },
+                legend: { title: 'Contacts in 2SRC' },
               },
             },
           },

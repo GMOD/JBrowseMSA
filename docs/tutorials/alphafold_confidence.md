@@ -186,7 +186,7 @@ columns by mean pLDDT band: 6 very high, 214 confident, 24 low, 187 very low
 
 A threshold scale colors each bar by the band its value falls in. `domain` holds
 the three cuts and `range` the four colors AlphaFold DB draws its models in,
-lowest first, and `legend.labels` names the four intervals:
+lowest first, and `names` names the four intervals:
 
 ```json
 "encoding": {
@@ -195,12 +195,10 @@ lowest first, and `legend.labels` names the four intervals:
     "scale": {
       "type": "threshold",
       "domain": [50, 70, 90],
-      "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"]
+      "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"],
+      "names": ["Very low", "Low", "Confident", "Very high"]
     },
-    "legend": {
-      "title": "pLDDT",
-      "labels": ["Very low", "Low", "Confident", "Very high"]
-    }
+    "legend": { "title": "pLDDT" }
   }
 }
 ```

@@ -5,7 +5,8 @@
 
 import { rampSchemes, isRampScheme } from './colorRamp.ts'
 import { namedPalettes, paletteNamed } from './ggplotPalettes.ts'
-import { keyNames, scaleKind } from './scales.ts'
+import { missingColor, scaleKind } from './scales.ts'
+import { unreadMembers } from './unreadMembers.ts'
 
 import type { ColorSpec } from './scales.ts'
 import type { ValueChannel } from './types.ts'
@@ -21,10 +22,14 @@ export interface ScaleProblem {
     | 'domain-ends'
     | 'domain-quantile'
     | 'log-floor'
-    | 'labels-domain'
-    | 'names-twice'
+    | 'names-domain'
     | 'unknown-scheme'
     | 'identity-colors'
+    | 'unknown-scale'
+    | 'unknown-domain'
+    | 'invalid-scale'
+    | 'invalid-color'
+    | 'unread-member'
   /** the member to look at, relative to the color object */
   slot: string
   message: string
@@ -48,6 +53,40 @@ export function problemLine({
 }
 
 const palettes = ['ggplot', ...Object.keys(namedPalettes)]
+
+const scaleMembers = [
+  'type',
+  'domain',
+  'range',
+  'scheme',
+  'domainMin',
+  'domainMax',
+  'domainMid',
+  'domainQuantile',
+  'reverse',
+  'names',
+  'unknown',
+  'invalid',
+]
+
+const legendMembers = ['title', 'missingLabel']
+
+/** the members of a color object's `scale` and `legend` the viewer reads none of */
+function unreadColorMembers({ scale, legend }: ColorSpec): ScaleProblem[] {
+  return [
+    ...unreadMembers(scale, scaleMembers, {}, 'scale.'),
+    ...unreadMembers(
+      legend,
+      legendMembers,
+      { labels: 'scale.names' },
+      'legend.',
+    ),
+  ].map(({ member, message }) => ({
+    rule: 'unread-member',
+    slot: member,
+    message,
+  }))
+}
 
 function schemeProblems(
   scheme: string | undefined,
@@ -122,12 +161,12 @@ function scaleEndProblems(
  * notes the first in the scale's legend.
  */
 export function colorProblems(spec: ColorSpec): ScaleProblem[] {
-  const { scale, legend } = spec
+  const { scale } = spec
   const kind = scaleKind(scale)
   const domain = scale?.domain ?? []
   const range = scale?.range ?? []
-  const labels = keyNames(scale, legend) ?? []
-  const namesSlot = scale?.names === undefined ? 'legend.labels' : 'scale.names'
+  const names = scale?.names ?? []
+  const { unknown, invalid } = scale ?? {}
   const problems: ScaleProblem[] = []
   if (scale?.type !== undefined && scale.type !== kind) {
     problems.push({
@@ -200,29 +239,61 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
       : kind === 'threshold'
         ? domain.length + 1
         : undefined
-  if (labels.length > 0 && labels.length !== named) {
+  if (names.length > 0 && names.length !== named) {
     const what =
       kind === 'ordinal' ? 'value' : kind === 'identity' ? 'color' : 'interval'
     problems.push({
-      rule: 'labels-domain',
-      slot: namesSlot,
+      rule: 'names-domain',
+      slot: 'scale.names',
       message:
         named === undefined
-          ? `${namesSlot} names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them`
-          : `${namesSlot} gives each ${what} its name in the legend, and ${labels.length} ${labels.length === 1 ? 'label meets' : 'labels meet'} ${named} ${named === 1 ? what : `${what}s`}`,
+          ? "scale.names names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them"
+          : `scale.names gives each ${what} its name in the legend, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}`,
     })
   }
-  if (scale?.names !== undefined && legend?.labels !== undefined) {
+  if (unknown !== undefined) {
+    if (kind !== 'ordinal') {
+      problems.push({
+        rule: 'unknown-scale',
+        slot: 'scale.unknown',
+        message:
+          "unknown paints the values an ordinal scale's domain leaves out, and this color paints through no ordinal scale",
+      })
+    } else if (domain.length === 0) {
+      problems.push({
+        rule: 'unknown-domain',
+        slot: 'scale.unknown',
+        message:
+          'unknown paints every value domain leaves out, and with no domain the scale reads it for no value; list the values that keep their own colors in domain',
+      })
+    }
+  }
+  if (invalid !== undefined && kind === 'identity') {
     problems.push({
-      rule: 'names-twice',
-      slot: 'legend.labels',
+      rule: 'invalid-scale',
+      slot: 'scale.invalid',
       message:
-        'scale.names and legend.labels both name the key rows, and the key reads scale.names',
+        'invalid paints a record whose field holds no value, and an identity scale paints only the colors its values name, so nothing reads it',
+    })
+  }
+  if (
+    invalid &&
+    kind !== 'ordinal' &&
+    kind !== 'identity' &&
+    [...range, missingColor]
+      .map(color => color.toLowerCase())
+      .includes(invalid.toLowerCase())
+  ) {
+    problems.push({
+      rule: 'invalid-color',
+      slot: 'scale.invalid',
+      message: `invalid paints ${invalid}, a color the range or the not-a-number grey already paints, so the figure cannot tell a record with no value from one with a value; pick a color of its own`,
     })
   }
   if (kind !== 'identity') {
     problems.push(...schemeProblems(scale?.scheme, kind === 'ordinal'))
   }
+  problems.push(...unreadColorMembers(spec))
   return problems
 }
 

@@ -207,12 +207,10 @@ notes that `scale: {"type": "linear"}` draws them on a ramp.
       "scale": {
         "type": "threshold",
         "domain": [50, 70, 90],
-        "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"]
+        "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"],
+        "names": ["very low", "low", "confident", "very high"]
       },
-      "legend": {
-        "title": "pLDDT",
-        "labels": ["very low", "low", "confident", "very high"]
-      }
+      "legend": { "title": "pLDDT" }
     }
   }
 }
@@ -221,9 +219,9 @@ notes that `scale: {"type": "linear"}` draws them on a ramp.
 An arc track's scale reads each arc's `value`, such as a contact probability,
 and an arc with no `value` draws in the track's color. Under
 `scale: {"type": "identity"}` an arc track reads each arc's own `color`, so
-`domain` and `legend.labels` give the arcs' colors a legend, as they give a
-GFF's `color=` one. On a bar, strip or text track an identity scale paints each
-value that names a color and leaves the rest undrawn.
+`domain` and `scale.names` give the arcs' colors a legend, as they give a GFF's
+`color=` one. On a bar, strip or text track an identity scale paints each value
+that names a color and leaves the rest undrawn.
 
 `encoding.y.scale` is the value scale of a `bar` row panel's `encoding.x`,
 mapping a bar's value onto its height. A `linear` scale, the default, draws
@@ -773,23 +771,24 @@ no tint. Each field lists its own legend.
 }
 ```
 
-| Field                  | Meaning                                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `channel`              | one of the seven below                                                                                                                                        |
-| `field`                | the field the channel reads                                                                                                                                   |
-| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                           |
-| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists  |
-| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                                |
-| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                  |
-| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                         |
-| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                       |
-| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                 |
-| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                       |
-| `scale.reverse`        | `true` turns the ramp round                                                                                                                                   |
-| `scale.names`          | the legend's name for each ordinal or identity `domain` value or each threshold interval, in order; jbrowse-components' spelling, read before `legend.labels` |
-| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                     |
-| `legend.labels`        | the same names as `scale.names`, the spelling of 11.2 and earlier; writing both is noted, and `scale.names` is read                                           |
-| `legend.missingLabel`  | the grey legend row for a record with no value, which then draws grey                                                                                         |
+| Field                  | Meaning                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `channel`              | one of the seven below                                                                                                                                       |
+| `field`                | the field the channel reads                                                                                                                                  |
+| `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                          |
+| `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists |
+| `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                               |
+| `scale.scheme`         | a palette name for an ordinal scale, a ramp name for the others, read where `range` is unset                                                                 |
+| `scale.domainMin`      | a ramp's low end; the field's lowest value when unset                                                                                                        |
+| `scale.domainMax`      | a ramp's high end; the field's highest value when unset                                                                                                      |
+| `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                |
+| `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                      |
+| `scale.reverse`        | `true` turns the ramp round                                                                                                                                  |
+| `scale.names`          | the legend's name for each ordinal or identity `domain` value or each threshold interval, in order                                                           |
+| `scale.unknown`        | an ordinal scale's color for every value its `domain` leaves out, listed as one `Other` row; `""` is the grey                                                |
+| `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.missingLabel` or `(no value)`                                         |
+| `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                    |
+| `legend.missingLabel`  | the legend row for a record with no value, which draws grey where `scale.invalid` names no color                                                             |
 
 | Channel        | What it sets                                                  | Reads a field of          |
 | -------------- | ------------------------------------------------------------- | ------------------------- |
@@ -813,7 +812,11 @@ forty-clade field readable.
 A `range` colors as many values as it holds, so a `domain` and a `range` of one
 length color the values they name, and a value they leave out keeps the plain
 mark: an uncolored tip label draws in the theme's text color, an uncolored row
-takes no tint, and an uncolored span draws grey.
+takes no tint, and an uncolored span draws grey. `scale.unknown` paints every
+value the `domain` leaves out in one color instead, under a scheme as well as a
+`range`, and the legend lists those values as one `Other` row. A record with no
+value keeps the plain mark too, until `scale.invalid` names its color or
+`legend.missingLabel` lists it in grey.
 
 A tint draws at 25% opacity so the residues under it stay readable. A color
 carrying its own alpha, such as `rgba(228,26,28,0.5)`, draws at that alpha.
@@ -871,7 +874,7 @@ A `threshold` scale cuts the number line at the values `domain` lists, in
 ascending order, and colors each interval from `range`, which is one longer than
 `domain`. Without a `range` each interval takes an evenly spaced color of its
 `scheme`. The legend lists every interval, as `< 50`, `50 – 70`, `70 – 90` and
-`≥ 90`, or under the names `legend.labels` gives them:
+`≥ 90`, or under the names `scale.names` gives them:
 
 ```json
 {
@@ -880,15 +883,17 @@ ascending order, and colors each interval from `range`, which is one longer than
   "scale": {
     "type": "threshold",
     "domain": [50, 70, 90],
-    "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"]
-  },
-  "legend": { "labels": ["Very low", "Low", "Confident", "Very high"] }
+    "range": ["#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"],
+    "names": ["Very low", "Low", "Confident", "Very high"]
+  }
 }
 ```
 
 On a continuous or threshold scale a value that is no number, such as `NA`,
 draws grey and lists under a grey `not a number` row. `legend.missingLabel`
 renames that row, and records with no value at all then draw grey under it too.
+`scale.invalid` gives the records with no value a color and a row of their own,
+under `legend.missingLabel` or `(no value)`, and leaves `not a number` grey.
 
 ### The identity scale
 
@@ -896,15 +901,19 @@ An `identity` scale reads each value as the CSS color it names: `#e41a1c`,
 `steelblue`, or `255,0,0`, which reads as `rgb(255,0,0)`. A producer that has
 already chosen its colors writes them into the table and declares the scale. The
 legend lists the colors `domain` names, in that order and under the names
-`legend.labels` gives them, and only those some record holds. With no `domain`
-the legend lists nothing.
+`scale.names` gives them, and only those some record holds. With no `domain` the
+legend lists nothing.
 
 ```json
 {
   "channel": "featureFill",
   "field": "color",
-  "scale": { "type": "identity", "domain": ["#d7191c", "#2c7bb6"] },
-  "legend": { "title": "ClinVar", "labels": ["pathogenic", "benign"] }
+  "scale": {
+    "type": "identity",
+    "domain": ["#d7191c", "#2c7bb6"],
+    "names": ["pathogenic", "benign"]
+  },
+  "legend": { "title": "ClinVar" }
 }
 ```
 
@@ -918,9 +927,12 @@ read, and `scaleProblems` reports it.
 Some combinations of members contradict each other, and the viewer draws what it
 can and reports them: a `domainMax` below its `domainMin`, threshold cuts out of
 ascending order, a threshold `range` that is not one longer than its `domain`, a
-`domainQuantile` outside 0.5 to 1, `scale.names` or `legend.labels` of a
-different length from what it names, both written at once, a `scheme` no table
-holds, and a `range` or `scheme` on an identity scale. `model.scaleProblems`
+`domainQuantile` outside 0.5 to 1, `scale.names` of a different length from what
+it names, a `scheme` no table holds, a `range` or `scheme` on an identity scale,
+`scale.unknown` off an ordinal scale or beside no `domain`, `scale.invalid` on
+an identity scale or in a color the scale already paints, and a member of
+`scale` or `legend` the viewer does not read. The problem for a retired member,
+such as 11.x's `legend.labels`, names its 12.0 spelling. `model.scaleProblems`
 lists each one with the `record` that declares it (`encodings[0]`,
 `rowPanels[2].encoding.fill`), the member (`slot`) and a message. The scale's
 legend carries the first as a note, and `react-msaview-cli export-svg --spec`
@@ -1671,6 +1683,20 @@ its UniProt sequence first, maps a `/start-end` row as that fragment, and sets
 react-msaview-cli residue-mappings --msa spike.afa --row SARS-CoV-2 \
   --accession P0DTC2 --pdb 6VXX --chain A -o mappings.json
 ```
+
+## Upgrading from 11
+
+12.0 renames the members below. The model reads each 11.x spelling into the 12.0
+one as it loads a snapshot, a link or a saved session, so an 11.x link opens and
+draws as before and its next snapshot writes the new spelling. A record that
+writes both spellings keeps the 12.0 one, and the old member is listed in
+`scaleProblems`, `markProblems` or `dataWarnings` by name. A setter or an
+`MSAViewer` prop takes only the 12.0 spelling, and the same lists name an 11.x
+member it is given.
+
+| 11.x            | 12.0          | Where                                                                                                   |
+| --------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `legend.labels` | `scale.names` | every color object: `encodings`, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks` |
 
 <!-- live-demo links (generated by genGuideLinks.mjs) -->
 

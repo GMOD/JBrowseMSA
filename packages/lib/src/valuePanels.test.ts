@@ -196,8 +196,11 @@ test('an identity scale paints each mark the color its field names', () => {
           x: { field: 'size' },
           color: {
             field: 'ink',
-            scale: { type: 'identity', domain: ['#e41a1c'] },
-            legend: { labels: ['wild'] },
+            scale: {
+              type: 'identity',
+              domain: ['#e41a1c'],
+              names: ['wild'],
+            },
           },
         },
       },

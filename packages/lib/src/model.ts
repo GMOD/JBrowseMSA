@@ -145,6 +145,7 @@ import {
   leaves,
   nodeCoveringRows,
 } from './hierarchy.ts'
+import { liftSpellings } from './liftSpellings.ts'
 import { measureTextCanvas } from './measureTextCanvas.ts'
 import { DataModelF } from './model/DataModel.ts'
 import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
@@ -4935,7 +4936,9 @@ function stateModelFactory({
        * why a record's color object draws other than it says, per record: a
        * `domainMax` below its `domainMin`, a threshold whose cuts are unsorted
        * or whose `range` is not one longer, a `domainQuantile` outside 0.5 to
-       * 1, `labels` of the wrong length, a `scheme` no table holds. A bar or
+       * 1, `names` of the wrong length, a `scheme` no table holds, `unknown`
+       * or `invalid` where nothing reads them, and a member of `scale` or
+       * `legend` the viewer does not read. A bar or
        * point panel's value scale lists its ends' problems under
        * `rowPanels[i].encoding.x`, and a bar track's under
        * `columnTracks[i].encoding.y`. The viewer draws what it can, and the
@@ -6312,7 +6315,9 @@ function stateModelFactory({
         )
       },
     }))
-    .preProcessSnapshot(snapshot => liftResidueColor(snapshot, residueBase))
+    .preProcessSnapshot(snapshot =>
+      liftSpellings(liftResidueColor(snapshot, residueBase)),
+    )
     .postProcessSnapshot(({ data, columnTracks, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents
       // whose filehandle can refetch them

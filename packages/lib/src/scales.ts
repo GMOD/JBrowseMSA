@@ -41,6 +41,13 @@ export type ScaleType = 'ordinal' | 'linear' | 'log' | 'threshold' | 'identity'
  * - `domainQuantile`: the nearest-rank quantile an open end follows, from 0.5
  *   to 1 (the default, the extremes)
  * - `reverse`: turns the ramp round
+ * - `names`: the key's name for each ordinal or identity `domain` value, or
+ *   each threshold interval, in order
+ * - `unknown`: the color of every value an ordinal scale's `domain` leaves
+ *   out, d3's `ordinal.unknown`, keyed as one `Other` row; `""` is the
+ *   no-value grey
+ * - `invalid`: the color of a record with no value, Vega-Lite's `invalid`,
+ *   on every scale but identity
  */
 export interface ColorScale {
   type?: ScaleType
@@ -52,31 +59,18 @@ export interface ColorScale {
   domainMid?: number
   domainQuantile?: number
   reverse?: boolean
-  /**
-   * the key's name for each ordinal or identity `domain` value, or each
-   * threshold interval, in order: jbrowse-components' spelling of
-   * `legend.labels`
-   */
   names?: string[]
-}
-
-/** the names a color object gives its key rows, `scale.names` first */
-export function keyNames(
-  scale: ColorScale | undefined,
-  legend: ColorLegend | undefined,
-) {
-  return scale?.names ?? legend?.labels
+  unknown?: string
+  invalid?: string
 }
 
 /**
- * The guide a color scale draws. `title` is the field when unset. `labels`
- * names an ordinal or identity scale's `domain` values or a threshold scale's
- * intervals in order, as `scale.names` does, which is read first, and `missingLabel` names the grey row a record with no value, or one
- * that is no number, draws under.
+ * The guide a color scale draws. `title` is the field when unset, and
+ * `missingLabel` names the row a record with no value, or one that is no
+ * number, draws under.
  */
 export interface ColorLegend {
   title?: string
-  labels?: string[]
   missingLabel?: string
 }
 
@@ -130,6 +124,12 @@ export const missingColor = '#d9d9d9'
 
 /** the legend row values that are no number list under by default */
 export const notANumberLabel = 'not a number'
+
+/** the legend row records with no value list under, where `invalid` paints them and no `missingLabel` names them */
+export const noValueLabel = '(no value)'
+
+/** the legend row the values an ordinal scale's `unknown` paints list under */
+export const otherValuesLabel = 'Other'
 
 /** the stops a ramp's legend bar draws */
 const gradientStops = 11
@@ -195,21 +195,53 @@ function parsed(value: string | undefined) {
  * names them
  */
 function gapItems(
+  scale: ColorScale | undefined,
   legend: ColorLegend | undefined,
   met: { absent: boolean; notANumber: boolean },
 ): LegendItem[] {
   const label = legend?.missingLabel
-  return met.notANumber || (label !== undefined && met.absent)
-    ? [{ value: '', label: label ?? notANumberLabel, color: missingColor }]
-    : []
+  const invalid = scale?.invalid
+  return invalid === undefined
+    ? met.notANumber || (label !== undefined && met.absent)
+      ? [{ value: '', label: label ?? notANumberLabel, color: missingColor }]
+      : []
+    : [
+        ...(met.notANumber
+          ? [{ value: '', label: notANumberLabel, color: missingColor }]
+          : []),
+        ...(met.absent
+          ? [
+              {
+                value: '',
+                label: label ?? noValueLabel,
+                color: invalid || missingColor,
+              },
+            ]
+          : []),
+      ]
+}
+
+/**
+ * The color a record with no value draws in: `invalid` where the scale
+ * names one, the grey once `missingLabel` lists it, else none
+ */
+function absentColorOf(
+  scale: ColorScale | undefined,
+  legend: ColorLegend | undefined,
+) {
+  return scale?.invalid !== undefined
+    ? scale.invalid || missingColor
+    : legend?.missingLabel === undefined
+      ? undefined
+      : missingColor
 }
 
 function continuousColor(
+  scale: ColorScale | undefined,
   legend: ColorLegend | undefined,
   colorAt: (n: number) => string,
 ) {
-  const absentColor =
-    legend?.missingLabel === undefined ? undefined : missingColor
+  const absentColor = absentColorOf(scale, legend)
   return (value: string | undefined) => {
     const n = parsed(value)
     return n === undefined
@@ -240,23 +272,28 @@ function resolveOrdinal(
     ...listed,
     ...[...present].filter(v => !listed.has(v)).toSorted(compareGroupKeys),
   ]
-  const colors = scaleColors(scale, order)
+  const other =
+    scale?.unknown === undefined || declared.length === 0
+      ? undefined
+      : scale.unknown || missingColor
+  const colors = scaleColors(scale, other === undefined ? order : [...listed])
   const names = new Map(
     declared.flatMap((value, i) => {
-      const label = keyNames(scale, legend)?.[i]
+      const label = scale?.names?.[i]
       return label === undefined ? [] : [[value, label] as const]
     }),
   )
-  const missing = legend?.missingLabel
+  const absentColor = absentColorOf(scale, legend)
   const numeric = present.size > 0 && [...present].every(isNumeric)
+  const unlisted = [...present].some(value => !listed.has(value))
   return {
     kind: 'ordinal',
     colorOf: value =>
       value === undefined
-        ? missing === undefined
-          ? undefined
-          : missingColor
-        : colors.get(value),
+        ? absentColor
+        : other !== undefined && !listed.has(value)
+          ? other
+          : colors.get(value),
     items: [
       ...order
         .filter(value => present.has(value) && colors.has(value))
@@ -265,8 +302,17 @@ function resolveOrdinal(
           label: names.get(value) ?? value,
           color: colors.get(value)!,
         })),
-      ...(missing !== undefined && absent
-        ? [{ value: '', label: missing, color: missingColor }]
+      ...(other !== undefined && unlisted
+        ? [{ label: otherValuesLabel, color: other }]
+        : []),
+      ...(absentColor !== undefined && absent
+        ? [
+            {
+              value: '',
+              label: legend?.missingLabel ?? noValueLabel,
+              color: absentColor,
+            },
+          ]
         : []),
     ],
     note:
@@ -287,7 +333,7 @@ export function cssColorOf(value: string) {
 
 /**
  * Each value is its own color. The legend lists the colors `domain` names
- * that the values hold, under `labels`, and with no `domain` it lists none,
+ * that the values hold, under `scale.names`, and with no `domain` it lists none,
  * jbrowse-components' ADR-243 as its ADR-265 amends it. A row keys its color
  * as `cssColorOf` writes it, the form a GFF `color=` takes once parsed.
  */
@@ -321,7 +367,7 @@ function resolveIdentity(
           ? [
               {
                 value: color,
-                label: keyNames(scale, legend)?.[i] ?? String(entry),
+                label: scale?.names?.[i] ?? String(entry),
                 color,
               },
             ]
@@ -362,10 +408,10 @@ function resolveRamp(
   }
   return {
     kind: type,
-    colorOf: continuousColor(legend, n => colorAtT(fraction(n))),
+    colorOf: continuousColor(scale, legend, n => colorAtT(fraction(n))),
     items: [
       ...(met.numbers.length > 0 ? [{ label: '', gradient }] : []),
-      ...gapItems(legend, met),
+      ...gapItems(scale, legend, met),
     ],
   }
 }
@@ -413,7 +459,7 @@ function resolveThreshold(
   const labels = thresholdLabels(cuts)
   return {
     kind: 'threshold',
-    colorOf: continuousColor(legend, n => {
+    colorOf: continuousColor(scale, legend, n => {
       const bin = cuts.findIndex(cut => n < cut)
       return palette[bin === -1 ? cuts.length : bin]!
     }),
@@ -421,11 +467,11 @@ function resolveThreshold(
       ...(met.numbers.length > 0
         ? labels.map((label, i) => ({
             value: label,
-            label: keyNames(scale, legend)?.[i] ?? label,
+            label: scale?.names?.[i] ?? label,
             color: palette[i]!,
           }))
         : []),
-      ...gapItems(legend, met),
+      ...gapItems(scale, legend, met),
     ],
   }
 }
@@ -543,7 +589,9 @@ export function declarationKey({
     scale?.domainMid,
     scale?.domainQuantile,
     scale?.reverse,
-    keyNames(scale, legend),
+    scale?.names,
+    scale?.unknown,
+    scale?.invalid,
     legend?.missingLabel,
     title,
     ends === 'open' ? field : undefined,
@@ -583,7 +631,10 @@ export function resolveShared(uses: ScaleUse[]) {
         title: spec.legend?.title ?? field,
         items: shown
           ? resolved.items.filter(
-              item => item.value === '' || shown.has(item.value),
+              item =>
+                item.value === undefined ||
+                item.value === '' ||
+                shown.has(item.value),
             )
           : resolved.items,
       }
