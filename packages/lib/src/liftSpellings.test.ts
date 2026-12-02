@@ -134,6 +134,26 @@ test('a features panel writing x beside coordinates draws coordinates and names 
   )
 })
 
+test('x lifts only on a features panel and only from its 11.x values, and another value or coordinates is named', () => {
+  const model = load({
+    rowPanels: [
+      { mark: 'bar', x: 'column', encoding: { x: { field: 'n' } } },
+      { mark: 'features', x: 'residue' },
+      { mark: 'features', coordinates: 'column' },
+    ],
+  })
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'bar', x: 'column', encoding: { x: { field: 'n' } } },
+    { mark: 'features', x: 'residue' },
+    { mark: 'features', coordinates: 'column' },
+  ])
+  expect(model.dataWarnings).toEqual([
+    'rowPanels[0]: x is not read here: the viewer reads mark, encoding, width, name',
+    'rowPanels[1]: x is "residue", which is not read: a features panel names its coordinates as alignment or sequence',
+    'rowPanels[2]: coordinates is "column", and a features panel\'s coordinates is alignment or sequence, so it draws in sequence',
+  ])
+})
+
 test('every 11.x encodings channel lifts into its part', () => {
   const model = load({
     data: {

@@ -179,7 +179,8 @@ const coordinatesOfX = new Map([
 function xCoordinates<T extends object>(record: T) {
   const x = memberOf(record, 'x')
   const coordinates = typeof x === 'string' ? coordinatesOfX.get(x) : undefined
-  return coordinates !== undefined &&
+  return memberOf(record, 'mark') === 'features' &&
+    coordinates !== undefined &&
     memberOf(record, 'coordinates') === undefined
     ? withoutMember(withMember(record, 'coordinates', coordinates), 'x')
     : record

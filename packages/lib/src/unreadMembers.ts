@@ -66,7 +66,6 @@ const panelMembers: Readonly<
       'position',
     ],
     channels: ['color', 'text'],
-    retired: { x: 'coordinates' },
   },
   bar: { members: ['width', 'name'], channels: ['x', 'color'] },
   point: {
@@ -130,6 +129,38 @@ function recordLines(
   ].map(({ message }) => `${path}: ${message}`)
 }
 
+function withoutX({ x: _, ...rest }: Record<string, unknown>) {
+  return rest
+}
+
+const coordinateSystems = ['alignment', 'sequence']
+
+const xValues = ['column', 'position']
+
+/**
+ * Why a features panel's `coordinates` or `x` draws other than it says: a
+ * `coordinates` naming no system, which draws in `sequence`, an 11.x `x`
+ * beside `coordinates`, and an `x` value 11.x never read
+ */
+function coordinatesLines({ coordinates, x }: Record<string, unknown>) {
+  return [
+    ...(coordinates === undefined || isOneOf(coordinates, coordinateSystems)
+      ? []
+      : [
+          `coordinates is ${JSON.stringify(coordinates)}, and a features panel's coordinates is ${coordinateSystems.join(' or ')}, so it draws in sequence`,
+        ]),
+    ...(x === undefined
+      ? []
+      : isOneOf(x, xValues)
+        ? [
+            'x is the 11.x spelling of coordinates, which the viewer reads in its place',
+          ]
+        : [
+            `x is ${JSON.stringify(x)}, which is not read: a features panel names its coordinates as ${coordinateSystems.join(' or ')}`,
+          ]),
+  ]
+}
+
 /**
  * The members of each `rowPanels` record its mark does not read, and a mark
  * no row panel draws
@@ -143,13 +174,18 @@ export function rowPanelWarnings(panels: readonly unknown[]) {
         ? panelMembers[mark]
         : undefined
     return read
-      ? recordLines(
-          panel,
-          path,
-          ['mark', 'encoding', ...read.members],
-          read.channels,
-          { ...retiredPanelMembers, ...read.retired },
-        )
+      ? [
+          ...recordLines(
+            mark === 'features' && isRecord(panel) ? withoutX(panel) : panel,
+            path,
+            ['mark', 'encoding', ...read.members],
+            read.channels,
+            { ...retiredPanelMembers, ...read.retired },
+          ),
+          ...(mark === 'features' && isRecord(panel)
+            ? coordinatesLines(panel).map(line => `${path}: ${line}`)
+            : []),
+        ]
       : [
           `${path}: mark is ${JSON.stringify(mark)}, and a row panel is one of ${Object.keys(panelMembers).join(', ')}`,
         ]
