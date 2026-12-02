@@ -104,3 +104,12 @@ test('a member that is not a test beside one that is is left out and named', () 
   )
   expect(passesPredicate('duck', filter)).toBe(true)
 })
+
+test('a member set to undefined is not written', () => {
+  expect(
+    predicateProblem({ field: 'year', gte: 2010, lte: undefined }),
+  ).toBeUndefined()
+  expect(
+    passesPredicate('2015', { field: 'year', gte: 2010, lte: undefined }),
+  ).toBe(true)
+})

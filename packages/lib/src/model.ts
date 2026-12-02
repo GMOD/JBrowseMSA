@@ -1666,8 +1666,8 @@ function stateModelFactory({
       /**
        * #getter
        * the marks the alignment panel draws: one over every feature while
-       * `marks` is unset, else each `features` record with the members
-       * `markProblems` refuses left out
+       * `marks` is unset, else each `features` record with the height and
+       * filters `markProblems` refuses left out
        */
       get alignmentMarks(): AlignmentMark[] {
         return alignmentMarks(self.marks)
@@ -1677,8 +1677,10 @@ function stateModelFactory({
        * #getter
        * why a `marks` record draws other than it says: a `kind` the
        * alignment panel does not draw, a `height` of no pixels or a `band`
-       * outside (0, 1], a filter naming no field or no test. The mark draws
-       * with that member left out, and a record of another kind draws nothing.
+       * outside (0, 1], a filter that does not read, or a filter member that
+       * is not a test. The mark draws with the height or filter left out, a
+       * filter applying its tests without a member that is not one, and a
+       * record of another kind draws nothing.
        */
       get markProblems() {
         return markProblems(self.marks ?? [])

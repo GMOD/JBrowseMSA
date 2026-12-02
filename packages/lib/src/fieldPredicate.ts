@@ -112,13 +112,15 @@ function selectsNothing(p: Record<string, unknown>, tests: string[]) {
       : undefined
 }
 
+function writtenMembers(filter: Record<string, unknown>) {
+  return Object.keys(filter).filter(
+    key => key !== 'field' && filter[key] !== undefined,
+  )
+}
+
 function testsProblem(filter: Record<string, unknown>) {
-  const tests = Object.keys(filter).filter(
-    key => key !== 'field' && isTest(key),
-  )
-  const unknown = Object.keys(filter).filter(
-    key => key !== 'field' && !isTest(key),
-  )
+  const tests = writtenMembers(filter).filter(isTest)
+  const unknown = writtenMembers(filter).filter(key => !isTest(key))
   const typed = tests.flatMap(key => testProblem(key, filter[key]) ?? [])
   return tests.length === 0
     ? unknown.length > 0
@@ -147,7 +149,7 @@ export function predicateProblem(filter: unknown) {
  */
 export function ignoredMembers(filter: unknown) {
   const unknown = isRecord(filter)
-    ? Object.keys(filter).filter(key => key !== 'field' && !isTest(key))
+    ? writtenMembers(filter).filter(key => !isTest(key))
     : []
   return predicateProblem(filter) === undefined && unknown.length > 0
     ? `${unknown.join(', ')} is not a test, so the filter leaves it out: ${TAKES}`
