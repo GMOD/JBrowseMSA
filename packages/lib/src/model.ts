@@ -128,7 +128,7 @@ import {
   stringFields,
 } from './featurePanels.ts'
 import { featuresToAnnotations, trackAnnotations } from './featuresLayer.ts'
-import { predicateProblem } from './fieldPredicate.ts'
+import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
 import { installFilehandleLoader } from './filehandleLoader.ts'
 import {
   activeHiddenValues,
@@ -4088,8 +4088,9 @@ function stateModelFactory({
       /**
        * #getter
        * what `rowTransform` asks for and the view does not draw: a filter
-       * keeping no row, a sort under a tree, and facet bands that are not
-       * clades of the tree
+       * test that does not read or a member it leaves out, a filter keeping
+       * no row, a sort under a tree, and facet bands that are not clades of
+       * the tree
        */
       get rowTransformWarnings(): string[] {
         const transform = self.rowTransform
@@ -4099,6 +4100,10 @@ function stateModelFactory({
             ({ index, problem }) =>
               `rowTransform.filter[${index}] is left out: ${problem}`,
           ),
+          ...(transform?.filter ?? []).flatMap((filter, index) => {
+            const ignored = ignoredMembers(filter)
+            return ignored ? [`rowTransform.filter[${index}]: ${ignored}`] : []
+          }),
           ...(transform?.filter?.length && !self.filteredTree
             ? [
                 `rowTransform.filter keeps none of the ${self.treeTips.names.length} rows, so every row is shown`,

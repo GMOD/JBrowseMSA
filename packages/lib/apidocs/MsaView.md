@@ -1997,8 +1997,9 @@ rowTints: (string | undefined)[] | undefined
 
 #### getter: rowTransformWarnings
 
-what `rowTransform` asks for and the view does not draw: a filter keeping no
-row, a sort under a tree, and facet bands that are not clades of the tree
+what `rowTransform` asks for and the view does not draw: a filter test that does
+not read or a member it leaves out, a filter keeping no row, a sort under a
+tree, and facet bands that are not clades of the tree
 
 ```js
 rowTransformWarnings: string[]

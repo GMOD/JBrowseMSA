@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest'
 
-import { passesPredicate, predicateProblem } from './fieldPredicate.ts'
+import {
+  ignoredMembers,
+  passesPredicate,
+  predicateProblem,
+} from './fieldPredicate.ts'
 
 test('the bounds compare the value as a number, every one given', () => {
   expect(passesPredicate('2015', { field: 'year', gte: 2010 })).toBe(true)
@@ -55,4 +59,48 @@ test('a filter that does not read says why', () => {
   expect(predicateProblem({ field: 'year', valid: false, gte: 1 })).toBe(
     'valid: false passes only a missing value, which every other test fails',
   )
+})
+
+test('equal and oneOf list the values kept together, a number member read as a number', () => {
+  expect(passesPredicate('1.0', { field: 'n', oneOf: [1] })).toBe(true)
+  expect(passesPredicate('1.0', { field: 'n', oneOf: ['1'] })).toBe(false)
+  expect(passesPredicate('a', { field: 'x', equal: 'a', oneOf: ['b'] })).toBe(
+    true,
+  )
+  expect(
+    passesPredicate('duck', { field: 'host', oneOf: ['duck', null] }),
+  ).toBe(true)
+  expect(passesPredicate('null', { field: 'host', oneOf: [null] })).toBe(false)
+  expect(passesPredicate('duck', { field: 'host', oneOf: [] })).toBe(false)
+  expect(predicateProblem({ field: 'host', oneOf: [] })).toBeUndefined()
+  expect(
+    predicateProblem({ field: 'host', oneOf: ['duck', null] }),
+  ).toBeUndefined()
+})
+
+test('a blank value is no number, and a range end may be written as text', () => {
+  expect(passesPredicate('  ', { field: 'n', lte: 5 })).toBe(false)
+  expect(
+    // @ts-expect-error a text end, which hand-written links carry
+    passesPredicate('2015', { field: 'year', range: ['2010', null] }),
+  ).toBe(true)
+  expect(
+    predicateProblem({ field: 'year', range: ['2010', null] }),
+  ).toBeUndefined()
+})
+
+test('bounds meeting at an excluded end select nothing', () => {
+  expect(predicateProblem({ field: 'n', gt: 5, lt: 5 })).toBe(
+    'its bounds run from 5 to 5, which no value lies between',
+  )
+  expect(predicateProblem({ field: 'n', gte: 5, lte: 5 })).toBeUndefined()
+})
+
+test('a member that is not a test beside one that is is left out and named', () => {
+  const filter = { field: 'host', oneOf: ['duck'], label: 'ducks' }
+  expect(predicateProblem(filter)).toBeUndefined()
+  expect(ignoredMembers(filter)).toBe(
+    'label is not a test, so the filter leaves it out: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+  )
+  expect(passesPredicate('duck', filter)).toBe(true)
 })

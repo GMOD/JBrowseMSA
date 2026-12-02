@@ -1,7 +1,7 @@
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
 import { domainUnderlineHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
-import { predicateProblem } from './fieldPredicate.ts'
+import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
 
 import type {
@@ -86,7 +86,7 @@ export function markProblems(marks: readonly unknown[]) {
             ? [{ rule: 'mark-height' as const, record, ...height }]
             : []),
           ...filters.flatMap((filter, j) => {
-            const message = filterProblem(filter)
+            const message = filterProblem(filter) ?? ignoredMembers(filter)
             return message
               ? [
                   {

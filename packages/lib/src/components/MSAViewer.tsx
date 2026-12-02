@@ -140,7 +140,8 @@ export interface MSAViewerProps {
   rowPanels?: RowPanelSpec[]
   /**
    * the row axis's transforms over `rowData`: `filter` keeps the rows passing
-   * `[{field, oneOf}]` or `[{field, range}]`, `sort` orders them by
+   * every field predicate (`equal`, `lt`, `lte`, `gt`, `gte`, `range`,
+   * `oneOf`, `valid`), `sort` orders them by
    * `[{field, order}]` where there is no tree, and `facet: {field, sort?}`
    * bands them under a label per value (see docs/layers.md)
    */
