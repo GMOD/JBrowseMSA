@@ -1437,21 +1437,24 @@ only the letters are colored and the letters are drawn, and as tall as the row
 once the letters are too small to draw.
 
 A mark's `position` says how its spans share a row. `overlap`, the default,
-draws each span over the row, the longest first. `pile` stacks the spans in thin
-sub-rows at the top of the row, gggenomes' `position_pile`, and reads no
-`height`. Every mark with `position: "pile"` packs into one set of lanes per
-row, so the spans of two piled marks never overlap. A mark with
-`position: "overlap"` beside them draws over the row as it would alone, in
-`marks` order. **Sub-row layout** in the annotations menu writes
-`position: "pile"` on every mark, writing out
-`[{"mark": "features", "position": "pile"}]` while `marks` is unset, and
-switching it off takes `position` off every mark. **Show annotations** turns
-every mark on and off.
+draws each span over the row at the mark's `height`, the longest first. `pile`
+stacks the spans in thin sub-rows at the top of the row, gggenomes'
+`position_pile`, each span the height of its lane, and keeps the mark's `height`
+for when it draws under `overlap` again. Every mark with `position: "pile"`
+packs into one set of lanes per row, so the spans of two piled marks never
+overlap. A mark with `position: "overlap"` beside them draws over the row as it
+would alone, in `marks` order, so one drawn as tall as the row after a piled
+mark covers its sub-rows, and `dataWarnings` names the pair and the rows.
+**Sub-row layout** in the annotations menu writes `position: "pile"` on every
+mark, writing out `[{"mark": "features", "position": "pile"}]` while `marks` is
+unset, and switching it off takes `position` off every mark. A reset keeps the
+sub-row layout, as `[{"mark": "features", "position": "pile"}]`, where a mark
+piles. **Show annotations** turns every mark on and off.
 
-`model.markProblems` lists a `mark` other than `features`, a `band` outside 0 to
-1, a height of 0 or less, a `height` beside `position: "pile"`, a `position`
-other than `overlap` or `pile`, which draws as `overlap`, a filter naming no
-field or no test, and a member the mark does not read, each with its `record`
+`model.markProblems` lists `marks` that is no list, a `mark` other than
+`features`, a `band` outside 0 to 1, a height of 0 or less, a `position` other
+than `overlap` or `pile`, which draws as `overlap`, a filter naming no field or
+no test, and a member the mark does not read, each with its `record`
 (`marks[1]`), its `slot` and a message. The mark draws with that member left
 out, a record of another mark draws nothing, and `react-msaview-cli export-svg`
 prints each problem to stderr beside the scale problems.

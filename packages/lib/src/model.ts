@@ -40,7 +40,9 @@ import {
   featurePasses,
   markAnnotations,
   markProblems,
+  markSpanHeight,
   markedBands,
+  marksAtPosition,
   readFilters,
 } from './alignmentMarks.ts'
 import { blockFasta } from './blockFasta.ts'
@@ -4307,6 +4309,59 @@ function stateModelFactory({
        * or `clades` record the viewer does not read, are listed too, an 11.x
        * one under its 12.0 spelling
        */
+      /**
+       * #getter
+       * a note on each mark with `position: "overlap"` drawn as tall as the
+       * row after a mark with `position: "pile"`, in the rows where both
+       * draw a feature: its spans cover the sub-rows
+       */
+      get hiddenMarkWarnings() {
+        const underline =
+          self.actuallyShowDomains &&
+          self.cellsFilledBy !== 'marks' &&
+          self.showMsaLetters
+        const tips = new Set(self.treeTips.names)
+        const rowsOf = (i: number) =>
+          new Set(
+            (self.markFeatures[i] ?? []).map(a =>
+              annotationRowName(a.id, tips),
+            ),
+          )
+        const marks = self.alignmentMarks
+        return self.actuallyShowDomains
+          ? marks.flatMap((over, k) => {
+              const covers =
+                over.position === 'overlap' &&
+                !markSpanHeight(over.height, {
+                  rowHeight: self.rowHeight,
+                  underline,
+                }).bar
+              const below = covers ? rowsOf(k) : new Set<string>()
+              return marks.slice(0, k).flatMap(piled => {
+                const hidden =
+                  piled.position === 'pile'
+                    ? [...rowsOf(piled.index)].filter(row => below.has(row))
+                    : []
+                return hidden.length > 0
+                  ? [
+                      `marks[${over.index}] draws as tall as the row over the sub-rows of marks[${piled.index}] in ${hidden.length} ${hidden.length === 1 ? 'row' : 'rows'} and hides them; give marks[${over.index}] a height or position "pile"`,
+                    ]
+                  : []
+              })
+            })
+          : []
+      },
+      /**
+       * #getter
+       * warnings that follow from the loaded data and clear when it changes. A
+       * GFF whose first column names rows of some other alignment parses
+       * without error and draws nothing. A top-level snapshot key no property
+       * reads, and a member of the `labels`, `branches`, `nodes` or top-level
+       * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
+       * or `clades` record the viewer does not read, are listed too, an 11.x
+       * one under its 12.0 spelling, as is a mark drawn as tall as the row
+       * over another mark's sub-rows (`hiddenMarkWarnings`)
+       */
       get dataWarnings(): string[] {
         const { annotations, dataInitialized } = self
         const tips =
@@ -4324,6 +4379,7 @@ function stateModelFactory({
             ? [...this.rowsWarnings, ...panelFilterWarnings(self.rowPanels)]
             : []),
           ...this.unreadSnapshotKeys,
+          ...this.hiddenMarkWarnings,
           ...(self.snapshotInput?.notes ?? []),
           ...partWarnings({
             labels: self.labels,
@@ -6305,7 +6361,8 @@ function stateModelFactory({
        * #action
        * Return to the import form: reset every property not in
        * `preservedOnReset` to its default, keeping `rows.tree.order`,
-       * `nodes.show` and `nodes.labels`, then
+       * `nodes.show` and `nodes.labels`, and the sub-row layout as the one
+       * piled mark over every feature where a mark piles, then
        * clear the file-derived volatiles applySnapshot does not touch.
        */
       reset() {
@@ -6315,6 +6372,7 @@ function stateModelFactory({
           self.nodesShown,
           self.nodeLabelsShown,
         )
+        const piled = self.alignmentMarks.some(m => m.position === 'pile')
         self.resetCount++
         self.loadWarnings = []
         self.dismissedWarnings = []
@@ -6327,6 +6385,9 @@ function stateModelFactory({
             ).filter(([key]) => preservedOnReset.has(key)),
             ...(order ? [['rows', { tree: { order } }] as const] : []),
             ...(nodes ? [['nodes', nodes] as const] : []),
+            ...(piled
+              ? [['marks', marksAtPosition(undefined, 'pile')] as const]
+              : []),
           ]),
         )
         self.setError(undefined)

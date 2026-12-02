@@ -14,6 +14,7 @@ import {
 } from './components/msa/renderBoxFeatureCanvasBlock.ts'
 import { domainUnderlineHeight } from './constants.ts'
 import stateModelFactory from './model.ts'
+import { loadJsonSnapshot } from './svgTestUtil.ts'
 
 import type { AlignmentMarkSpec, Feature } from './types.ts'
 
@@ -186,9 +187,21 @@ test('a piled mark shares lanes only with piled marks, and an overlapping mark b
     markOverlaySource(model, mark, model.leaves).source.layout.height(2)
   expect(spanHeight(overlapGenes!)).toBe(model.rowHeight)
   expect(spanHeight(piledGenes!)).toBeLessThan(model.rowHeight)
-  expect(model.markProblems.map(p => [p.rule, p.slot])).toEqual([
-    ['mark-height', 'height'],
+  expect(model.markProblems).toEqual([])
+  expect(model.hiddenMarkWarnings).toEqual([
+    'marks[2] draws as tall as the row over the sub-rows of marks[0] in 2 rows and hides them; give marks[2] a height or position "pile"',
+    'marks[2] draws as tall as the row over the sub-rows of marks[1] in 1 row and hides them; give marks[2] a height or position "pile"',
   ])
+})
+
+test('an overlapping mark with a bar height, or drawn before the piled marks, hides no sub-row', () => {
+  const piled = { mark: 'features' as const, position: 'pile' as const }
+  const over = { mark: 'features' as const, filter: genes.filter }
+  expect(makeModel([piled, { ...over, height: 3 }]).hiddenMarkWarnings).toEqual(
+    [],
+  )
+  expect(makeModel([over, piled]).hiddenMarkWarnings).toEqual([])
+  expect(makeModel([piled, over]).hiddenMarkWarnings).toHaveLength(1)
 })
 
 test('a position other than overlap or pile is reported and the mark draws over the row', () => {
@@ -198,13 +211,40 @@ test('a position other than overlap or pile is reported and the mark draws over 
   ]
   expect(
     markProblems(marks).map(p => [p.rule, `${p.record}.${p.slot}`]),
-  ).toEqual([
-    ['mark-position', 'marks[0].position'],
-    ['mark-height', 'marks[1].height'],
+  ).toEqual([['mark-position', 'marks[0].position']])
+})
+
+test('a piled mark keeps its height for overlap, so the sub-row toggle and 11.x subFeatureRows beside a height raise nothing', () => {
+  const model = makeModel([{ mark: 'features', height: 3 }])
+  model.setMarks(marksAtPosition(model.marks, 'pile'))
+  expect(model.alignmentMarks).toEqual([
+    { index: 0, position: 'pile', height: 3 },
   ])
-  const model = makeModel()
-  model.setMarks([{ mark: 'features', position: 'pile', height: 3 }])
-  expect(model.alignmentMarks).toEqual([{ index: 0, position: 'pile' }])
+  expect(model.markProblems).toEqual([])
+  model.setMarks(marksAtPosition(model.marks, 'overlap'))
+  expect(model.marks).toEqual([{ mark: 'features', height: 3 }])
+
+  const lifted = loadJsonSnapshot({
+    data: { msa },
+    features,
+    subFeatureRows: true,
+    marks: [{ kind: 'features', height: 4 }],
+  })
+  expect(lifted.marks).toEqual([
+    { mark: 'features', height: 4, position: 'pile' },
+  ])
+  expect(lifted.markProblems).toEqual([])
+})
+
+test('reset keeps the sub-row layout as the one piled mark, as 11.x kept subFeatureRows', () => {
+  const model = makeModel([
+    { mark: 'features', filter: genes.filter, position: 'pile' },
+  ])
+  model.reset()
+  expect(model.marks).toEqual([{ mark: 'features', position: 'pile' }])
+  const unpiled = makeModel([{ mark: 'features', filter: genes.filter }])
+  unpiled.reset()
+  expect(unpiled.marks).toBeUndefined()
 })
 
 test('a mark resolves its own fill and text, else the top-level encoding', () => {

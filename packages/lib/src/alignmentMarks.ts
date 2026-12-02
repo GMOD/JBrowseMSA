@@ -1,5 +1,5 @@
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
-import { domainUnderlineHeight, subFeatureRowHeight } from './constants.ts'
+import { domainUnderlineHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
 import { predicateNotices, predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
@@ -80,15 +80,6 @@ function heightProblem(height: unknown) {
         }
 }
 
-function markHeightProblem(position: unknown, height: unknown) {
-  return position === 'pile' && height !== undefined
-    ? {
-        slot: 'height',
-        message: `a mark with position "pile" draws its spans in sub-rows at most ${subFeatureRowHeight} pixels tall, so height is not read`,
-      }
-    : heightProblem(height)
-}
-
 function filterProblem(filter: unknown) {
   const problem = predicateProblem(filter)
   return problem === undefined
@@ -98,8 +89,7 @@ function filterProblem(filter: unknown) {
 
 /**
  * The problems of each `marks` record: a `mark` the alignment panel does not
- * draw, a `height` of no pixels, a `band` outside (0, 1] or a `height` beside
- * `position: "pile"`, a `position` other than `overlap` or `pile`, a filter
+ * draw, a `height` of no pixels or a `band` outside (0, 1], a `position` other than `overlap` or `pile`, a filter
  * naming no field or no test, a filter's notices (`predicateNotices`), and a
  * member the mark does not read
  */
@@ -121,9 +111,7 @@ export function markProblems(marks: unknown): MarkProblem[] {
 function recordProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
     const record = `marks[${i}]`
-    const height = isRecord(mark)
-      ? markHeightProblem(mark.position, mark.height)
-      : undefined
+    const height = isRecord(mark) ? heightProblem(mark.height) : undefined
     const position = isRecord(mark) ? positionProblem(mark.position) : undefined
     const filters: unknown[] =
       isRecord(mark) && Array.isArray(mark.filter) ? mark.filter : []
@@ -190,8 +178,7 @@ export function alignmentMarks(
                 position: mark.position === 'pile' ? 'pile' : 'overlap',
                 ...(filter ? { filter } : {}),
                 ...(mark.encoding ? { encoding: mark.encoding } : {}),
-                ...(mark.height !== undefined &&
-                !markHeightProblem(mark.position, mark.height)
+                ...(mark.height !== undefined && !heightProblem(mark.height)
                   ? { height: mark.height }
                   : {}),
               },
