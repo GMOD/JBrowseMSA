@@ -133,7 +133,7 @@ test('a features panel over positions carries an axis, zero at the aligned featu
   const model = makeModel([
     {
       mark: 'features',
-      x: 'position',
+      x: 'residue',
       width: 300,
       transform: [{ type: 'align', on: 'genB' }],
     },

@@ -50,7 +50,7 @@ const base = { height: 430, treeAreaWidth: 250, rowHeight: 26 }
 
 const panel = (width, extra) => ({
   mark: 'features',
-  x: 'position',
+  x: 'residue',
   width,
   header: 'trp neighborhood',
   ...extra,

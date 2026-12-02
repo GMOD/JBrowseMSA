@@ -18,7 +18,7 @@ positions and aligned on one gene, which needs no alignment at all::
         row_panels=[
             {
                 "mark": "features",
-                "x": "position",
+                "x": "residue",
                 "width": 320,
                 "header": "neighborhood",
                 "encoding": {

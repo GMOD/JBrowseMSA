@@ -201,7 +201,7 @@ Stockholm `#=GR` line, which the dialog turns on.
 
 ### An axis is the guide of a value scale
 
-A `features` panel with `x: "position"` maps each row's residue positions onto
+A `features` panel with `x: "residue"` maps each row's residue positions onto
 the panel width through a linear scale and draws no ruler, so a gene
 neighbourhood carries no kilobase scale. A `bar` or `point` row panel has the
 same scale along its width. `drawAxis` in `components/axis.ts` takes a value

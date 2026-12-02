@@ -170,7 +170,7 @@
       "rowPanels": [
         {
           "mark": "features",
-          "x": "position",
+          "x": "residue",
           "width": 760,
           "header": "trp neighborhood",
           "encoding": {

@@ -115,3 +115,14 @@ test('kind lifts into mark on row panels, column tracks and alignment marks', ()
   expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
   roundTrips(model)
 })
+
+test('a features panel under x: "position" lifts to x: "residue"', () => {
+  const model = load({
+    rowPanels: [{ kind: 'features', x: 'position', width: 200 }],
+  })
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'features', x: 'residue', width: 200 },
+  ])
+  expect(model.resolvedRowPanels[0]).toMatchObject({ x: 'residue' })
+  roundTrips(model)
+})

@@ -121,10 +121,10 @@ The color object, its scales and their legends and axes are in
   `{scale, extent, format}`, which `drawAxis` (`components/axis.ts`) draws at
   the foot of the header band through `drawHeaderAxis`: a small canvas in
   `RowPanelHeaders` on screen, a svgcanvas layer in `RowPanelHeadersSVG` in the
-  export. A `features` panel under `x: "position"` carries one too, over the
+  export. A `features` panel under `x: "residue"` carries one too, over the
   extent its spans map onto the panel width.
 - `resolvedRowPanels` resolves a panel's spans to panel pixels: `x: "column"`
-  scales `domainBands` by `colWidth`, and `x: "position"` packs each row's
+  scales `domainBands` by `colWidth`, and `x: "residue"` packs each row's
   features in residue positions through `packDomainLanes` (generic over
   `{startCol, endCol}`) and maps their extent onto the panel width. The packing
   shrinks each pixel span by a tenth before testing overlap, because adjacent

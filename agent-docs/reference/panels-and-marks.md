@@ -127,7 +127,7 @@ What the layout gives the API:
   },
   {
     "mark": "features",
-    "x": "position",
+    "x": "residue",
     "encoding": {
       "fill": { "field": "Name", "scale": { "scheme": "ggplot" } },
       "text": { "field": "Name" }
@@ -195,10 +195,10 @@ over a row range are one mark: a span in row space with `x`, `x2`, `row`,
 `color`, `glyph` and `label` channels. They differ in three settings.
 
 - **The x scale.** `column` projects residue positions through the gaps, which
-  `domainBands` (`model.ts:2764`) does today with `seqPosToGlobalCol`.
-  `position` draws each row in its own coordinates on one shared linear axis, so
-  a genome with no alignment has an x. `position` is only valid on a `features`
-  row panel, since the alignment panel's x is the column scale.
+  `domainBands` (`model.ts:2764`) does today with `seqPosToGlobalCol`. `residue`
+  draws each row in its own coordinates on one shared linear axis, so a genome
+  with no alignment has an x. `residue` is only valid on a `features` row panel,
+  since the alignment panel's x is the column scale.
 - **The glyph.** `strand` on an `Annotation` already picks `drawGeneArrow` over
   `fillRect`, and the exon path keys on `featureType`. Neither figure needs a
   new glyph.
@@ -602,18 +602,17 @@ band's height. `renderStrip.ts` is the one draw path, and the export adds a
 A `features` row panel draws `annotationsByRow` with the span mark from
 `renderBoxFeatureCanvasBlock.ts`, extracted so the alignment overlay and the
 panel call one function with a different x mapping. `x: "column"` reuses
-`domainBands`. `x: "position"` maps `start`/`end` through a linear scale over
-the widest row after `align`, with `width` on the record as the panel's pixel
-width. Lane packing reuses `packDomainLanes`
-(`components/msa/packDomainLanes.ts:13`), generalized from
-`Omit<DomainBand, 'lane' | 'laneCount'>[]` to
+`domainBands`. `x: "residue"` maps `start`/`end` through a linear scale over the
+widest row after `align`, with `width` on the record as the panel's pixel width.
+Lane packing reuses `packDomainLanes` (`components/msa/packDomainLanes.ts:13`),
+generalized from `Omit<DomainBand, 'lane' | 'laneCount'>[]` to
 `<T extends { startCol: number; endCol: number }>`; a second packer is not
 needed. The fill and the label come from step 6.
 
 Shipped 2026-09-16 as the `features` kind and the `align` transform, reaching
 all four wrappers. `drawFeatureSpans.ts` is the one span mark: the overlay and
 the panel each give it an x mapping, the colors, the labels and a row geometry.
-`resolvedRowPanels` resolves a panel's spans to panel pixels, `x: "position"`
+`resolvedRowPanels` resolves a panel's spans to panel pixels, `x: "residue"`
 mapping the extent every row covers, after the shift `featureAlignShifts` gives
 it, onto the panel width. A record's own `encoding` resolves the way
 `featureFill` and `featureLabel` do and falls back to them, and its legend
@@ -626,7 +625,7 @@ features, and the panel's color record carries the filter, so its scale takes
 its values and its legend from the passing features. A panel naming no fill
 lists the domain key for the accessions its passing features carry, and
 `legends` lists under that key every accession a mark or a panel draws. Under
-`x: "position"` the extent covers the passing features. `featureAlignShifts`
+`x: "residue"` the extent covers the passing features. `featureAlignShifts`
 anchors on every drawn feature, so a row shifts by its `align` feature where the
 filter leaves it out, and one shift map serves every panel aligning on that
 name. `panelFilterWarnings` names a test left out, or a member that is not a

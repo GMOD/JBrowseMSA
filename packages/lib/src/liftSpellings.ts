@@ -30,6 +30,18 @@ function renamed<T extends object>(record: T, from: string, to: string) {
     : record
 }
 
+/** `member` holding `to`, where the record writes `from` there */
+function respelled<T extends object>(
+  record: T,
+  member: string,
+  from: string,
+  to: string,
+) {
+  return memberOf(record, member) === from
+    ? withMember(record, member, to)
+    : record
+}
+
 /** `legend.labels` read into `scale.names` */
 export function liftColor<T extends object>(color: T) {
   const legend = memberOf(color, 'legend')
@@ -74,7 +86,9 @@ function liftList<T extends object>(
 /** row panels, column tracks or alignment marks in their 12.0 spelling */
 export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
-    liftEncoding(renamed(record, 'kind', 'mark')),
+    liftEncoding(
+      respelled(renamed(record, 'kind', 'mark'), 'x', 'position', 'residue'),
+    ),
   )
 }
 

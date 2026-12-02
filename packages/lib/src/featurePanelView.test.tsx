@@ -66,7 +66,7 @@ beforeEach(() => {
     rowPanels: [
       {
         mark: 'features',
-        x: 'position',
+        x: 'residue',
         width: 216,
         encoding: { text: { field: 'Name' } },
         transform: [{ type: 'align', on: 'genE' }],

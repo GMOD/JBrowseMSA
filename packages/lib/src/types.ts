@@ -217,7 +217,7 @@ export interface FeatureEncodingSpec {
 /**
  * Shifts each row so that the first feature named `on` starts at zero, which
  * is gggenes' `make_alignment_dummies`, whether or not the panel's `filter`
- * passes that feature. Only `x: "position"` reads it.
+ * passes that feature. Only `x: "residue"` reads it.
  */
 export interface AlignTransform {
   type: 'align'
@@ -227,12 +227,12 @@ export interface AlignTransform {
 /**
  * A features panel: the GFF's spans per row passing every `filter` test, as
  * arrows where they carry a strand. `x: "column"` draws them in the
- * alignment's columns, and `x: "position"` in each row's own residue
+ * alignment's columns, and `x: "residue"` in each row's own residue
  * positions on one linear scale, so a genome with no alignment has an x.
  */
 export interface RowFeaturesSpec {
   mark: 'features'
-  x: 'column' | 'position'
+  x: 'column' | 'residue'
   width?: number
   header?: string
   filter?: FeatureFilter[]
@@ -388,7 +388,7 @@ export interface RowPanelSpan {
  */
 export interface ResolvedFeaturePanel extends ResolvedPanelBase {
   mark: 'features'
-  x: 'column' | 'position'
+  x: 'column' | 'residue'
   field?: string
   spans: Map<string, RowPanelSpan[]>
   colors: Map<Annotation, { fill: string; stroke: string }>

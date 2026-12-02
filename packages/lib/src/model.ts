@@ -5751,7 +5751,7 @@ function stateModelFactory({
       get featureAlignShifts(): Map<string, Map<string, number>> {
         const names = new Set(
           self.rowPanels.flatMap(panel =>
-            panel.mark === 'features' && panel.x === 'position'
+            panel.mark === 'features' && panel.x === 'residue'
               ? (panel.transform ?? []).map(t => t.on)
               : [],
           ),
