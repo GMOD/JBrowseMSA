@@ -4,6 +4,20 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [11.3.0](https://github.com/GMOD/JBrowseMSA/compare/v11.2.0...v11.3.0) (2026-12-02)
+
+### Other Changes
+
+- Delete CLAUDE.md files whose content the tree already shows ([149d940](https://github.com/GMOD/JBrowseMSA/commit/149d9407ba8cbbf2eea64e640f671ea3b948e487))
+- Ggmsaview is checked out at ~/src/gmod/ggmsaview ([8fb88e3](https://github.com/GMOD/JBrowseMSA/commit/8fb88e3702b1207d93462ed63d36715405c463aa))
+- Row and mark filters take the host's field predicate, and name a test that does not read ([117487e](https://github.com/GMOD/JBrowseMSA/commit/117487e21254b50e32d66019f3233295bed1e6d4))
+- Read a filter's members as the host does, and keep a link's filter applying ([9687a57](https://github.com/GMOD/JBrowseMSA/commit/9687a578c338211d6823ab0da64593561c7d8c05))
+- Skip a filter member set to undefined, and say how a mark treats a member that is not a test ([7d7bbf1](https://github.com/GMOD/JBrowseMSA/commit/7d7bbf107b3f68d8bc69f2fdfe986e5e5d0df15c))
+- Park the grammar spellings left after the field predicate ([3803097](https://github.com/GMOD/JBrowseMSA/commit/38030970562ab2778bcc9d40ff4df327cabdd9db))
+- A features panel takes a filter, as an alignment mark does ([1d42213](https://github.com/GMOD/JBrowseMSA/commit/1d422133ace4a058609d3f233d5809cfd2750e73))
+- A color object's key names read from scale.names, the host's spelling ([bd9b291](https://github.com/GMOD/JBrowseMSA/commit/bd9b291e0b9943b63c90340db45c570a4c9702cf))
+- Say how a filtered panel lists its legend under featureFill, and name the key-names slot a problem reads ([08cdd2d](https://github.com/GMOD/JBrowseMSA/commit/08cdd2d1a47bb703ba94d95953424558598570af))
+
 ## [11.2.0](https://github.com/GMOD/JBrowseMSA/compare/v11.1.0...v11.2.0) (2026-11-25)
 
 ### Other Changes
