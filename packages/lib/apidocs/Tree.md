@@ -17,56 +17,14 @@ objects in our source code.
 
 ### Tree - Properties
 
-#### property: drawLabels
+#### property: overview
+
+the whole tree drawn small above the tree panel, with the focused subtree boxed:
+`show` draws it, and `height` is its band's height in px. A click on it focuses
+the subtree under the pointer
 
 ```js
-drawLabels: stripDefault(types.boolean, true)
-```
-
-#### property: drawTree
-
-draw tree, boolean
-
-```js
-drawTree: stripDefault(types.boolean, true)
-```
-
-#### property: labelsAlignRight
-
-right-align the labels
-
-```js
-labelsAlignRight: stripDefault(
-  types.boolean,
-  defaults.labelsAlignRight ?? false,
-)
-```
-
-#### property: overviewHeight
-
-height of the tree overview band, px
-
-```js
-overviewHeight: stripDefault(types.number, 120)
-```
-
-#### property: showBranchLen
-
-use "branch length" e.g. evolutionary distance to draw tree branch lengths. if
-false, the layout is a "cladogram" that does not take into account evolutionary
-distances
-
-```js
-showBranchLen: stripDefault(types.boolean, true)
-```
-
-#### property: showTreeOverview
-
-draw the whole tree small above the tree panel, with the focused subtree boxed.
-A click on it focuses the subtree under the pointer
-
-```js
-showTreeOverview: stripDefault(types.boolean, false)
+overview: types.frozen<Overview | undefined>()
 ```
 
 #### property: treeAreaWidth
@@ -87,36 +45,32 @@ less the labels; `effectiveTreeWidth` reads the width either way
 treeWidth: types.maybe(types.number)
 ```
 
+### Tree - Getters
+
+#### getter: overviewHeight
+
+the tree overview band's height in px, `overview.height`, else the default
+
+```js
+overviewHeight: number
+```
+
+#### getter: overviewShown
+
+whether the tree overview draws, `overview.show`, false where unset
+
+```js
+overviewShown: boolean
+```
+
 ### Tree - Actions
 
-#### action: setDrawLabels
+#### action: setOverviewShown
+
+draw or hide the tree overview, `overview.show`
 
 ```js
-setDrawLabels: (arg: boolean) => void
-```
-
-#### action: setDrawTree
-
-```js
-setDrawTree: (arg: boolean) => void
-```
-
-#### action: setLabelsAlignRight
-
-```js
-setLabelsAlignRight: (arg: boolean) => void
-```
-
-#### action: setShowBranchLen
-
-```js
-setShowBranchLen: (arg: boolean) => void
-```
-
-#### action: setShowTreeOverview
-
-```js
-setShowTreeOverview: (arg: boolean) => void
+setOverviewShown: (show: boolean) => void
 ```
 
 #### action: setTreeAreaWidth

@@ -31,10 +31,10 @@ msaFormat: types.maybe(
 #### property: residues
 
 the residues, `{encoding: {fill, color}}`: `fill` paints each cell and `color`
-each letter, each the letter through a scheme or a `domain` and `range`. With
-`encoding` left out the cells take the default scheme while no feature mark
-draws a feature, and the marks take them while one does. `resolvedResidues` has
-each channel in effect. See docs/layers.md
+each letter, each the letter through a scheme or a `domain` and `range`. A
+`fill` reading `feature`, the default, gives the cells to the feature marks
+while one draws a feature. `resolvedResidues` has each channel in effect. See
+docs/layers.md
 
 ```js
 residues: stripDefault(types.frozen<Residues>(), defaultResidues)
@@ -49,6 +49,18 @@ track: the conservation scores, the logo's composition, an arc's partner columns
 showColumnStats: stripDefault(types.boolean, true)
 ```
 
+### MSAModel - Getters
+
+#### getter: defaultCellsFilledBy
+
+what fills the cells in the default `residues`: `marks` for a `fill` reading
+`feature`, `residues` for one reading `letter`, and `none` where it colors the
+letters alone
+
+```js
+defaultCellsFilledBy: CellsFilledBy
+```
+
 ### MSAModel - Actions
 
 #### action: setMSAFormat
@@ -60,6 +72,8 @@ setMSAFormat: (arg?: MSAFormat | undefined) => void
 ```
 
 #### action: setResidues
+
+replace the residues, kept as `normalResidues` writes them
 
 ```js
 setResidues: (residues: Residues) => void

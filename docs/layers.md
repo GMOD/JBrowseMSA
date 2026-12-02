@@ -2051,7 +2051,7 @@ objects it holds, as the record setters do.
 | `residueColor: {field: "feature", scale}`       | `residues.encoding.fill: {field: "feature", scale}`                           | the snapshot's top level; a `residueColor` naming no `field` reads the host's 11.x default, `feature` in the library |
 | `residueColor: {channel: "color", scale}`       | `residues.encoding.color: {field: "letter", scale}`                           | the snapshot's top level, with either `field`                                                                        |
 | `bgColor: false`                                | `residues.encoding.color`                                                     | the snapshot's top level, a link older than `residueColor`                                                           |
-| `domainFill: false`                             | `residues.encoding.fill`                                                      | the snapshot's top level, a link older than `residueColor`                                                           |
+| `domainFill: false`                             | `residues.encoding.fill: {field: "letter"}`                                   | the snapshot's top level, a link older than `residueColor`                                                           |
 | `colorSchemeName`                               | `scale.scheme` of the residue channel                                         | the snapshot's top level, a link older than `residueColor`                                                           |
 | `customColorScheme: {letter: color}`            | `scale.domain` and `scale.range` of the residue channel                       | the snapshot's top level, a link older than `residueColor`                                                           |
 | `scheme: "ggplot"`                              | `scheme: "hue"`                                                               | every categorical color object; `"ggplot"` still reads                                                               |
@@ -2067,16 +2067,22 @@ not written. A `residueColor` member wins over the older key holding it, such as
 `residueColor` or an older key reads `residues`, and `dataWarnings` names each
 11.x key.
 
-`subFeatureRows: false` lifts to nothing. A mark that writes its own `position`
-beside `subFeatureRows: true` keeps it, and `dataWarnings` names
-`subFeatureRows`. A snapshot writing `tracks` beside `turnedOffTracks` or
-`trackHeights` reads `tracks`, and `dataWarnings` names the 11.x key. A snapshot
-writing `rows` beside `rowTransform.filter`, `rowTransform.sort`, `treeOrder` or
-`treeRoot` reads `rows`, one writing `facet` beside `rowTransform.facet` reads
-`facet`, and `dataWarnings` names each 11.x member left unread. A clade writing
-`op` beside an 11.x `mark: "collapse"`, `"focus"` or `"rotate"` applies `op`,
-and `dataWarnings` names the mark. An 11.x `encodings` list repeating a channel
-is read in its first entry, and `dataWarnings` names the repeat, as
+`subFeatureRows: false` lifts to nothing, as does a tree, label, overview or
+letters setting at the 12.0 part's default, such as `drawLabels: true`. A mark
+that writes its own `position` beside `subFeatureRows: true` keeps it, and
+`dataWarnings` names `subFeatureRows`. A snapshot writing `tracks` beside
+`turnedOffTracks` or `trackHeights` reads `tracks`, and `dataWarnings` names the
+11.x key; a `trackHeights` key other than `bar`, `logo`, `arc` or `own:<id>` is
+named too. `rowTransform.filter`, `rowTransform.sort`, `treeOrder` and
+`treeRoot` lift into a written `rows` wherever it leaves their member out, one
+writing `facet` beside `rowTransform.facet` reads `facet`, and `dataWarnings`
+names each 11.x member whose 12.0 member is written. A `rows`, `rowTransform`
+member or `marks` of a shape the viewer does not read, such as
+`rowTransform: {sort: "a"}`, loads with a notice and is left unapplied, as 11.3
+loaded it. A clade writing `op` beside an 11.x `mark: "collapse"`, `"focus"` or
+`"rotate"` applies `op`, and `dataWarnings` names the mark. An 11.x `encodings`
+list repeating a channel is read in its first entry, and `dataWarnings` names
+the repeat, as
 `encodings[3] repeats rowTint, and the viewer reads encodings[1]`. An entry
 whose 12.0 member the snapshot already writes, such as a `tipLabel` entry beside
 `labels.encoding.color`, leaves the written member in place, and `dataWarnings`
@@ -2086,7 +2092,7 @@ beside `nodes.labels.show` are read the same way. A member of `scale` or
 now a scale problem, so it shows as a note in the legend on screen and in an
 exported figure.
 
-Four changes draw an 11.x snapshot differently, and no lift covers them:
+Five changes draw an 11.x snapshot differently, and no lift covers them:
 
 - An ordinal value that `domain` and `range` leave out takes the palette color
   at its place in legend order; 11.x left it the plain mark. Write
@@ -2101,6 +2107,16 @@ Four changes draw an 11.x snapshot differently, and no lift covers them:
   either.
 - A features track that names no color reads the top-level `encoding.color`, as
   every feature mark does, and shares its legend. In 11.x it drew its own grey.
+- `legend.labels` on a linear or log scale lifts into `scale.names`, which names
+  the ramp's two ends under its gradient bar. 11.x read it on an ordinal,
+  identity or threshold scale alone, and listed it as a scale problem on a ramp.
+
+Two changes add notices to an 11.x snapshot and draw nothing differently: an
+`encodings` entry for `rowLabel` or `featureLabel` that carries a `scale` or a
+`legend` lifts into `labels.encoding.text` or `encoding.text`, which read
+`field` alone, so `dataWarnings` names each member; and a `tracks` key no track
+of the view has, such as an 11.x `own:` key written into 12.0 `tracks`, is named
+once the alignment loads.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
@@ -2142,6 +2158,8 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `model.turnedOffTracks.get(id)`                                                         | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                                                                                                              |
 | `model.trackHeights.get(key)`                                                           | `model.tracks.get(id)?.height`, keyed by track id                                                                                                                         |
 | `model.setTrackHeight(heightKey, px)`, `BasicTrackModel.heightKey`                      | `model.setTrackHeight(id, px)`, `BasicTrackModel.resizable`                                                                                                               |
+| `model.trackHeight(kind, heightKey)`                                                    | `model.trackHeight(kind, id)`                                                                                                                                             |
+| `TreeModelF(defaults)`                                                                  | `TreeModelF()`; the label side is `MSAModelF({defaults: {labels: {align}}})`                                                                                              |
 | `model.tracks`, every track                                                             | `model.allTracks`                                                                                                                                                         |
 | `model.turnedOnTracks`                                                                  | `model.shownTracks`                                                                                                                                                       |
 | `model.seedCladeMarks()`                                                                | `model.seedCladeOps()`                                                                                                                                                    |

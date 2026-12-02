@@ -67,28 +67,24 @@ that declares it.
 
 ### From [Tree](./Tree.md)
 
-**Properties:** [drawLabels](./Tree.md#property-drawlabels),
-[labelsAlignRight](./Tree.md#property-labelsalignright),
-[treeAreaWidth](./Tree.md#property-treeareawidth),
+**Properties:** [treeAreaWidth](./Tree.md#property-treeareawidth),
 [treeWidth](./Tree.md#property-treewidth),
-[showBranchLen](./Tree.md#property-showbranchlen),
-[drawTree](./Tree.md#property-drawtree),
-[showTreeOverview](./Tree.md#property-showtreeoverview),
-[overviewHeight](./Tree.md#property-overviewheight)
+[overview](./Tree.md#property-overview)
+
+**Getters:** [overviewShown](./Tree.md#getter-overviewshown),
+[overviewHeight](./Tree.md#getter-overviewheight)
 
 **Actions:** [setTreeAreaWidth](./Tree.md#action-settreeareawidth),
 [setTreeWidth](./Tree.md#action-settreewidth),
-[setLabelsAlignRight](./Tree.md#action-setlabelsalignright),
-[setDrawTree](./Tree.md#action-setdrawtree),
-[setShowBranchLen](./Tree.md#action-setshowbranchlen),
-[setShowTreeOverview](./Tree.md#action-setshowtreeoverview),
-[setDrawLabels](./Tree.md#action-setdrawlabels)
+[setOverviewShown](./Tree.md#action-setoverviewshown)
 
 ### From [MSAModel](./MSAModel.md)
 
 **Properties:** [residues](./MSAModel.md#property-residues),
 [showColumnStats](./MSAModel.md#property-showcolumnstats),
 [msaFormat](./MSAModel.md#property-msaformat)
+
+**Getters:** [defaultCellsFilledBy](./MSAModel.md#getter-defaultcellsfilledby)
 
 **Actions:** [setResidues](./MSAModel.md#action-setresidues),
 [setShowColumnStats](./MSAModel.md#action-setshowcolumnstats),
@@ -108,7 +104,7 @@ the tree's edges: `encoding.color` paints an edge whose tips all share one value
 of a `rowData` field. See docs/layers.md
 
 ```js
-branches: types.frozen<Branches | undefined>()
+branches: (lifted < Branches) | (undefined > liftPart)
 ```
 
 #### property: clades
@@ -120,7 +116,7 @@ last tip in display order, and `tips` is the leaf count the producer measured.
 docs/layers.md
 
 ```js
-clades: stripDefault(types.array(types.frozen<Clade>()), [])
+clades: stripDefault(types.array(lifted < Clade > liftClade), [])
 ```
 
 #### property: cladesSeeded
@@ -148,9 +144,9 @@ drawn as a text track. See docs/layers.md
 
 ```js
 columnTracks: stripDefault(
-    types.array(types.frozen<ColumnTrackSpec>()),
-    [],
-  )
+  types.array(lifted < ColumnTrackSpec > liftColumnTrack),
+  [],
+)
 ```
 
 #### property: colWidth
@@ -185,12 +181,6 @@ data from the loaded tree/msa/treeMetadata, generally loaded by autorun
 data: types.optional(DataModelF(maxInlineSnapshotBytes), {})
 ```
 
-#### property: drawMsaLetters
-
-```js
-drawMsaLetters: stripDefault(types.boolean, true)
-```
-
 #### property: embeddedMode
 
 draws the toolbar's menus and Settings as icons without text, for a host with
@@ -208,7 +198,7 @@ as `{value}`, and `text: {field}`, the field drawn inside each span. See
 docs/layers.md
 
 ```js
-encoding: types.frozen<FeatureEncodingSpec | undefined>()
+encoding: (lifted < FeatureEncodingSpec) | (undefined > liftFeatureEncoding)
 ```
 
 #### property: facet
@@ -320,7 +310,7 @@ through a color object, or in one color as `{value}`, and
 `genome`. See docs/layers.md
 
 ```js
-labels: types.frozen<Labels | undefined>()
+labels: (lifted < Labels) | (undefined > liftPart)
 ```
 
 #### property: marks
@@ -332,7 +322,7 @@ in sub-rows. Unset draws one mark over every feature, and `[]` draws none. See
 docs/layers.md
 
 ```js
-marks: types.frozen<AlignmentMarkSpec[] | undefined>()
+marks: lifted<AlignmentMarkSpec[] | undefined>(liftMarks)
 ```
 
 #### property: msaFilehandle
@@ -352,7 +342,7 @@ default, `labels.show` the label the Newick file gives it, false by default, and
 stay clickable either way. See docs/layers.md
 
 ```js
-nodes: types.frozen<Nodes | undefined>()
+nodes: (lifted < Nodes) | (undefined > liftPart)
 ```
 
 #### property: region
@@ -430,7 +420,7 @@ numeric field along an axis, and
 docs/layers.md
 
 ```js
-rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), [])
+rowPanels: stripDefault(types.array(lifted < RowPanelSpec > liftRowPanel), [])
 ```
 
 #### property: rows
@@ -445,7 +435,7 @@ above an `{outgroup}`. Under a tree the named rows rotate each clade towards
 them. See docs/layers.md
 
 ```js
-rows: types.frozen<Rows | undefined>()
+rows: (lifted < Rows) | (undefined > liftRows)
 ```
 
 #### property: scrollX
@@ -530,10 +520,9 @@ snapshotInput: types.frozen<SnapshotInput | undefined>()
 
 #### property: tracks
 
-the user's choices per track: `show` keyed by track id, and `height` in px keyed
-by `heightKey`, the `kind` for the computed tracks a divider resizes together
-and `own:<id>` for a data track. A track's own default answers for a member left
-out (`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,
+the user's choices per track, keyed by track id: `show`, and `height` in px for
+a track a divider resizes. A track's own default answers for a member left out
+(`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,
 `defaultTrackHeights` for `height`), and an entry holding neither is dropped, so
 an untouched viewer adds nothing to the shared URL.
 
@@ -986,6 +975,32 @@ the scale `branches.encoding.color` reads `rowData` through
 branchColorScale: ResolvedPartColor | undefined
 ```
 
+#### getter: branchesShown
+
+whether the tree's edges draw, `branches.show`, true where it is unset; false
+leaves a labels-only gutter
+
+```js
+branchesShown: boolean
+```
+
+#### getter: branchLengths
+
+whether the edges are laid out by their branch lengths, `branches.lengths`, true
+where it is unset; false draws a cladogram
+
+```js
+branchLengths: boolean
+```
+
+#### getter: branchLengthsEffective
+
+effective branchLengths accounting for allBranchesLength0
+
+```js
+branchLengthsEffective: boolean
+```
+
 #### getter: categoricalDomainTypes
 
 categorical feature types (InterPro domains and the like) that each get their
@@ -1008,9 +1023,9 @@ categoryFields: Map<string, string[]>
 #### getter: cellsFilledBy
 
 what colors the alignment's cells: the residues' `fill`, the feature marks
-covering them, or nothing. The marks take the cells while `residues.encoding` is
-left out and one draws a feature, so a file whose annotations all start hidden
-keeps its residue colors
+covering them, or nothing. The marks take the cells while `fill` reads `feature`
+and one draws a feature, so a file whose annotations all start hidden keeps its
+residue colors
 
 ```js
 cellsFilledBy: CellsFilledBy
@@ -1191,7 +1206,8 @@ first column names rows of some other alignment parses without error and draws
 nothing. A top-level snapshot key no property reads, and a member of the
 `labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
 of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
-are listed too, an 11.x one under its 12.0 spelling
+are listed too, an 11.x one under its 12.0 spelling, as is a mark drawn as tall
+as the row over another mark's sub-rows (`hiddenMarkWarnings`)
 
 ```js
 dataWarnings: string[]
@@ -1417,6 +1433,16 @@ gappyColumns: number[]
 header: Record<…> | { info: string; version: string | undefined; } | { General: Record<string, string[]>; Accessions: { [k: string]: string; }; Dbxref: { [k: string]: string; }; }
 ```
 
+#### getter: hiddenMarkWarnings
+
+a note on each mark with `position: "overlap"` drawn as tall as the row after a
+mark with `position: "pile"`, in the rows where both draw a feature: its spans
+cover the sub-rows
+
+```js
+hiddenMarkWarnings: string[]
+```
+
 #### getter: hideGapsEffective
 
 hideGaps takes effect when a collapse or a focus hides rows, whose residues
@@ -1543,7 +1569,7 @@ labelColorScale: ResolvedPartColor | undefined
 #### getter: labelColumnWidth
 
 the px the tip labels take across the tree area: the widest label at
-labelFitFontSize and the gaps either side of it, or 0 with drawLabels off
+labelFitFontSize and the gaps either side of it, or 0 with the labels off
 
 ```js
 labelColumnWidth: number
@@ -1556,6 +1582,23 @@ names, else `genome`
 
 ```js
 labelField: string
+```
+
+#### getter: labelsAlign
+
+the side the tip labels align to, `labels.align`, else the host's default, else
+`left`
+
+```js
+labelsAlign: LabelAlign
+```
+
+#### getter: labelsShown
+
+whether the tip labels draw, `labels.show`, true where it is unset
+
+```js
+labelsShown: boolean
 ```
 
 #### getter: leaves
@@ -1582,6 +1625,15 @@ share the section, and a click on the row hides nothing.
 
 ```js
 legends: LegendSection[]
+```
+
+#### getter: lettersShown
+
+whether the residue letters draw where they fit, `residues.letters.show`, true
+where it is unset
+
+```js
+lettersShown: boolean
 ```
 
 #### getter: mappedStructures
@@ -1925,13 +1977,12 @@ resolvedMarks: ResolvedMark[]
 #### getter: resolvedResidues
 
 each channel of `residues` in effect, `fill` and `color`, undefined where it
-draws none: the `scheme` name, the `letters` table its `domain` and `range`
-give, and `dynamic`, the scheme name where it colors a cell from its column's
-statistics. `yields` is true while `encoding` is left out, which hands the cells
-to the feature marks while one draws a feature
+draws none: its `field`, the `scheme` name, the `letters` table its `domain` and
+`range` give, and `dynamic`, the scheme name where it colors a cell from its
+column's statistics. A channel naming no scheme takes the host's default one
 
 ```js
-resolvedResidues: { fill: {…} | undefined; color: { scheme: string; letters: { [k: string]: string; } | undefined; dynamic: string | undefined; } | undefined; yields: boolean; }
+resolvedResidues: { fill: {…} | undefined; color: { field: "feature" | "letter"; scheme: string; letters: { [k: string]: string; } | undefined; dynamic: string | undefined; } | undefined; }
 ```
 
 #### getter: resolvedRowPanels
@@ -1980,6 +2031,15 @@ own units
 
 ```js
 rootToTipLength: number
+```
+
+#### getter: rowAxis
+
+`rows` with each member in the shape the viewer reads, a member of another shape
+left out
+
+```js
+rowAxis: Rows
 ```
 
 #### getter: rowColor
@@ -2236,14 +2296,6 @@ type.
 sequenceType: 'amino' | 'dna' | 'rna'
 ```
 
-#### getter: showBranchLenEffective
-
-effective showBranchLen accounting for allBranchesLength0
-
-```js
-showBranchLenEffective: boolean
-```
-
 #### getter: showHorizontalScrollbar
 
 ```js
@@ -2328,7 +2380,7 @@ treeAreaWidthMinusMargin: number
 #### getter: treeDrawn
 
 whether a tree draws beside the labels: false for a file with no tree, and with
-drawTree off
+the branches hidden
 
 ```js
 treeDrawn: boolean
@@ -2461,6 +2513,20 @@ the annotations the filter dialog leaves on
 
 ```js
 typeFilteredAnnotations: Annotation[]
+```
+
+#### getter: unknownTrackWarnings
+
+warnings that follow from the loaded data and clear when it changes. A GFF whose
+first column names rows of some other alignment parses without error and draws
+nothing. A top-level snapshot key no property reads, and a member of the
+`labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
+of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
+are listed too, an 11.x one under its 12.0 spelling a note on each `tracks` key
+no track of the view has
+
+```js
+unknownTrackWarnings: string[]
 ```
 
 #### getter: unreadRowFilters
@@ -2780,7 +2846,7 @@ height its snapshot asked for, then its kind's default. Only a text track falls
 through to rowHeight
 
 ```js
-trackHeight: (kind: TrackKind, heightKey?: string, given?: number | undefined) => number
+trackHeight: (kind: TrackKind, id: string, given?: number | undefined) => number
 ```
 
 #### method: treeOverviewHit
@@ -3006,8 +3072,10 @@ rerootAt: (nodeId: string) => void
 #### action: reset
 
 Return to the import form: reset every property not in `preservedOnReset` to its
-default, keeping `rows.tree.order`, `nodes.show` and `nodes.labels`, then clear
-the file-derived volatiles applySnapshot does not touch.
+default, keeping `rows.tree.order`, `nodes.show`, `nodes.labels`, `labels.show`,
+`labels.align`, `branches.show` and `branches.lengths`, and the sub-row layout
+as the one piled mark over every feature where a mark piles, then clear the
+file-derived volatiles applySnapshot does not touch.
 
 ```js
 reset: () => void
@@ -3085,6 +3153,23 @@ replace the tree edges' `encoding`
 setBranches: (branches?: Branches | undefined) => void
 ```
 
+#### action: setBranchesShown
+
+draw or hide the tree's edges, `branches.show`
+
+```js
+setBranchesShown: (show: boolean) => void
+```
+
+#### action: setBranchLengths
+
+lay the edges out by their branch lengths, or draw a cladogram,
+`branches.lengths`
+
+```js
+setBranchLengths: (lengths: boolean) => void
+```
+
 #### action: setCellsFilledBy
 
 hand the cells to the residues, to the feature marks, or to neither, which moves
@@ -3140,12 +3225,6 @@ filehandle loaders
 
 ```js
 setData: (data: { msa?: string | undefined; tree?: string | undefined; treeMetadata?: string | undefined; gff?: string | undefined; }) => void
-```
-
-#### action: setDrawMsaLetters
-
-```js
-setDrawMsaLetters: (arg: boolean) => void
 ```
 
 #### action: setEmbeddedMode
@@ -3326,6 +3405,30 @@ replace the tip labels' `encoding`
 
 ```js
 setLabels: (labels?: Labels | undefined) => void
+```
+
+#### action: setLabelsAlign
+
+align the tip labels to `left` or `right`, `labels.align`
+
+```js
+setLabelsAlign: (align: LabelAlign) => void
+```
+
+#### action: setLabelsShown
+
+draw or hide the tip labels, `labels.show`
+
+```js
+setLabelsShown: (show: boolean) => void
+```
+
+#### action: setLettersShown
+
+draw or leave out the residue letters, `residues.letters.show`
+
+```js
+setLettersShown: (show: boolean) => void
 ```
 
 #### action: setLoadingMSA
@@ -3547,10 +3650,10 @@ setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | und
 
 #### action: setTrackHeight
 
-resize every track sharing a `heightKey`; see `tracks`
+set the height of the track `id`; see `tracks`
 
 ```js
-setTrackHeight: (heightKey: string, height: number) => void
+setTrackHeight: (id: string, height: number) => void
 ```
 
 #### action: setTracksShown

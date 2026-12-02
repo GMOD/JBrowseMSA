@@ -20,49 +20,81 @@ mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
 draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
 11.x spelling the model lifts. What is left, by value over cost:
 
-- **ggmsaview takes the 12.0 spellings.** The viewer lifts each 11.x spelling on
-  load, so the R package draws as before until it changes.
-  - `R/msaview.R`: the `encodings`, `residue_color`, `tree_order`, `tree_root`
-    and `row_transform` arguments and their `convert_*` functions write the
-    parts, `residues`, `rows` and `facet`; the channel check, the column-track
-    `kind` check (`convert_column_tracks` requires `kind`), the row-panel `x`
-    check and the clade `"highlight"` default follow;
-    `inst/msaviewer-props.json` lists the 12.0 props.
+- **ggmsaview takes the 12.0 spellings.** `viewerSnapshot` passes every 11.x
+  prop it sends (`residueColor`, `encodings`, `rowTransform`, `treeOrder`,
+  `treeRoot`, `drawTree`, `showBranchLen`) to the lift, so the R package draws
+  as 11.3 did until it changes; only a prop changed after the widget renders is
+  lost.
+  - `R/msaview.R`: the `encodings`, `residue_color`, `tree_order`, `tree_root`,
+    `row_transform`, `draw_tree` and `show_branch_len` arguments and their
+    `convert_*` functions write the parts: `residues` (a bare scheme is
+    `encoding.fill: {field: "feature", scale: {scheme}}`), `labels`,
+    `branches: {show, lengths}`, `nodes`, the top-level `encoding`, `rows` and
+    `facet`. The channel check, the column-track `kind` check
+    (`convert_column_tracks` requires `kind`), the row-panel `x` check and the
+    clade `"highlight"` default follow; `inst/msaviewer-props.json` lists the
+    12.0 props, which no longer hold `drawTree` and `showBranchLen`.
   - `R/layers.R`: `geom_msa_track(kind = "arc" | "strip", color =, data)` writes
     `mark = "link" | "rect"`, `encoding.color.value` and `values`;
     `geom_msa_strip` writes `mark: "rect"` and `name`; `geom_msa_features`
     writes `coordinates` and `position: "pile"`; `geom_msa_point(size =)` writes
     `encoding.size`; `geom_msa_clade(mark =)` takes `"band"` and a new `op =`;
     `scale_row_color(channel =)` writes the part members;
-    `scale_residue_color()` writes `residues.encoding.fill | color`;
-    `coord_tree`, `filter_msa_rows`, `arrange_msa_rows` and `facet_msa_rows`
-    write `rows.tree`, `rows.filter`, `rows.sort` and `facet`; `labels =` writes
-    `scale.names` and `missing_label =` writes `legend.invalid`.
+    `scale_residue_color(field =)` writes `residues.encoding.fill | color` with
+    `field` `"letter"` or `"feature"`; `coord_tree`, `filter_msa_rows`,
+    `arrange_msa_rows` and `facet_msa_rows` write `rows.tree`, `rows.filter`,
+    `rows.sort` and `facet`; `labels =` writes `scale.names` and
+    `missing_label =` writes `legend.invalid`. A `domain` that lists a subset of
+    values writes `scale.unknown: ""` where the figure wants the plain mark.
   - `R/figure.R` compares a clade's `mark` with `"band"`.
-  - `js/bridge.ts`: `panel.kind` → `panel.mark`; `"strip"`/`"arc"` →
-    `"rect"`/`"link"`; `ResolvedStripPanel` → `ResolvedRectPanel`; clade
-    `"highlight"` → `"band"`, skipping op-only clades; `tipLabelColors` →
-    `labelColors`, `rowTints` → `rowColors`, `nodePointColors` → `nodeColors`,
-    `rowLabelOf` → `labelOf`, `encodingFor('nodePoint')` → `nodeColorScale`,
-    `featureFillEncoding` → `featureColorScale`; `turnedOnTracks` →
-    `shownTracks`, `tracks` → `allTracks`; `resolvedResidueColor.channel` →
-    `resolvedResidues.fill`, `dynamicColorSchemeName` →
-    `resolvedResidues.fill?.dynamic`, `cellFill` → `cellsFilledBy`.
+  - `js/bridge.ts` reads, by name: `panel.kind` → `panel.mark`;
+    `"strip"`/`"arc"` → `"rect"`/`"link"` for panels and `track.model.kind`;
+    `ResolvedStripPanel` → `ResolvedRectPanel`; clade `"highlight"` → `"band"`,
+    skipping op-only clades; `model.tipLabelColors` → `labelColors`,
+    `model.rowTints` → `rowColors`, `model.nodePointColors` → `nodeColors`,
+    `model.rowLabelOf` → `labelOf`, `model.encodingFor('nodePoint')` →
+    `nodeColorScale`, `model.featureFillEncoding` → `featureColorScale`;
+    `model.turnedOnTracks` → `shownTracks`, `model.tracks` → `allTracks`;
+    `model.showBranchLen` → `branchLengths`;
+    `model.resolvedResidueColor.channel === 'fill'` →
+    `model.resolvedResidues.fill !== undefined`, `model.dynamicColorSchemeName`
+    → `resolvedResidues.fill?.dynamic`, and `model.cellFill === 'residue'` →
+    `model.cellsFilledBy === 'residues'`. `model.colorScheme` keeps its name and
+    now carries the scheme while the marks hold the cells.
   - Its tests compare prop names as sets (`test-layer-coverage.R`); they need to
     compare part member paths, as `embedApiParity.test.ts` here now does.
-- **jbrowse-plugin-msaview takes 12.0.** It imports `Encoding` and
-  `ResidueColor`, which 12.0 drops (`src/LaunchMsaViewExtensionPoint/index.ts`),
-  reads `self.rows.length` (now `rowSequences`, `runLaunch.ts` and its tests),
-  writes `drawNodeBubbles` and a `colorSchemeName`/`residueColor` (now
-  `nodes.show` and `residues`), and one test writes a column track's
-  `kind: 'bar'`.
-- **jbrowse-plugin-tview and jbrowse-components' website specs** write
-  `defaults.turnedOffTracks`, `ResidueColorDefault` and `turnedOffTracks`; the
-  first two stop compiling against 12.0.
-- **The hand-pasted `#data=` links and R blocks in `docs/tutorials`** carry 11.x
-  spellings. They open through the lifts, and a figure regeneration repastes
-  them; the norovirus link writes the branch-only `markPosition` and opens with
-  its overlay unpiled until then.
+- **jbrowse-plugin-msaview takes 12.0.** The launch API in
+  `src/LaunchMsaViewExtensionPoint/index.ts` imports `Encoding` and
+  `ResidueColor`, which 12.0 drops, and types `residueColor`, `drawNodeBubbles`,
+  `labelsAlignRight`, `showBranchLen`, `encodings` and `trackHeights`; it takes
+  `residues`, `nodes`, `labels`, `branches`, the parts and `tracks` keyed by
+  track id. The view lifts each 11.x key, so a saved session opens as before.
+  `runLaunch.ts` and its tests read and write `self.rows` as `[name, sequence]`
+  pairs (now `rowSequences`). `launchConnectedView.ts` and
+  `PreLoadedMSADataPanel.tsx` write `drawNodeBubbles` (now `nodes: {show}`), and
+  `LaunchMsaViewExtensionPoint/index.test.ts` writes a column track's
+  `kind: 'bar'`. This repo's `website/src/lib/jbrowseLinks.ts` and
+  `scripts/screenshots/f12-combined-figure.mjs` write `colorSchemeName` and
+  `labelsAlignRight` into plugin sessions, and move with the plugin.
+- **jbrowse-plugin-tview takes 12.0.** `src/TViewPanel/model.ts` passes
+  `MSAModelF({defaults})` the 11.x `labelsAlignRight`,
+  `residueColor: ResidueColorDefault` and `turnedOffTracks`, which become
+  `labels: {align: "right"}`,
+  `residues: {encoding: {fill: {field: "letter", scale: {scheme: "jbrowse_dna"}}}}`
+  and `tracks: {"position-ruler": {show: true}, conservation: {show: false}}`;
+  the three stop compiling against 12.0. It imports `RowTransform` and calls
+  `setRowTransform({facet, sort})`, now `setRows({sort})` and `setFacet(facet)`;
+  its row panels write `kind` and `header`, now `mark` and `name`, and the
+  strip's `encoding.fill`, now `encoding.color`.
+  `src/TViewPanel/modifications.ts` writes `MODIFICATION_MARK` with `kind` and
+  `encoding.fill`, and the Base modifications menu reads
+  `resolvedResidueColor.field` and calls
+  `setResidueColor({...residueColor, field})`: "Over base colors" is
+  `setCellsFilledBy('residues')`, "Without base colors" is
+  `setCellsFilledBy('marks')`, and the check reads
+  `resolvedResidues.fill?.field === 'feature'`.
+- **jbrowse-components' website specs** write `turnedOffTracks` into MsaView
+  sessions; the view lifts it, and the specs take `tracks` when they next move.
 - **A features track takes `filter`.** A row panel and an alignment mark filter
   their features; a column track draws every span. Additive.
 - **`rows.sort` by attribute** is this viewer's own: the host's `rows.sort` is
