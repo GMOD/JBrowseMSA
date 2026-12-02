@@ -103,7 +103,22 @@ function filterProblem(filter: unknown) {
  * naming no field or no test, a filter's notices (`predicateNotices`), and a
  * member the mark does not read
  */
-export function markProblems(marks: readonly unknown[]) {
+export function markProblems(marks: unknown): MarkProblem[] {
+  return marks === undefined
+    ? []
+    : Array.isArray(marks)
+      ? recordProblems(marks)
+      : [
+          {
+            rule: 'mark-type',
+            record: 'marks',
+            slot: '',
+            message: `marks is ${JSON.stringify(marks)}, and marks is a list of mark records, so the one mark over every feature draws`,
+          },
+        ]
+}
+
+function recordProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
     const record = `marks[${i}]`
     const height = isRecord(mark)

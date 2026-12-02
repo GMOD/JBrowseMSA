@@ -28,6 +28,50 @@ export function facetOf(facet: FacetSpec | undefined) {
   return typeof facet === 'string' ? { field: facet } : facet
 }
 
+function isObject<T>(value: T): value is T & object {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * The members of `rows` each in the shape the viewer reads, a member of
+ * another shape left out, which `rowsShapeNotes` names
+ */
+export function readRows(rows: Rows | undefined): Rows {
+  const given = isObject(rows) ? rows : {}
+  const { filter, sort, tree, color } = given
+  return {
+    ...(Array.isArray(filter) ? { filter } : {}),
+    ...(Array.isArray(sort) ? { sort } : {}),
+    ...(isObject(tree) ? { tree } : {}),
+    ...(isObject(color) ? { color } : {}),
+  }
+}
+
+const rowsShapes = [
+  ['filter', 'a list of field predicates', Array.isArray],
+  ['sort', 'a list of row names and {field, order} keys', Array.isArray],
+  ['tree', 'an object of order and root', isObject],
+  ['color', 'a color object', isObject],
+] as const
+
+/** `rows`, and each member of it, written in a shape the viewer does not read */
+export function rowsShapeNotes(rows: unknown) {
+  return rows === undefined
+    ? []
+    : isObject(rows)
+      ? rowsShapes.flatMap(([member, shape, reads]) => {
+          const value: unknown = Reflect.get(rows, member)
+          return value === undefined || reads(value)
+            ? []
+            : [
+                `rows.${member} is ${JSON.stringify(value)}, and rows.${member} is ${shape}, so nothing reads it`,
+              ]
+        })
+      : [
+          `rows is ${JSON.stringify(rows)}, and rows is an object of filter, sort, color and tree, so nothing reads it`,
+        ]
+}
+
 /**
  * `rows` with `change` written into `rows.tree`, where a member set to
  * undefined leaves the tree, an empty tree leaves `rows`, and an empty `rows`

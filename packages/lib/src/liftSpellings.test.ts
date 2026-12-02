@@ -545,8 +545,15 @@ test('a facet field name is stored as { field }', () => {
   roundTrips(model)
 })
 
-test('rows and facet written beside rowTransform, treeOrder and treeRoot are read, and the 11.x spellings named', () => {
+test('rows written beside rowTransform, treeOrder and treeRoot takes each member it leaves out, and facet beside rowTransform.facet is read', () => {
   const model = load({
+    data: {
+      msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+      treeMetadata: JSON.stringify({
+        duck: { clade: 'a', host: 'wild' },
+        chicken: { clade: 'b', host: 'poultry' },
+      }),
+    },
     rows: { sort: ['chicken'] },
     facet: { field: 'host' },
     rowTransform: { filter: [{ field: 'host', valid: true }], facet: 'year' },
@@ -554,13 +561,14 @@ test('rows and facet written beside rowTransform, treeOrder and treeRoot are rea
     treeRoot: 'midpoint',
   })
   const stored = getSnapshot(model)
-  expect(stored.rows).toEqual({ sort: ['chicken'] })
+  expect(stored.rows).toEqual({
+    filter: [{ field: 'host', valid: true }],
+    sort: ['chicken'],
+    tree: { order: 'input', root: 'midpoint' },
+  })
   expect(stored.facet).toEqual({ field: 'host' })
   expect(model.dataWarnings).toEqual([
-    'rowTransform.filter is the 11.x spelling of rows.filter, which the viewer reads in its place',
     'rowTransform.facet is the 11.x spelling of facet, which the viewer reads in its place',
-    'treeOrder is the 11.x spelling of rows.tree.order, which the viewer reads in its place',
-    'treeRoot is the 11.x spelling of rows.tree.root, which the viewer reads in its place',
   ])
   roundTrips(model)
 })
@@ -1008,4 +1016,61 @@ test('each part setter lifts legend.labels into scale.names, as the snapshot doe
     expect(stored.encoding).toEqual({ color: lifted })
     expect(stored.rows).toEqual({ color: lifted })
   }
+})
+
+test('a rows, rowTransform or marks of the wrong shape loads with a notice', () => {
+  const tree = '(duck:0.1,chicken:0.2);'
+  const cases: [Record<string, unknown>, string][] = [
+    [
+      { rowTransform: { sort: 'a' } },
+      'rows.sort is "a", and rows.sort is a list of row names and {field, order} keys, so nothing reads it',
+    ],
+    [
+      { rows: { sort: 'a' } },
+      'rows.sort is "a", and rows.sort is a list of row names and {field, order} keys, so nothing reads it',
+    ],
+    [
+      { rows: [{ field: 'clade' }] },
+      'rows is [{"field":"clade"}], and rows is an object of filter, sort, color and tree, so nothing reads it',
+    ],
+  ]
+  for (const [snapshot, notice] of cases) {
+    const model = load({
+      data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE', tree },
+      ...snapshot,
+    })
+    expect(model.rowNames).toEqual(['duck', 'chicken'])
+    expect(model.treeOrder).toBe('branchLength')
+    expect(model.dataWarnings).toEqual([notice])
+  }
+  const marks = load({ marks: {} })
+  expect(marks.alignmentMarks).toEqual([{ index: 0, position: 'overlap' }])
+  expect(marks.markProblems.map(p => p.message)).toEqual([
+    'marks is {}, and marks is a list of mark records, so the one mark over every feature draws',
+  ])
+})
+
+test('treeOrder and treeRoot lift into a written rows member by member', () => {
+  const model = load({
+    data: {
+      msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+      treeMetadata: JSON.stringify({
+        duck: { clade: 'a', host: 'wild' },
+        chicken: { clade: 'b', host: 'poultry' },
+      }),
+    },
+    rows: {
+      filter: [{ field: 'clade', valid: true }],
+      tree: { root: 'midpoint' },
+    },
+    treeOrder: 'ladderize',
+    treeRoot: { outgroup: ['duck'] },
+  })
+  expect(getSnapshot(model).rows).toEqual({
+    filter: [{ field: 'clade', valid: true }],
+    tree: { order: 'ladderize', root: 'midpoint' },
+  })
+  expect(model.dataWarnings).toEqual([
+    'treeRoot is the 11.x spelling of rows.tree.root, which the viewer reads in its place',
+  ])
 })

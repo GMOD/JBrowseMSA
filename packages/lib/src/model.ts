@@ -184,6 +184,8 @@ import {
   leadRows,
   passesFilters,
   pruneTree,
+  readRows,
+  rowsShapeNotes,
   sortKeys,
   tipNames,
   withRowTree,
@@ -1612,9 +1614,9 @@ function stateModelFactory({
        * state (`clearNodeState`)
        */
       setTreeRoot(root?: TreeRoot) {
-        if (!compareStructural(self.rows?.tree?.root, root)) {
+        if (!compareStructural(readRows(self.rows).tree?.root, root)) {
           transaction(() => {
-            self.rows = withRowTree(self.rows, { root })
+            self.rows = withRowTree(readRows(self.rows), { root })
             this.clearNodeState()
           })
         }
@@ -1625,7 +1627,7 @@ function stateModelFactory({
        * set the order each node's children draw in, `rows.tree.order`
        */
       setTreeOrder(order: TreeOrder) {
-        self.rows = withRowTree(self.rows, {
+        self.rows = withRowTree(readRows(self.rows), {
           order: order === defaultTreeOrder ? undefined : order,
         })
       },
@@ -1638,8 +1640,8 @@ function stateModelFactory({
       setRows(rows?: Rows) {
         transaction(() => {
           const rerooted = !compareStructural(
-            self.rows?.tree?.root,
-            rows?.tree?.root,
+            readRows(self.rows).tree?.root,
+            readRows(rows).tree?.root,
           )
           self.rows = rows && liftRowsColor(rows)
           if (rerooted) {
@@ -1747,11 +1749,19 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
+       * `rows` with each member in the shape the viewer reads, a member of
+       * another shape left out
+       */
+      get rowAxis() {
+        return readRows(self.rows)
+      },
+      /**
+       * #getter
        * the order each node's children draw in, `rows.tree.order` or
        * `branchLength` where it is unset
        */
       get treeOrder(): TreeOrder {
-        return self.rows?.tree?.order ?? defaultTreeOrder
+        return this.rowAxis.tree?.order ?? defaultTreeOrder
       },
       /**
        * #getter
@@ -1759,7 +1769,7 @@ function stateModelFactory({
        * file's root
        */
       get treeRoot() {
-        return self.rows?.tree?.root
+        return this.rowAxis.tree?.root
       },
       /**
        * #getter
@@ -1767,7 +1777,7 @@ function stateModelFactory({
        * filter, the sort or the tree leaves what reads the color as it is
        */
       get rowColor() {
-        return self.rows?.color
+        return this.rowAxis.color
       },
       /**
        * #getter
@@ -1820,7 +1830,9 @@ function stateModelFactory({
        * filters `markProblems` refuses left out
        */
       get alignmentMarks(): AlignmentMark[] {
-        return alignmentMarks(self.marks)
+        return alignmentMarks(
+          Array.isArray(self.marks) ? self.marks : undefined,
+        )
       },
 
       /**
@@ -1833,7 +1845,7 @@ function stateModelFactory({
        * record of another mark draws nothing.
        */
       get markProblems() {
-        return markProblems(self.marks ?? [])
+        return markProblems(self.marks)
       },
 
       /**
@@ -2267,7 +2279,7 @@ function stateModelFactory({
        * why, which `filteredTree` leaves out
        */
       get unreadRowFilters() {
-        const filters: unknown[] = self.rows?.filter ?? []
+        const filters: unknown[] = self.rowAxis.filter ?? []
         return filters.flatMap((filter, index) => {
           const problem = predicateProblem(filter)
           return problem === undefined ? [] : [{ index, problem }]
@@ -2282,7 +2294,7 @@ function stateModelFactory({
        */
       get filteredTree(): NodeWithIds | undefined {
         const unread = new Set(this.unreadRowFilters.map(f => f.index))
-        const filters = (self.rows?.filter ?? []).filter(
+        const filters = (self.rowAxis.filter ?? []).filter(
           (_, index) => !unread.has(index),
         )
         return filters.length > 0
@@ -2304,7 +2316,7 @@ function stateModelFactory({
           ? arrangeRows(
               tree,
               name => this.rowDataOf(name),
-              self.rows?.sort,
+              self.rowAxis.sort,
               self.facet,
             )
           : tree
@@ -2316,7 +2328,7 @@ function stateModelFactory({
        * towards. Without a tree `arrangedTree` already puts them first.
        */
       get treeLeadRows() {
-        return this.arrangedTree.noTree ? [] : leadRows(self.rows?.sort)
+        return this.arrangedTree.noTree ? [] : leadRows(self.rowAxis.sort)
       },
 
       /**
@@ -4322,6 +4334,7 @@ function stateModelFactory({
             residues: self.residues,
           }),
           ...residueFieldWarnings(self.residues),
+          ...rowsShapeNotes(self.rows),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
           ...cladeWarnings(self.clades),
@@ -4337,22 +4350,22 @@ function stateModelFactory({
        * bands that are not clades of the tree
        */
       get rowsWarnings(): string[] {
-        const { rows } = self
+        const rows = self.rowAxis
         const notClades = self.facetBandsNotClades
         const tips = new Set(self.treeTips.names)
-        const unknownRows = leadRows(rows?.sort).filter(name => !tips.has(name))
-        const order = rows?.tree?.order
+        const unknownRows = leadRows(rows.sort).filter(name => !tips.has(name))
+        const order = rows.tree?.order
         return [
           ...self.unreadRowFilters.map(
             ({ index, problem }) =>
               `rows.filter[${index}] is left out: ${problem}`,
           ),
-          ...(rows?.filter ?? []).flatMap((filter, index) =>
+          ...(rows.filter ?? []).flatMap((filter, index) =>
             predicateNotices(filter).map(
               notice => `rows.filter[${index}]: ${notice}`,
             ),
           ),
-          ...(rows?.filter?.length && !self.filteredTree
+          ...(rows.filter?.length && !self.filteredTree
             ? [
                 `rows.filter keeps none of the ${tips.size} rows, so every row is shown`,
               ]
@@ -4362,7 +4375,7 @@ function stateModelFactory({
                 `rows.sort names ${unknownRows.length} rows the alignment does not have: ${unknownRows.slice(0, 5).join(', ')}${unknownRows.length > 5 ? ', …' : ''}`,
               ]
             : []),
-          ...(sortKeys(rows?.sort).length > 0 && !self.noTree
+          ...(sortKeys(rows.sort).length > 0 && !self.noTree
             ? [
                 'The tree sets the row order, so the field keys of rows.sort are not applied',
               ]
@@ -6296,7 +6309,7 @@ function stateModelFactory({
        * clear the file-derived volatiles applySnapshot does not touch.
        */
       reset() {
-        const order = self.rows?.tree?.order
+        const order = self.rowAxis.tree?.order
         const nodes = nodesWith(
           undefined,
           self.nodesShown,
