@@ -38,7 +38,7 @@ async function exportWith(
 }
 
 test('the figure carries the overview with the toggle on', async () => {
-  const { svg } = await exportWith({ showTreeOverview: true })
+  const { svg } = await exportWith({ overview: { show: true } })
   const markup = group(svg)
   expect(markup).toBeDefined()
   expect(markup).toContain('<path')
@@ -50,11 +50,11 @@ test('and leaves it out with the toggle off', async () => {
 })
 
 test('the focused subtree is a box on it', async () => {
-  const { model, svg } = await exportWith({ showTreeOverview: true })
+  const { model, svg } = await exportWith({ overview: { show: true } })
   const before = rects(group(svg)!).length
 
   const focused = await exportWith({
-    showTreeOverview: true,
+    overview: { show: true },
     showOnly: model.treeOverviewHit(model.overviewHeight - 1)!.id,
   })
   const drawn = rects(group(focused.svg)!)
@@ -72,7 +72,7 @@ test('a clade band is a rectangle on it', async () => {
   const clades: Clade[] = [
     { mrca: ['C', 'D'], tips: 2, mark: 'band', color: 'rgb(1, 2, 3)' },
   ]
-  const { svg } = await exportWith({ showTreeOverview: true, clades })
+  const { svg } = await exportWith({ overview: { show: true }, clades })
   const drawn = rects(group(svg)!)
   expect(drawn.some(rect => rect.includes('fill="#010203"'))).toBe(true)
 })

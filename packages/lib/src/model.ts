@@ -457,8 +457,7 @@ export const preservedOnReset = new Set([
   'showColumnStats',
   'treeAreaWidth',
   'treeWidth',
-  'showTreeOverview',
-  'overviewHeight',
+  'overview',
   'tracks',
   'hideGaps',
   'allowedGappyness',
@@ -2638,7 +2637,7 @@ function stateModelFactory({
        * height of the band the tree overview draws in, zero when it is off
        */
       get treeOverviewHeight() {
-        return self.showTreeOverview ? self.overviewHeight : 0
+        return self.overviewShown ? self.overviewHeight : 0
       },
 
       /**
@@ -2651,7 +2650,7 @@ function stateModelFactory({
        * any band size.
        */
       get treeOverviewLayout() {
-        if (!self.showTreeOverview) {
+        if (!self.overviewShown) {
           return undefined
         }
         const layout = layoutTree(
@@ -4442,6 +4441,7 @@ function stateModelFactory({
             encoding: self.encoding,
             residues: self.residues,
             facet: self.facet,
+            overview: self.overview,
           }),
           ...residueFieldWarnings(self.residues),
           ...rowsShapeNotes(self.rows),

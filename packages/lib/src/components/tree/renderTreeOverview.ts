@@ -146,7 +146,7 @@ function overviewKeys({
   scale: number
 }) {
   return [
-    model.showTreeOverview,
+    model.overviewShown,
     model.data.tree,
     model.data.msa,
     model.msaFormat,

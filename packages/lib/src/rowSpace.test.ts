@@ -58,7 +58,7 @@ test('the top band counts the scale bar over a phylogram', () => {
   expect(model.showHorizontalScrollbar).toBe(false)
   expect(model.topBandHeight).toBe(treeScaleBarHeight)
 
-  model.setShowTreeOverview(true)
+  model.setOverviewShown(true)
   expect(model.topBandHeight).toBe(model.overviewHeight + treeScaleBarHeight)
 
   model.setBranchLengths(false)

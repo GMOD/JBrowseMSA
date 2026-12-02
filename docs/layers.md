@@ -1197,6 +1197,18 @@ React: the `nodes` prop on `MSAViewer`, or `model.setNodes(nodes)`, with
 `model.setNodesShown(show)` and `model.setNodeLabelsShown(show)` for the two
 toggles. Python: the `nodes` trait. A reset keeps `show` and `labels`.
 
+## overview
+
+The whole tree drawn small above the tree panel, with the focused subtree boxed.
+`show: true` draws it, and `height` sets its band's height in px, 120 where
+unset. A click on it focuses the subtree under the pointer.
+
+```json
+{ "overview": { "show": true, "height": 80 } }
+```
+
+**Tree → Tree overview** writes `show`. React: `model.setOverviewShown(show)`.
+
 ## encoding
 
 What every feature mark in [`marks`](#marks), every `features` row panel and
@@ -2008,6 +2020,8 @@ objects it holds, as the record setters do.
 | `labelsAlignRight: true`, `false`               | `labels.align: "right"`, `"left"`                                             | the snapshot's top level                                                                                             |
 | `drawTree`                                      | `branches.show`                                                               | the snapshot's top level, the `MSAViewer` prop and the Python `draw_tree` keyword argument                           |
 | `showBranchLen`                                 | `branches.lengths`                                                            | the snapshot's top level, the `MSAViewer` prop and the Python `show_branch_len` keyword argument                     |
+| `showTreeOverview`                              | `overview.show`                                                               | the snapshot's top level                                                                                             |
+| `overviewHeight`                                | `overview.height`                                                             | the snapshot's top level                                                                                             |
 | `encoding.fill`                                 | `encoding.color`                                                              | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
 | `header`                                        | `name`                                                                        | each record of `rowPanels`, the name a column track already takes                                                    |
 | `color`                                         | `encoding.color: {value}`                                                     | each record of `columnTracks`, left out beside a written `encoding.color`; the URL shorthand still takes it          |
@@ -2099,6 +2113,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `model.drawTree`, `model.setDrawTree(on)`                                               | `model.branchesShown`, `model.setBranchesShown(on)`, writing `branches.show`                                                                                              |
 | `model.showBranchLen`, `model.setShowBranchLen(on)`, `model.showBranchLenEffective`     | `model.branchLengths`, `model.setBranchLengths(on)`, writing `branches.lengths`, and `model.branchLengthsEffective`                                                       |
 | `MSAViewer` props `drawTree`, `showBranchLen`                                           | `branches: {show, lengths}`; the 11.x props lift as the view is created                                                                                                   |
+| `model.showTreeOverview`, `model.setShowTreeOverview(on)`                               | `model.overviewShown`, `model.setOverviewShown(on)`, writing `overview.show`; `model.overviewHeight` reads `overview.height`                                              |
 | Python traits `draw_tree`, `show_branch_len`                                            | `branches={"show": ..., "lengths": ...}`; the 11.x keyword arguments lift                                                                                                 |
 | `model.tipLabelColors`                                                                  | `model.labelColors`                                                                                                                                                       |
 | `model.rowTints`                                                                        | `model.rowColors`                                                                                                                                                         |

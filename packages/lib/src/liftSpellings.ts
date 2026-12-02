@@ -245,6 +245,8 @@ export const liftedKeys = new Set([
   'labelsAlignRight',
   'drawTree',
   'showBranchLen',
+  'showTreeOverview',
+  'overviewHeight',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -585,6 +587,12 @@ const settingPaths: [string, string, (value: unknown) => unknown][] = [
   ['drawLabels', 'labels.show', boolean],
   ['drawTree', 'branches.show', boolean],
   ['showBranchLen', 'branches.lengths', boolean],
+  ['showTreeOverview', 'overview.show', boolean],
+  [
+    'overviewHeight',
+    'overview.height',
+    value => (typeof value === 'number' ? value : undefined),
+  ],
   [
     'labelsAlignRight',
     'labels.align',

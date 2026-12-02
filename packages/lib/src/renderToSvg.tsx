@@ -152,7 +152,7 @@ function MsaSvg({
             Context={Context}
             layers={layers}
           />
-          {model.showTreeOverview ? (
+          {model.overviewShown ? (
             <TreeOverviewSVG
               model={model}
               theme={theme}

@@ -136,7 +136,7 @@ export const defaultTreeOrder: TreeOrder = 'branchLength'
 export const defaultBranchesShown = true
 export const defaultNodesShown = true
 export const defaultNodeLabelsShown = false
-export const defaultShowTreeOverview = false
+export const defaultOverviewShown = false
 export const defaultOverviewHeight = 120
 
 // Neighbor joining does not run above this many rows. The distance matrix is

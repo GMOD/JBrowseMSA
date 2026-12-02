@@ -798,6 +798,12 @@ export type PartColor = ColorChannel | ColorValue
  * `rowData` field, and `encoding.text` names the `rowData` field each label
  * draws in place of the `genome` field
  */
+/** the tree overview: `show` draws it, `height` is its band's height in px */
+export interface Overview {
+  show?: boolean
+  height?: number
+}
+
 export type LabelAlign = 'left' | 'right'
 
 /**

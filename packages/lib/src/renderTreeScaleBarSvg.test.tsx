@@ -62,7 +62,7 @@ test('the screen draws the same bar as the figure', async () => {
 
 test('the bar sits under the overview and the band grows for it', async () => {
   const flat = await exportWith({})
-  const withOverview = await exportWith({ showTreeOverview: true })
+  const withOverview = await exportWith({ overview: { show: true } })
 
   const y = (svg: string) =>
     Number(/<path d="M[\d.]+ ([\d.]+)/.exec(group(svg)!)![1])

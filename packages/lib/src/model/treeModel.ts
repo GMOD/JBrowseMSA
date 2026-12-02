@@ -1,7 +1,8 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { defaultOverviewHeight, defaultShowTreeOverview } from '../constants.ts'
-import { stripDefault } from '../stripDefault.ts'
+import { defaultOverviewHeight, defaultOverviewShown } from '../constants.ts'
+
+import type { Overview } from '../types.ts'
 
 /**
  * #stateModel Tree
@@ -27,17 +28,29 @@ export function TreeModelF() {
 
       /**
        * #property
-       * draw the whole tree small above the tree panel, with the focused
-       * subtree boxed. A click on it focuses the subtree under the pointer
+       * the whole tree drawn small above the tree panel, with the focused
+       * subtree boxed: `show` draws it, and `height` is its band's height in
+       * px. A click on it focuses the subtree under the pointer
        */
-      showTreeOverview: stripDefault(types.boolean, defaultShowTreeOverview),
-
-      /**
-       * #property
-       * height of the tree overview band, px
-       */
-      overviewHeight: stripDefault(types.number, defaultOverviewHeight),
+      overview: types.frozen<Overview | undefined>(),
     })
+    .views(self => ({
+      /**
+       * #getter
+       * whether the tree overview draws, `overview.show`, false where unset
+       */
+      get overviewShown() {
+        return self.overview?.show ?? defaultOverviewShown
+      },
+      /**
+       * #getter
+       * the tree overview band's height in px, `overview.height`, else the
+       * default
+       */
+      get overviewHeight() {
+        return self.overview?.height ?? defaultOverviewHeight
+      },
+    }))
     .actions(self => ({
       /**
        * #action
@@ -59,9 +72,15 @@ export function TreeModelF() {
 
       /**
        * #action
+       * draw or hide the tree overview, `overview.show`
        */
-      setShowTreeOverview(arg: boolean) {
-        self.showTreeOverview = arg
+      setOverviewShown(show: boolean) {
+        const { height } = self.overview ?? {}
+        const next = {
+          ...(show === defaultOverviewShown ? {} : { show }),
+          ...(height === undefined ? {} : { height }),
+        }
+        self.overview = Object.keys(next).length > 0 ? next : undefined
       },
     }))
 }

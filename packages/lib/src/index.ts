@@ -136,6 +136,7 @@ export type {
   Branches,
   Nodes,
   NodeLabels,
+  Overview,
   PartColor,
   MsaSelection,
   Node,

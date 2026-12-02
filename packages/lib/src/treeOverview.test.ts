@@ -12,8 +12,7 @@ function makeModel(overviewHeight = 8) {
   const model = MSAModelF().create({
     type: 'MsaView',
     data: { tree },
-    showTreeOverview: true,
-    overviewHeight,
+    overview: { show: true, height: overviewHeight },
   })
   model.setWidth(800)
   return model
@@ -87,7 +86,7 @@ test('a collapsed clade is one row of the overview', () => {
 
 test('the overview costs nothing with the toggle off', () => {
   const model = makeModel()
-  model.setShowTreeOverview(false)
+  model.setOverviewShown(false)
   expect(model.treeOverviewLayout).toBeUndefined()
   expect(model.treeOverviewHit(4)).toBeUndefined()
   expect(model.treeOverviewHeight).toBe(0)

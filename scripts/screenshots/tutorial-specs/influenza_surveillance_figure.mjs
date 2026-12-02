@@ -168,7 +168,7 @@ const FINAL = {
   rowHeight: 12,
   treeAreaWidth: 620,
   drawLabels: true,
-  showTreeOverview: true,
+  overview: { show: true },
   labels: { encoding: { color: byState } },
   branches: { encoding: { color: byState } },
   rowPanels: MATRIX,

@@ -26,11 +26,11 @@ import type { ToolbarSlots } from './header/Header.tsx'
 // headers, and the minimap over the alignment. The spacer stands in for the
 // resize handle, so the minimap starts exactly where the alignment canvas does.
 const TopArea = observer(function ({ model }: { model: MsaViewModel }) {
-  const { showHorizontalScrollbar, showTreeOverview, resizeHandleWidth } = model
+  const { showHorizontalScrollbar, overviewShown, resizeHandleWidth } = model
   return (
     <div style={{ display: 'flex' }}>
       <div style={{ flexShrink: 0 }}>
-        {showTreeOverview ? <TreeOverview model={model} /> : null}
+        {overviewShown ? <TreeOverview model={model} /> : null}
         <TreeRuler model={model} />
       </div>
       <RowPanelHeaders model={model} />

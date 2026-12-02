@@ -161,7 +161,7 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
     nodeLabelsShown,
     labelsShown,
     treeAreaWidth,
-    showTreeOverview,
+    overviewShown,
     treeOrder,
     treeRoot,
     rotated,
@@ -184,8 +184,8 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
       ],
       'segmented',
     ),
-    toggle('Tree overview', showTreeOverview, arg => {
-      model.setShowTreeOverview(arg)
+    toggle('Tree overview', overviewShown, arg => {
+      model.setOverviewShown(arg)
     }),
     subMenu(
       'Order',

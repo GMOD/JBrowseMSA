@@ -1206,3 +1206,13 @@ test('drawTree and showBranchLen lift into branches from a snapshot or a prop, a
   model.setBranchLengths(true)
   expect(getSnapshot(model).branches).toBeUndefined()
 })
+
+test('showTreeOverview and overviewHeight lift into overview, which reset keeps', () => {
+  const model = load({ showTreeOverview: true, overviewHeight: 80 })
+  expect(getSnapshot(model).overview).toEqual({ show: true, height: 80 })
+  expect([model.overviewShown, model.overviewHeight]).toEqual([true, 80])
+  model.reset()
+  expect(getSnapshot(model).overview).toEqual({ show: true, height: 80 })
+  model.setOverviewShown(false)
+  expect(getSnapshot(model).overview).toEqual({ height: 80 })
+})

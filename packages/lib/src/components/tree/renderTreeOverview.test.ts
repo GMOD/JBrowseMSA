@@ -54,7 +54,7 @@ function makeModel(tree: string) {
   const model = MSAModelF().create({
     type: 'MsaView',
     data: { tree },
-    showTreeOverview: true,
+    overview: { show: true },
   })
   model.setWidth(800)
   return model
