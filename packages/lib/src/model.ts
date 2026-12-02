@@ -58,6 +58,7 @@ import {
   numberText,
   paintableColor,
   trackColorChannel,
+  trackColorSlot,
   trackColorValues,
   trackConstantColor,
 } from './columnTrackColor.ts'
@@ -1791,7 +1792,7 @@ function stateModelFactory({
               : color
                 ? [
                     {
-                      record: `columnTracks[${i}].encoding.color`,
+                      record: `columnTracks[${i}].${trackColorSlot(track)}`,
                       channel: color,
                       table: 'columns',
                       values: trackColorValues(

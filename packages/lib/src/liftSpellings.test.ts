@@ -160,3 +160,25 @@ test('a record writing both spellings draws the 12.0 one and names the 11.x one'
   )
   expect(model.markProblems.map(p => p.slot)).toEqual(['kind'])
 })
+
+test("a strip column track's encoding.color lifts to encoding.fill", () => {
+  const model = load({
+    columnTracks: [
+      {
+        id: 's',
+        name: 'S',
+        kind: 'strip',
+        values: [1, 2],
+        encoding: { color: { scale: { type: 'linear' } } },
+      },
+    ],
+  })
+  expect(getSnapshot(model).columnTracks?.[0]).toMatchObject({
+    mark: 'strip',
+    encoding: { fill: { scale: { type: 'linear' } } },
+  })
+  expect(model.colorRecords.map(r => r.record)).toEqual([
+    'columnTracks[0].encoding.fill',
+  ])
+  roundTrips(model)
+})

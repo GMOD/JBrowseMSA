@@ -97,14 +97,18 @@ export interface ColorValue {
   value: string
 }
 
+function hasField(color: ColorSpec): color is ColorChannel {
+  return 'field' in color && typeof color.field === 'string'
+}
+
 /** a color object's field and scale, undefined where it holds no field */
-export function fieldChannel(color: ColorChannel | ColorValue | undefined) {
-  return color && 'field' in color ? color : undefined
+export function fieldChannel(color: ColorSpec | undefined) {
+  return color && hasField(color) ? color : undefined
 }
 
 /** a color object's one color, undefined where it holds a field or none */
-export function constantColor(color: ColorChannel | ColorValue | undefined) {
-  return color && !('field' in color) ? color.value : undefined
+export function constantColor(color: ColorSpec | undefined) {
+  return color && !hasField(color) ? color.value : undefined
 }
 
 /**

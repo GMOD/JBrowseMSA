@@ -155,14 +155,16 @@ export interface SpanSpec {
 
 /**
  * The channels a column track reads. `y.scale` maps a bar's value onto its
- * height. `color` is one color as `{value}`, or else reads the track's own
- * values through its `scale`: a bar's or a strip's numbers, an arc's `value`,
- * a text track's upper-case characters, painted on the channel `residueColor`
- * names. A features track reads `fill` and `text` off its
- * spans' fields.
+ * height. `color` on a bar, text or arc track, and `fill` on a strip, is one
+ * color as `{value}`, or else reads the track's own values through its
+ * `scale`: a bar's or a strip's numbers, an arc's `value`, a text track's
+ * upper-case characters, painted on the channel `residueColor` names. A
+ * features track reads `fill` and `text` off its spans' fields.
  */
-export interface ColumnTrackEncoding extends FeatureEncodingSpec {
+export interface ColumnTrackEncoding {
   color?: ColorSpec
+  fill?: ColorChannel | ColorSpec
+  text?: FieldChannel
   y?: { scale?: ValueScaleSpec }
 }
 

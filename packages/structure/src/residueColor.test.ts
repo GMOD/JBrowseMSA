@@ -103,7 +103,7 @@ test('a bar or strip with a color scale paints each residue in its scale color',
       name: 'pLDDT',
       mark: 'strip',
       values: [2, 0.5, 0, 0, 0, 0, 0],
-      encoding: { color },
+      encoding: { fill: color },
     },
   ])
   expect(residueColor(model, 'track:dnds')('a', 1)).toBe('#2c7fb8')

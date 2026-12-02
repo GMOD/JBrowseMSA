@@ -893,7 +893,7 @@
     54.53
    ],
    "encoding": {
-    "color": {
+    "fill": {
      "scale": {
       "type": "threshold",
       "domain": [
@@ -1340,7 +1340,7 @@
     52.84
    ],
    "encoding": {
-    "color": {
+    "fill": {
      "scale": {
       "type": "threshold",
       "domain": [
@@ -1779,7 +1779,7 @@
     42.44
    ],
    "encoding": {
-    "color": {
+    "fill": {
      "scale": {
       "type": "threshold",
       "domain": [

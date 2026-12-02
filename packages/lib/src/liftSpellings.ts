@@ -87,15 +87,30 @@ function liftList<T extends object>(
   return list.map(record => (isRecord(record) ? lift(record) : record))
 }
 
+/** a strip's `encoding.color` read into `encoding.fill`, a row panel's spelling */
+function stripFill<T extends object>(record: T) {
+  const encoding = memberOf(record, 'encoding')
+  return memberOf(record, 'mark') === 'strip' && isRecord(encoding)
+    ? withMember(record, 'encoding', renamed(encoding, 'color', 'fill'))
+    : record
+}
+
 /** row panels, column tracks or alignment marks in their 12.0 spelling */
 export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
     liftEncoding(
-      respelled(
-        respelled(renamed(record, 'kind', 'mark'), 'x', 'position', 'residue'),
-        'position',
-        'identity',
-        'pile',
+      stripFill(
+        respelled(
+          respelled(
+            renamed(record, 'kind', 'mark'),
+            'x',
+            'position',
+            'residue',
+          ),
+          'position',
+          'identity',
+          'pile',
+        ),
       ),
     ),
   )

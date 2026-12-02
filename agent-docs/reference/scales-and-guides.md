@@ -70,10 +70,11 @@ table jbrowse-components bakes: `viridis`, `magma`, `inferno`, `cividis`,
 ### One color object on every channel
 
 The object above is the type of every color channel: an `encodings` entry, a
-strip's `encoding.fill`, a `features` panel's `encoding.fill`, a column track's
-`encoding.color` and a `bar` or `point` row panel's `encoding.color`. A channel
-nests its `scale` and its `legend`, as jbrowse-components' ADR-238 and ADR-240
-do, so `encoding.fill` is `{field, scale: {scheme: "set1"}}`.
+strip's `encoding.fill`, on a row panel or a column track, a `features` panel's
+`encoding.fill`, a bar, text or arc track's `encoding.color` and a `bar` or
+`point` row panel's `encoding.color`. A channel nests its `scale` and its
+`legend`, as jbrowse-components' ADR-238 and ADR-240 do, so `encoding.fill` is
+`{field, scale: {scheme: "set1"}}`.
 
 `scale.type` left unset is `ordinal`, which is what every record written so far
 means. A field whose every value parses as a number still takes ordinal colors
@@ -233,7 +234,7 @@ channels.
 - **A `text` row panel** prints a `rowData` field beside the tips, the way a
   tip-aligned table does, in the panel's width.
 - **A `strip` column track** (`columnTrackColor.ts`): one cell per column
-  colored from `values` through `encoding.color`, a heatmap row. pLDDT per
+  colored from `values` through `encoding.fill`, a heatmap row. pLDDT per
   residue, disorder, a hydropathy scale. It is the column twin of the row strip
   and shares its legend machinery.
 - **`encoding.color` on a `bar` column track** over `values`, so a threshold

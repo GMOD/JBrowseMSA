@@ -152,7 +152,8 @@ B19-A20 reach across the C peptide that processing cuts out.
 | `name`           | all            | Label beside the track, and the title of its legend when `legend.title` is unset                                      |
 | `values`         | bar, strip     | One number per column, or per residue of `row`; `null` draws nothing                                                  |
 | `encoding.y`     | bar            | `{scale: {type, domainMin, domainMax, domainQuantile}}`, how a value maps onto the bar's height                       |
-| `encoding.color` | bar, strip     | `{value}`, one color, or `{scale, legend}`, a color per value                                                         |
+| `encoding.color` | bar            | `{value}`, one color, or `{scale, legend}`, a color per value                                                         |
+| `encoding.fill`  | strip          | `{value}`, one color, or `{scale, legend}`, a color per value, as a strip row panel's `fill`                          |
 | `encoding.color` | text           | `{value}`, or `{scale, legend}` over the upper-case characters, painted on the channel `residueColor` names           |
 | `encoding.color` | arc            | `{value}`, or `{scale, legend}` over each arc's `value`                                                               |
 | `color`          | bar, text, arc | Shorthand for `encoding.color: {value}`, read while `encoding.color` is unset (default gray bars, theme-colored arcs) |
@@ -173,12 +174,12 @@ is on them.
 
 ### Column track scales
 
-`encoding.color` on a column track is the color object of
-[`encodings`](#encodings), with the track's own values in place of a field: a
-bar's or a strip's numbers, each arc's `value`, a text track's characters. It
-holds one color as `{"value": "#6a51a3"}`, or a `scale` and a `legend` that read
-the values, and the bare `color` member is shorthand for the first. A `{value}`
-keeps the object one color even beside a `scale`.
+`encoding.color` on a bar, text or arc track, and `encoding.fill` on a strip, is
+the color object of [`encodings`](#encodings), with the track's own values in
+place of a field: a bar's or a strip's numbers, each arc's `value`, a text
+track's characters. It holds one color as `{"value": "#6a51a3"}`, or a `scale`
+and a `legend` that read the values, and the bare `color` member is shorthand
+for the first. A `{value}` keeps the object one color even beside a `scale`.
 
 The dN/dS bar above reads its values through a threshold at 1, so a codon above
 1 draws red and one below draws blue, and the legend lists the two intervals. A
@@ -189,9 +190,9 @@ scale and title share one legend and one set of colors.
 `columnTracks[0].encoding.color`.
 
 A `strip` track draws one cell per column, the full track height, in the color
-`encoding.color` gives its value, which makes a heatmap row of a per-residue
+`encoding.fill` gives its value, which makes a heatmap row of a per-residue
 score: AlphaFold's pLDDT, a disorder prediction, a hydropathy scale. A column
-with no value draws nothing. A strip with no `encoding.color` reads its values
+with no value draws nothing. A strip with no `encoding.fill` reads its values
 through the default ordinal scale, one color per distinct value, and its legend
 notes that `scale: {"type": "linear"}` draws them on a ramp.
 
@@ -203,7 +204,7 @@ notes that `scale: {"type": "linear"}` draws them on a ramp.
   "row": "human",
   "values": [96.2, 94.8, 71.3, 48.0, 33.5],
   "encoding": {
-    "color": {
+    "fill": {
       "scale": {
         "type": "threshold",
         "domain": [50, 70, 90],
@@ -1717,6 +1718,7 @@ name the 11.x member it also carries.
 | `subFeatureRows: true` | `markPosition: "pile"`     | the snapshot's top level                                                                                |
 | `position: "identity"` | `position: "pile"`         | a `features` record of `rowPanels` and `columnTracks`                                                   |
 | `channel: "tipLabel"`  | `channel: "rowLabelColor"` | `encodings`                                                                                             |
+| `encoding.color`       | `encoding.fill`            | a `strip` record of `columnTracks`, as a strip row panel writes it                                      |
 
 A snapshot writing both `subFeatureRows` and `markPosition` reads `markPosition`
 and drops `subFeatureRows` with no notice, since the model never sees a

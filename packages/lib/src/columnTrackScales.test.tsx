@@ -139,7 +139,7 @@ test('a strip colors each column through its scale, and draws nothing where a va
       mark: 'strip',
       values: [95, 80, 60, Number.NaN],
       encoding: {
-        color: {
+        fill: {
           scale: {
             type: 'threshold',
             domain: [50, 70, 90],
@@ -161,12 +161,12 @@ test('a strip colors each column through its scale, and draws nothing where a va
   expect(model.legends).toEqual([])
 })
 
-test('a strip with no color reads its values through the default scale', () => {
+test('a strip with no fill reads its values through the default scale', () => {
   const model = makeModel([
     { id: 's', name: 'Disorder', mark: 'strip', values: [0, 1, 1, 0] },
   ])
   expect(model.colorRecords.map(r => r.record)).toEqual([
-    'columnTracks[0].encoding.color',
+    'columnTracks[0].encoding.fill',
   ])
   const [a, b] = model.columnTrackColors.get('s')!.columns!
   expect(a).toBeDefined()
@@ -181,14 +181,14 @@ test('a bar and a strip declaring one scale and title list one legend', () => {
       name: 'dN/dS bars',
       mark: 'bar',
       values: [0.5, 2],
-      encoding: { color: dndsColor },
+      encoding: { fill: dndsColor },
     },
     {
       id: 'strip',
       name: 'dN/dS strip',
       mark: 'strip',
       values: [3, 0.1],
-      encoding: { color: dndsColor },
+      encoding: { fill: dndsColor },
     },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['dN/dS'])
@@ -288,7 +288,7 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
       name: 'Strip',
       mark: 'strip',
       values: [2, 1, 2, 1],
-      encoding: { color: ordinal },
+      encoding: { fill: ordinal },
     },
     {
       id: 'text',
@@ -370,7 +370,7 @@ test('an identity scale on a strip paints each value that names a color', () => 
       name: 'S',
       mark: 'strip',
       values: [1, 2],
-      encoding: { color: { scale: { type: 'identity' } } },
+      encoding: { fill: { scale: { type: 'identity' } } },
     },
   ])
   expect(model.columnTrackColors.get('s')?.columns).toEqual([
@@ -418,7 +418,7 @@ test('the export draws a strip cell per column in its scale color', async () => 
       name: 'dN/dS',
       mark: 'strip',
       values: [0.2, 2, 3, 0.4],
-      encoding: { color: dndsColor },
+      encoding: { fill: dndsColor },
     },
   ])
   const svg = await renderToSvg(model, {
