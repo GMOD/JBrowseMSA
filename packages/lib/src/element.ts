@@ -104,7 +104,8 @@ function residueRange(model: MsaViewModel, row: string, viewport: Viewport) {
  * gff text, features, residues, highlights, columnTracks, residueMappings
  * and selection. The color-scheme attribute names a built-in scheme, the
  * residues property's `encoding.fill.scale.scheme`, and the property wins
- * over it while set. Events:
+ * over it while set. The 11.x residueColor property lifts into residues as an
+ * MSAViewer prop does, and wins over the attribute while set. Events:
  * cell-hover, cell-click, viewport-change and selection-change, each with the
  * MSAViewer callback's value as detail.
  *
@@ -135,6 +136,7 @@ export function defineMsaElement(tagName = 'jbrowse-msa') {
     #rangePending = false
     #reported?: { start: number; end: number }
     #data: ElementData = {}
+    #residueColor: unknown
 
     declare msa: ElementData['msa']
     declare tree: ElementData['tree']
@@ -159,6 +161,14 @@ export function defineMsaElement(tagName = 'jbrowse-msa') {
       }
     }
 
+    get residueColor() {
+      return this.#residueColor
+    }
+    set residueColor(value: unknown) {
+      this.#residueColor = value
+      this.#viewer?.update(this.#props())
+    }
+
     // the viewer's selection, which the reader's drags change
     get selection() {
       return this.#model ? this.#model.selection : this.#data.selection
@@ -178,12 +188,16 @@ export function defineMsaElement(tagName = 'jbrowse-msa') {
 
     #props(): MSAViewerProps {
       const theme = this.getAttribute('theme')
+      const residueColor = this.#residueColor
       return {
         ...this.#data,
+        ...(residueColor === undefined ? {} : { residueColor }),
         msaUrl: this.getAttribute('msa-url') ?? undefined,
         treeUrl: this.getAttribute('tree-url') ?? undefined,
         gffUrl: this.getAttribute('gff-url') ?? undefined,
-        residues: this.#data.residues ?? schemeResidues(this),
+        residues:
+          this.#data.residues ??
+          (residueColor === undefined ? schemeResidues(this) : undefined),
         height: numberAttribute(this.getAttribute('height')),
         treeAreaWidth: numberAttribute(this.getAttribute('tree-area-width')),
         hideHeader: this.hasAttribute('hide-header'),

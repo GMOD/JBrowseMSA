@@ -135,3 +135,13 @@ def test_an_11x_keyword_argument_reaches_the_viewer_under_its_prop_name(name, pr
     with pytest.warns(DeprecationWarning, match=f"{name} is the 11.x spelling"):
         view = MSAView(**{name: value})
     assert view._retired == {prop: value}
+
+
+def test_an_assignment_to_an_11x_name_reaches_the_viewer_under_its_prop_name():
+    with pytest.warns(DeprecationWarning, match="draw_tree is the 11.x spelling"):
+        view = MSAView(draw_tree=False)
+    with pytest.warns(DeprecationWarning, match="tree_order is the 11.x spelling"):
+        view.tree_order = "ladderize"
+    with pytest.warns(DeprecationWarning, match="draw_tree is the 11.x spelling"):
+        view.draw_tree = True
+    assert view._retired == {"drawTree": True, "treeOrder": "ladderize"}

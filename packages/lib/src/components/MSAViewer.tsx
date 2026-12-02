@@ -16,6 +16,7 @@ import {
   fileLocations,
   resolveTheme,
   viewerHighlights,
+  viewerParts,
   viewerSnapshot,
 } from '../viewerSnapshot.ts'
 import Loading from './Loading.tsx'
@@ -528,7 +529,7 @@ const syncedProps = [
  * JSON keys lets a host pass a freshly computed array every render, and
  * applying only a changed prop keeps a change made inside the viewer across
  * the host's next render. The model receives a copy, never the host's
- * own object.
+ * own object. A part prop arrives with the 11.x props that lift into it.
  */
 function useSyncedProps(model: MsaViewModel, props: MSAViewerProps) {
   const applied = useRef<string[] | undefined>(undefined)
@@ -578,7 +579,7 @@ function Viewer({
     }
   }, [model, width])
 
-  useSyncedProps(model, props)
+  useSyncedProps(model, { ...props, ...viewerParts(props) })
 
   const regionKey = JSON.stringify(region ?? null)
   useEffect(() => {

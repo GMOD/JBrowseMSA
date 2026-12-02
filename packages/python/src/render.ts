@@ -227,6 +227,7 @@ export const createRender =
     for (const trait of INPUT_TRAITS) {
       model.on(`change:${trait}`, update)
     }
+    model.on('change:_retired', update)
     const stopWatchingTheme = watchHostTheme(() => {
       if (model.get('theme') === 'auto') {
         update()
@@ -240,6 +241,7 @@ export const createRender =
       for (const trait of INPUT_TRAITS) {
         model.off(`change:${trait}`, update)
       }
+      model.off('change:_retired', update)
       viewer.destroy()
     }
   }

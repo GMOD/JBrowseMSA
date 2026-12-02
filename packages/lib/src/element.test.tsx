@@ -167,6 +167,26 @@ test('the residues property carries a letter map past the attribute', async () =
   expect(model.resolvedResidues.fill?.scheme).toBe('lesk')
 })
 
+test('the 11.x residueColor property lifts and wins over the attribute', async () => {
+  const { element, model } = await setup()
+  act(() => {
+    element.setAttribute('color-scheme', 'clustal')
+    Reflect.set(element, 'residueColor', { scale: { scheme: 'lesk' } })
+  })
+  expect(model.resolvedResidues.fill?.scheme).toBe('lesk')
+  expect(Reflect.get(element, 'residueColor')).toEqual({
+    scale: { scheme: 'lesk' },
+  })
+
+  act(() => {
+    Reflect.set(element, 'residueColor', {
+      channel: 'color',
+      scale: { scheme: 'taylor' },
+    })
+  })
+  expect(model.resolvedResidues.color?.scheme).toBe('taylor')
+})
+
 test('the selection property sets the block, and a change dispatches an event', async () => {
   const { element, model } = await setup()
   const el = element as HTMLElement & { selection?: unknown }

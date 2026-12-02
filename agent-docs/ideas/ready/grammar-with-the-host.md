@@ -22,9 +22,8 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
 
 - **ggmsaview takes the 12.0 spellings.** `viewerSnapshot` passes every 11.x
   prop it sends (`residueColor`, `encodings`, `rowTransform`, `treeOrder`,
-  `treeRoot`, `drawTree`, `showBranchLen`) to the lift, so the R package draws
-  as 11.3 did until it changes; only a prop changed after the widget renders is
-  lost.
+  `treeRoot`, `drawTree`, `showBranchLen`) to the lift, before mount and on each
+  later change, so the R package draws as 11.3 did until it changes.
   - `R/msaview.R`: the `encodings`, `residue_color`, `tree_order`, `tree_root`,
     `row_transform`, `draw_tree` and `show_branch_len` arguments and their
     `convert_*` functions write the parts: `residues` (a bare scheme is

@@ -1,10 +1,20 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 
-import { liftedKeys } from './liftSpellings.ts'
+import { liftSnapshot, liftedKeys } from './liftSpellings.ts'
 import { facetOf } from './rowTransform.ts'
 
 import type { MSAViewerProps } from './components/MSAViewer.tsx'
-import type { Highlight } from './types.ts'
+import type { Residues } from './residues.ts'
+import type {
+  AlignmentMarkSpec,
+  Branches,
+  FeatureEncodingSpec,
+  Highlight,
+  Labels,
+  Nodes,
+  RowFacet,
+  Rows,
+} from './types.ts'
 
 /**
  * The `highlightColumns` prop as `highlights`: one `{start, end}` per run of
@@ -71,6 +81,45 @@ function retiredProps(props: MSAViewerProps) {
       ([key, value]) => liftedKeys.has(key) && value !== undefined,
     ),
   )
+}
+
+/** a lifted part, an object the model reads member by member */
+function isPart<T extends object>(value: unknown): value is T {
+  return typeof value === 'object' && value !== null
+}
+
+function partOf<T extends object>(value: unknown) {
+  return isPart<T>(value) ? value : undefined
+}
+
+/**
+ * Each part the props draw: its 12.0 prop with the 11.x props that lift into
+ * it, as the model reads them from the snapshot `viewerSnapshot` makes
+ */
+export function viewerParts(props: MSAViewerProps) {
+  const { residues, labels, branches, nodes, encoding, rows, facet, marks } =
+    props
+  const written = { residues, labels, branches, nodes, encoding, rows, marks }
+  const lifted: Record<string, unknown> = liftSnapshot(
+    {
+      ...retiredProps(props),
+      ...Object.fromEntries(
+        Object.entries(written).filter(([, value]) => value !== undefined),
+      ),
+      ...(facet ? { facet: facetOf(facet) } : {}),
+    },
+    {},
+  )
+  return {
+    residues: partOf<Residues>(lifted.residues),
+    labels: partOf<Labels>(lifted.labels),
+    branches: partOf<Branches>(lifted.branches),
+    nodes: partOf<Nodes>(lifted.nodes),
+    encoding: partOf<FeatureEncodingSpec>(lifted.encoding),
+    rows: partOf<Rows>(lifted.rows),
+    facet: partOf<RowFacet>(lifted.facet),
+    marks: partOf<AlignmentMarkSpec[]>(lifted.marks),
+  }
 }
 
 /**

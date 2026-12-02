@@ -237,6 +237,65 @@ test('marks follow their prop, an empty list drawing none and no prop the defaul
   expect(model.alignmentMarks).toEqual([{ index: 0, position: 'overlap' }])
 })
 
+const tree = '(human:1,mouse:2);'
+const rowData = { human: { g: 'a' }, mouse: { g: 'b' } }
+
+const retired = {
+  tree,
+  rowData,
+  encodings: [{ channel: 'tipLabel', field: 'g' }],
+  rowTransform: { filter: [{ field: 'g', oneOf: ['a', 'b'] }], facet: 'g' },
+  treeOrder: 'ladderize',
+  drawTree: false,
+  drawLabels: false,
+  labelsAlignRight: true,
+  subFeatureRows: true,
+  residueColor: { scale: { scheme: 'clustal' } },
+}
+
+test('the 11.x props stay lifted after mount', () => {
+  const model = show(retired)
+  expect(model.labels).toEqual({
+    show: false,
+    align: 'right',
+    encoding: { color: { field: 'g' } },
+  })
+  expect(model.branchesShown).toBe(false)
+  expect(model.rows).toEqual({
+    filter: [{ field: 'g', oneOf: ['a', 'b'] }],
+    tree: { order: 'ladderize' },
+  })
+  expect(model.facet).toEqual({ field: 'g' })
+  expect(model.marks).toEqual([{ mark: 'features', position: 'pile' }])
+  expect(model.resolvedResidues.fill?.scheme).toBe('clustal')
+})
+
+test('a change to an 11.x prop reaches the part it lifts into', () => {
+  const model = show(retired)
+  show({ ...retired, drawTree: true, treeOrder: 'input', drawLabels: true })
+  expect(model.branchesShown).toBe(true)
+  expect(model.treeOrder).toBe('input')
+  expect(model.labels).toEqual({
+    align: 'right',
+    encoding: { color: { field: 'g' } },
+  })
+  show({ ...retired, residueColor: { scale: { scheme: 'lesk' } } })
+  expect(model.resolvedResidues.fill?.scheme).toBe('lesk')
+})
+
+test('an 11.x prop lifts beside the 12.0 prop of its part', () => {
+  const model = show({
+    tree,
+    rowData,
+    labels: { encoding: { text: { field: 'g' } } },
+    drawLabels: false,
+  })
+  expect(model.labels).toEqual({
+    show: false,
+    encoding: { text: { field: 'g' } },
+  })
+})
+
 test('highlightColumns draws 1-based columns as highlights, one per run', () => {
   const model = show({
     highlights: [{ start: 2, end: 2, label: 'site' }],

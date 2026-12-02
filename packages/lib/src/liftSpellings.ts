@@ -729,7 +729,8 @@ export function liftSpellings(snapshot: unknown, hostResidues: Residues = {}) {
     : snapshot
 }
 
-function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
+/** a snapshot record with each 11.x top-level key read into its 12.0 spelling */
+export function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
   const { lifts, notes } = partLifts(snapshot)
   const residues =
     snapshot.residues ??

@@ -59,6 +59,16 @@ _RETIRED = {
 }
 
 
+def _retired_prop(name: str) -> str:
+    prop, spelling = _RETIRED[name]
+    warnings.warn(
+        f"{name} is the 11.x spelling of {spelling}, and the viewer reads it there",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+    return prop
+
+
 class _Document(traitlets.Unicode):
     """A text trait that also accepts what `convert` turns into text."""
 
@@ -179,16 +189,14 @@ class MSAView(anywidget.AnyWidget):
     _retired = traitlets.Dict().tag(sync=True)
 
     def __init__(self, msa: Any = None, tree: Any = None, **kwargs: Any) -> None:
-        retired = {}
-        for name, (prop, spelling) in _RETIRED.items():
-            if name in kwargs:
-                warnings.warn(
-                    f"{name} is the 11.x spelling of {spelling}, and the viewer reads it there",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
-                retired[prop] = kwargs.pop(name)
+        retired = {_retired_prop(name): kwargs.pop(name) for name in _RETIRED if name in kwargs}
         super().__init__(msa=msa, tree=tree, _retired=retired, **kwargs)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name in _RETIRED:
+            self._retired = {**self._retired, _retired_prop(name): value}
+        else:
+            super().__setattr__(name, value)
 
     def save(
         self,

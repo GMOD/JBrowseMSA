@@ -242,6 +242,13 @@ test('a trait change updates the mounted viewer', () => {
   expect(mounted.props.at(-1)?.highlights).toEqual([{ start: 3, end: 5 }])
 })
 
+test('a change to the 11.x keyword arguments updates the mounted viewer', () => {
+  const model = fakeModel({ _retired: { drawTree: false } })
+  renderWidget(model)
+  model.change('_retired', { drawTree: true })
+  expect(mounted.props.at(-1)).toMatchObject({ drawTree: true })
+})
+
 test('a click reports the cell to the kernel, and a clear reports null', () => {
   const model = fakeModel({})
   renderWidget(model)
