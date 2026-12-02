@@ -5,8 +5,10 @@
 // fit drew the rest on top of the rows below it. Lanes now come from overlap,
 // and a row deep enough to overflow shares out its height instead.
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
+import { annotationsSubMenu } from './components/header/getAnnotationsMenu.ts'
 import { renderBoxFeatureCanvasBlock } from './components/msa/renderBoxFeatureCanvasBlock.ts'
 import MSAModelF from './model.ts'
 
@@ -17,13 +19,36 @@ const msa = `>seq1\n${row}\n>seq2\n${row}`
 
 const rowHeight = 16
 
-function makeModel(gff: string) {
+function unpiledModel(gff: string) {
   const model = MSAModelF().create({ type: 'MsaView', data: { msa } })
   model.setWidth(1000)
   model.setRowHeight(rowHeight)
   model.applyGFFText(gff)
-  model.setMarkPosition('pile')
   return model
+}
+
+function makeModel(gff: string) {
+  const model = unpiledModel(gff)
+  model.setMarks([{ mark: 'features', position: 'pile' }])
+  return model
+}
+
+function subRowItem(model: ReturnType<typeof makeModel>) {
+  return annotationsSubMenu(model).find(
+    entry => 'label' in entry && entry.label === 'Sub-row layout',
+  )
+}
+
+function toggleSubRows(model: ReturnType<typeof makeModel>) {
+  const item = subRowItem(model)
+  if (item && 'onClick' in item) {
+    item.onClick()
+  }
+}
+
+function subRowsChecked(model: ReturnType<typeof makeModel>) {
+  const item = subRowItem(model)
+  return !!item && 'checked' in item && item.checked
 }
 
 function feature(name: string, start: number, end: number) {
@@ -126,5 +151,48 @@ test('shallow stacks keep the nominal sub-row height', () => {
   expect(drawnBoxes(model)).toEqual([
     { top: 0, bottom: 4 },
     { top: 4, bottom: 8 },
+  ])
+})
+
+test('the sub-row toggle writes the default mark out, piled, and back to the plain overlay', () => {
+  const gff = gffOf(feature('OUTER', 1, 40), feature('INNER', 8, 12))
+  const model = unpiledModel(gff)
+  const plain = drawnBoxes(model)
+  expect(subRowsChecked(model)).toBe(false)
+
+  toggleSubRows(model)
+  expect(getSnapshot(model).marks).toEqual([
+    { mark: 'features', position: 'pile' },
+  ])
+  expect(subRowsChecked(model)).toBe(true)
+  expect(drawnBoxes(model)).toEqual(drawnBoxes(makeModel(gff)))
+  expect(drawnBoxes(model)).not.toEqual(plain)
+
+  toggleSubRows(model)
+  expect(getSnapshot(model).marks).toEqual([{ mark: 'features' }])
+  expect(subRowsChecked(model)).toBe(false)
+  expect(drawnBoxes(model)).toEqual(plain)
+})
+
+test('the sub-row toggle piles every written mark and then clears each position', () => {
+  const model = unpiledModel(gffOf(feature('A', 1, 20)))
+  model.setMarks([
+    { mark: 'features', filter: [{ field: 'type', oneOf: ['gene'] }] },
+    { mark: 'features', position: 'pile' },
+  ])
+  expect(subRowsChecked(model)).toBe(false)
+  toggleSubRows(model)
+  expect(getSnapshot(model).marks).toEqual([
+    {
+      mark: 'features',
+      filter: [{ field: 'type', oneOf: ['gene'] }],
+      position: 'pile',
+    },
+    { mark: 'features', position: 'pile' },
+  ])
+  toggleSubRows(model)
+  expect(getSnapshot(model).marks).toEqual([
+    { mark: 'features', filter: [{ field: 'type', oneOf: ['gene'] }] },
+    { mark: 'features' },
   ])
 })

@@ -1,5 +1,5 @@
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
-import { domainUnderlineHeight } from './constants.ts'
+import { domainUnderlineHeight, subFeatureRowHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
 import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
@@ -11,6 +11,7 @@ import type {
   DomainBand,
   FeatureEncodingSpec,
   FeatureFilter,
+  MarkPosition,
 } from './types.ts'
 
 /**
@@ -19,6 +20,7 @@ import type {
  */
 export interface AlignmentMark {
   index: number
+  position: MarkPosition
   filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
   height?: number | { band: number }
@@ -26,7 +28,12 @@ export interface AlignmentMark {
 
 /** a `marks` record the viewer cannot draw as written, and what it drew */
 export interface MarkProblem {
-  rule: 'mark-type' | 'mark-height' | 'mark-filter' | 'mark-member'
+  rule:
+    | 'mark-type'
+    | 'mark-height'
+    | 'mark-position'
+    | 'mark-filter'
+    | 'mark-member'
   /** where the record sits in the snapshot, such as `marks[1]` */
   record: string
   /** the member to look at, relative to the record */
@@ -34,7 +41,11 @@ export interface MarkProblem {
   message: string
 }
 
-const unsetMarks: AlignmentMark[] = [{ index: 0 }]
+const unsetMarks: AlignmentMark[] = [{ index: 0, position: 'overlap' }]
+
+const markPositions: readonly unknown[] = ['overlap', 'pile']
+
+const defaultMarks: AlignmentMarkSpec[] = [{ mark: 'features' }]
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -42,6 +53,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function drawnMark(mark: unknown) {
   return isRecord(mark) && mark.mark === 'features'
+}
+
+function positionProblem(position: unknown) {
+  return position === undefined || markPositions.includes(position)
+    ? undefined
+    : `position is "overlap" or "pile", and ${JSON.stringify(position)} is neither, so the mark draws over the row`
 }
 
 function heightProblem(height: unknown) {
@@ -63,6 +80,15 @@ function heightProblem(height: unknown) {
         }
 }
 
+function markHeightProblem(position: unknown, height: unknown) {
+  return position === 'pile' && height !== undefined
+    ? {
+        slot: 'height',
+        message: `a mark with position "pile" draws its spans in sub-rows at most ${subFeatureRowHeight} pixels tall, so height is not read`,
+      }
+    : heightProblem(height)
+}
+
 function filterProblem(filter: unknown) {
   const problem = predicateProblem(filter)
   return problem === undefined
@@ -72,19 +98,33 @@ function filterProblem(filter: unknown) {
 
 /**
  * The problems of each `marks` record: a `mark` the alignment panel does not
- * draw, a `height` of no pixels or a `band` outside (0, 1], a filter naming no
- * field or no test, and a member the mark does not read
+ * draw, a `height` of no pixels, a `band` outside (0, 1] or a `height` beside
+ * `position: "pile"`, a `position` other than `overlap` or `pile`, a filter
+ * naming no field or no test, and a member the mark does not read
  */
 export function markProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
     const record = `marks[${i}]`
-    const height = isRecord(mark) ? heightProblem(mark.height) : undefined
+    const height = isRecord(mark)
+      ? markHeightProblem(mark.position, mark.height)
+      : undefined
+    const position = isRecord(mark) ? positionProblem(mark.position) : undefined
     const filters: unknown[] =
       isRecord(mark) && Array.isArray(mark.filter) ? mark.filter : []
     return drawnMark(mark)
       ? [
           ...(height
             ? [{ rule: 'mark-height' as const, record, ...height }]
+            : []),
+          ...(position
+            ? [
+                {
+                  rule: 'mark-position' as const,
+                  record,
+                  slot: 'position',
+                  message: position,
+                },
+              ]
             : []),
           ...unreadMarkMembers(mark).map(({ member, message }) => ({
             rule: 'mark-member' as const,
@@ -133,15 +173,33 @@ export function alignmentMarks(
           ? [
               {
                 index,
+                position: mark.position === 'pile' ? 'pile' : 'overlap',
                 ...(filter ? { filter } : {}),
                 ...(mark.encoding ? { encoding: mark.encoding } : {}),
-                ...(mark.height !== undefined && !heightProblem(mark.height)
+                ...(mark.height !== undefined &&
+                !markHeightProblem(mark.position, mark.height)
                   ? { height: mark.height }
                   : {}),
               },
             ]
           : []
       })
+}
+
+/**
+ * `marks` with every record at `position`, writing out the one mark over every
+ * feature where `marks` is unset. `overlap`, the default, leaves `position`
+ * out of each record.
+ */
+export function marksAtPosition(
+  marks: readonly AlignmentMarkSpec[] | undefined,
+  position: MarkPosition,
+) {
+  return (marks ?? defaultMarks).map(mark => {
+    const record: AlignmentMarkSpec = { ...mark }
+    delete record.position
+    return position === 'pile' ? { ...record, position } : record
+  })
 }
 
 function reads(filter: unknown): filter is FeatureFilter {
@@ -196,10 +254,9 @@ function bandsWhere(
 }
 
 /**
- * The bands of `bands` some mark draws, one set of lanes per row between
- * them, so the sub-row layout stacks every mark's spans clear of each other.
- * Where a mark has no filter it draws every band, and `bands` come back as
- * they are.
+ * The bands of `bands` some mark of `marks` draws, one set of lanes per row
+ * between them, so piled marks stack their spans clear of each other. Where a
+ * mark has no filter it draws every band, and `bands` come back as they are.
  */
 export function markedBands(
   bands: Map<string, DomainBand[]>,

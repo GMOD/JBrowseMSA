@@ -210,7 +210,7 @@ test('marks follow their prop, an empty list drawing none and no prop the defaul
   expect(model.resolvedMarks).toEqual([])
   show({})
   expect(model.marks).toBeUndefined()
-  expect(model.alignmentMarks).toEqual([{ index: 0 }])
+  expect(model.alignmentMarks).toEqual([{ index: 0, position: 'overlap' }])
 })
 
 test('highlightColumns draws 1-based columns as highlights, one per run', () => {

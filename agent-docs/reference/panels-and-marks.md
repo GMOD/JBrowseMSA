@@ -42,11 +42,11 @@ Two target figures, in order of work:
 - **Position.** How marks that would land on top of each other share the room
   instead. ggplot2 spells its adjustments `position_identity`, `position_stack`
   and so on, and gggenomes adds `position_pile` and `position_strandpile`; a
-  `features` panel's `position` takes gggenomes' `pile` and `strandpile`, and
-  the alignment's `markPosition` takes `overlap`, ggplot2's identity, and
-  `pile`. `identity` stays a scale type alone. A position moves a mark, it never
-  redraws one, which is why `strandpile` is lane arithmetic and touches no
-  renderer.
+  `features` panel's `position` takes gggenomes' `pile` and `strandpile`, and an
+  alignment mark's `position` takes `overlap`, ggplot2's identity, and `pile`,
+  every piled mark of a row sharing one set of lanes. `identity` stays a scale
+  type alone. A position moves a mark, it never redraws one, which is why
+  `strandpile` is lane arithmetic and touches no renderer.
 
 "Layer" stays out of the public vocabulary. In ggplot a layer is data plus geom
 plus stat in one coordinate space, and ggtree adds panels with `facet_plot`. In

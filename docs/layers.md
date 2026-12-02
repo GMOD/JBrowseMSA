@@ -1192,11 +1192,11 @@ React: `residueColor={{ scale: { domain: ['K'], range: ['#1f77b4'] } }}` on
 ## marks
 
 The feature marks the alignment panel draws over its cells, in drawing order.
-Each record is `{mark: "features", filter?, encoding?, height?}` and draws the
-spans of the features passing every test of its `filter`, with the span mark a
-`features` panel and a `features` track draw: an arrow where a feature carries a
-strand, a box otherwise. The cells draw first, then each mark in list order,
-then the letters.
+Each record is `{mark: "features", filter?, encoding?, height?, position?}` and
+draws the spans of the features passing every test of its `filter`, with the
+span mark a `features` panel and a `features` track draw: an arrow where a
+feature carries a strand, a box otherwise. The cells draw first, then each mark
+in list order, then the letters.
 
 Left out, `marks` is one mark over every feature, which is the overlay a view
 without the property draws. `[]` draws no feature in the alignment, and the
@@ -1266,6 +1266,7 @@ reads, and r4 reads a T at the second CpG and carries none there.
 | `filter`   | field predicates over fields of the features, every test passing, as `rowTransform`'s `filter` takes |
 | `encoding` | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes   |
 | `height`   | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                              |
+| `position` | `overlap`, the default, or `pile`                                                                    |
 
 A filter reads a field the way `featureColor` does: `type`, `name`, any GFF
 attribute, or any field of a `features` record. A feature with no value for the
@@ -1294,18 +1295,25 @@ under `field: "feature"`, a bar under `field: "residue"` or the `color` channel
 while the letters are drawn, and as tall as the row once they are too small to
 draw.
 
-`markPosition`, a property beside `marks`, says how the spans of every mark in a
-row share it: `overlap`, the default, draws each over the row, the longest
-first, and `pile` stacks them in one set of lanes, gggenomes' `position_pile`,
-and reads no `height`. **Sub-row layout** in the annotations menu switches it
-between the two. **Show annotations** turns every mark on and off.
+A mark's `position` says how its spans share a row. `overlap`, the default,
+draws each span over the row, the longest first. `pile` stacks the spans in thin
+sub-rows at the top of the row, gggenomes' `position_pile`, and reads no
+`height`. Every mark with `position: "pile"` packs into one set of lanes per
+row, so the spans of two piled marks never overlap. A mark with
+`position: "overlap"` beside them draws over the row as it would alone, in
+`marks` order. **Sub-row layout** in the annotations menu writes
+`position: "pile"` on every mark, writing out
+`[{"mark": "features", "position": "pile"}]` while `marks` is unset, and
+switching it off takes `position` off every mark. **Show annotations** turns
+every mark on and off.
 
 `model.markProblems` lists a `mark` other than `features`, a `band` outside 0 to
-1, a height of 0 or less, a filter naming no field or no test, and a member the
-mark does not read, each with its `record` (`marks[1]`), its `slot` and a
-message. The mark draws with that member left out, a record of another mark
-draws nothing, and `react-msaview-cli export-svg` prints each problem to stderr
-beside the scale problems.
+1, a height of 0 or less, a `height` beside `position: "pile"`, a `position`
+other than `overlap` or `pile`, which draws as `overlap`, a filter naming no
+field or no test, and a member the mark does not read, each with its `record`
+(`marks[1]`), its `slot` and a message. The mark draws with that member left
+out, a record of another mark draws nothing, and `react-msaview-cli export-svg`
+prints each problem to stderr beside the scale problems.
 
 A member of an `encodings`, `rowPanels` or `columnTracks` record, or of its
 `encoding`, that the viewer does not read is listed in `model.dataWarnings` as
@@ -1790,7 +1798,7 @@ name the 11.x member it also carries.
 | `kind`                        | `mark`                         | each record of `rowPanels`, `columnTracks` and `marks`                                                  |
 | `x: "column"`                 | `coordinates: "alignment"`     | a `features` record of `rowPanels`                                                                      |
 | `x: "position"`               | `coordinates: "sequence"`      | a `features` record of `rowPanels`                                                                      |
-| `subFeatureRows: true`        | `markPosition: "pile"`         | the snapshot's top level                                                                                |
+| `subFeatureRows: true`        | `marks[].position: "pile"`     | each record of `marks`, or `[{mark: "features", position: "pile"}]` where `marks` is unset              |
 | `position: "identity"`        | `position: "pile"`             | a `features` record of `rowPanels` and `columnTracks`                                                   |
 | `channel: "tipLabel"`         | `channel: "rowLabelColor"`     | `encodings`                                                                                             |
 | `encoding.fill`               | `encoding.color`               | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record            |
@@ -1809,21 +1817,22 @@ name the 11.x member it also carries.
 | `mark: "focus"`               | `op: "focus"`                  | each record of `clades`                                                                                 |
 | `mark: "rotate"`              | `op: "rotate"`                 | each record of `clades`                                                                                 |
 
-A snapshot writing both `subFeatureRows` and `markPosition` reads
-`markPosition`, and `dataWarnings` names `subFeatureRows`. One writing `tracks`
-beside `turnedOffTracks` or `trackHeights` reads `tracks`, and `dataWarnings`
-names the 11.x key. A clade writing `op` beside an 11.x `mark: "collapse"`,
-`"focus"` or `"rotate"` applies `op`, and `dataWarnings` names the mark. A
-member of `scale` or `legend` the viewer does not read, such as a stray one an
-11.x link carried, is now a scale problem, so it shows as a note in the legend
-on screen and in an exported figure.
+`subFeatureRows: false` lifts to nothing. A mark that writes its own `position`
+beside `subFeatureRows: true` keeps it, and `dataWarnings` names
+`subFeatureRows`. A snapshot writing `tracks` beside `turnedOffTracks` or
+`trackHeights` reads `tracks`, and `dataWarnings` names the 11.x key. A clade
+writing `op` beside an 11.x `mark: "collapse"`, `"focus"` or `"rotate"` applies
+`op`, and `dataWarnings` names the mark. A member of `scale` or `legend` the
+viewer does not read, such as a stray one an 11.x link carried, is now a scale
+problem, so it shows as a note in the legend on screen and in an exported
+figure.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
 | 11.x                                            | 12.0                                                                               |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `model.setSubFeatureRows(true)`                 | `model.setMarkPosition("pile")`                                                    |
-| `model.subFeatureRows`                          | `model.markPosition`                                                               |
+| `model.setSubFeatureRows(true)`                 | `model.setMarks([{ mark: "features", position: "pile" }])`                         |
+| `model.subFeatureRows`                          | `model.alignmentMarks[i].position`                                                 |
 | `model.tipLabelColors`                          | `model.rowLabelColors`                                                             |
 | `markProblems` rule `mark-kind`, slot `kind`    | rule `mark-type`, slot `mark`                                                      |
 | `scaleProblems` rule `labels-domain`            | rule `names-domain`, slot `scale.names`                                            |

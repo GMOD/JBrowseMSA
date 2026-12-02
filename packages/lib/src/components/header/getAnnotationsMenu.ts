@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+import { marksAtPosition } from '../../alignmentMarks.ts'
+
 import type { MsaViewModel } from '../../model.ts'
 import type { MenuItem } from '@jbrowse/core/ui/Menu'
 
@@ -21,7 +23,10 @@ export function openAnnotationFileItem(model: MsaViewModel): MenuItem {
 }
 
 export function annotationsSubMenu(model: MsaViewModel): MenuItem[] {
-  const { showDomains, actuallyShowDomains, markPosition } = model
+  const { showDomains, actuallyShowDomains, alignmentMarks } = model
+  const piled =
+    alignmentMarks.length > 0 &&
+    alignmentMarks.every(mark => mark.position === 'pile')
   return [
     {
       label: 'Show annotations',
@@ -35,9 +40,9 @@ export function annotationsSubMenu(model: MsaViewModel): MenuItem[] {
       label: 'Sub-row layout',
       type: 'checkbox',
       disabled: !actuallyShowDomains,
-      checked: actuallyShowDomains && markPosition === 'pile',
+      checked: actuallyShowDomains && piled,
       onClick: () => {
-        model.setMarkPosition(markPosition === 'pile' ? 'overlap' : 'pile')
+        model.setMarks(marksAtPosition(model.marks, piled ? 'overlap' : 'pile'))
       },
     },
     ...typeItems(model),

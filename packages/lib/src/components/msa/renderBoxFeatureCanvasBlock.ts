@@ -91,11 +91,11 @@ export function markRowTall(model: MsaViewModel, mark: ResolvedMark) {
 }
 
 /**
- * Whether a mark's spans cover the cells they lie on: as tall as the row,
- * outside the sub-row layout
+ * Whether a mark's spans cover the cells they lie on: as tall as the row, in
+ * a mark with no sub-rows
  */
 export function markCoversCells(model: MsaViewModel, mark: ResolvedMark) {
-  return model.markPosition !== 'pile' && markRowTall(model, mark)
+  return mark.position !== 'pile' && markRowTall(model, mark)
 }
 
 /**
@@ -112,6 +112,7 @@ export function domainOverlaySource(
     model,
     mark ?? {
       index: 0,
+      position: 'overlap',
       bands: new Map(),
       colors: model.featureColors,
       labels: model.featureLabels,
@@ -122,8 +123,8 @@ export function domainOverlaySource(
 
 /**
  * One alignment mark's spans over `leaves`, in alignment pixels: filled rows,
- * a bar at the foot of the row, or thin sub-rows, as the mark's `height`,
- * `domainUnderline` and `markPosition` decide. `bar` says the spans are
+ * a bar at the foot of the row, or thin sub-rows, as the mark's `height` and
+ * `position` and the model's `domainUnderline` decide. `bar` says the spans are
  * shorter than the row.
  */
 export function markOverlaySource(
@@ -133,14 +134,13 @@ export function markOverlaySource(
 ): { source: SpanSource<DomainBand>; bar: boolean } {
   const {
     rowHeight,
-    markPosition,
     colWidth,
     segmentLabels,
     showMsaLetters,
     domainUnderline,
   } = model
   const { bands, colors, labels } = mark
-  const piled = markPosition === 'pile'
+  const piled = mark.position === 'pile'
   const span = markSpanHeight(mark.height, {
     rowHeight,
     underline: domainUnderline,

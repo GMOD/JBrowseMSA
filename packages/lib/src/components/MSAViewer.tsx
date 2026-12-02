@@ -149,10 +149,11 @@ export interface MSAViewerProps {
   rowTransform?: RowTransform
   /**
    * the feature marks the alignment panel draws over its cells, in drawing
-   * order: `{mark: 'features', filter?, encoding?: {color?, text?}, height?}`
-   * draws the spans of the features passing every `filter`, `height` pixels
-   * tall or `{band}` of the row. Unset draws one mark over every feature, and
-   * `[]` draws none (see docs/layers.md)
+   * order: `{mark: 'features', filter?, encoding?: {color?, text?}, height?,
+   * position?}` draws the spans of the features passing every `filter`,
+   * `height` pixels tall or `{band}` of the row, or in sub-rows under
+   * `position: 'pile'`. Unset draws one mark over every feature, and `[]`
+   * draws none (see docs/layers.md)
    */
   marks?: AlignmentMarkSpec[]
   /** draw the phylogenetic tree (default true); false leaves a labels-only gutter */

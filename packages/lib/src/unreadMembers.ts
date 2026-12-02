@@ -99,7 +99,7 @@ export function unreadMarkMembers(mark: unknown) {
   return [
     ...unreadMembers(
       mark,
-      ['mark', 'filter', 'encoding', 'height'],
+      ['mark', 'filter', 'encoding', 'height', 'position'],
       retiredRecordMembers,
     ),
     ...unreadMembers(

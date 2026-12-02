@@ -2,9 +2,14 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 import { expect, test } from 'vitest'
 
-import { markProblems, markSpanHeight } from './alignmentMarks.ts'
+import {
+  marksAtPosition,
+  markProblems,
+  markSpanHeight,
+} from './alignmentMarks.ts'
 import {
   domainOverlaySource,
+  markCoversCells,
   markOverlaySource,
 } from './components/msa/renderBoxFeatureCanvasBlock.ts'
 import { domainUnderlineHeight } from './constants.ts'
@@ -66,7 +71,7 @@ test('unset marks draw one mark over every feature, with the overlay maps', () =
     void model.resolvedMarks
     void model.markBandsByStart
   })
-  expect(model.alignmentMarks).toEqual([{ index: 0 }])
+  expect(model.alignmentMarks).toEqual([{ index: 0, position: 'overlap' }])
   const [mark] = model.resolvedMarks
   expect(mark!.bands).toBe(model.domainBands)
   expect(mark!.colors).toBe(model.featureColors)
@@ -146,9 +151,8 @@ test('the filter dialog and a legend click apply before any mark', () => {
   expect(accessionsOf(model.resolvedMarks[1]!.bands.get('a'))).toEqual([3, 5])
 })
 
-test('every mark in a row packs into one set of lanes under the sub-row layout', () => {
-  const model = makeModel([genes, probability])
-  model.setMarkPosition('pile')
+test('every piled mark in a row packs into one set of lanes', () => {
+  const model = makeModel(marksAtPosition([genes, probability], 'pile'))
   const lanes = model.resolvedMarks.flatMap(mark =>
     (mark.bands.get('a') ?? []).map(b => [b.annotation.start, b.lane]),
   )
@@ -158,6 +162,49 @@ test('every mark in a row packs into one set of lanes under the sub-row layout',
     [5, 1],
   ])
   expect(model.markedBands.get('a')![0]!.laneCount).toBe(2)
+})
+
+test('a piled mark shares lanes only with piled marks, and an overlapping mark beside it draws over the row', () => {
+  const model = makeModel([
+    { mark: 'features', filter: genes.filter, position: 'pile' },
+    { ...probability, position: 'pile' },
+    { mark: 'features', filter: genes.filter, height: { band: 1 } },
+  ])
+  const [piledGenes, piledCalls, overlapGenes] = model.resolvedMarks
+  expect(piledGenes!.bands.get('a')!.map(b => [b.lane, b.laneCount])).toEqual([
+    [0, 2],
+  ])
+  expect(piledCalls!.bands.get('a')!.map(b => [b.lane, b.laneCount])).toEqual([
+    [1, 2],
+    [1, 2],
+  ])
+  expect(overlapGenes!.position).toBe('overlap')
+  expect(markCoversCells(model, overlapGenes!)).toBe(true)
+  expect(markCoversCells(model, piledGenes!)).toBe(false)
+
+  const spanHeight = (mark: (typeof model.resolvedMarks)[number]) =>
+    markOverlaySource(model, mark, model.leaves).source.layout.height(2)
+  expect(spanHeight(overlapGenes!)).toBe(model.rowHeight)
+  expect(spanHeight(piledGenes!)).toBeLessThan(model.rowHeight)
+  expect(model.markProblems.map(p => [p.rule, p.slot])).toEqual([
+    ['mark-height', 'height'],
+  ])
+})
+
+test('a position other than overlap or pile is reported and the mark draws over the row', () => {
+  const marks: unknown[] = [
+    { mark: 'features', position: 'strandpile' },
+    { mark: 'features', position: 'pile', height: 3 },
+  ]
+  expect(
+    markProblems(marks).map(p => [p.rule, `${p.record}.${p.slot}`]),
+  ).toEqual([
+    ['mark-position', 'marks[0].position'],
+    ['mark-height', 'marks[1].height'],
+  ])
+  const model = makeModel()
+  model.setMarks([{ mark: 'features', position: 'pile', height: 3 }])
+  expect(model.alignmentMarks).toEqual([{ index: 0, position: 'pile' }])
 })
 
 test('a mark resolves its own fill and text, else the top-level encodings', () => {
@@ -272,9 +319,13 @@ test('a record the viewer cannot draw as written is reported and drawn without t
   ])
   expect(model.markProblems).toHaveLength(3)
   expect(model.alignmentMarks).toEqual([
-    { index: 0 },
-    { index: 1 },
-    { index: 2, filter: [{ field: 'type', oneOf: ['exon'] }] },
+    { index: 0, position: 'overlap' },
+    { index: 1, position: 'overlap' },
+    {
+      index: 2,
+      position: 'overlap',
+      filter: [{ field: 'type', oneOf: ['exon'] }],
+    },
   ])
 })
 

@@ -11,7 +11,7 @@ A survey on 2026-12-02 compared react-msaview, jbrowse-plugin-msaview and
 ggmsaview with jbrowse-components' mark display
 (`plugins/marks/src/LinearMarkDisplay/configSchema.ts`,
 `packages/core/src/util/colorScale.ts`). 12.0 took `scale.names`,
-`scale.unknown`, `scale.invalid`, `mark`, `coordinates`, `markPosition`,
+`scale.unknown`, `scale.invalid`, `mark`, `coordinates`, `marks[].position`,
 `position: "pile"`, `rowLabelColor`, a strip track's `encoding.fill`, a row
 panel's `name`, a column track's `color` as link shorthand only, and notices for
 unread members and top-level keys (the "Upgrading from 11" tables in

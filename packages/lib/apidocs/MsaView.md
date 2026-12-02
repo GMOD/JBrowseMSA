@@ -299,24 +299,13 @@ keepReferenceColumns: stripDefault(
 )
 ```
 
-#### property: markPosition
-
-how the spans of the alignment's `marks` share a row: `overlap` draws each over
-the row, longest first, and `pile` packs overlapping spans into sub-rows
-
-```js
-markPosition: stripDefault(
-  types.enumeration < MarkPosition > ['overlap', 'pile'],
-  'overlap',
-)
-```
-
 #### property: marks
 
 the feature marks the alignment panel draws over its cells, in drawing order:
-`{mark: "features", filter?, encoding?, height?}` draws the spans of the
-features passing every `filter`. Unset draws one mark over every feature, and
-`[]` draws none. See docs/layers.md
+`{mark: "features", filter?, encoding?, height?, position?}` draws the spans of
+the features passing every `filter`, over the row or, under `position: "pile"`,
+in sub-rows. Unset draws one mark over every feature, and `[]` draws none. See
+docs/layers.md
 
 ```js
 marks: types.frozen<AlignmentMarkSpec[] | undefined>()
@@ -1210,9 +1199,9 @@ domainLegendItems: LegendItem[]
 whether an alignment mark with no `height` draws each span as a bar under its
 row in place of filling the row behind the letters: whenever the marks do not
 own the cell fill (`cellFill`), a filled box would paint over the residue colors
-the user picked. Sub-row layout already stacks the boxes clear of the letters,
-and with the letters too small to draw the filled box is the only thing left to
-read.
+the user picked. With the letters too small to draw, the filled box is the only
+thing left to read. A mark with `position: "pile"` draws sub-rows and reads none
+of this.
 
 ```js
 domainUnderline: boolean
@@ -1554,7 +1543,9 @@ mappedStructures: {
 
 #### getter: markBands
 
-each alignment mark's spans per row, out of `markedBands`
+each alignment mark's spans per row: a piled mark's out of `piledBands`, in the
+lanes it shares with the other piled marks, and an overlapping mark's out of
+`domainBands`
 
 ```js
 markBands: Map<string, DomainBand[]>[]
@@ -1580,9 +1571,8 @@ markDomainLegendItems: LegendItem[]
 
 #### getter: markedBands
 
-the bands some alignment mark draws, packed into one set of lanes per row
-between the marks, which the sub-row layout stacks and the pointer hits;
-`domainBands` itself while a mark has no filter
+the bands some alignment mark draws, which the pointer hits; `domainBands`
+itself while a mark has no filter
 
 ```js
 markedBands: Map<string, DomainBand[]>
@@ -1742,6 +1732,16 @@ matching MSA row (drawn blank), unlike `rows.length`.
 
 ```js
 numRows: number
+```
+
+#### getter: piledBands
+
+the bands some mark with `position: "pile"` draws, packed into one set of lanes
+per row between those marks; `domainBands` itself while one of them has no
+filter
+
+```js
+piledBands: Map<string, DomainBand[]>
 ```
 
 #### getter: propertyConservation
@@ -3188,12 +3188,6 @@ setLoadingMSA: (arg: boolean) => void
 
 ```js
 setLoadingTree: (arg: boolean) => void
-```
-
-#### action: setMarkPosition
-
-```js
-setMarkPosition: (position: MarkPosition) => void
 ```
 
 #### action: setMarks

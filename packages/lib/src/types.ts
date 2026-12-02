@@ -254,13 +254,16 @@ export type FeatureFilter = RowFilter
  * `filter`: filled and labeled through `encoding` as a features panel is, and
  * `height` pixels tall or `{band}` a fraction of the row height. A span as tall
  * as the row covers its cells, and a shorter one is a bar at the foot of the
- * row. See docs/layers.md
+ * row. A mark with `position: "pile"` packs its spans into sub-rows, in lanes
+ * every piled mark of the row shares, and reads no `height`. See
+ * docs/layers.md
  */
 export interface AlignmentFeaturesSpec {
   mark: 'features'
   filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
   height?: number | { band: number }
+  position?: MarkPosition
 }
 
 /** a mark the alignment panel draws over its cells, in `marks` */
@@ -274,8 +277,9 @@ export type AlignmentMarkSpec = AlignmentFeaturesSpec
 export type FeaturePosition = 'pile' | 'strandpile'
 
 /**
- * How the alignment marks' spans share a row: `overlap` draws each over the
- * row, longest first, and `pile` packs overlapping spans into sub-rows
+ * How an alignment mark's spans share a row: `overlap` draws each over the
+ * row, longest first, and `pile` packs overlapping spans into sub-rows, one
+ * set of lanes between every piled mark of the row
  */
 export type MarkPosition = 'overlap' | 'pile'
 

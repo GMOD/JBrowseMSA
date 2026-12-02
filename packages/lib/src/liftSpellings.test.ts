@@ -147,7 +147,7 @@ test('the tipLabel channel lifts to rowLabelColor', () => {
   roundTrips(model)
 })
 
-test('subFeatureRows lifts to markPosition, and a position of identity to pile', () => {
+test('subFeatureRows lifts into a piled default mark, and a position of identity to pile', () => {
   const model = load({
     subFeatureRows: true,
     rowPanels: [
@@ -164,12 +164,39 @@ test('subFeatureRows lifts to markPosition, and a position of identity to pile',
     ],
   })
   const stored = getSnapshot(model)
-  expect(stored.markPosition).toBe('pile')
+  expect(stored.marks).toEqual([{ mark: 'features', position: 'pile' }])
   expect(stored).not.toHaveProperty('subFeatureRows')
   expect(stored.rowPanels[0]).toMatchObject({ position: 'pile' })
   expect(stored.columnTracks?.[0]).toMatchObject({ position: 'pile' })
+  expect(model.dataWarnings).toEqual([])
   roundTrips(model)
-  expect(load({ subFeatureRows: false }).markPosition).toBe('overlap')
+  const unpiled = load({ subFeatureRows: false })
+  expect(getSnapshot(unpiled).marks).toBeUndefined()
+  expect(unpiled.dataWarnings).toEqual([])
+})
+
+test('subFeatureRows lifts onto every written mark', () => {
+  const model = load({
+    subFeatureRows: true,
+    marks: [
+      { kind: 'features', filter: [{ field: 'type', oneOf: ['gene'] }] },
+      { mark: 'features' },
+    ],
+  })
+  expect(getSnapshot(model).marks).toEqual([
+    {
+      mark: 'features',
+      filter: [{ field: 'type', oneOf: ['gene'] }],
+      position: 'pile',
+    },
+    { mark: 'features', position: 'pile' },
+  ])
+  expect(model.alignmentMarks.map(mark => mark.position)).toEqual([
+    'pile',
+    'pile',
+  ])
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
 })
 
 test('a record writing both spellings draws the 12.0 one and names the 11.x one', () => {
@@ -281,17 +308,20 @@ test("a column track's bare color lifts into its color object, which wins where 
   roundTrips(model)
 })
 
-test('a top-level key no property reads is named, as is subFeatureRows beside markPosition', () => {
+test('a top-level key no property reads is named, as is subFeatureRows beside a mark writing its own position', () => {
   const model = load({
     subFeatureRows: true,
-    markPosition: 'overlap',
+    marks: [{ mark: 'features', position: 'overlap' }, { mark: 'features' }],
     colourScheme: 'clustal',
     bgColor: false,
   })
-  expect(model.markPosition).toBe('overlap')
+  expect(model.alignmentMarks.map(mark => mark.position)).toEqual([
+    'overlap',
+    'pile',
+  ])
   expect(model.dataWarnings).toEqual([
     'colourScheme is no property of the view, so nothing reads it',
-    'subFeatureRows is the 11.x spelling of markPosition, which the viewer reads in its place',
+    'subFeatureRows is the 11.x spelling of marks[].position, and marks[0] writes its own position, which the viewer reads in its place',
   ])
   expect(getSnapshot(model)).not.toHaveProperty('snapshotInput')
   roundTrips(model)

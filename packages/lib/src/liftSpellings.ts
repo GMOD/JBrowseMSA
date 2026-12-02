@@ -2,10 +2,6 @@
 // model loads it. A record writing both spellings keeps the old one, which
 // the unread-member notices then name.
 
-import type { MarkPosition } from './types.ts'
-
-const pile: MarkPosition = 'pile'
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -223,7 +219,6 @@ const liftedKeys = new Set([
 
 /** each 11.x top-level key a lift reads only while its 12.0 spelling is unwritten */
 const retiredKeys: [string, string][] = [
-  ['subFeatureRows', 'markPosition'],
   ['turnedOffTracks', 'tracks'],
   ['trackHeights', 'tracks'],
 ]
@@ -238,18 +233,36 @@ export interface SnapshotInput {
   notes: string[]
 }
 
+/** each `marks` record writing its own `position` beside 11.x `subFeatureRows: true` */
+function subFeatureRowsNotes(snapshot: Record<string, unknown>) {
+  const marks: unknown[] =
+    snapshot.subFeatureRows === true && Array.isArray(snapshot.marks)
+      ? snapshot.marks
+      : []
+  return marks.flatMap((mark, i) =>
+    isRecord(mark) && mark.position !== undefined
+      ? [
+          `subFeatureRows is the 11.x spelling of marks[].position, and marks[${i}] writes its own position, which the viewer reads in its place`,
+        ]
+      : [],
+  )
+}
+
 function snapshotInput(snapshot: Record<string, unknown>): SnapshotInput {
   return {
     keys: Object.keys(snapshot).filter(
       key => !liftedKeys.has(key) && key !== 'snapshotInput',
     ),
-    notes: retiredKeys.flatMap(([from, to]) =>
-      snapshot[from] !== undefined && snapshot[to] !== undefined
-        ? [
-            `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
-          ]
-        : [],
-    ),
+    notes: [
+      ...subFeatureRowsNotes(snapshot),
+      ...retiredKeys.flatMap(([from, to]) =>
+        snapshot[from] !== undefined && snapshot[to] !== undefined
+          ? [
+              `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
+            ]
+          : [],
+      ),
+    ],
   }
 }
 
@@ -279,9 +292,28 @@ function liftTracks(snapshot: Record<string, unknown>) {
     : {}
 }
 
+/**
+ * Alignment marks in their 12.0 spelling, with 11.x `subFeatureRows: true`
+ * read into `position: "pile"` on each mark that writes no position, and the
+ * one mark over every feature written out where `marks` is unset
+ */
+function liftMarks(snapshot: SpelledSnapshot) {
+  const marks = snapshot.marks && liftRecords(snapshot.marks)
+  return snapshot.subFeatureRows === true
+    ? {
+        marks: (marks ?? [{ mark: 'features' }]).map(mark =>
+          isRecord(mark) && mark.position === undefined
+            ? { ...mark, position: 'pile' }
+            : mark,
+        ),
+      }
+    : marks
+      ? { marks }
+      : {}
+}
+
 export interface SpelledSnapshot {
   subFeatureRows?: boolean
-  markPosition?: string
   encodings?: readonly object[]
   rowPanels?: readonly object[]
   columnTracks?: readonly object[]
@@ -298,10 +330,6 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
     ? {
         ...snapshot,
         snapshotInput: snapshotInput(snapshot),
-        ...(snapshot.subFeatureRows === true &&
-        snapshot.markPosition === undefined
-          ? { markPosition: pile }
-          : {}),
         ...(snapshot.encodings
           ? { encodings: liftEncodings(snapshot.encodings) }
           : {}),
@@ -311,7 +339,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
         ...(snapshot.columnTracks
           ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
           : {}),
-        ...(snapshot.marks ? { marks: liftRecords(snapshot.marks) } : {}),
+        ...liftMarks(snapshot),
         ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
         ...liftTracks(snapshot),
       }

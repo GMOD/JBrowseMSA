@@ -93,7 +93,6 @@ import {
   defaultShowDomainLegend,
   defaultShowDomains,
   domainFills,
-  defaultMarkPosition,
   fontSizeFor,
   labelFitFontSize,
   maxCellSize,
@@ -272,7 +271,6 @@ import type {
   FeatureFilter,
   HiddenCategory,
   Highlight,
-  MarkPosition,
   MsaSelection,
   NodeWithIds,
   Region,
@@ -431,7 +429,6 @@ export const preservedOnReset = new Set([
   'tracks',
   'hideGaps',
   'allowedGappyness',
-  'markPosition',
   'showDomainLegend',
   'embeddedMode',
   'consensusInGaps',
@@ -697,16 +694,6 @@ function stateModelFactory({
          * #property
          */
         allowedGappyness: stripDefault(types.number, defaultAllowedGappyness),
-        /**
-         * #property
-         * how the spans of the alignment's `marks` share a row:
-         * `overlap` draws each over the row, longest first, and `pile`
-         * packs overlapping spans into sub-rows
-         */
-        markPosition: stripDefault(
-          types.enumeration<MarkPosition>(['overlap', 'pile']),
-          defaultMarkPosition,
-        ),
 
         /**
          * #property
@@ -1030,9 +1017,10 @@ function stateModelFactory({
         /**
          * #property
          * the feature marks the alignment panel draws over its cells, in
-         * drawing order: `{mark: "features", filter?, encoding?, height?}`
-         * draws the spans of the features passing every `filter`. Unset draws
-         * one mark over every feature, and `[]` draws none. See
+         * drawing order: `{mark: "features", filter?, encoding?, height?,
+         * position?}` draws the spans of the features passing every
+         * `filter`, over the row or, under `position: "pile"`, in sub-rows.
+         * Unset draws one mark over every feature, and `[]` draws none. See
          * docs/layers.md
          */
         marks: types.frozen<AlignmentMarkSpec[] | undefined>(),
@@ -1491,12 +1479,6 @@ function stateModelFactory({
        */
       setShowDomainLegend(arg: boolean) {
         self.showDomainLegend = arg
-      },
-      /**
-       * #action
-       */
-      setMarkPosition(position: MarkPosition) {
-        self.markPosition = position
       },
       /**
        * #action
@@ -5093,15 +5075,15 @@ function stateModelFactory({
        * whether an alignment mark with no `height` draws each span as a bar
        * under its row in place of filling the row behind the letters:
        * whenever the marks do not own the cell fill (`cellFill`), a filled box
-       * would paint over the residue colors the user picked. Sub-row layout
-       * already stacks the boxes clear of the letters, and with the letters
-       * too small to draw the filled box is the only thing left to read.
+       * would paint over the residue colors the user picked. With the
+       * letters too small to draw, the filled box is the only thing left to
+       * read. A mark with `position: "pile"` draws sub-rows and reads none
+       * of this.
        */
       get domainUnderline() {
         return (
           self.actuallyShowDomains &&
           self.cellFill !== 'domain' &&
-          self.markPosition !== 'pile' &&
           self.showMsaLetters
         )
       },
@@ -5161,9 +5143,8 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the bands some alignment mark draws, packed into one set of lanes per
-       * row between the marks, which the sub-row layout stacks and the
-       * pointer hits; `domainBands` itself while a mark has no filter
+       * the bands some alignment mark draws, which the pointer hits;
+       * `domainBands` itself while a mark has no filter
        */
       get markedBands() {
         return markedBands(this.domainBands, self.alignmentMarks)
@@ -5171,11 +5152,30 @@ function stateModelFactory({
 
       /**
        * #getter
-       * each alignment mark's spans per row, out of `markedBands`
+       * the bands some mark with `position: "pile"` draws, packed into one
+       * set of lanes per row between those marks; `domainBands` itself
+       * while one of them has no filter
+       */
+      get piledBands() {
+        return markedBands(
+          this.domainBands,
+          self.alignmentMarks.filter(mark => mark.position === 'pile'),
+        )
+      },
+
+      /**
+       * #getter
+       * each alignment mark's spans per row: a piled mark's out of
+       * `piledBands`, in the lanes it shares with the other piled marks, and
+       * an overlapping mark's out of `domainBands`
        */
       get markBands() {
-        const bands = this.markedBands
-        return self.alignmentMarks.map(mark => bandsPassing(bands, mark.filter))
+        return self.alignmentMarks.map(mark =>
+          bandsPassing(
+            mark.position === 'pile' ? this.piledBands : this.domainBands,
+            mark.filter,
+          ),
+        )
       },
 
       /**
