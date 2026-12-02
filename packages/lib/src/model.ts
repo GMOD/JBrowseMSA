@@ -191,6 +191,7 @@ import {
   declarationKey,
   fieldChannel,
   isCategorical,
+  namedColor,
   resolveShared,
   scaleKind,
 } from './scales.ts'
@@ -261,6 +262,8 @@ import type { RecordScaleProblem } from './scaleProblems.ts'
 import type {
   ColorChannel,
   ColorRecord,
+  ColorSpec,
+  NamedColor,
   ScaleTable,
   ScaleUse,
   SharedScale,
@@ -5061,7 +5064,11 @@ function stateModelFactory({
        * rect panels declaring one scale list it once, and rect panels
        * over eight fields naming one `legend.title` list one legend between
        * them. A section's note is the first of its records' `scaleProblems`,
-       * else the scale's own note.
+       * else the scale's own note. A `{value, name}` a drawn record paints
+       * through lists one row of its color under `name`, in a section titled
+       * by `legend.title` or else the panel's or track's `name`; records
+       * under one title share the section, and a click on the row hides
+       * nothing.
        */
       get legends(): LegendSection[] {
         const { featureColorScale, scaleProblemNotes, categoryFields } = this
@@ -5124,6 +5131,30 @@ function stateModelFactory({
             })
           }
         }
+        const addNamed = (named: NamedColor | undefined) => {
+          if (named) {
+            const listed = byKey.get(named.key)
+            if (!listed) {
+              add(named.key, named.title ?? '', [named.item])
+            } else if (
+              !listed.items.some(
+                item =>
+                  item.label === named.item.label &&
+                  item.color === named.item.color,
+              )
+            ) {
+              byKey.set(named.key, {
+                ...listed,
+                items: [...listed.items, named.item],
+              })
+            }
+          }
+        }
+        const featureNamedColor = (
+          own: ColorSpec | undefined,
+          recordName?: string,
+        ) =>
+          own ? namedColor(own, recordName) : namedColor(self.encoding?.color)
         // each alignment mark lists its own scale, or the domain key where it
         // names no fill; with no columns the marks draw nothing, and a
         // features panel taking the same colors lists them instead
@@ -5148,6 +5179,7 @@ function stateModelFactory({
                 true,
               )
             }
+            addNamed(featureNamedColor(written))
           }
         }
         for (const scale of [
@@ -5160,13 +5192,26 @@ function stateModelFactory({
             add(scale.key, scale.title, scale.items, scale.note)
           }
         }
-        for (const panel of this.rowPanelScales) {
+        for (const color of [
+          self.labels?.encoding?.color,
+          self.rowColor,
+          self.branches?.encoding?.color,
+          self.nodes?.encoding?.color,
+        ]) {
+          addNamed(namedColor(color))
+        }
+        const { rowPanelScales } = this
+        for (const [i, { panel }] of self.drawnRowPanels.entries()) {
+          const scale = rowPanelScales[i]!
           add(
-            panel.legendKey,
-            panel.legendTitle,
-            panel.legend,
-            panel.legendNote,
+            scale.legendKey,
+            scale.legendTitle,
+            scale.legend,
+            scale.legendNote,
           )
+          if (panel.mark === 'features') {
+            addNamed(featureNamedColor(panel.encoding?.color, panel.name))
+          }
         }
         for (const [id, { scale }] of [
           ...this.featureTrackScales,
@@ -5174,6 +5219,16 @@ function stateModelFactory({
         ]) {
           if (scale && trackShown(self.tracks, id)) {
             add(scale.key, scale.title, scale.items, scale.note)
+          }
+        }
+        for (const track of self.columnTracks) {
+          if (trackShown(self.tracks, track.id)) {
+            const own = track.encoding?.color
+            addNamed(
+              track.mark === 'features'
+                ? featureNamedColor(own, track.name)
+                : namedColor(own, track.name),
+            )
           }
         }
         return [...byKey.values()]

@@ -183,9 +183,11 @@ is on them.
 with the track's own values in place of a field: a bar's or a rect's numbers,
 each arc's `value`, a text track's characters. It holds one color as
 `{"value": "#6a51a3"}`, or a `scale` and a `legend` that read the values. A
-`{value}` keeps the object one color even beside a `scale`. Unset, a bar draws
-grey and a link in the theme's text color, and the [shorthand](#shorthand)
-`color` writes the `{value}`.
+`{value}` keeps the object one color even beside a `scale`, and a `name` beside
+it lists that color as one legend row, titled by `legend.title` or else the
+track's `name`, while the track is shown. Unset, a bar draws grey and a link in
+the theme's text color, and the [shorthand](#shorthand) `color` writes the
+`{value}`.
 
 The dN/dS bar above reads its values through a threshold at 1, so a codon above
 1 draws red and one below draws blue, and the legend lists the two intervals. A
@@ -858,6 +860,7 @@ leaves out take no wash. Each field lists its own legend.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `field`                | the field the color reads                                                                                                                                                 |
 | `value`                | one color for every mark, read where `field` is unset                                                                                                                     |
+| `name`                 | the legend row a `value` lists under, in its color                                                                                                                        |
 | `scale.type`           | `ordinal` (the default), `linear`, `log`, `threshold` or `identity`                                                                                                       |
 | `scale.domain`         | an ordinal scale's values in legend order, each taking the `range` color at its index; a threshold scale's cuts; the colors an identity scale's legend lists              |
 | `scale.range`          | a list of colors: one per value, a ramp's stops, or one per threshold interval                                                                                            |
@@ -904,8 +907,28 @@ keeps the plain mark too, until `scale.invalid` names its color or
 Every scale a part reads carries a legend, titled by `legend.title` or else the
 field name, drawn by the overlay on screen and reserved as a column in the SVG
 export. Two parts declaring the same members over one field list it once. A
-legend lists at most 20 rows, then a `+N more` line counting the rest. A
-`{value}` lists no legend.
+legend lists at most 20 rows, then a `+N more` line counting the rest.
+
+A `{value}` lists no legend until `name` names it. A `{value, name}` lists one
+row of its color under `name`, in a section titled by `legend.title`, or else by
+the row panel's or column track's own `name`. Records listing under one title
+share the section, and two records writing one color and name list it once. A
+click on the row hides nothing, since every mark of the record paints in the one
+color.
+
+```json
+{
+  "labels": {
+    "encoding": {
+      "color": {
+        "value": "#e41a1c",
+        "name": "reference",
+        "legend": { "title": "Rows" }
+      }
+    }
+  }
+}
+```
 
 A field whose every value is a number still takes ordinal colors, one per
 distinct value, until the color names `scale: {"type": "linear"}`. Its legend

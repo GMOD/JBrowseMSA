@@ -38,7 +38,7 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
     }),
   ).toEqual([
     'labels.encoding: colour is not read here: the viewer reads color, text',
-    'rows.color: scheme is not read here: the viewer reads field, value, scale, legend',
+    'rows.color: scheme is not read here: the viewer reads field, value, name, scale, legend',
     'nodes.labels: shown is not read here: the viewer reads show',
     'encoding.text: size is not read here: the viewer reads field',
   ])

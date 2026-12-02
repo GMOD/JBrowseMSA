@@ -41,11 +41,17 @@ holds the vocabulary of panels, marks and channels this builds on.
 A color object is unset, one color as `value`, or a field read through `scale`,
 the three states of jbrowse-components' ADR-241. A column track's one color is
 `encoding.color.value`; a bare `color` is `expandSpec`'s shorthand for it and no
-stored member. A scale takes the `linear`, `log` and `threshold` kinds, a ramp
-`scheme`, the domain ends, `reverse`, `names` and `missingLabel`. `scale.names`
-names the key rows, the host's spelling (ADR-240 there declined
-`legend.labels`); 12.0 retired `legend.labels`, and `liftSpellings` reads it
-into `scale.names` on load.
+stored member. `name` beside `value` lists the one color as a legend row
+(`namedColor`), the spelling protein3d and jbrowse-components are taking for a
+constant's key entry, parallel to `scale.names`. The row's section keys on its
+title alone (`declarationKey`), `legend.title` or else the panel's or track's
+`name`, since a constant reads no value: records under one title share the
+section, two records writing one color and name list it once, and the row
+carries no `value`, so a click on it hides nothing. A scale takes the `linear`,
+`log` and `threshold` kinds, a ramp `scheme`, the domain ends, `reverse`,
+`names` and `missingLabel`. `scale.names` names the key rows, the host's
+spelling (ADR-240 there declined `legend.labels`); 12.0 retired `legend.labels`,
+and `liftSpellings` reads it into `scale.names` on load.
 
 `scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts` and
 `categoricalField.ts` there). An ordinal value `domain` and `range` leave out

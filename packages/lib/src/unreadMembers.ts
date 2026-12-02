@@ -92,7 +92,7 @@ const trackMembers = [
 
 const trackChannels = ['color', 'y', 'text']
 
-const colorMembers = ['field', 'value', 'scale', 'legend']
+const colorMembers = ['field', 'value', 'name', 'scale', 'legend']
 
 /** each unread member of an alignment mark and of its `encoding` */
 export function unreadMarkMembers(mark: unknown) {

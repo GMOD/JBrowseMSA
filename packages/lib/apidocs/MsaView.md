@@ -1575,7 +1575,10 @@ panel naming no fill draws. Every scale the `labels`, `rows`, `branches` or
 keyed by its declaration, so two parts or two rect panels declaring one scale
 list it once, and rect panels over eight fields naming one `legend.title` list
 one legend between them. A section's note is the first of its records'
-`scaleProblems`, else the scale's own note.
+`scaleProblems`, else the scale's own note. A `{value, name}` a drawn record
+paints through lists one row of its color under `name`, in a section titled by
+`legend.title` or else the panel's or track's `name`; records under one title
+share the section, and a click on the row hides nothing.
 
 ```js
 legends: LegendSection[]

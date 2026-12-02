@@ -79,11 +79,12 @@ export interface ColorLegend {
  * The color object: a channel's `scale` and its `legend`, or one color as
  * `value`. It is unset, a constant `value`, or a field read through `scale`,
  * the three states of jbrowse-components' ADR-241: a written field paints,
- * and `value` beside it goes unread. Records declaring the same scale and
- * legend share one scale.
+ * and `value` and `name` beside it go unread. Records declaring the same
+ * scale and legend share one scale. `name` is a constant's legend row.
  */
 export interface ColorSpec {
   value?: string
+  name?: string
   scale?: ColorScale
   legend?: ColorLegend
 }
@@ -93,9 +94,15 @@ export interface ColorChannel extends ColorSpec {
   field: string
 }
 
-/** a color object holding one color, which every mark it reaches paints in */
+/**
+ * A color object holding one color, which every mark it reaches paints in.
+ * `name` lists the color as one legend row, in a section titled by
+ * `legend.title`.
+ */
 export interface ColorValue {
   value: string
+  name?: string
+  legend?: ColorLegend
 }
 
 function hasField(color: ColorSpec): color is ColorChannel {
@@ -110,6 +117,38 @@ export function fieldChannel(color: ColorSpec | undefined) {
 /** a color object's one color, undefined where it holds a field or none */
 export function constantColor(color: ColorSpec | undefined) {
   return color && !hasField(color) ? color.value : undefined
+}
+
+/** a `{value, name}`'s legend row, its section's title and the key the section lists under */
+export interface NamedColor {
+  key: string
+  title?: string
+  item: LegendItem
+}
+
+/**
+ * The legend row a constant color names, undefined where the color object
+ * holds a field or no `name`. `recordName` is the record's own name, the
+ * section's title where `legend.title` is unset.
+ */
+export function namedColor(
+  color: ColorSpec | undefined,
+  recordName?: string,
+): NamedColor | undefined {
+  const value = constantColor(color)
+  const name = color?.name
+  const title = color?.legend?.title ?? recordName
+  return value === undefined || name === undefined
+    ? undefined
+    : {
+        key: declarationKey({
+          spec: { value, name },
+          field: title ?? '',
+          table: 'rows',
+        }),
+        title,
+        item: { label: name, color: value },
+      }
 }
 
 /**
@@ -579,7 +618,9 @@ function rampEnds(scale: ColorScale | undefined) {
  * declaration whatever the field, and a ramp with an open end follows its own
  * field's values, so its field joins the key. A threshold or a pinned ramp
  * colors no value by the others, so a row panel and a column track declaring
- * one share it across their tables.
+ * one share it across their tables. A constant `{value, name}` reads no
+ * value, so its key is its title alone: records listing under one title
+ * share one section, which lists each color and name once.
  */
 export function declarationKey({
   spec,
@@ -590,24 +631,26 @@ export function declarationKey({
   const ends = rampEnds(scale)
   const title = legend?.title ?? (ends === 'pinned' ? undefined : field)
   const fixed = ends === 'pinned' || scale?.type === 'threshold'
-  return JSON.stringify([
-    fixed ? undefined : table,
-    scale?.type ?? 'ordinal',
-    scale?.domain,
-    scale?.range,
-    scale?.scheme,
-    scale?.domainMin,
-    scale?.domainMax,
-    scale?.domainMid,
-    scale?.domainQuantile,
-    scale?.reverse,
-    scale?.names,
-    scale?.unknown,
-    scale?.invalid,
-    legend?.missingLabel,
-    title,
-    ends === 'open' ? field : undefined,
-  ])
+  return constantColor(spec) !== undefined
+    ? JSON.stringify(['value', legend?.title ?? field])
+    : JSON.stringify([
+        fixed ? undefined : table,
+        scale?.type ?? 'ordinal',
+        scale?.domain,
+        scale?.range,
+        scale?.scheme,
+        scale?.domainMin,
+        scale?.domainMax,
+        scale?.domainMid,
+        scale?.domainQuantile,
+        scale?.reverse,
+        scale?.names,
+        scale?.unknown,
+        scale?.invalid,
+        legend?.missingLabel,
+        title,
+        ends === 'open' ? field : undefined,
+      ])
 }
 
 /** the declaration a record's color object resolves under */
