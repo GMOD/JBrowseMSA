@@ -50,7 +50,7 @@ test('a flat tree with lengths is still a phylogram', () => {
   // of each link called the whole tree length-0 and drew a cladogram
   const model = makeModel('(a:1,b:2,c:3,d:4);')
   expect(model.allBranchesLength0).toBe(false)
-  expect(model.showBranchLenEffective).toBe(true)
+  expect(model.branchLengthsEffective).toBe(true)
 })
 
 test('the scale bar reads the extent the layout drew', () => {
@@ -66,7 +66,7 @@ test('the scale bar reads the extent the layout drew', () => {
 test('a tree with no lengths draws as a cladogram', () => {
   const model = makeModel('((a,b),(c,d));')
   expect(model.allBranchesLength0).toBe(true)
-  expect(model.showBranchLenEffective).toBe(false)
+  expect(model.branchLengthsEffective).toBe(false)
 })
 
 test('a tree width that came with the snapshot is honoured', () => {

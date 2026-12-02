@@ -79,13 +79,13 @@ test('the bar sits under the overview and the band grows for it', async () => {
 })
 
 test('a cladogram has no scale to state, so no bar', async () => {
-  const { model, svg } = await exportWith({ showBranchLen: false })
+  const { model, svg } = await exportWith({ branches: { lengths: false } })
   expect(model.treeScaleBar).toBeUndefined()
   expect(svg).not.toContain('tree-scalebar')
 })
 
 test('a tree drawn without its branches has no bar', async () => {
-  const { model, svg } = await exportWith({ drawTree: false })
+  const { model, svg } = await exportWith({ branches: { show: false } })
   expect(model.treeScaleBar).toBeUndefined()
   expect(svg).not.toContain('tree-scalebar')
 })

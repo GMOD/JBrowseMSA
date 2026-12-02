@@ -294,7 +294,7 @@ export default function LoadByAccession() {
               },
             },
           }}
-          drawTree={family.tree !== undefined}
+          branches={{ show: family.tree !== undefined }}
           height={500}
         />
       ) : null}

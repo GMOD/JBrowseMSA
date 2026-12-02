@@ -243,11 +243,11 @@ test('the gappy columns presets set the threshold, and Show all clears it', () =
 test('the Tree settings pick one of three layouts', () => {
   mount({ msa, tree })
   clickItem(subMenuItems(treeSubMenu(model), 'Layout'), 'Cladogram')
-  expect([model.drawTree, model.showBranchLen]).toEqual([true, false])
+  expect([model.branchesShown, model.branchLengths]).toEqual([true, false])
   clickItem(subMenuItems(treeSubMenu(model), 'Layout'), 'Labels only')
-  expect(model.drawTree).toBe(false)
+  expect(model.branchesShown).toBe(false)
   clickItem(subMenuItems(treeSubMenu(model), 'Layout'), 'Phylogram')
-  expect([model.drawTree, model.showBranchLen]).toEqual([true, true])
+  expect([model.branchesShown, model.branchLengths]).toEqual([true, true])
 })
 
 test('Tools builds a tree for an alignment without one', () => {

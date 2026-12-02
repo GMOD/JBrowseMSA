@@ -113,7 +113,7 @@ function renderTree({
 }) {
   const {
     hierarchy,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     blockSize,
     branchColors,
   } = model
@@ -176,7 +176,7 @@ function renderCollapsedTriangles({
 }) {
   const {
     hierarchy,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     blockSize,
     rowHeight,
     fontSize,
@@ -263,7 +263,7 @@ function renderNodeBubbles({
 }) {
   const {
     hierarchy,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     blockSize,
     marginLeft: ml,
     nodeColors,
@@ -330,7 +330,7 @@ function renderNodeLabels({
 }) {
   const {
     hierarchy,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     blockSize,
     fontSize,
   } = model
@@ -377,11 +377,11 @@ function renderTreeLabels({
 }) {
   const {
     fontSize,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     labelColors,
     blockSize,
     labelsAlign,
-    drawTree,
+    branchesShown: drawTree,
     treeAreaWidthMinusMargin,
     marginLeft,
     noTree,
@@ -495,7 +495,7 @@ function renderCladeHighlights({
   const {
     resolvedClades,
     hierarchy,
-    showBranchLenEffective: showBranchLen,
+    branchLengthsEffective: showBranchLen,
     rowHeight,
     effectiveTreeAreaWidth,
     marginLeft,
@@ -654,7 +654,7 @@ export function renderTreeCanvas({
   // Defer the finish call until after all inserts are done
   const {
     noTree,
-    drawTree,
+    branchesShown: drawTree,
     nodesShown,
     nodeLabelsShown,
     highResScaleFactor,

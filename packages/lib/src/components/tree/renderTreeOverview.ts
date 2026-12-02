@@ -157,7 +157,7 @@ function overviewKeys({
     model.treeOrder,
     model.treeLeadRows.join(','),
     JSON.stringify(model.clades),
-    model.showBranchLen,
+    model.branchLengths,
     width,
     height,
     scale,

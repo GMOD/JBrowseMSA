@@ -1,11 +1,13 @@
 import {
+  defaultBranchLengths,
+  defaultBranchesShown,
   defaultLabelsShown,
   defaultNodeLabelsShown,
   defaultNodesShown,
 } from './constants.ts'
 import { constantColor } from './scales.ts'
 
-import type { LabelAlign, Labels, Nodes, PartColor } from './types.ts'
+import type { Branches, LabelAlign, Labels, Nodes, PartColor } from './types.ts'
 
 /**
  * `nodes` with `show` and `labels.show` set and `encoding` kept, each left
@@ -40,6 +42,23 @@ export function labelsWith(
     ...(show === defaultLabelsShown ? {} : { show }),
     ...(align === defaultAlign ? {} : { align }),
     ...(labels?.encoding ? { encoding: labels.encoding } : {}),
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
+/**
+ * `branches` showing per `show` and laid out by their lengths per `lengths`,
+ * each left out at its default, and undefined where nothing is left
+ */
+export function branchesWith(
+  branches: Branches | undefined,
+  show: boolean,
+  lengths: boolean,
+) {
+  const next: Branches = {
+    ...(show === defaultBranchesShown ? {} : { show }),
+    ...(lengths === defaultBranchLengths ? {} : { lengths }),
+    ...(branches?.encoding ? { encoding: branches.encoding } : {}),
   }
   return Object.keys(next).length > 0 ? next : undefined
 }

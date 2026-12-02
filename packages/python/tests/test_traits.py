@@ -51,9 +51,7 @@ def test_defaults_leave_every_prop_to_the_viewer():
         "region": None,
         "selection": None,
         "trim_to_selection": False,
-        "draw_tree": True,
         "tree_area_width": None,
-        "show_branch_len": True,
         "hide_header": False,
         "theme": "auto",
         "clicked": None,
@@ -129,6 +127,8 @@ def test_facet_takes_a_field_name_or_an_object():
         ("row_transform", "rowTransform", {"filter": [{"field": "clade", "valid": True}]}),
         ("tree_order", "treeOrder", "ladderize"),
         ("tree_root", "treeRoot", "midpoint"),
+        ("draw_tree", "drawTree", False),
+        ("show_branch_len", "showBranchLen", False),
     ],
 )
 def test_an_11x_keyword_argument_reaches_the_viewer_under_its_prop_name(name, prop, value):

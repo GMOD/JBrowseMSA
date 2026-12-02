@@ -1138,20 +1138,29 @@ alpha.
 
 ## branches
 
-The edges of the tree. `encoding.color` gives an internal node the field's value
-when every tip below it shares that value, and that node's edge and every edge
-inside the clade draw in the scale's color for it. An edge whose tips disagree
-draws in the default color, and a collapsed clade's triangle takes the color of
-the value its tips agree on. This is ggtree's `groupClade` followed by
-`aes(color = group)`, with the group read from the table. A `{value}` paints
+The edges of the tree. `show: false` hides them and leaves a labels-only gutter,
+and `lengths: false` lays them out as a cladogram, every tip at one depth, in
+place of by their branch lengths. `encoding.color` gives an internal node the
+field's value when every tip below it shares that value, and that node's edge
+and every edge inside the clade draw in the scale's color for it. An edge whose
+tips disagree draws in the default color, and a collapsed clade's triangle takes
+the color of the value its tips agree on. This is ggtree's `groupClade` followed
+by `aes(color = group)`, with the group read from the table. A `{value}` paints
 every edge.
 
 ```json
-{ "branches": { "encoding": { "color": { "field": "clade" } } } }
+{
+  "branches": {
+    "lengths": false,
+    "encoding": { "color": { "field": "clade" } }
+  }
+}
 ```
 
-React: the `branches` prop on `MSAViewer`, or `model.setBranches(branches)`.
-Python: the `branches` trait.
+**Tree → Layout** writes `show` and `lengths`: Phylogram, Cladogram and Labels
+only. React: the `branches` prop on `MSAViewer`, `model.setBranches(branches)`,
+`model.setBranchesShown(show)` or `model.setBranchLengths(lengths)`. Python: the
+`branches` trait.
 
 ## nodes
 
@@ -1819,7 +1828,7 @@ With a tree, the tree sets the row order:
   supplied tree towards its `rows.sort` the same way. A named row leads the
   whole list only where the tree's clades allow it.
 - The field keys in `rows.sort` are not applied, and the header warns that the
-  tree sets the order. This holds with `drawTree` off, since collapses, the
+  tree sets the order. This holds with `branches.show` off, since collapses, the
   focus and the `clades` marks and ops all follow the tree.
 - `facet` labels each band whose rows are one clade of the pruned tree: the most
   recent common ancestor of the band's tips has no other tips under it. A band
@@ -1997,6 +2006,8 @@ objects it holds, as the record setters do.
 | `drawNodeLabels`                                | `nodes.labels.show`                                                           | the snapshot's top level                                                                                             |
 | `drawLabels`                                    | `labels.show`                                                                 | the snapshot's top level                                                                                             |
 | `labelsAlignRight: true`, `false`               | `labels.align: "right"`, `"left"`                                             | the snapshot's top level                                                                                             |
+| `drawTree`                                      | `branches.show`                                                               | the snapshot's top level, the `MSAViewer` prop and the Python `draw_tree` keyword argument                           |
+| `showBranchLen`                                 | `branches.lengths`                                                            | the snapshot's top level, the `MSAViewer` prop and the Python `show_branch_len` keyword argument                     |
 | `encoding.fill`                                 | `encoding.color`                                                              | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
 | `header`                                        | `name`                                                                        | each record of `rowPanels`, the name a column track already takes                                                    |
 | `color`                                         | `encoding.color: {value}`                                                     | each record of `columnTracks`, left out beside a written `encoding.color`; the URL shorthand still takes it          |
@@ -2085,6 +2096,10 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `model.drawLabels`, `model.setDrawLabels(on)`                                           | `model.labelsShown`, `model.setLabelsShown(on)`, writing `labels.show`                                                                                                    |
 | `model.labelsAlignRight`, `model.setLabelsAlignRight(on)`                               | `model.labelsAlign`, `model.setLabelsAlign("left" \| "right")`, writing `labels.align`                                                                                    |
 | `MSAModelF({defaults: {labelsAlignRight}})`                                             | `defaults.labels: {align}`                                                                                                                                                |
+| `model.drawTree`, `model.setDrawTree(on)`                                               | `model.branchesShown`, `model.setBranchesShown(on)`, writing `branches.show`                                                                                              |
+| `model.showBranchLen`, `model.setShowBranchLen(on)`, `model.showBranchLenEffective`     | `model.branchLengths`, `model.setBranchLengths(on)`, writing `branches.lengths`, and `model.branchLengthsEffective`                                                       |
+| `MSAViewer` props `drawTree`, `showBranchLen`                                           | `branches: {show, lengths}`; the 11.x props lift as the view is created                                                                                                   |
+| Python traits `draw_tree`, `show_branch_len`                                            | `branches={"show": ..., "lengths": ...}`; the 11.x keyword arguments lift                                                                                                 |
 | `model.tipLabelColors`                                                                  | `model.labelColors`                                                                                                                                                       |
 | `model.rowTints`                                                                        | `model.rowColors`                                                                                                                                                         |
 | `model.nodePointColors`                                                                 | `model.nodeColors`                                                                                                                                                        |

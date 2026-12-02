@@ -35,9 +35,9 @@ function treeSwitches(model: MsaViewModel) {
   return [
     {
       label: 'Branch lengths',
-      checked: model.showBranchLen,
+      checked: model.branchLengths,
       set: (on: boolean) => {
-        model.setShowBranchLen(on)
+        model.setBranchLengths(on)
       },
     },
     {
@@ -56,9 +56,9 @@ function treeSwitches(model: MsaViewModel) {
     },
     {
       label: 'Show tree',
-      checked: model.drawTree,
+      checked: model.branchesShown,
       set: (on: boolean) => {
-        model.setDrawTree(on)
+        model.setBranchesShown(on)
       },
     },
   ]

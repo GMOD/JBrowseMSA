@@ -125,7 +125,7 @@ export const minTreeWidth = 70
 export const maxFitTreeWidth = 160
 export const pxPerTreeDepth = 10
 export const maxTreeAreaShare = 0.3
-export const defaultShowBranchLen = true
+export const defaultBranchLengths = true
 export const treeOrders = [
   'branchLength',
   'input',
@@ -133,7 +133,7 @@ export const treeOrders = [
   'ladderizeReverse',
 ] as const satisfies readonly TreeOrder[]
 export const defaultTreeOrder: TreeOrder = 'branchLength'
-export const defaultDrawTree = true
+export const defaultBranchesShown = true
 export const defaultNodesShown = true
 export const defaultNodeLabelsShown = false
 export const defaultShowTreeOverview = false

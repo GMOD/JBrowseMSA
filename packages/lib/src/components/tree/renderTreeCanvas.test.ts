@@ -241,7 +241,7 @@ describe('leaf label click targets', () => {
       data: { msa: '>a\nA\n>b\nA', tree: '(a,b);' },
     })
     model.setWidth(1000)
-    model.setDrawTree(false)
+    model.setBranchesShown(false)
     model.setLabelsAlign(labelsAlignRight ? 'right' : 'left')
 
     let tx = 0

@@ -108,9 +108,7 @@ export function viewerSnapshot(props: MSAViewerProps) {
     rows,
     facet,
     marks,
-    drawTree,
     treeAreaWidth,
-    showBranchLen,
     region,
   } = props
   const { msaFilehandle, treeFilehandle, gffFilehandle } = fileLocations(props)
@@ -156,9 +154,7 @@ export function viewerSnapshot(props: MSAViewerProps) {
     ...(rows ? { rows } : {}),
     ...(facet ? { facet: facetOf(facet) } : {}),
     ...(marks ? { marks } : {}),
-    ...(drawTree !== undefined ? { drawTree } : {}),
     ...(treeAreaWidth ? { treeAreaWidth } : {}),
-    ...(showBranchLen !== undefined ? { showBranchLen } : {}),
     ...(region ? { region } : {}),
   }
 }

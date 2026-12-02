@@ -60,7 +60,6 @@ Props:
 | `rowHeight`         | `number`                 | Per-row height in pixels (vertical zoom)                                                                                                                                                                              |
 | `allowedGappyness`  | `number`                 | Hide columns at least this percent gaps (default 100, hide nothing)                                                                                                                                                   |
 | `relativeTo`        | `string`                 | Row name to diff every other row against; matches draw as `.`                                                                                                                                                         |
-| `drawTree`          | `boolean`                | Draw the phylogeny (default true); false leaves a label gutter                                                                                                                                                        |
 | `treeAreaWidth`     | `number`                 | Fixed width of the tree/label gutter; unset fits it to the labels and the tree                                                                                                                                        |
 | `columnTracks`      | `ColumnTrackSpec[]`      | Tracks supplied as data (see below)                                                                                                                                                                                   |
 | `highlights`        | `Highlight[]`            | Labeled highlights (see below)                                                                                                                                                                                        |
@@ -70,14 +69,13 @@ Props:
 | `rowCoordinates`    | `RowCoordinates[]`       | `{row, start, name?}`: the coordinates the ruler and tooltips number a row's residues in                                                                                                                              |
 | `rowData`           | `Record<string, ...>`    | Extra fields per row name, such as a lineage or a host                                                                                                                                                                |
 | `labels`            | `Labels`                 | The tip labels: `encoding.color` paints them from a `rowData` field, `encoding.text` names the field they draw                                                                                                        |
-| `branches`          | `Branches`               | The tree edges: `encoding.color` colors a clade's edges from a `rowData` field                                                                                                                                        |
+| `branches`          | `Branches`               | The tree edges: `show: false` leaves a label gutter, `lengths: false` draws a cladogram, and `encoding.color` colors a clade's edges from a `rowData` field                                                           |
 | `nodes`             | `Nodes`                  | The internal nodes: `show` the bubbles, `labels.show` their labels, `encoding.color` fills the bubbles from the support value                                                                                         |
 | `encoding`          | `FeatureEncodingSpec`    | What every feature mark, features panel and features track reads where it names none: `color` and `text` over a field of the feature table                                                                            |
 | `rowPanels`         | `RowPanelSpec[]`         | Panels between the tree and the alignment, one cell per row                                                                                                                                                           |
 | `rows`              | `Rows`                   | The row axis: `filter` by `rowData` fields, `sort` by row names and fields, and `tree: {order, root}` (`branchLength` (default), `input`, `ladderize`, `ladderizeReverse`; `'midpoint'` or `{outgroup: [tip names]}`) |
 | `facet`             | `FacetSpec`              | Band the rows by a `rowData` field: `{field, sort?}`, or the field name                                                                                                                                               |
 | `marks`             | `AlignmentMarkSpec[]`    | The feature marks drawn over the alignment's cells; unset draws one over every feature                                                                                                                                |
-| `showBranchLen`     | `boolean`                | Draw branch lengths (default true); false draws a cladogram                                                                                                                                                           |
 | `region`            | `Region`                 | Zoom to `{row, start, end}` residues, or `{start, end}` columns                                                                                                                                                       |
 | `selection`         | `MsaSelection`           | The selected block: `{start, end}` columns and optional `rows` names                                                                                                                                                  |
 | `trimToSelection`   | `boolean`                | Hide every column outside `selection` (default false)                                                                                                                                                                 |
@@ -209,7 +207,7 @@ return (
     <MSAViewer
       msaUrl={msaUrl}
       gffUrl={gffUrl}
-      drawTree={false}
+      branches={{ show: false }}
       relativeTo={diff ? referenceRow : undefined}
       height={expanded ? 760 : 420}
     />
@@ -218,9 +216,9 @@ return (
 ```
 
 Both toggles update the mounted viewer, so flipping one does not re-fetch the
-alignment. Use `drawTree={false}` whenever there is no tree to draw, such as for
-a reference-projected reconstruction with no meaningful guide tree. The gutter
-then fits the labels alone.
+alignment. Use `branches={{ show: false }}` whenever there is no tree to draw,
+such as for a reference-projected reconstruction with no meaningful guide tree.
+The gutter then fits the labels alone.
 
 The component pulls in `@jbrowse/core`, MUI and mobx and renders to canvas, so
 in a server-rendered app (Next.js, Astro, Remix) load it on the client only,

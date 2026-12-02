@@ -812,10 +812,13 @@ export interface Labels {
 }
 
 /**
- * The edges of the tree: `encoding.color` paints an edge whose tips all share
- * one value of a `rowData` field
+ * The edges of the tree: `show` draws them, `lengths` lays them out by their
+ * branch lengths (false draws a cladogram), and `encoding.color` paints an
+ * edge whose tips all share one value of a `rowData` field
  */
 export interface Branches {
+  show?: boolean
+  lengths?: boolean
   encoding?: { color?: PartColor }
 }
 

@@ -23,7 +23,7 @@ test('default view produces a minimal snapshot (defaults stripped)', () => {
   expect(snap.rowHeight).toBeUndefined()
   expect(snap.showDomains).toBeUndefined()
   expect(snap.residues).toBeUndefined()
-  expect(snap.drawTree).toBeUndefined()
+  expect(snap.branches).toBeUndefined()
   expect(snap.treeAreaWidth).toBeUndefined()
   expect(snap.collapsed).toBeUndefined()
   expect(snap.tracks).toBeUndefined()
@@ -61,14 +61,14 @@ test('non-default values are retained in the snapshot', () => {
   const model = MsaView.create({ type: 'MsaView' })
   model.setColWidth(30)
   model.setResidueScale({ scheme: 'clustalx' })
-  model.setDrawTree(false)
+  model.setBranchesShown(false)
   model.toggleCollapsed('nodeA')
   const snap = getSnapshot(model)
   expect(snap.colWidth).toBe(30)
   expect(snap.residues).toEqual({
     encoding: { fill: { field: 'feature', scale: { scheme: 'clustalx' } } },
   })
-  expect(snap.drawTree).toBe(false)
+  expect(snap.branches).toEqual({ show: false })
   expect(snap.collapsed).toEqual(['nodeA'])
 })
 

@@ -1189,3 +1189,20 @@ test('drawLabels and labelsAlignRight lift into labels, which reset keeps', () =
   model.setLabelsAlign('left')
   expect(getSnapshot(model).labels).toBeUndefined()
 })
+
+test('drawTree and showBranchLen lift into branches from a snapshot or a prop, and reset keeps them', () => {
+  const model = MSAModelF().create({
+    ...viewerSnapshot({
+      msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+      ...{ drawTree: false, showBranchLen: false },
+    }),
+    msaFormat: 'fasta',
+  })
+  expect(getSnapshot(model).branches).toEqual({ show: false, lengths: false })
+  expect([model.branchesShown, model.branchLengths]).toEqual([false, false])
+  model.reset()
+  expect(getSnapshot(model).branches).toEqual({ show: false, lengths: false })
+  model.setBranchesShown(true)
+  model.setBranchLengths(true)
+  expect(getSnapshot(model).branches).toBeUndefined()
+})

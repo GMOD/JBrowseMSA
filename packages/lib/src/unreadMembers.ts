@@ -219,7 +219,7 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   'rows.tree': ['order', 'root'],
   'rows.color': colorMembers,
   facet: ['field', 'sort'],
-  branches: ['encoding'],
+  branches: ['show', 'lengths', 'encoding'],
   'branches.encoding': ['color'],
   'branches.encoding.color': colorMembers,
   nodes: ['show', 'labels', 'encoding'],

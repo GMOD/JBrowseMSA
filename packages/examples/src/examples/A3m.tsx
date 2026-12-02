@@ -32,7 +32,7 @@ export default function A3m() {
           },
         },
       }}
-      drawTree={false}
+      branches={{ show: false }}
       treeAreaWidth={130}
       allowedGappyness={50}
       colWidth={9}

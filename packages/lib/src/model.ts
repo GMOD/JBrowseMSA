@@ -112,6 +112,8 @@ import {
   rowColorAlpha,
   defaultNodesShown,
   defaultNodeLabelsShown,
+  defaultBranchLengths,
+  defaultBranchesShown,
   defaultLabelsAlign,
   defaultLabelsShown,
   scrollZoomAxes,
@@ -170,7 +172,7 @@ import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
 import { MSAModelF } from './model/msaModel.ts'
 import { TreeModelF } from './model/treeModel.ts'
 import { calculateNeighborJoiningTree } from './neighborJoining.ts'
-import { constantByKey, labelsWith, nodesWith } from './parts.ts'
+import { branchesWith, constantByKey, labelsWith, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
   baseScheme,
@@ -455,8 +457,6 @@ export const preservedOnReset = new Set([
   'showColumnStats',
   'treeAreaWidth',
   'treeWidth',
-  'showBranchLen',
-  'drawTree',
   'showTreeOverview',
   'overviewHeight',
   'tracks',
@@ -1775,6 +1775,22 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * whether the tree's edges draw, `branches.show`, true where it is
+       * unset; false leaves a labels-only gutter
+       */
+      get branchesShown() {
+        return self.branches?.show ?? defaultBranchesShown
+      },
+      /**
+       * #getter
+       * whether the edges are laid out by their branch lengths,
+       * `branches.lengths`, true where it is unset; false draws a cladogram
+       */
+      get branchLengths() {
+        return self.branches?.lengths ?? defaultBranchLengths
+      },
+      /**
+       * #getter
        * `rows` with each member in the shape the viewer reads, a member of
        * another shape left out
        */
@@ -2447,10 +2463,10 @@ function stateModelFactory({
       /**
        * #getter
        * whether a tree draws beside the labels: false for a file with no
-       * tree, and with drawTree off
+       * tree, and with the branches hidden
        */
       get treeDrawn() {
-        return self.drawTree && !this.noTree
+        return self.branchesShown && !this.noTree
       },
       /**
        * #getter
@@ -2651,7 +2667,7 @@ function stateModelFactory({
           root: layout.root,
           numTips: layout.leaves.length,
           maxDepthToLeaf: layout.root.depthToLeaf,
-          showBranchLen: self.showBranchLen && layout.rootToTipLength > 0,
+          showBranchLen: self.branchLengths && layout.rootToTipLength > 0,
         }
       },
 
@@ -3164,7 +3180,7 @@ function stateModelFactory({
        */
       get pxPerBranchLength() {
         const max = this.rootToTipLength
-        return this.showBranchLenEffective && max
+        return this.branchLengthsEffective && max
           ? this.effectiveTreeWidth / max
           : 0
       },
@@ -3186,10 +3202,10 @@ function stateModelFactory({
 
       /**
        * #getter
-       * effective showBranchLen accounting for allBranchesLength0
+       * effective branchLengths accounting for allBranchesLength0
        */
-      get showBranchLenEffective() {
-        return this.allBranchesLength0 ? false : self.showBranchLen
+      get branchLengthsEffective() {
+        return this.allBranchesLength0 ? false : self.branchLengths
       },
     }))
     .views(self => ({
@@ -4847,6 +4863,29 @@ function stateModelFactory({
       },
       /**
        * #action
+       * draw or hide the tree's edges, `branches.show`
+       */
+      setBranchesShown(show: boolean) {
+        self.branches = branchesWith(
+          self.branches,
+          show,
+          self.branches?.lengths ?? defaultBranchLengths,
+        )
+      },
+      /**
+       * #action
+       * lay the edges out by their branch lengths, or draw a cladogram,
+       * `branches.lengths`
+       */
+      setBranchLengths(lengths: boolean) {
+        self.branches = branchesWith(
+          self.branches,
+          self.branches?.show ?? defaultBranchesShown,
+          lengths,
+        )
+      },
+      /**
+       * #action
        * draw or hide the tip labels, `labels.show`
        */
       setLabelsShown(show: boolean) {
@@ -6423,7 +6462,8 @@ function stateModelFactory({
        * #action
        * Return to the import form: reset every property not in
        * `preservedOnReset` to its default, keeping `rows.tree.order`,
-       * `nodes.show`, `nodes.labels`, `labels.show` and `labels.align`, and the sub-row layout as the one
+       * `nodes.show`, `nodes.labels`, `labels.show`, `labels.align`,
+       * `branches.show` and `branches.lengths`, and the sub-row layout as the one
        * piled mark over every feature where a mark piles, then
        * clear the file-derived volatiles applySnapshot does not touch.
        */
@@ -6435,6 +6475,11 @@ function stateModelFactory({
           self.nodeLabelsShown,
         )
         const piled = self.alignmentMarks.some(m => m.position === 'pile')
+        const branches = branchesWith(
+          undefined,
+          self.branchesShown,
+          self.branchLengths,
+        )
         const labels = labelsWith(
           undefined,
           self.labelsShown,
@@ -6454,6 +6499,7 @@ function stateModelFactory({
             ...(order ? [['rows', { tree: { order } }] as const] : []),
             ...(nodes ? [['nodes', nodes] as const] : []),
             ...(labels ? [['labels', labels] as const] : []),
+            ...(branches ? [['branches', branches] as const] : []),
             ...(piled
               ? [['marks', marksAtPosition(undefined, 'pile')] as const]
               : []),

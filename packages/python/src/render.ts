@@ -63,9 +63,7 @@ export interface Traits {
   region: Region | null
   selection: MsaSelection | null
   trim_to_selection: boolean
-  draw_tree: boolean
   tree_area_width: number | null
-  show_branch_len: boolean
   hide_header: boolean
   theme: 'auto' | 'light' | 'dark' | Exclude<MSAViewerProps['theme'], string>
   clicked: Cell | null
@@ -112,9 +110,7 @@ export const INPUT_TRAITS = [
   'region',
   'selection',
   'trim_to_selection',
-  'draw_tree',
   'tree_area_width',
-  'show_branch_len',
   'hide_header',
   'theme',
 ] as const
@@ -163,9 +159,7 @@ export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
     region: optional(model.get('region')),
     selection: optional(model.get('selection')),
     trimToSelection: model.get('trim_to_selection'),
-    drawTree: model.get('draw_tree'),
     treeAreaWidth: optional(model.get('tree_area_width')),
-    showBranchLen: model.get('show_branch_len'),
     hideHeader: model.get('hide_header'),
     theme: theme === 'auto' ? hostTheme(doc) : theme,
   }

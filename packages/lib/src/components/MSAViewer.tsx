@@ -129,8 +129,9 @@ export interface MSAViewerProps {
    */
   labels?: Labels
   /**
-   * the tree's edges: `encoding.color` paints an edge whose tips all share
-   * one value of a `rowData` field (see docs/layers.md)
+   * the tree's edges: `show: false` leaves a labels-only gutter,
+   * `lengths: false` draws a cladogram, and `encoding.color` paints an edge
+   * whose tips all share one value of a `rowData` field (see docs/layers.md)
    */
   branches?: Branches
   /**
@@ -183,12 +184,8 @@ export interface MSAViewerProps {
    * draws none (see docs/layers.md)
    */
   marks?: AlignmentMarkSpec[]
-  /** draw the phylogenetic tree (default true); false leaves a labels-only gutter */
-  drawTree?: boolean
   /** fixed width (px) of the tree/label area; unset fits it to the labels and the tree */
   treeAreaWidth?: number
-  /** draw branch lengths (default true); false draws a cladogram */
-  showBranchLen?: boolean
   /**
    * a span to zoom and scroll to once the alignment loads, and again whenever
    * it changes: `{row, start, end}` in residues of that row, or `{start, end}`
@@ -379,21 +376,9 @@ const syncedProps = [
     }),
   ),
   synced(
-    p => p.drawTree,
-    ifSet((m, v) => {
-      m.setDrawTree(v)
-    }),
-  ),
-  synced(
     p => p.treeAreaWidth,
     ifSet((m, v) => {
       m.setTreeAreaWidth(v)
-    }),
-  ),
-  synced(
-    p => p.showBranchLen,
-    ifSet((m, v) => {
-      m.setShowBranchLen(v)
     }),
   ),
   synced(

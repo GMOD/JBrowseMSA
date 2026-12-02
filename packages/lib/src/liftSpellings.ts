@@ -243,6 +243,8 @@ export const liftedKeys = new Set([
   'drawNodeLabels',
   'drawLabels',
   'labelsAlignRight',
+  'drawTree',
+  'showBranchLen',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -581,6 +583,8 @@ const settingPaths: [string, string, (value: unknown) => unknown][] = [
   ['drawNodeBubbles', 'nodes.show', boolean],
   ['drawNodeLabels', 'nodes.labels.show', boolean],
   ['drawLabels', 'labels.show', boolean],
+  ['drawTree', 'branches.show', boolean],
+  ['showBranchLen', 'branches.lengths', boolean],
   [
     'labelsAlignRight',
     'labels.align',

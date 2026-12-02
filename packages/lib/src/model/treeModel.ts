@@ -1,11 +1,6 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
-import {
-  defaultDrawTree,
-  defaultOverviewHeight,
-  defaultShowBranchLen,
-  defaultShowTreeOverview,
-} from '../constants.ts'
+import { defaultOverviewHeight, defaultShowTreeOverview } from '../constants.ts'
 import { stripDefault } from '../stripDefault.ts'
 
 /**
@@ -29,20 +24,6 @@ export function TreeModelF() {
        * way
        */
       treeWidth: types.maybe(types.number),
-
-      /**
-       * #property
-       * use "branch length" e.g. evolutionary distance to draw tree branch
-       * lengths. if false, the layout is a "cladogram" that does not take into
-       * account evolutionary distances
-       */
-      showBranchLen: stripDefault(types.boolean, defaultShowBranchLen),
-
-      /**
-       * #property
-       * draw tree, boolean
-       */
-      drawTree: stripDefault(types.boolean, defaultDrawTree),
 
       /**
        * #property
@@ -74,20 +55,6 @@ export function TreeModelF() {
        */
       setTreeWidth(n: number | undefined) {
         self.treeWidth = n === undefined ? undefined : Math.round(n)
-      },
-
-      /**
-       * #action
-       */
-      setDrawTree(arg: boolean) {
-        self.drawTree = arg
-      },
-
-      /**
-       * #action
-       */
-      setShowBranchLen(arg: boolean) {
-        self.showBranchLen = arg
       },
 
       /**

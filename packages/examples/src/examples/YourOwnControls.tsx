@@ -23,7 +23,7 @@ function isMode(value: unknown): value is Mode {
 // hideHeader leaves the viewer's toolbar out, so the page draws the controls it
 // needs and nothing else. Every control below is a prop, and the viewer applies
 // each one to the mounted model, so a click keeps the scroll position. With
-// `drawTree={false}`, the gutter fits the labels alone.
+// `branches={{ show: false }}`, the gutter fits the labels alone.
 //
 // onCellClick and onViewportChange report back in the coordinates highlights
 // take: the column of the file and the residue of that row, both 1-based. The
@@ -127,7 +127,7 @@ export default function YourOwnControls() {
         }}
         colWidth={colWidth}
         relativeTo={diff ? 'Human_beta' : undefined}
-        drawTree={tree}
+        branches={{ show: tree }}
         height={360}
         onCellClick={setClicked}
         onViewportChange={setViewport}

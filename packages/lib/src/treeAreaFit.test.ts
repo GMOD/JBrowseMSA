@@ -42,7 +42,7 @@ test('the fit is the widest label beside the tree', () => {
 })
 
 test('with no tree drawn, the fit is the labels and their padding', () => {
-  const model = makeModel({ drawTree: false })
+  const model = makeModel({ branches: { show: false } })
   expect(model.effectiveTreeAreaWidth).toBe(
     Math.ceil(model.marginLeft + names[0]!.length * charWidth + 6),
   )

@@ -155,8 +155,8 @@ function outgroupLabel(outgroup: string[]) {
 
 export function treeSubMenu(model: MsaViewModel): MenuItem[] {
   const {
-    drawTree,
-    showBranchLen,
+    branchesShown,
+    branchLengths,
     labelsAlign,
     nodeLabelsShown,
     labelsShown,
@@ -170,16 +170,16 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
     subMenu(
       'Layout',
       [
-        radio('Phylogram', drawTree && showBranchLen, () => {
-          model.setDrawTree(true)
-          model.setShowBranchLen(true)
+        radio('Phylogram', branchesShown && branchLengths, () => {
+          model.setBranchesShown(true)
+          model.setBranchLengths(true)
         }),
-        radio('Cladogram', drawTree && !showBranchLen, () => {
-          model.setDrawTree(true)
-          model.setShowBranchLen(false)
+        radio('Cladogram', branchesShown && !branchLengths, () => {
+          model.setBranchesShown(true)
+          model.setBranchLengths(false)
         }),
-        radio('Labels only', !drawTree, () => {
-          model.setDrawTree(false)
+        radio('Labels only', !branchesShown, () => {
+          model.setBranchesShown(false)
         }),
       ],
       'segmented',

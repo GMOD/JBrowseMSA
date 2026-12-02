@@ -142,10 +142,10 @@ test('dropping relativeTo turns the reference diff back off', () => {
   expect(model.relativeTo).toBeUndefined()
 })
 
-test('the tree gutter follows drawTree and treeAreaWidth', () => {
-  const model = show({ drawTree: true, treeAreaWidth: 200 })
-  show({ drawTree: false, treeAreaWidth: 132 })
-  expect(model.drawTree).toBe(false)
+test('the tree gutter follows branches.show and treeAreaWidth', () => {
+  const model = show({ branches: { show: true }, treeAreaWidth: 200 })
+  show({ branches: { show: false }, treeAreaWidth: 132 })
+  expect(model.branchesShown).toBe(false)
   expect(model.effectiveTreeAreaWidth).toBe(132)
 })
 

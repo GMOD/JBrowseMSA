@@ -54,6 +54,8 @@ _RETIRED = {
     "row_transform": ("rowTransform", "rows and facet"),
     "tree_order": ("treeOrder", "rows"),
     "tree_root": ("treeRoot", "rows"),
+    "draw_tree": ("drawTree", "branches"),
+    "show_branch_len": ("showBranchLen", "branches"),
 }
 
 
@@ -122,7 +124,9 @@ class MSAView(anywidget.AnyWidget):
     # the tip labels: {"encoding": {"color", "text"}}, where color is a color
     # object over a row_data field or {"value"}, and text is {"field"}
     labels = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
-    # the tree's edges: {"encoding": {"color"}} over a row_data field
+    # the tree's edges: {"show", "lengths", "encoding": {"color"}}, where
+    # show False leaves a labels-only gutter, lengths False draws a
+    # cladogram, and color reads a row_data field
     branches = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     # the tree's internal nodes: {"show", "labels": {"show"}, "encoding":
     # {"color"}}, where color reads the nodes' "support"
@@ -155,9 +159,7 @@ class MSAView(anywidget.AnyWidget):
     selection = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     # hide every column outside the selection
     trim_to_selection = traitlets.Bool(False).tag(sync=True)
-    draw_tree = traitlets.Bool(True).tag(sync=True)
     tree_area_width = traitlets.Float(None, allow_none=True).tag(sync=True)
-    show_branch_len = traitlets.Bool(True).tag(sync=True)
     hide_header = traitlets.Bool(False).tag(sync=True)
     # "auto" follows the notebook's light or dark theme; a dict is MUI theme
     # options merged over the JBrowse theme

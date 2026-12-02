@@ -25,6 +25,6 @@ test('the model reports pixels per unit of branch length', () => {
   // the deepest root-to-tip path is 0.05 + 0.2, and it spans the tree area
   expect(model.pxPerBranchLength).toBeCloseTo(model.effectiveTreeWidth / 0.3)
 
-  model.setShowBranchLen(false)
+  model.setBranchLengths(false)
   expect(model.pxPerBranchLength).toBe(0)
 })
