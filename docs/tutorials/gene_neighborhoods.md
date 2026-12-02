@@ -287,8 +287,8 @@ w <- msaview(
   tree = file.path(data, "trpB.nwk"),
   gff = file.path(data, "trp-neighborhoods.gff")
 ) +
-  geom_msa_features(x = "position", fill = "Name", range = trp,
-    label = "Name", align = "trpE", width = 760, header = "trp neighborhood")
+  geom_msa_features(coordinates = "sequence", fill = "Name", range = trp,
+    label = "Name", align = "trpE", width = 760, name = "trp neighborhood")
 w
 ggsave("gene_neighborhoods-5-r.png",
   msaview_plot(w, features = FALSE),

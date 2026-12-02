@@ -316,13 +316,13 @@ ambler <- c(104, 164, 238, 240, 69, 244, 276, 265)
 column <- c(102, 162, 236, 237, 67, 241, 272, 261)
 
 w <- msaview(msa = paste0(data, "tem.afa"), tree = paste0(data, "tem.nwk"),
-    residue_color = "clustalx_protein_dynamic") +
+    residues = "clustalx_protein_dynamic") +
   geom_msa_rowdata(rows) +
-  scale_row_color("phenotype", channel = "tipLabel") +
+  scale_row_color("phenotype", channel = "labels") +
   geom_msa_strip("phenotype", range = phenotype)
 for (a in ambler) {
   w <- w + geom_msa_strip(paste("Ambler", a), range = residue,
-    header = as.character(a), title = "residue")
+    name = as.character(a), title = "residue")
 }
 w <- w + geom_msa_highlight(data.frame(start = column, end = column,
   label = paste("Ambler", ambler),

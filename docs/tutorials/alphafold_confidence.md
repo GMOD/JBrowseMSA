@@ -403,8 +403,8 @@ row's count of residues under 50 beside the tree, and the Pfam bands in blue.
 
 [ggmsaview](https://github.com/GMOD/ggmsaview) reads the three hosted files and
 takes each pLDDT track's values from `tardbp-layers.json`. `plddt()` draws one
-through AlphaFold DB's threshold scale, `kind = "bar"` for the mean and
-`kind = "strip"` with `row` for a row's own pLDDT, and `geom_msa_bar()` draws
+through AlphaFold DB's threshold scale, `mark = "bar"` for the mean and
+`mark = "rect"` with `row` for a row's own pLDDT, and `geom_msa_bar()` draws
 each row's count under 50 beside the tree:
 
 ```r
@@ -414,10 +414,10 @@ layers <- jsonlite::fromJSON(paste0(data, "tardbp-layers.json"),
   simplifyVector = FALSE)
 tracks <- setNames(layers$columnTracks,
   vapply(layers$columnTracks, `[[`, "", "id"))
-plddt <- function(id, kind, ...) {
+plddt <- function(id, mark, ...) {
   track <- tracks[[id]]
   geom_msa_track(unlist(track$values), name = track$name, id = id,
-    kind = kind, row = track$row, type = "threshold",
+    mark = mark, row = track$row, type = "threshold",
     domain = c(50, 70, 90),
     range = c("#ff7d45", "#ffdb13", "#65cbf3", "#0053d6"),
     labels = c("Very low", "Low", "Confident", "Very high"),
@@ -426,15 +426,15 @@ plddt <- function(id, kind, ...) {
 w <- msaview(
   msa = paste0(data, "tardbp.afa"),
   tree = paste0(data, "tardbp.nwk"),
-  residue_color = "clustalx_protein_dynamic",
+  residues = "clustalx_protein_dynamic",
   row_data = jsonlite::fromJSON(paste0(data, "tardbp-rowdata.json")),
   highlights = layers$highlights
 ) +
   plddt("plddt-mean", "bar", domain_max = 100, height = 60) +
-  plddt("plddt-human", "strip") +
-  plddt("plddt-zebrafish", "strip") +
-  plddt("plddt-ghostshark", "strip") +
-  geom_msa_bar("under50", header = "residues < 50", width = 130)
+  plddt("plddt-human", "rect") +
+  plddt("plddt-zebrafish", "rect") +
+  plddt("plddt-ghostshark", "rect") +
+  geom_msa_bar("under50", name = "residues < 50", width = 130)
 w
 ggplot2::ggsave("alphafold-confidence-r.png",
   msaview_plot(w, tracks = names(tracks)),

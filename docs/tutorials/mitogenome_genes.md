@@ -337,11 +337,11 @@ w <- msaview(
   gff = file.path(data, "mito-genes.gff"),
   col_width = 0.065
 ) +
-  scale_row_color("complex", channel = "featureFill", range = c(
+  scale_row_color("complex", channel = "features", range = c(
     I = "#4e79a7", III = "#59a14f", IV = "#e15759", V = "#b07aa1",
     rRNA = "#f28e2b", tRNA = "#bab0ac"
   )) +
-  scale_row_color("Name", channel = "featureLabel") +
+  geom_msa_featurelab("Name") +
   geom_msa_highlight(start = 6134, end = 7679, label = "COX1")
 w
 ggplot2::ggsave("mitogenome_genes-7-r.png", msaview_plot(w),

@@ -516,7 +516,7 @@ The gate for steps 5 through 11.
   the Python trait plus `src/render.ts` (pinned by `test_traits.py`).
 
 R takes the table as a data frame through `geom_msa_rowdata(df)` and the scale
-through `scale_row_color(field, channel =, palette =)`, since a ggtree user
+through `scale_row_color(field, channel =, range =)`, since a ggtree user
 already holds `tibble(label =, trait =)`. Row names need `sanitize_names`
 applied to the table's **keys**, and a `convert_*` beside `convert_highlights`
 and `convert_column_tracks`; `test-names.R` exists because a missing conversion

@@ -414,10 +414,10 @@ library(ggmsaview)
 data <- "https://gmod.org/JBrowseMSA/demo/data/scale/"
 rows <- jsonlite::fromJSON(paste0(data, "rsv-sample-rowdata.json"))
 w <- msaview(msa = paste0(data, "rsv-sample.aln"),
-    tree = paste0(data, "rsv-sample.nh"), residue_color = "nucleotide") +
+    tree = paste0(data, "rsv-sample.nh"), residues = "nucleotide") +
   geom_msa_rowdata(rows) +
-  scale_row_color("clade", channel = "tipLabel") +
-  scale_row_color("region", channel = "rowTint") +
+  scale_row_color("clade", channel = "labels") +
+  scale_row_color("region", channel = "rows") +
   geom_msa_strip("clade") +
   geom_msa_strip("region") +
   geom_msa_clade(mrca = c("330103036|A.D.3|France|2019",

@@ -200,7 +200,7 @@ same view as a ggplot2 figure:
 library(ggmsaview)
 w <- msaview(
   msa = "https://gmod.org/JBrowseMSA/demo/data/rna/sam-riboswitch.sto",
-  residue_color = "nucleotide"
+  residues = "nucleotide"
 )
 w
 ggplot2::ggsave("rna-family-overview-r.png", msaview_plot(w),

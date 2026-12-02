@@ -306,7 +306,7 @@ w <- msaview(
   tree = file.path(data, "noro-orf2.nwk"),
   gff = file.path(data, "noro-parents.gff")
 ) +
-  scale_row_color("Name", channel = "featureFill", range = c(
+  scale_row_color("Name", channel = "features", range = c(
     "GII.P16" = "#4e79a7", "GII.4 Sydney" = "#e15759", tie = "#bab0ac"
   )) +
   geom_msa_highlight(start = 5138, end = 6826, label = "ORF2",

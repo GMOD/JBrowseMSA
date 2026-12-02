@@ -342,10 +342,10 @@ california <- c("A/chicken/CA/24-031667-001-original/2024",
   "A/cattle/CA/24-037821-002-original/2024")
 
 w <- msaview(msa = paste0(data, "h5n1-ha.fa"),
-    tree = paste0(data, "h5n1.nwk"), residue_color = "nucleotide") +
+    tree = paste0(data, "h5n1.nwk"), residues = "nucleotide") +
   geom_msa_rowdata(rows) +
-  scale_row_color("state", channel = "tipLabel") +
-  scale_row_color("state", channel = "branch") +
+  scale_row_color("state", channel = "labels") +
+  scale_row_color("state", channel = "branches") +
   geom_msa_strip("host", range = host)
 for (site in sites) {
   w <- w + geom_msa_strip(site, range = amino, title = "amino acid")
@@ -359,10 +359,10 @@ w <- w +
     mark = "bracket", color = "#1d4ed8", label = "Idaho, 17") +
   geom_msa_clade(mrca = c("A/cattle/CA/24-034698-001-original/2024",
       "A/cattle/CA/24-037190-002-original/2024"), tips = 31,
-    mark = "collapse") +
+    op = "collapse") +
   geom_msa_clade(mrca = c("A/cattle/CA/24-027807-002-original/2024",
       "A/chicken/CA/24-031285-004-original/2024"), tips = 138,
-    mark = "focus")
+    op = "focus")
 w
 ggplot2::ggsave("influenza_surveillance_figure-r.png", msaview_plot(w),
   width = 14, height = 14)

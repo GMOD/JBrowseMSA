@@ -371,9 +371,8 @@ before it (`bgColor`, `colorSchemeName`, `customColorScheme`, `domainFill`) into
 the host's default `residues` implies. `msaRaster.ts` keys its tile cache on the
 part, which covers both channels, and on the fill's table. The menus and the
 settings panel write it through `setResidueScale` and `setCellsFilledBy`, the
-Python widget's `residues` trait carries it whole, and ggmsaview's
-`residue_color` argument and `scale_residue_color()` layer write the 11.x
-spelling until they move.
+Python widget's `residues` trait carries it whole, and ggmsaview's `residues`
+argument and `scale_residue_color()` layer write it.
 
 ### Revisited: `identity` as a scale kind
 
