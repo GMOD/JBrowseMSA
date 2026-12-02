@@ -1,7 +1,7 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
-import { liftClades } from './liftSpellings.ts'
+import { liftClade, liftSpellings } from './liftSpellings.ts'
 import MSAModelF from './model.ts'
 import { jsonSnapshot, loadJsonSnapshot } from './svgTestUtil.ts'
 import { viewerSnapshot } from './viewerSnapshot.ts'
@@ -782,13 +782,13 @@ test('a clade writing an 11.x op mark beside op applies op and names the mark', 
   roundTrips(model)
 })
 
-test('liftClades, which setClades applies, lifts an 11.x clade as the snapshot does', () => {
+test('liftClade, which the clades property applies on load and in setClades, lifts an 11.x clade', () => {
   const mrca = ['duck', 'chicken']
   expect(
-    liftClades([
+    [
       { mrca, tips: 2, mark: 'highlight' },
       { mrca, tips: 2, mark: 'collapse' },
-    ]),
+    ].map(liftClade),
   ).toEqual([
     { mrca, tips: 2, mark: 'band' },
     { mrca, tips: 2, op: 'collapse' },
@@ -1136,5 +1136,37 @@ test('treeOrder and treeRoot lift into a written rows member by member', () => {
   })
   expect(model.dataWarnings).toEqual([
     'treeRoot is the 11.x spelling of rows.tree.root, which the viewer reads in its place',
+  ])
+})
+
+test('lifting a lifted snapshot changes nothing and adds no notice', () => {
+  const snapshot = {
+    data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE' },
+    residueColor: { field: 'residue', scale: { scheme: 'clustal' } },
+    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+    treeOrder: 'ladderize',
+    columnTracks: [
+      { id: 'c', name: 'C', kind: 'bar', values: [1], color: 'red' },
+    ],
+  }
+  const once = liftSpellings(snapshot)
+  expect(liftSpellings(once)).toEqual(once)
+  expect(Object.keys(once ?? {})).not.toContain('residueColor')
+  const model = load(snapshot)
+  const again = MSAModelF().create(getSnapshot(model))
+  expect(again.dataWarnings).toEqual([])
+  expect(getSnapshot(again)).toEqual(getSnapshot(model))
+})
+
+test('each record setter lifts an 11.x record as the snapshot does', () => {
+  const model = load({})
+  const panel = {
+    mark: 'rect' as const,
+    header: 'Clade',
+    encoding: { color: { field: 'clade' } },
+  }
+  model.setRowPanels([panel])
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'rect', name: 'Clade', encoding: { color: { field: 'clade' } } },
   ])
 })

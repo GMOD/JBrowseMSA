@@ -1,5 +1,3 @@
-import { textValues } from './liftSpellings.ts'
-
 import type { ColumnTrackSpec, Highlight, Region } from './types.ts'
 
 /**
@@ -126,13 +124,31 @@ function markOf(track: ColumnTrackShorthand) {
   )
 }
 
+/** a text track's 11.x `data`, which the shorthand reads as its `values` */
+function textData(track: ColumnTrackShorthand) {
+  const data: unknown = Reflect.get(track, 'data')
+  const kind: unknown = Reflect.get(track, 'kind')
+  const mark = track.mark ?? kind
+  return typeof data === 'string' &&
+    track.values === undefined &&
+    (mark === undefined || mark === 'text')
+    ? data
+    : undefined
+}
+
 function expandTrack(
   given: ColumnTrackShorthand,
   query: string | undefined,
   ids: Set<string>,
 ) {
-  const track = textValues(given)
-  const { start, values, ...rest } = track
+  const data = textData(given)
+  const track = data === undefined ? given : { ...given, values: data }
+  const { start, values, ...written } = track
+  const rest = Object.fromEntries(
+    Object.entries(written).filter(
+      ([key]) => data === undefined || key !== 'data',
+    ),
+  )
   const pad = start && start > 1 ? start - 1 : 0
   let id = track.id ?? (slug(track.name) || 'track')
   for (let n = 2; !track.id && ids.has(id); n++) {

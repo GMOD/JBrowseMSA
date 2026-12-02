@@ -153,13 +153,13 @@ import {
   nodeCoveringRows,
 } from './hierarchy.ts'
 import {
-  liftChannels,
-  liftClades,
-  liftColumnTracks,
-  liftEncoding,
-  liftRecords,
-  liftRowPanels,
-  liftRowsColor,
+  liftClade,
+  liftColumnTrack,
+  liftFeatureEncoding,
+  liftMarks,
+  liftPart,
+  liftRowPanel,
+  liftRows,
   liftSpellings,
 } from './liftSpellings.ts'
 import { measureTextCanvas } from './measureTextCanvas.ts'
@@ -359,6 +359,14 @@ const resizableKinds = new Set<TrackKind>([
 ])
 
 const defaultHiddenTracks = new Set(['sequence-logo', 'position-ruler'])
+
+/**
+ * A frozen property whose input, from a snapshot or a setter, `lift` reads
+ * into its 12.0 spelling; MST validates what it returns
+ */
+function lifted<T>(lift: (value: unknown) => unknown) {
+  return types.snapshotProcessor(types.frozen<T>(), { preProcessor: lift })
+}
 
 const TrackStateModel = types.model('TrackState', {
   show: stripDefault(types.maybe(types.boolean), undefined),
@@ -848,7 +856,7 @@ function stateModelFactory({
          * per-column string drawn as a text track. See docs/layers.md
          */
         columnTracks: stripDefault(
-          types.array(types.frozen<ColumnTrackSpec>()),
+          types.array(lifted<ColumnTrackSpec>(liftColumnTrack)),
           [],
         ),
 
@@ -969,7 +977,7 @@ function stateModelFactory({
          * measured. `mark` is `band` or `bracket`, and `op` is `collapse`,
          * `focus` or `rotate`. See docs/layers.md
          */
-        clades: stripDefault(types.array(types.frozen<Clade>()), []),
+        clades: stripDefault(types.array(lifted<Clade>(liftClade)), []),
         /**
          * #property
          * the tip labels: `encoding.color` paints each label from a
@@ -977,13 +985,13 @@ function stateModelFactory({
          * `{value}`, and `encoding.text: {field}` names the `rowData` field
          * each label draws in place of `genome`. See docs/layers.md
          */
-        labels: types.frozen<Labels | undefined>(),
+        labels: lifted<Labels | undefined>(liftPart),
         /**
          * #property
          * the tree's edges: `encoding.color` paints an edge whose tips all
          * share one value of a `rowData` field. See docs/layers.md
          */
-        branches: types.frozen<Branches | undefined>(),
+        branches: lifted<Branches | undefined>(liftPart),
         /**
          * #property
          * the tree's internal nodes: `show` draws the bubble on each node,
@@ -992,7 +1000,7 @@ function stateModelFactory({
          * node's `support` field. The nodes stay clickable either way. See
          * docs/layers.md
          */
-        nodes: types.frozen<Nodes | undefined>(),
+        nodes: lifted<Nodes | undefined>(liftPart),
         /**
          * #property
          * what every feature mark, features panel and features track reads
@@ -1000,7 +1008,7 @@ function stateModelFactory({
          * a color object or one color as `{value}`, and `text: {field}`, the
          * field drawn inside each span. See docs/layers.md
          */
-        encoding: types.frozen<FeatureEncodingSpec | undefined>(),
+        encoding: lifted<FeatureEncodingSpec | undefined>(liftFeatureEncoding),
         /**
          * #property
          * the `{field, value}` pairs the reader turned off by clicking a
@@ -1028,7 +1036,10 @@ function stateModelFactory({
          * an axis, and `{mark: "text", encoding: {text: {field}, color?}}`
          * prints a field. See docs/layers.md
          */
-        rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), []),
+        rowPanels: stripDefault(
+          types.array(lifted<RowPanelSpec>(liftRowPanel)),
+          [],
+        ),
         /**
          * #property
          * the row axis: `filter` keeps the rows passing every field
@@ -1041,7 +1052,7 @@ function stateModelFactory({
          * on the branch above an `{outgroup}`. Under a tree the named rows
          * rotate each clade towards them. See docs/layers.md
          */
-        rows: types.frozen<Rows | undefined>(),
+        rows: lifted<Rows | undefined>(liftRows),
         /**
          * #property
          * bands of rows under a label per value of a `rowData` field,
@@ -1058,7 +1069,7 @@ function stateModelFactory({
          * Unset draws one mark over every feature, and `[]` draws none. See
          * docs/layers.md
          */
-        marks: types.frozen<AlignmentMarkSpec[] | undefined>(),
+        marks: lifted<AlignmentMarkSpec[] | undefined>(liftMarks),
         /**
          * #property
          * the top-level keys the loaded snapshot wrote and notes on an 11.x
@@ -1459,7 +1470,7 @@ function stateModelFactory({
        * replace the clades the viewer marks (see docs/layers.md)
        */
       setClades(clades: Clade[]) {
-        self.clades.replace(liftClades(clades))
+        self.clades.replace(clades)
         self.cladesSeeded = false
       },
       /**
@@ -1640,7 +1651,7 @@ function stateModelFactory({
             readRows(self.rows).tree?.root,
             readRows(rows).tree?.root,
           )
-          self.rows = rows && liftRowsColor(rows)
+          self.rows = rows
           if (rerooted) {
             this.clearNodeState()
           }
@@ -4792,7 +4803,7 @@ function stateModelFactory({
        * #action
        */
       setColumnTracks(tracks: ColumnTrackSpec[]) {
-        self.columnTracks.replace(liftColumnTracks(tracks))
+        self.columnTracks.replace(tracks)
       },
       /**
        * #action
@@ -4807,21 +4818,21 @@ function stateModelFactory({
        * replace the tip labels' `encoding`
        */
       setLabels(labels?: Labels) {
-        self.labels = labels && liftEncoding(labels)
+        self.labels = labels
       },
       /**
        * #action
        * replace the tree edges' `encoding`
        */
       setBranches(branches?: Branches) {
-        self.branches = branches && liftEncoding(branches)
+        self.branches = branches
       },
       /**
        * #action
        * replace the internal nodes' `show`, `labels` and `encoding`
        */
       setNodes(nodes?: Nodes) {
-        self.nodes = nodes && liftEncoding(nodes)
+        self.nodes = nodes
       },
       /**
        * #action
@@ -4844,14 +4855,14 @@ function stateModelFactory({
        * reads where it names none
        */
       setEncoding(encoding?: FeatureEncodingSpec) {
-        self.encoding = encoding && liftChannels(encoding)
+        self.encoding = encoding
       },
       /**
        * #action
        * replace the panels drawn between the tree and the alignment
        */
       setRowPanels(panels: RowPanelSpec[]) {
-        self.rowPanels.replace(liftRowPanels(panels))
+        self.rowPanels.replace(panels)
       },
       /**
        * #action
@@ -4867,7 +4878,7 @@ function stateModelFactory({
        * which draws one mark over every feature
        */
       setMarks(marks?: AlignmentMarkSpec[]) {
-        self.marks = marks && liftRecords(marks)
+        self.marks = marks
       },
       /**
        * #action
@@ -6792,7 +6803,9 @@ function stateModelFactory({
         )
       },
     }))
-    .preProcessSnapshot(snapshot => liftSpellings(snapshot, defaults.residues))
+    .preProcessSnapshot((snapshot: unknown) =>
+      liftSpellings(snapshot, defaults.residues),
+    )
     .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents
       // whose filehandle can refetch them

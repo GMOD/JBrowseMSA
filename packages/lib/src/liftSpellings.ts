@@ -14,46 +14,33 @@ function isString(value: unknown): value is string {
   return typeof value === 'string'
 }
 
-function memberOf(record: object, key: string): unknown {
-  return Reflect.get(record, key)
+type Spelled = Record<string, unknown>
+
+function withMember(record: Spelled, key: string, value: unknown): Spelled {
+  return { ...record, [key]: value }
 }
 
-function withMember<T extends object>(record: T, key: string, value: unknown) {
-  const copy = { ...record }
-  Reflect.set(copy, key, value)
-  return copy
-}
-
-function withoutMember<T extends object>(record: T, key: string) {
-  const copy = { ...record }
-  Reflect.deleteProperty(copy, key)
-  return copy
+function withoutMember(record: Spelled, key: string): Spelled {
+  return Object.fromEntries(
+    Object.entries(record).filter(([member]) => member !== key),
+  )
 }
 
 /** `from` moved to `to`, where the record writes `from` and not `to` */
-function renamed<T extends object>(record: T, from: string, to: string) {
-  return memberOf(record, from) !== undefined &&
-    memberOf(record, to) === undefined
-    ? withoutMember(withMember(record, to, memberOf(record, from)), from)
+function renamed(record: Spelled, from: string, to: string) {
+  return record[from] !== undefined && record[to] === undefined
+    ? withoutMember(withMember(record, to, record[from]), from)
     : record
 }
 
 /** `member` holding `to`, where the record writes `from` there */
-function respelled<T extends object>(
-  record: T,
-  member: string,
-  from: string,
-  to: string,
-) {
-  return memberOf(record, member) === from
-    ? withMember(record, member, to)
-    : record
+function respelled(record: Spelled, member: string, from: string, to: string) {
+  return record[member] === from ? withMember(record, member, to) : record
 }
 
 /** `legend.labels` read into `scale.names` */
-export function liftColor<T extends object>(color: T) {
-  const legend = memberOf(color, 'legend')
-  const scale = memberOf(color, 'scale')
+export function liftColor(color: Spelled) {
+  const { legend, scale } = color
   const labels = isRecord(legend) ? legend.labels : undefined
   const kept = isRecord(legend) ? withoutMember(legend, 'labels') : {}
   const named = withMember(color, 'scale', {
@@ -68,38 +55,44 @@ export function liftColor<T extends object>(color: T) {
 }
 
 /** each channel of an `encoding` with its color lifted */
-export function liftChannels<T extends object>(encoding: T) {
-  return Object.entries(encoding).reduce(
-    (lifted, [channel, color]) =>
-      isRecord(color) ? withMember(lifted, channel, liftColor(color)) : lifted,
-    encoding,
+function liftChannels(encoding: Spelled) {
+  return Object.fromEntries(
+    Object.entries(encoding).map(([channel, color]) => [
+      channel,
+      isRecord(color) ? liftColor(color) : color,
+    ]),
   )
 }
 
 /** each channel of a record's `encoding` with its color lifted */
-export function liftEncoding<T extends object>(record: T) {
-  const encoding = memberOf(record, 'encoding')
+function liftEncoding(record: Spelled) {
+  const { encoding } = record
   return isRecord(encoding)
     ? withMember(record, 'encoding', liftChannels(encoding))
     : record
 }
 
-/** `rows` with the color object of `rows.color` lifted */
-export function liftRowsColor<T extends object>(rows: T) {
-  const color = memberOf(rows, 'color')
-  return isRecord(color) ? withMember(rows, 'color', liftColor(color)) : rows
+/** a record lifted where `value` is one, and `value` as it is otherwise */
+function onRecord(lift: (record: Spelled) => Spelled) {
+  return (value: unknown) => (isRecord(value) ? lift(value) : value)
 }
 
-function liftList<T extends object>(
-  list: readonly T[],
-  lift: (record: T) => T,
-) {
-  return list.map(record => (isRecord(record) ? lift(record) : record))
-}
+/** the `labels`, `branches` or `nodes` part with its color objects lifted */
+export const liftPart = onRecord(liftEncoding)
+
+/** the top-level `encoding` with its color objects lifted */
+export const liftFeatureEncoding = onRecord(liftChannels)
+
+/** `rows` with the color object of `rows.color` lifted */
+export const liftRows = onRecord(rows =>
+  isRecord(rows.color)
+    ? withMember(rows, 'color', liftColor(rows.color))
+    : rows,
+)
 
 /** an `encoding.fill` read into `encoding.color`, the host's one paint of a mark */
-function fillColor<T extends object>(record: T) {
-  const encoding = memberOf(record, 'encoding')
+function fillColor(record: Spelled) {
+  const { encoding } = record
   return isRecord(encoding)
     ? withMember(record, 'encoding', renamed(encoding, 'fill', 'color'))
     : record
@@ -109,9 +102,8 @@ function fillColor<T extends object>(record: T) {
  * a column track's bare `color` read into `encoding.color`, and left out
  * where the record writes `encoding.color`, which 11.x read in its place
  */
-function colorShorthand<T extends object>(record: T) {
-  const color = memberOf(record, 'color')
-  const encoding = memberOf(record, 'encoding')
+function colorShorthand(record: Spelled) {
+  const { color, encoding } = record
   const written = isRecord(encoding) ? encoding : {}
   return typeof color !== 'string'
     ? record
@@ -131,7 +123,7 @@ function colorShorthandNotes(tracks: unknown) {
   const list: unknown[] = Array.isArray(tracks) ? tracks : []
   return list.flatMap((given, i) => {
     const track = isRecord(given) ? fillColor(given) : {}
-    const encoding = memberOf(track, 'encoding')
+    const { encoding } = track
     return typeof track.color === 'string' &&
       isRecord(encoding) &&
       encoding.color !== undefined
@@ -142,7 +134,7 @@ function colorShorthandNotes(tracks: unknown) {
   })
 }
 
-const recordLifts: (<T extends object>(record: T) => T)[] = [
+const recordLifts: ((record: Spelled) => Spelled)[] = [
   record => renamed(record, 'kind', 'mark'),
   record => respelled(record, 'mark', 'arc', 'link'),
   record => respelled(record, 'mark', 'strip', 'rect'),
@@ -152,22 +144,19 @@ const recordLifts: (<T extends object>(record: T) => T)[] = [
   liftEncoding,
 ]
 
+function liftRecord(record: Spelled) {
+  return recordLifts.reduce((lifted, lift) => lift(lifted), record)
+}
+
 /**
  * a text track's 11.x `data` read into `values`, where the record writes none.
  * A track naming no mark, as the URL shorthand's may, counts as a text track.
  */
-export function textValues<T extends object>(record: T) {
-  const mark = memberOf(record, 'mark') ?? memberOf(record, 'kind')
+function textValues(record: Spelled) {
+  const mark = record.mark ?? record.kind
   return mark === undefined || mark === 'text'
     ? renamed(record, 'data', 'values')
     : record
-}
-
-/** row panels, column tracks or alignment marks in their 12.0 spelling */
-export function liftRecords<T extends object>(records: readonly T[]) {
-  return liftList(records, record =>
-    recordLifts.reduce((lifted, lift) => lift(lifted), record),
-  )
 }
 
 const coordinatesOfX = new Map([
@@ -176,12 +165,12 @@ const coordinatesOfX = new Map([
 ])
 
 /** a features panel's 11.x `x` read into `coordinates`, where the record writes none */
-function xCoordinates<T extends object>(record: T) {
-  const x = memberOf(record, 'x')
+function xCoordinates(record: Spelled) {
+  const { x } = record
   const coordinates = typeof x === 'string' ? coordinatesOfX.get(x) : undefined
-  return memberOf(record, 'mark') === 'features' &&
+  return record.mark === 'features' &&
     coordinates !== undefined &&
-    memberOf(record, 'coordinates') === undefined
+    record.coordinates === undefined
     ? withoutMember(withMember(record, 'coordinates', coordinates), 'x')
     : record
 }
@@ -190,11 +179,11 @@ function xCoordinates<T extends object>(record: T) {
  * a point panel's 11.x `size` read into `encoding.size` where the record
  * writes none, and a bare `encoding.size` number into `{ value }`
  */
-function pointSize<T extends object>(record: T) {
-  const encoding = memberOf(record, 'encoding')
+function pointSize(record: Spelled) {
+  const { encoding } = record
   const written = isRecord(encoding) ? encoding : {}
-  const size = written.size ?? memberOf(record, 'size')
-  return memberOf(record, 'mark') === 'point' && typeof size === 'number'
+  const size = written.size ?? record.size
+  return record.mark === 'point' && typeof size === 'number'
     ? withMember(
         written.size === undefined ? withoutMember(record, 'size') : record,
         'encoding',
@@ -203,34 +192,38 @@ function pointSize<T extends object>(record: T) {
     : record
 }
 
-/** row panels in their 12.0 spelling */
-export function liftRowPanels<T extends object>(panels: readonly T[]) {
-  return liftList(liftRecords(panels), panel => pointSize(xCoordinates(panel)))
+/** an alignment mark in its 12.0 spelling */
+export const liftMark = onRecord(liftRecord)
+
+/** `marks` with each record in its 12.0 spelling, where it is a list */
+export function liftMarks(marks: unknown) {
+  return Array.isArray(marks) ? marks.map(liftMark) : marks
 }
 
-/** column tracks in their 12.0 spelling */
-export function liftColumnTracks<T extends object>(tracks: readonly T[]) {
-  return liftList(liftRecords(tracks), track =>
-    textValues(colorShorthand(track)),
-  )
-}
+/** a row panel in its 12.0 spelling */
+export const liftRowPanel = onRecord(panel =>
+  pointSize(xCoordinates(liftRecord(panel))),
+)
+
+/** a column track in its 12.0 spelling */
+export const liftColumnTrack = onRecord(track =>
+  textValues(colorShorthand(liftRecord(track))),
+)
 
 const cladeOps = new Set(['collapse', 'focus', 'rotate'])
 
 /** an 11.x clade `mark` that sets tree state read into `op`, where the record writes none */
-function cladeOp<T extends object>(record: T) {
-  const mark = memberOf(record, 'mark')
+function cladeOp(record: Spelled) {
+  const { mark } = record
   return typeof mark === 'string' && cladeOps.has(mark)
     ? renamed(record, 'mark', 'op')
     : record
 }
 
-/** clades in their 12.0 spelling */
-export function liftClades<T extends object>(clades: readonly T[]) {
-  return liftList(clades, clade =>
-    cladeOp(respelled(clade, 'mark', 'highlight', 'band')),
-  )
-}
+/** a clade in its 12.0 spelling */
+export const liftClade = onRecord(clade =>
+  cladeOp(respelled(clade, 'mark', 'highlight', 'band')),
+)
 
 /** the 11.x top-level keys a lift reads */
 export const liftedKeys = new Set([
@@ -469,10 +462,10 @@ function trackNotes(snapshot: Record<string, unknown>) {
  * 11.x `rowTransform.filter` and `.sort`, `treeOrder` and `treeRoot` read
  * into `rows`, each where the snapshot writes no member in its place
  */
-function liftRows(snapshot: Record<string, unknown>) {
+function rowsOf(snapshot: Record<string, unknown>) {
   const { filter, sort } = rowTransformOf(snapshot)
   const { treeOrder, treeRoot } = snapshot
-  const written = isRecord(snapshot.rows) ? liftRowsColor(snapshot.rows) : {}
+  const written = isRecord(snapshot.rows) ? snapshot.rows : {}
   const writtenTree = isRecord(written.tree) ? written.tree : {}
   const tree = {
     ...(treeOrder === undefined ? {} : { order: treeOrder }),
@@ -673,13 +666,13 @@ function liftParts(snapshot: Record<string, unknown>, lifts: PartLift[]) {
 }
 
 /**
- * Alignment marks in their 12.0 spelling, with 11.x `subFeatureRows: true`
- * read into `position: "pile"` on each mark that writes no position, and the
- * one mark over every feature written out where `marks` is unset
+ * 11.x `subFeatureRows: true` read into `position: "pile"` on each mark that
+ * writes no position, and the one mark over every feature written out where
+ * `marks` is unset
  */
-function liftMarks(snapshot: SpelledSnapshot) {
-  const marks = Array.isArray(snapshot.marks)
-    ? liftRecords(snapshot.marks)
+function pileMarks(snapshot: Spelled) {
+  const marks: unknown[] | undefined = Array.isArray(snapshot.marks)
+    ? snapshot.marks
     : undefined
   return snapshot.subFeatureRows === true
     ? {
@@ -689,65 +682,36 @@ function liftMarks(snapshot: SpelledSnapshot) {
             : mark,
         ),
       }
-    : marks
-      ? { marks }
-      : {}
-}
-
-export interface SpelledSnapshot {
-  subFeatureRows?: boolean
-  rowPanels?: readonly object[]
-  columnTracks?: readonly object[]
-  marks?: readonly object[]
-  clades?: readonly object[]
+    : {}
 }
 
 /**
- * The snapshot with each record's 11.x spelling read into the 12.0 one; see
- * the "Upgrading from 11" table in docs/layers.md
+ * The snapshot with each 11.x top-level key read into its 12.0 spelling and
+ * left out, and `snapshotInput` naming what it wrote; the model's property
+ * types lift each record and part. See the "Upgrading from 11" table in
+ * docs/layers.md
  */
-export function liftSpellings<S extends SpelledSnapshot>(
-  snapshot: S,
-  hostResidues: Residues = {},
-) {
-  return isRecord(snapshot) ? liftRecord(snapshot, hostResidues) : snapshot
+export function liftSpellings(snapshot: unknown, hostResidues: Residues = {}) {
+  return isRecord(snapshot) && snapshot.snapshotInput === undefined
+    ? liftSnapshot(snapshot, hostResidues)
+    : snapshot
 }
 
-/** the parts holding color objects, each with its 11.x legend members lifted */
-function liftPartColors(snapshot: Record<string, unknown>) {
-  const { labels, branches, nodes, encoding } = snapshot
-  return {
-    ...(isRecord(labels) ? { labels: liftEncoding(labels) } : {}),
-    ...(isRecord(branches) ? { branches: liftEncoding(branches) } : {}),
-    ...(isRecord(nodes) ? { nodes: liftEncoding(nodes) } : {}),
-    ...(isRecord(encoding) ? { encoding: liftChannels(encoding) } : {}),
-  }
-}
-
-function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
-  snapshot: S,
-  hostResidues: Residues,
-) {
+function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
   const { lifts, notes } = partLifts(snapshot)
   const lifted = {
-    ...snapshot,
-    ...liftPartColors(snapshot),
+    ...Object.fromEntries(
+      Object.entries(snapshot).filter(([key]) => !liftedKeys.has(key)),
+    ),
     snapshotInput: snapshotInput(snapshot, [
       ...notes,
       ...colorShorthandNotes(snapshot.columnTracks),
       ...trackNotes(snapshot),
     ]),
-    ...(snapshot.rowPanels
-      ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
-      : {}),
-    ...(snapshot.columnTracks
-      ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
-      : {}),
-    ...liftMarks(snapshot),
-    ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
+    ...pileMarks(snapshot),
     ...readTracks(snapshot),
     ...liftTracks(snapshot),
-    ...liftRows(snapshot),
+    ...rowsOf(snapshot),
     ...liftFacet(snapshot),
     ...liftResidues(snapshot, hostResidues),
   }
