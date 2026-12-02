@@ -329,3 +329,80 @@ test('tracks written beside turnedOffTracks is read, and the 11.x key named', ()
   ])
   roundTrips(model)
 })
+
+test("a text track's data lifts to values", () => {
+  const model = load({
+    columnTracks: [{ id: 'f', name: 'Frame', kind: 'text', data: '1231231' }],
+  })
+  expect(getSnapshot(model).columnTracks).toEqual([
+    { id: 'f', name: 'Frame', mark: 'text', values: '1231231' },
+  ])
+  expect(model.columnTrackContent.get('f')?.data).toBe('1231231')
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('a text track writing data beside values draws values and names data', () => {
+  const model = load({
+    columnTracks: [
+      {
+        id: 'f',
+        name: 'Frame',
+        mark: 'text',
+        data: 'xxxxxxx',
+        values: '1231231',
+      },
+    ],
+  })
+  expect(model.columnTrackContent.get('f')?.data).toBe('1231231')
+  expect(model.dataWarnings).toEqual([
+    'columnTracks[0]: data is the 11.x spelling of values, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})
+
+const sizes = {
+  data: {
+    msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+    treeMetadata: JSON.stringify({ duck: { n: 1 }, chicken: { n: 2 } }),
+  },
+}
+
+test("a point panel's size lifts to encoding.size, as a bare encoding.size does", () => {
+  const model = load({
+    ...sizes,
+    rowPanels: [
+      { kind: 'point', encoding: { x: { field: 'n' } }, size: 9 },
+      { mark: 'point', encoding: { x: { field: 'n' }, size: 4 } },
+    ],
+  })
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'point', encoding: { x: { field: 'n' }, size: { value: 9 } } },
+    { mark: 'point', encoding: { x: { field: 'n' }, size: { value: 4 } } },
+  ])
+  expect(
+    model.resolvedRowPanels.map(p => (p.mark === 'point' ? p.size : 0)),
+  ).toEqual([9, 4])
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('a point panel writing size beside encoding.size draws encoding.size and names size', () => {
+  const model = load({
+    ...sizes,
+    rowPanels: [
+      {
+        mark: 'point',
+        encoding: { x: { field: 'n' }, size: { value: 4 } },
+        size: 9,
+      },
+    ],
+  })
+  expect(
+    model.resolvedRowPanels.map(p => (p.mark === 'point' ? p.size : 0)),
+  ).toEqual([4])
+  expect(model.dataWarnings).toEqual([
+    'rowPanels[0]: size is the 11.x spelling of encoding.size, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})

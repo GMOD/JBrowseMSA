@@ -69,8 +69,8 @@ through unchanged.
 | a highlight `"102-292 DB"` | residues 102-292 labeled "DB"; `"248"` is residue 248 and `"248 hotspot"` labels it             |
 | `region: "170-290"`        | `{row, start: 170, end: 290}`                                                                   |
 | a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
-| a column track's `mark`    | `bar` for `values`, `text` for `data`, `arc` for `arcs`, `features` for `features`              |
-| a column track's `start`   | the position its `values` or `data` begins at, so leading zeros stay out of the link            |
+| a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `arc` for `arcs`, `features` for `features`  |
+| a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
 | a column track's `color`   | `encoding.color: {value}` on a strip or features track, `encoding.color: {value}` on the others |
 
 Without `query`, the same highlight forms are alignment columns and a single one
@@ -83,11 +83,11 @@ label `{residue}{position}`. A malformed string, such as `"R175"` or
 ## columnTracks
 
 A track above the alignment, supplied as data. `mark` picks what it draws: `bar`
-and `strip` read `values`, `text` reads `data`, `arc` reads `arcs`, `features`
-reads `features`. `row` makes any of them index that row's residues instead of
-alignment columns, so the first one is residue 1 and the viewer fills in the
-row's gaps. A data track appears in the Tracks menu, toggles like any other, and
-exports to SVG.
+and `strip` read `values` as a list of numbers, `text` reads `values` as a
+string, `arc` reads `arcs`, `features` reads `features`. `row` makes any of them
+index that row's residues instead of alignment columns, so the first one is
+residue 1 and the viewer fills in the row's gaps. A data track appears in the
+Tracks menu, toggles like any other, and exports to SVG.
 
 [![](media/layers-columntracks.png)][live-layers-columntracks]
 
@@ -122,7 +122,7 @@ B19-A20 reach across the C peptide that processing cuts out.
       "id": "frame",
       "name": "Codon frame",
       "mark": "text",
-      "data": "1231231",
+      "values": "1231231",
       "encoding": {
         "color": {
           "scale": {
@@ -152,11 +152,11 @@ B19-A20 reach across the C peptide that processing cuts out.
 | `id`             | all        | Unique key. The Tracks menu and `tracks` use it                                                                       |
 | `name`           | all        | Label beside the track, and the title of its legend when `legend.title` is unset                                      |
 | `values`         | bar, strip | One number per column, or per residue of `row`; `null` draws nothing                                                  |
+| `values`         | text       | A string of one character per column, or per residue of `row`                                                         |
 | `encoding.y`     | bar        | `{scale: {type, domainMin, domainMax, domainQuantile}}`, how a value maps onto the bar's height                       |
 | `encoding.color` | bar, strip | `{value}`, one color, or `{scale, legend}`, a color per value                                                         |
 | `encoding.color` | text       | `{value}`, or `{scale, legend}` over the upper-case characters, painted on the channel `residueColor` names           |
 | `encoding.color` | arc        | `{value}`, or `{scale, legend}` over each arc's `value`                                                               |
-| `data`           | text       | One character per column, or per residue of `row`                                                                     |
 | `arcs`           | arc        | `{start, end, color?, value?, name?}` pairs; each end is a column or a residue                                        |
 | `features`       | features   | `{start, end, strand?, ...}` spans; see [the features track](#the-features-track)                                     |
 | `row`            | all        | Row name whose residues the values or characters index                                                                |
@@ -1510,18 +1510,21 @@ shows an ellipsis.
       "color": { "field": "host", "scale": { "scheme": "dark2" } }
     }
   },
-  { "mark": "point", "encoding": { "x": { "field": "year" } }, "size": 5 },
+  {
+    "mark": "point",
+    "encoding": { "x": { "field": "year" }, "size": { "value": 5 } }
+  },
   { "mark": "text", "encoding": { "text": { "field": "clade" } } }
 ]
 ```
 
-| Field              | Meaning                                                                       |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `encoding.x`       | a bar or point's `{field, scale}`, the numeric field and its value scale      |
-| `encoding.x.scale` | `{type, domainMin, domainMax, domainQuantile}`, with `type` `linear` or `log` |
-| `encoding.text`    | a text panel's `{field}`                                                      |
-| `encoding.color`   | a color object over the same field or another, coloring each bar, dot or text |
-| `size`             | a point's diameter in pixels, 6 by default and at most the row height         |
+| Field              | Meaning                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `encoding.x`       | a bar or point's `{field, scale}`, the numeric field and its value scale                                         |
+| `encoding.x.scale` | `{type, domainMin, domainMax, domainQuantile}`, with `type` `linear` or `log`                                    |
+| `encoding.text`    | a text panel's `{field}`                                                                                         |
+| `encoding.color`   | a color object over the same field or another, coloring each bar, dot or text                                    |
+| `encoding.size`    | a point's `{value}`, its diameter in pixels, 6 by default and at most the row height; a bare number is shorthand |
 
 Each end of the value scale is `domainMin` or `domainMax` where set, and
 otherwise follows the field's values, clipped at `domainQuantile` as a color
@@ -1770,6 +1773,8 @@ name the 11.x member it also carries.
 | `color`                       | `encoding.color: {value}`     | each record of `columnTracks`; a link's shorthand still takes it                                        |
 | `turnedOffTracks: {id: true}` | `tracks: {id: {show: false}}` | the snapshot's top level; `id: false` reads as `show: true`                                             |
 | `trackHeights: {key: px}`     | `tracks: {key: {height: px}}` | the snapshot's top level, one entry per key with any `show` beside it                                   |
+| `data`                        | `values`                      | a `text` record of `columnTracks`, a string of one character per column                                 |
+| `size: px`                    | `encoding.size: {value: px}`  | a `point` record of `rowPanels`; a bare `encoding.size` number reads as `{value}`                       |
 
 A snapshot writing both `subFeatureRows` and `markPosition` reads
 `markPosition`, and `dataWarnings` names `subFeatureRows`. One writing `tracks`
@@ -1793,6 +1798,8 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `RowPanelSpec.header`                         | `RowPanelSpec.name`; the resolved panel keeps `header` for the text its band draws |
 | `RowFeaturesSpec.x`, `ResolvedFeaturePanel.x` | `.coordinates`, `"alignment"` or `"sequence"`                                      |
 | `ColumnTrackSpec.color`                       | `encoding.color.value`; `ColumnTrackShorthand.color` stays                         |
+| `ColumnTrackSpec.data`                        | `ColumnTrackSpec.values`, a string on a text track                                 |
+| `RowPointSpec.size`                           | `RowPointSpec.encoding.size.value`                                                 |
 | `model.turnedOffTracks.get(id)`               | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                       |
 | `model.trackHeights.get(key)`                 | `model.tracks.get(key)?.height`                                                    |
 | `model.tracks`, every track                   | `model.allTracks`                                                                  |
@@ -1804,7 +1811,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 [live-layers-shorthand]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22msa%22%3A%22data%2Fp53%2Fp53-vertebrates.afa%22%2C%22tree%22%3A%22data%2Fp53%2Fp53-vertebrates.nh%22%2C%22query%22%3A%22Human%22%2C%22highlights%22%3A%5B%22102-292%20DNA-binding%22%2C175%2C248%2C273%5D%2C%22region%22%3A%22170-290%22%2C%22columnTracks%22%3A%5B%7B%22name%22%3A%22ClinVar%22%2C%22color%22%3A%22%23c0392b%22%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A8%7D%7D%7D%2C%22start%22%3A104%2C%22values%22%3A%5B2%2C1%2C0%2C0%2C2%2C4%5D%7D%5D%7D%7D
 [live-layers-columntracks]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A150%2C%22colWidth%22%3A12%2C%22rowHeight%22%3A18%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%2C%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22columnTracks%22%3A%5B%7B%22id%22%3A%22hydropathy%22%2C%22name%22%3A%22Hydropathy%22%2C%22mark%22%3A%22bar%22%2C%22values%22%3A%5B6.4%2C6.3%2C8.3%2C3.6%2C6.4%2C0%2C8.3%2C8.3%2C2.9%2C8.3%2C8.3%2C6.3%2C8.3%2C8.3%2C6.3%2C8.3%2C3.6%2C4.1%2C2.9%2C1%2C2.9%2C6.3%2C6.3%2C6.3%2C7.3%2C8.7%2C1%2C1%2C1.2999999999999998%2C8.3%2C7%2C4.1%2C3.7%2C1.2999999999999998%2C8.3%2C8.7%2C1%2C6.3%2C8.3%2C3.2%2C8.3%2C8.7%2C7%2C4.1%2C1%2C0%2C4.1%2C7.3%2C7.3%2C3.2%2C3.8%2C2.9%2C0.6000000000000001%2C3.8%2C0%2C0%2C1%2C6.3%2C1%2C1%2C8.3%2C1%2C8.7%2C4.1%2C1%2C8.7%2C1%2C8.3%2C4.1%2C4.1%2C4.1%2C2.9%2C4.1%2C6.3%2C4.1%2C3.7%2C8.3%2C1%2C2.9%2C8.3%2C6.3%2C8.3%2C1%2C4.1%2C3.7%2C8.3%2C1%2C0.6000000000000001%2C0%2C4.1%2C9%2C8.7%2C1%2C1%2C7%2C7%2C3.8%2C3.7%2C9%2C7%2C3.7%2C8.3%2C3.2%2C1%2C8.3%2C1%2C1%2C3.2%2C7%2C1%5D%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A9%7D%7D%7D%2C%22color%22%3A%22%236a51a3%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A55%7D%2C%7B%22id%22%3A%22chain%22%2C%22name%22%3A%22Chain%22%2C%22mark%22%3A%22text%22%2C%22data%22%3A%22SSSSSSSSSSSSSSSSSSSSSSSSBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAAAAAAAAAAAAAAAA%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22domain%22%3A%5B%22S%22%2C%22B%22%2C%22C%22%2C%22A%22%2C%22.%22%5D%2C%22range%22%3A%5B%22%23bdbdbd%22%2C%22%234e79a7%22%2C%22%23e8e8e8%22%2C%22%23e15759%22%2C%22%23fafafa%22%5D%7D%7D%7D%2C%22row%22%3A%22Human%22%7D%2C%7B%22id%22%3A%22disulfides%22%2C%22name%22%3A%22Disulfide%20bonds%22%2C%22mark%22%3A%22arc%22%2C%22arcs%22%3A%5B%7B%22start%22%3A31%2C%22end%22%3A96%7D%2C%7B%22start%22%3A43%2C%22end%22%3A109%7D%2C%7B%22start%22%3A95%2C%22end%22%3A100%7D%5D%2C%22color%22%3A%22%23b8860b%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A70%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.nh%22%7D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A150%2C%22colWidth%22%3A12%2C%22rowHeight%22%3A18%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%2C%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22columnTracks%22%3A%5B%7B%22id%22%3A%22hydropathy%22%2C%22name%22%3A%22Hydropathy%22%2C%22mark%22%3A%22bar%22%2C%22values%22%3A%5B6.4%2C6.3%2C8.3%2C3.6%2C6.4%2C0%2C8.3%2C8.3%2C2.9%2C8.3%2C8.3%2C6.3%2C8.3%2C8.3%2C6.3%2C8.3%2C3.6%2C4.1%2C2.9%2C1%2C2.9%2C6.3%2C6.3%2C6.3%2C7.3%2C8.7%2C1%2C1%2C1.2999999999999998%2C8.3%2C7%2C4.1%2C3.7%2C1.2999999999999998%2C8.3%2C8.7%2C1%2C6.3%2C8.3%2C3.2%2C8.3%2C8.7%2C7%2C4.1%2C1%2C0%2C4.1%2C7.3%2C7.3%2C3.2%2C3.8%2C2.9%2C0.6000000000000001%2C3.8%2C0%2C0%2C1%2C6.3%2C1%2C1%2C8.3%2C1%2C8.7%2C4.1%2C1%2C8.7%2C1%2C8.3%2C4.1%2C4.1%2C4.1%2C2.9%2C4.1%2C6.3%2C4.1%2C3.7%2C8.3%2C1%2C2.9%2C8.3%2C6.3%2C8.3%2C1%2C4.1%2C3.7%2C8.3%2C1%2C0.6000000000000001%2C0%2C4.1%2C9%2C8.7%2C1%2C1%2C7%2C7%2C3.8%2C3.7%2C9%2C7%2C3.7%2C8.3%2C3.2%2C1%2C8.3%2C1%2C1%2C3.2%2C7%2C1%5D%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A9%7D%7D%7D%2C%22color%22%3A%22%236a51a3%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A55%7D%2C%7B%22id%22%3A%22chain%22%2C%22name%22%3A%22Chain%22%2C%22mark%22%3A%22text%22%2C%22values%22%3A%22SSSSSSSSSSSSSSSSSSSSSSSSBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAAAAAAAAAAAAAAAA%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22domain%22%3A%5B%22S%22%2C%22B%22%2C%22C%22%2C%22A%22%2C%22.%22%5D%2C%22range%22%3A%5B%22%23bdbdbd%22%2C%22%234e79a7%22%2C%22%23e8e8e8%22%2C%22%23e15759%22%2C%22%23fafafa%22%5D%7D%7D%7D%2C%22row%22%3A%22Human%22%7D%2C%7B%22id%22%3A%22disulfides%22%2C%22name%22%3A%22Disulfide%20bonds%22%2C%22mark%22%3A%22arc%22%2C%22arcs%22%3A%5B%7B%22start%22%3A31%2C%22end%22%3A96%7D%2C%7B%22start%22%3A43%2C%22end%22%3A109%7D%2C%7B%22start%22%3A95%2C%22end%22%3A100%7D%5D%2C%22color%22%3A%22%23b8860b%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A70%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.nh%22%7D%7D%7D
 [live-layers-highlights]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A340%2C%22treeAreaWidth%22%3A140%2C%22colWidth%22%3A2.4%2C%22rowHeight%22%3A18%2C%22relativeTo%22%3A%22Human%22%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22highlights%22%3A%5B%7B%22row%22%3A%22Human%22%2C%22start%22%3A102%2C%22end%22%3A292%2C%22label%22%3A%22DNA-binding%22%2C%22color%22%3A%22rgba(255%2C140%2C0%2C0.15)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A325%2C%22end%22%3A356%2C%22label%22%3A%22Oligomerization%22%2C%22color%22%3A%22rgba(255%2C140%2C0%2C0.15)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A175%2C%22end%22%3A175%2C%22label%22%3A%22175%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A245%2C%22end%22%3A245%2C%22label%22%3A%22245%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A248%2C%22end%22%3A248%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A249%2C%22end%22%3A249%2C%22label%22%3A%22248%2F249%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A273%2C%22end%22%3A273%2C%22label%22%3A%22273%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A282%2C%22end%22%3A282%2C%22label%22%3A%22282%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22rows%22%3A%5B%22Chicken%22%2C%22Turtle%22%2C%22Anole%22%2C%22Frog%22%2C%22Zebrafish%22%5D%2C%22label%22%3A%22non-mammals%22%2C%22color%22%3A%22rgba(78%2C121%2C167%2C0.22)%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fp53%2Fp53-vertebrates.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fp53%2Fp53-vertebrates.nh%22%7D%7D%7D
 [live-layers-selection]:

@@ -198,7 +198,7 @@ test('a text track lists the legend of the scale its characters read', () => {
       id: 'ss',
       name: 'Secondary structure',
       mark: 'text',
-      data: 'hh e',
+      values: 'hh e',
       encoding: {
         color: { scale: { domain: ['H', 'E'], range: [red, blue] } },
       },
@@ -290,7 +290,7 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
       id: 'text',
       name: 'Text',
       mark: 'text',
-      data: '1212',
+      values: '1212',
       encoding: { color: ordinal },
     },
     {

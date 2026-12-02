@@ -116,7 +116,7 @@ test('the axis draws in the header band, under the header as its title', async (
 
 test('a dot per row at its value', async () => {
   const { svg } = await exportWith([
-    { mark: 'point', encoding: { x: { field: 'size' } }, size: 6 },
+    { mark: 'point', encoding: { x: { field: 'size' }, size: { value: 6 } } },
   ])
   const dots = group(svg, 'rowpanel-0').match(/<path[^>]*>/g) ?? []
   expect(dots).toHaveLength(2)

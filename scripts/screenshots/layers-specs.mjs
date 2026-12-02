@@ -92,7 +92,7 @@ const insulinTracks = [
     id: 'chain',
     name: 'Chain',
     mark: 'text',
-    data: [...insulinHuman].map((_, i) => chainOf(i + 1)).join(''),
+    values: [...insulinHuman].map((_, i) => chainOf(i + 1)).join(''),
     encoding: {
       color: {
         scale: {

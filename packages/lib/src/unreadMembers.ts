@@ -46,6 +46,7 @@ const retiredPanelMembers = { ...retiredRecordMembers, header: 'name' }
 const retiredTrackMembers = {
   ...retiredRecordMembers,
   color: 'encoding.color.value',
+  data: 'values',
 }
 
 const panelMembers: Readonly<
@@ -68,7 +69,11 @@ const panelMembers: Readonly<
     retired: { x: 'coordinates' },
   },
   bar: { members: ['width', 'name'], channels: ['x', 'color'] },
-  point: { members: ['width', 'name', 'size'], channels: ['x', 'color'] },
+  point: {
+    members: ['width', 'name'],
+    channels: ['x', 'color', 'size'],
+    retired: { size: 'encoding.size' },
+  },
   text: { members: ['width', 'name'], channels: ['text', 'color'] },
 }
 
@@ -77,7 +82,6 @@ const trackMembers = [
   'name',
   'mark',
   'values',
-  'data',
   'arcs',
   'features',
   'encoding',

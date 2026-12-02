@@ -25,6 +25,16 @@ export function numberText(value: number | null | undefined) {
   return n === undefined ? undefined : String(n)
 }
 
+/** a bar's or a strip's numbers, one per column */
+export function trackNumbers(track: ColumnTrackSpec) {
+  return typeof track.values === 'string' ? [] : (track.values ?? [])
+}
+
+/** a text track's characters, one per column */
+export function trackLetters(track: ColumnTrackSpec) {
+  return typeof track.values === 'string' ? track.values : ''
+}
+
 /** the color object a bar, strip, text or arc track paints through */
 export function trackColor(track: ColumnTrackSpec) {
   return track.encoding?.color
@@ -76,8 +86,8 @@ export function trackColorValues(track: ColumnTrackSpec, identity: boolean) {
   return track.mark === 'arc'
     ? (track.arcs ?? []).map(arc => arcColorValue(arc, identity))
     : track.mark === 'text'
-      ? [...new Set(track.data ?? '')].map(letterValue)
-      : (track.values ?? []).map(numberText)
+      ? [...new Set(trackLetters(track))].map(letterValue)
+      : trackNumbers(track).map(numberText)
 }
 
 /** a text track's character as its color reads it */

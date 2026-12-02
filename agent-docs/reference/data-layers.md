@@ -48,7 +48,7 @@ own conservation has nowhere to put it.
     },
     "row": "human"
   },
-  { "id": "frame", "name": "Codon frame", "mark": "text", "data": "123123...",
+  { "id": "frame", "name": "Codon frame", "mark": "text", "values": "123123...",
     "encoding": { "color": { "scale": { "domain": ["1", "2", "3"], "range": ["#ddd", "#bbb", "#999"] } } } }
 ]
 ```

@@ -338,7 +338,7 @@ track = {
     'name': f'{pdb.upper()} chain {chain}',
     'mark': 'text',
     'row': ROW,
-    'data': state,
+    'values': state,
     'encoding': {
         'color': {
             'scale': {'domain': ['O', 'U', 'N'], 'range': ['#2e7d32', '#e65100', '#cfd8dc']}
@@ -416,7 +416,7 @@ for start, end in mapping['unobserved']:
 
 # the control: a region of the same row, in the same structure, that comes out
 # unremarkable
-state = data['columnTracks'][0]['data']
+state = data['columnTracks'][0]['values']
 for label in ('HR1', 'RBM'):
     h = next(x for x in data['highlights'] if x['label'] == label)
     window = state[h['start'] - 1 : h['end']]

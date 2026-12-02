@@ -117,6 +117,17 @@ const recordLifts: (<T extends object>(record: T) => T)[] = [
   liftEncoding,
 ]
 
+/**
+ * a text track's 11.x `data` read into `values`, where the record writes none.
+ * A track naming no mark, as a link's may, counts as a text track.
+ */
+export function textValues<T extends object>(record: T) {
+  const mark = memberOf(record, 'mark') ?? memberOf(record, 'kind')
+  return mark === undefined || mark === 'text'
+    ? renamed(record, 'data', 'values')
+    : record
+}
+
 /** row panels, column tracks or alignment marks in their 12.0 spelling */
 export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
@@ -139,9 +150,31 @@ function xCoordinates<T extends object>(record: T) {
     : record
 }
 
+/**
+ * a point panel's 11.x `size` read into `encoding.size` where the record
+ * writes none, and a bare `encoding.size` number into `{ value }`
+ */
+function pointSize<T extends object>(record: T) {
+  const encoding = memberOf(record, 'encoding')
+  const written = isRecord(encoding) ? encoding : {}
+  const size = written.size ?? memberOf(record, 'size')
+  return memberOf(record, 'mark') === 'point' && typeof size === 'number'
+    ? withMember(
+        written.size === undefined ? withoutMember(record, 'size') : record,
+        'encoding',
+        { ...written, size: { value: size } },
+      )
+    : record
+}
+
 /** row panels in their 12.0 spelling */
 export function liftRowPanels<T extends object>(panels: readonly T[]) {
-  return liftList(liftRecords(panels), xCoordinates)
+  return liftList(liftRecords(panels), panel => pointSize(xCoordinates(panel)))
+}
+
+/** column tracks in their 12.0 spelling */
+export function liftColumnTracks<T extends object>(tracks: readonly T[]) {
+  return liftList(liftRecords(tracks), textValues)
 }
 
 /** encodings in their 12.0 spelling */
@@ -252,7 +285,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
           ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
           : {}),
         ...(snapshot.columnTracks
-          ? { columnTracks: liftRecords(snapshot.columnTracks) }
+          ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
           : {}),
         ...(snapshot.marks ? { marks: liftRecords(snapshot.marks) } : {}),
         ...liftTracks(snapshot),

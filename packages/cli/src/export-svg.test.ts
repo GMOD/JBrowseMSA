@@ -84,7 +84,7 @@ test('--spec draws the columnTracks example from docs/layers.md', async () => {
           id: 'frame',
           name: 'Codon frame',
           mark: 'text',
-          data: '1231231',
+          values: '1231231',
           encoding: {
             color: {
               scale: {

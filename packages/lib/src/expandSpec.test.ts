@@ -123,7 +123,7 @@ test('column tracks take id, kind and row from what they carry', () => {
       columnTracks: [
         { name: 'ClinVar pathogenic', values: [1] },
         { name: 'ClinVar pathogenic', values: [2] },
-        { name: 'SS', data: 'HHE' },
+        { name: 'SS', values: 'HHE' },
         { name: 'Contacts', arcs: [{ start: 1, end: 5 }], row: null },
         { name: 'Pfam', features: [{ start: 2, end: 9, name: 'SH3' }] },
       ],
@@ -143,7 +143,7 @@ test('column tracks take id, kind and row from what they carry', () => {
       row: 'H',
       values: [2],
     },
-    { id: 'ss', name: 'SS', mark: 'text', row: 'H', data: 'HHE' },
+    { id: 'ss', name: 'SS', mark: 'text', row: 'H', values: 'HHE' },
     {
       id: 'contacts',
       name: 'Contacts',
@@ -161,19 +161,29 @@ test('column tracks take id, kind and row from what they carry', () => {
 })
 
 test('start pads the positions before it', () => {
-  const [bar, text] = expandSpec({
-    columnTracks: [
-      { name: 'b', start: 3, values: [7, 8] },
-      { name: 't', start: 2, data: 'X' },
-    ],
-  }).columnTracks as { values?: number[]; data?: string }[]
-  expect(bar!.values).toEqual([0, 0, 7, 8])
-  expect(text!.data).toBe(' X')
+  expect(
+    expandSpec({
+      columnTracks: [
+        { name: 'b', start: 3, values: [7, 8] },
+        { name: 't', start: 2, values: 'X' },
+      ],
+    }).columnTracks,
+  ).toMatchObject([
+    { mark: 'bar', values: [0, 0, 7, 8] },
+    { mark: 'text', values: ' X' },
+  ])
+})
+
+test("a link's 11.x data is a text track's values, padded by start", () => {
+  const legacy = { name: 't', start: 3, data: 'X' }
+  expect(expandSpec({ columnTracks: [legacy] }).columnTracks).toEqual([
+    { id: 't', name: 't', mark: 'text', values: '  X' },
+  ])
 })
 
 test('a track with nothing to draw says so', () => {
   expect(() => expandSpec({ columnTracks: [{ name: 'empty' }] })).toThrow(
-    /"empty" has no values, data, arcs or features/,
+    /"empty" has no values, arcs or features/,
   )
 })
 

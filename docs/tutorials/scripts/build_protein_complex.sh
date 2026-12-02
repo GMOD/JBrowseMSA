@@ -278,7 +278,7 @@ layers = {
             'name': f'{PDB} residue class',
             'mark': 'text',
             'row': ROW,
-            'data': classes,
+            'values': classes,
             'encoding': {
                 'color': {
                     'scale': {
@@ -315,7 +315,7 @@ for line in open(afa):
 others = [s for n, s in seqs.items() if n != ROW]
 
 layers = json.load(open(layers_path))
-classes = next(t for t in layers['columnTracks'] if t['kind'] == 'text')['data']
+classes = next(t for t in layers['columnTracks'] if t['mark'] == 'text')['values']
 
 # column of every residue of the row, through its gaps
 cols = [i for i, c in enumerate(seqs[ROW]) if c != '-']
@@ -334,7 +334,7 @@ for code, label in NAMES.items():
     invariant = sum(v == 1 for v in vals)
     print(f'{label:24s} {len(vals):3d} residues, mean identity {sum(vals) / len(vals):.2f}, {invariant} identical in all 11 rows')
 
-arcs = next(t for t in layers['columnTracks'] if t['kind'] == 'arc')['arcs']
+arcs = next(t for t in layers['columnTracks'] if t['mark'] == 'arc')['arcs']
 kept = sum(identity[a['start'] - 1] == 1 and identity[a['end'] - 1] == 1 for a in arcs)
 print(f'{kept} of {len(arcs)} contact pairs have both residues identical in all 11 rows')
 

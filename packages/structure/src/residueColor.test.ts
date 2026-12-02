@@ -33,12 +33,12 @@ function makeModel(tree?: string) {
       id: 'pocket',
       name: 'Pocket',
       mark: 'text',
-      data: '  Pp   ',
+      values: '  Pp   ',
       encoding: {
         color: { scale: { domain: ['P'], range: ['rgb(213, 94, 0)'] } },
       },
     },
-    { id: 'plain', name: 'Plain', mark: 'text', data: 'abcdefg' },
+    { id: 'plain', name: 'Plain', mark: 'text', values: 'abcdefg' },
   ])
   return model
 }

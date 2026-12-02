@@ -81,7 +81,7 @@ test('a text track from data exports its letters, its own colors and its legend'
       id: 'frame',
       name: 'Codon frame',
       mark: 'text',
-      data: '1231',
+      values: '1231',
       encoding: {
         color: {
           scale: {

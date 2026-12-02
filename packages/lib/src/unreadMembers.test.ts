@@ -11,7 +11,11 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
   expect(
     rowPanelWarnings([
       { mark: 'strip', kind: 'strip', encoding: { color: { field: 'a' } } },
-      { mark: 'features', coordinates: 'sequence', encoding: { fill: { value: 'red' } } },
+      {
+        mark: 'features',
+        coordinates: 'sequence',
+        encoding: { fill: { value: 'red' } },
+      },
       { mark: 'pie' },
     ]),
   ).toEqual([
@@ -22,7 +26,7 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
   expect(
     columnTrackWarnings([{ id: 'a', name: 'A', mark: 'bar', valeus: [1] }]),
   ).toEqual([
-    'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, data, arcs, features, encoding, position, row, height',
+    'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, arcs, features, encoding, position, row, height',
   ])
   expect(
     encodingWarnings([{ channel: 'rowTint', field: 'a', scheme: 'set1' }]),

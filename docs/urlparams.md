@@ -92,7 +92,7 @@ a file or give the data inline:
 | `query`        | sets `relativeTo` and the `row` of each entry that names none   |
 | `highlights`   | `"175"`, `"530-540 label"` or full highlight objects            |
 | `region`       | `"100-250"` or a full region object                             |
-| `columnTracks` | tracks given as `values`, `data` or `arcs`                      |
+| `columnTracks` | tracks given as `values` or `arcs`                              |
 
 Every other key is a property of the `MsaView` model. The
 [layers reference](https://gmod.org/JBrowseMSA/layers) describes the layer

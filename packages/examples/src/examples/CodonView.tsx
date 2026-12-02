@@ -20,8 +20,9 @@ import type { ColumnTrackSpec, Feature } from 'react-msaview'
 // changed codon, which the featureColor encoding colors by its `change` field.
 // A bar row panel beside the tree counts each row's non-synonymous codons.
 //
-// Every track names the reference in `row`, so its data holds one character or
-// number per base of the reference and the viewer places it through the gaps.
+// Every track names the reference in `row`, so its values hold one character
+// or number per base of the reference and the viewer places them through the
+// gaps.
 // The translation puts each amino acid over the middle base of its codon, and
 // the codon track writes every tenth codon's number from its first base.
 // `region` opens the view on codons 61 to 80, around the cetaceans' shared
@@ -92,7 +93,7 @@ function codonTracks(
         id: 'codon-number',
         name: 'Codon',
         mark: 'text',
-        data: numbers.join(''),
+        values: numbers.join(''),
         encoding: { color: { scale: { unknown: '' } } },
         row: reference,
       },
@@ -102,7 +103,7 @@ function codonTracks(
         id: 'translation',
         name: `${reference} protein`,
         mark: 'text',
-        data: translation.join(''),
+        values: translation.join(''),
         encoding: {
           color: {
             scale: { domain: ['*'], range: [changeColors.stop], unknown: '' },

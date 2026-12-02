@@ -50,7 +50,11 @@ test('a bar panel reads each row number, and starts its scale at 0', () => {
 
 test('a point panel follows its values at both ends, inset by its radius', () => {
   const model = makeModel([
-    { mark: 'point', encoding: { x: { field: 'size' } }, size: 8, width: 100 },
+    {
+      mark: 'point',
+      encoding: { x: { field: 'size' }, size: { value: 8 } },
+      width: 100,
+    },
   ])
   const panel = model.resolvedRowPanels[0] as ResolvedValuePanel
   expect(panel.size).toBe(8)

@@ -275,9 +275,9 @@ commit.
   table and stored in a field, under `viewer-not-analysis-tool`.
 - **A top-level `scales` map.** See the declaration rule above.
 - **`opacity` and `size` channels on the span mark.** No figure has asked.
-  `size` on a `point` row panel takes a number, one diameter per record. An
-  `opacity` channel would sit in a `marks` record's `encoding`, for a figure
-  that fades calls of low confidence.
+  `encoding.size` on a `point` row panel takes a `{value}`, one diameter per
+  record. An `opacity` channel would sit in a `marks` record's `encoding`, for a
+  figure that fades calls of low confidence.
 - **A per-cell color matrix.** See `data-layers.md`.
 
 ### One color object for the residue mark

@@ -137,6 +137,7 @@ export type {
   Node,
   MappedStructure,
   NodeWithIds,
+  NumberValue,
   PanelAxis,
   Region,
   ResidueMapping,

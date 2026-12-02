@@ -61,6 +61,8 @@ import {
   trackColorChannel,
   trackColorValues,
   trackConstantColor,
+  trackLetters,
+  trackNumbers,
 } from './columnTrackColor.ts'
 import { valuePosition } from './components/axis.ts'
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
@@ -149,6 +151,7 @@ import {
 } from './hierarchy.ts'
 import {
   liftEncodings,
+  liftColumnTracks,
   liftRecords,
   liftRowPanels,
   liftSpellings,
@@ -3174,13 +3177,13 @@ function stateModelFactory({
                 const raw = skip(
                   project(
                     track,
-                    (track.values ?? []).map(finiteNumber),
+                    trackNumbers(track).map(finiteNumber),
                     undefined,
                   ),
                 )
                 const valueScale = barTrackScale(
                   track.encoding?.y?.scale,
-                  (track.values ?? []).flatMap(v => finiteNumber(v) ?? []),
+                  trackNumbers(track).flatMap(v => finiteNumber(v) ?? []),
                 )
                 const fraction = valuePosition(valueScale, [0, 1])
                 const log = valueScale.type === 'log'
@@ -3197,7 +3200,7 @@ function stateModelFactory({
                 ] as const
               }
               const data = skip(
-                project(track, (track.data ?? '').split(''), ' '),
+                project(track, trackLetters(track).split(''), ' '),
               )
               return [track.id, { data: data.join('') }] as const
             }),
@@ -4565,7 +4568,7 @@ function stateModelFactory({
        * #action
        */
       setColumnTracks(tracks: ColumnTrackSpec[]) {
-        self.columnTracks.replace(liftRecords(tracks))
+        self.columnTracks.replace(liftColumnTracks(tracks))
       },
       /**
        * #action
@@ -5593,7 +5596,7 @@ function stateModelFactory({
               ),
               size:
                 panel.mark === 'point'
-                  ? (panel.size ?? defaultPointSize)
+                  ? (panel.encoding.size?.value ?? defaultPointSize)
                   : defaultPointSize,
               ...colorPart(color),
             }
@@ -5735,18 +5738,20 @@ function stateModelFactory({
                   : scale?.colorOf(value)
             const constant = trackConstantColor(track)
             const raw = self.columnTrackContent.get(track.id)?.raw
-            const letters = [...new Set(track.data ?? '')].flatMap(letter => {
-              const value = letterValue(letter)
-              const color =
-                value === undefined
-                  ? undefined
-                  : scale
-                    ? colorOf(value)
-                    : constant
-              return value === undefined || color === undefined
-                ? []
-                : [[value, color] as const]
-            })
+            const letters = [...new Set(trackLetters(track))].flatMap(
+              letter => {
+                const value = letterValue(letter)
+                const color =
+                  value === undefined
+                    ? undefined
+                    : scale
+                      ? colorOf(value)
+                      : constant
+                return value === undefined || color === undefined
+                  ? []
+                  : [[value, color] as const]
+              },
+            )
             return scale || constant !== undefined
               ? [
                   [

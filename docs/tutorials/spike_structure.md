@@ -336,7 +336,7 @@ states also go in a `columnTracks` text track:
   "name": "6VXX chain A",
   "mark": "text",
   "row": "SARS-CoV-2",
-  "data": "NNNNNNNNNNNNNUUUUUUUUUUUUUOOOOOOOOOO...",
+  "values": "NNNNNNNNNNNNNUUUUUUUUUUUUUOOOOOOOOOO...",
   "encoding": {
     "color": {
       "scale": {

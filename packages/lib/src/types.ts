@@ -167,15 +167,15 @@ export interface ColumnTrackEncoding {
 }
 
 // a track supplied as data in the snapshot rather than computed from the
-// alignment. `values` (bar, strip) or `data` (text) index alignment columns,
-// or the 1-based residues of `row` when it names one; `arcs` (arc) name two
-// such positions each, and `features` (features) the two ends of a span.
+// alignment. `values` index alignment columns, or the 1-based residues of
+// `row` when it names one: a number each on a bar or strip, a character each
+// of a string on a text track. `arcs` (arc) name two such positions each, and
+// `features` (features) the two ends of a span.
 export interface ColumnTrackSpec {
   id: string
   name: string
   mark: 'bar' | 'strip' | 'text' | 'arc' | 'features'
-  values?: number[]
-  data?: string
+  values?: number[] | string
   arcs?: ArcSpec[]
   features?: SpanSpec[]
   encoding?: ColumnTrackEncoding
@@ -315,14 +315,19 @@ export interface RowBarSpec extends RowValueSpec {
   mark: 'bar'
 }
 
+/** a channel holding one number for every record */
+export interface NumberValue {
+  value: number
+}
+
 /**
- * A dot per row at its `x` field's value, as a `bar` reads it, `size` pixels
- * across (6 by default, at most the row height): ggtree's
- * `geom_facet(geom_point)`
+ * A dot per row at its `x` field's value, as a `bar` reads it,
+ * `encoding.size.value` pixels across (6 by default, at most the row height):
+ * ggtree's `geom_facet(geom_point)`
  */
 export interface RowPointSpec extends RowValueSpec {
   mark: 'point'
-  size?: number
+  encoding: RowValueSpec['encoding'] & { size?: NumberValue }
 }
 
 /**

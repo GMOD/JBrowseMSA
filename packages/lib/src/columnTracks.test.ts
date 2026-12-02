@@ -49,7 +49,7 @@ test('row-indexed values land on the residues of that row', () => {
 
 test('a row-indexed text track spreads its letters the same way', () => {
   const model = makeModel([
-    { id: 'f', name: 'Frame', mark: 'text', data: '123', row: 's2' },
+    { id: 'f', name: 'Frame', mark: 'text', values: '123', row: 's2' },
   ])
   // residues of s2 sit at columns 0, 1, 3
   expect(model.columnTrackContent.get('f')?.data).toBe('12 3   ')
@@ -64,7 +64,7 @@ test('hiding gappy columns drops them from the values and the text', () => {
       values: [1, 2, 3, 4, 5, 6, 7],
       encoding: { y: { scale: { domainMax: 7 } } },
     },
-    { id: 'f', name: 'F', mark: 'text', data: 'abcdefg' },
+    { id: 'f', name: 'F', mark: 'text', values: 'abcdefg' },
   ])
   model.setHideGaps(true)
   model.setAllowedGappyness(99)
@@ -86,7 +86,7 @@ test('data tracks join the track list with their own color and height', () => {
       id: 'f',
       name: 'Frame',
       mark: 'text',
-      data: '1',
+      values: '1',
       encoding: { color: { scale: { domain: ['1'], range: ['blue'] } } },
     },
   ])
@@ -127,7 +127,7 @@ test('a track too large to share leaves the snapshot but keeps drawing', () => {
 test('a vertical zoom rebuilds the text track alone, and a bar track skips its redraw', () => {
   const model = makeModel([
     { id: 't', name: 'dN/dS', mark: 'bar', values: [1] },
-    { id: 'f', name: 'Frame', mark: 'text', data: '1' },
+    { id: 'f', name: 'Frame', mark: 'text', values: '1' },
   ])
   model.setWidth(800)
   const seen: BasicTrack[][] = []

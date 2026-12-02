@@ -1,4 +1,4 @@
-import { colorShorthand } from './liftSpellings.ts'
+import { colorShorthand, textValues } from './liftSpellings.ts'
 
 import type { ColumnTrackSpec, Highlight, Region } from './types.ts'
 
@@ -22,7 +22,7 @@ export type ColumnTrackShorthand = Omit<
   RowChoice & {
     id?: string
     mark?: ColumnTrackSpec['mark']
-    /** the 1-based position `values` or `data` begins at */
+    /** the 1-based position `values` begins at */
     start?: number
     /** one color, read into `encoding.color` where the track writes none */
     color?: string
@@ -109,11 +109,11 @@ function slug(name: string) {
 }
 
 function markOf(track: ColumnTrackShorthand) {
+  if (typeof track.values === 'string') {
+    return 'text'
+  }
   if (track.values) {
     return 'bar'
-  }
-  if (track.data !== undefined) {
-    return 'text'
   }
   if (track.arcs) {
     return 'arc'
@@ -122,16 +122,17 @@ function markOf(track: ColumnTrackShorthand) {
     return 'features'
   }
   throw new Error(
-    `column track "${track.name}" has no values, data, arcs or features to take its mark from`,
+    `column track "${track.name}" has no values, arcs or features to take its mark from`,
   )
 }
 
 function expandTrack(
-  track: ColumnTrackShorthand,
+  given: ColumnTrackShorthand,
   query: string | undefined,
   ids: Set<string>,
 ) {
-  const { start, ...rest } = track
+  const track = textValues(given)
+  const { start, values, ...rest } = track
   const pad = start && start > 1 ? start - 1 : 0
   let id = track.id ?? (slug(track.name) || 'track')
   for (let n = 2; !track.id && ids.has(id); n++) {
@@ -144,12 +145,14 @@ function expandTrack(
     ...(track.mark === undefined && !('kind' in track)
       ? { mark: markOf(track) }
       : {}),
-    ...(pad && track.values
-      ? { values: [...Array<number>(pad).fill(0), ...track.values] }
-      : {}),
-    ...(pad && track.data !== undefined
-      ? { data: ' '.repeat(pad) + track.data }
-      : {}),
+    ...(values === undefined
+      ? {}
+      : {
+          values:
+            typeof values === 'string'
+              ? ' '.repeat(pad) + values
+              : [...Array<number>(pad).fill(0), ...values],
+        }),
   }
 }
 
