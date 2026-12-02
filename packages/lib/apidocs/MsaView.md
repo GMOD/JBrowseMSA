@@ -1637,6 +1637,18 @@ where it is unset
 lettersShown: boolean
 ```
 
+#### getter: liftedSpellings
+
+each 11.x top-level member the loaded snapshot wrote that the model read into
+its 12.0 spelling, `{from, to}`, such as
+`{from: "treeOrder", to: "rows.tree.order"}`. The viewer adds no notice for one,
+so a host that tells its users reads this. A member written beside its 12.0
+spelling is left out, and `dataWarnings` names it
+
+```js
+liftedSpellings: LiftedSpelling[]
+```
+
 #### getter: mappedStructures
 
 the structures with usable mappings. A row can map onto several, such as an

@@ -682,6 +682,37 @@ test('a part that is no object is named and reads as the default', () => {
   ])
 })
 
+test('liftedSpellings names each 11.x member the load read, with its 12.0 spelling', () => {
+  const model = load({
+    drawTree: false,
+    drawLabels: true,
+    treeOrder: 'ladderize',
+    rowTransform: { sort: [{ field: 'year' }], facet: 'host' },
+    encodings: [{ channel: 'tipLabel', value: 'red' }],
+    subFeatureRows: true,
+    bgColor: false,
+    turnedOffTracks: { conservation: true },
+    showTreeOverview: true,
+    overview: { show: false },
+  })
+  expect(model.liftedSpellings).toEqual([
+    { from: 'encodings[0]', to: 'labels.encoding.color' },
+    { from: 'bgColor', to: 'residues' },
+    { from: 'turnedOffTracks', to: 'tracks' },
+    { from: 'rowTransform.sort', to: 'rows.sort' },
+    { from: 'rowTransform.facet', to: 'facet' },
+    { from: 'treeOrder', to: 'rows.tree.order' },
+    { from: 'drawLabels', to: 'labels.show' },
+    { from: 'drawTree', to: 'branches.show' },
+    { from: 'subFeatureRows', to: 'marks[].position' },
+  ])
+  expect(model.dataWarnings).toEqual([
+    'showTreeOverview is the 11.x spelling of overview.show, which the viewer reads in its place',
+  ])
+  expect(MSAModelF().create(getSnapshot(model)).liftedSpellings).toEqual([])
+  expect(load({}).liftedSpellings).toEqual([])
+})
+
 test('a snapshot writing its own snapshotInput is lifted, and the written one replaced', () => {
   const model = load({
     snapshotInput: { keys: [], notes: ['written by hand'] },

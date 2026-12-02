@@ -4373,6 +4373,17 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * each 11.x top-level member the loaded snapshot wrote that the model
+       * read into its 12.0 spelling, `{from, to}`, such as `{from:
+       * "treeOrder", to: "rows.tree.order"}`. The viewer adds no notice for
+       * one, so a host that tells its users reads this. A member written
+       * beside its 12.0 spelling is left out, and `dataWarnings` names it
+       */
+      get liftedSpellings() {
+        return self.snapshotInput?.lifted ?? []
+      },
+      /**
+       * #getter
        * a line for each top-level key the loaded snapshot wrote that no
        * property of the view, its host's composed ones included, reads
        */

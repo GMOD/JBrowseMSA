@@ -332,14 +332,22 @@ function retiredSpellings(snapshot: Record<string, unknown>) {
   ]
 }
 
+/** an 11.x member a lift read, and the 12.0 spelling the viewer reads it as */
+export interface LiftedSpelling {
+  from: string
+  to: string
+}
+
 /**
- * What a snapshot wrote at its top level that a lift did not read: `keys`,
- * which the model checks against its own properties, and `notes` on an 11.x
- * key written beside its 12.0 spelling
+ * What a snapshot wrote at its top level: `keys`, the ones a lift did not
+ * read, which the model checks against its own properties, `notes` on an
+ * 11.x key written beside its 12.0 spelling, and `lifted`, each 11.x member
+ * a lift read
  */
 export interface SnapshotInput {
   keys: string[]
   notes: string[]
+  lifted: LiftedSpelling[]
 }
 
 /** each `marks` record writing its own `position` beside 11.x `subFeatureRows: true` */
@@ -357,11 +365,41 @@ function subFeatureRowsNotes(snapshot: Record<string, unknown>) {
   )
 }
 
+/**
+ * Each 11.x member `snapshot` writes that a lift reads, with its 12.0
+ * spelling, leaving out one whose 12.0 spelling the snapshot also writes,
+ * which `snapshotInput`'s notes name. A setting at its 11.x default is read
+ * and leaves nothing in the part.
+ */
+function liftedSpellings(
+  snapshot: Record<string, unknown>,
+  lifts: PartLift[],
+): LiftedSpelling[] {
+  const settings = settingPaths.map(([from, to]) => ({
+    from,
+    to,
+    key: to,
+    value: snapshot[from],
+  }))
+  return [
+    ...lifts.filter(({ from }) => from.startsWith('encodings[')),
+    ...[...retiredSpellings(snapshot), ...settings].filter(
+      ({ key, value }) =>
+        value !== undefined && valueAt(snapshot, key) === undefined,
+    ),
+    ...(snapshot.subFeatureRows === true
+      ? [{ from: 'subFeatureRows', to: 'marks[].position' }]
+      : []),
+  ].map(({ from, to }) => ({ from, to }))
+}
+
 function snapshotInput(
   snapshot: Record<string, unknown>,
   partNotes: string[],
+  lifts: PartLift[],
 ): SnapshotInput {
   return {
+    lifted: liftedSpellings(snapshot, lifts),
     keys: Object.keys(snapshot).filter(
       key => !liftedKeys.has(key) && key !== 'snapshotInput',
     ),
@@ -774,11 +812,15 @@ export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
     ...Object.fromEntries(
       Object.entries(snapshot).filter(([key]) => !liftedKeys.has(key)),
     ),
-    snapshotInput: snapshotInput(snapshot, [
-      ...notes,
-      ...colorShorthandNotes(snapshot.columnTracks),
-      ...trackNotes(snapshot),
-    ]),
+    snapshotInput: snapshotInput(
+      snapshot,
+      [
+        ...notes,
+        ...colorShorthandNotes(snapshot.columnTracks),
+        ...trackNotes(snapshot),
+      ],
+      lifts,
+    ),
     ...pileMarks(snapshot),
     ...readTracks(snapshot),
     ...liftTracks(snapshot),

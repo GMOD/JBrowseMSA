@@ -2017,6 +2017,15 @@ its next snapshot writes the new spelling. A record that writes both spellings
 is read in the 12.0 one, and `scaleProblems`, `markProblems` or `dataWarnings`
 name the 11.x member it also carries.
 
+The viewer adds no notice for a member it lifts, so a saved 11.x session opens
+as it did. The model's `liftedSpellings` lists each 11.x top-level member the
+loaded snapshot wrote and the 12.0 spelling it was read as, such as
+`{"from": "treeOrder", "to": "rows.tree.order"}` or
+`{"from": "encodings[0]", "to": "labels.encoding.color"}`, for a host that tells
+its users. A member written beside its 12.0 spelling is left out of it, since
+`dataWarnings` names that one. The list covers top-level members, and a record's
+11.x member, such as a row panel's `kind`, lifts with no entry.
+
 An `MSAViewer` prop, a `<jbrowse-msa>` property, a
 `react-msaview-cli export-svg --props` key or a Python keyword argument in its
 11.x name (`residueColor`, `encodings`, `rowTransform`, `treeOrder`, `treeRoot`,
