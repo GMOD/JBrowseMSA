@@ -53,17 +53,29 @@ carries no `value`, so a click on it hides nothing. A scale takes the `linear`,
 spelling (ADR-240 there declined `legend.labels`); 12.0 retired `legend.labels`,
 and `liftSpellings` reads it into `scale.names` on load.
 
-`scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts` and
-`categoricalField.ts` there). An ordinal value `domain` and `range` leave out
-takes the next palette color, `unknown` paints every value `domain` leaves out,
-keyed as one `Other` row with no toggle, and `unknown: ""` leaves them the plain
-mark, which is how an 11.x `{domain, range}` that colored only its own values is
-written in 12.0. An empty value is always no value. `invalid` paints a record
-with no value and lists it under `missingLabel`, else `(no value)`; on a
-continuous or threshold scale a value that is no number keeps the grey
-`not a number` row. No lift writes `unknown: ""`: a snapshot carries no version,
-so a lift could not tell an 11.x `{domain, range}` from a 12.0 one asking for
-the palette.
+`scale.unknown` and `scale.invalid` take the host's spelling (`colorScale.ts`
+and `categoricalField.ts` there), and three cases draw differently:
+
+- A record with no value, where neither `invalid` nor `missingLabel` is written,
+  draws the plain mark and lists no row. The host paints it `NO_CATEGORY_COLOR`
+  under `(no value)`. Matching the host would grey every 11.x figure whose
+  records leave a field out, such as a strip cell or a tip label.
+- `unknown: ""` leaves every value `domain` leaves out the plain mark and lists
+  no `Other` row. The host reads `""` as its no-category grey and lists those
+  values under `Other`. The viewer's reading is how an 11.x `{domain, range}`
+  that colored only its own values is written in 12.0.
+- A value `domain` and `range` leave out takes the palette color at its index in
+  the order the legend lists, `domain` first and the rest in natural order, so
+  it may repeat a `range` color. The host deals it the next palette color not
+  near one already dealt, in the order the display meets the values.
+
+`unknown` with a color paints every value `domain` leaves out, keyed as one
+`Other` row with no toggle, as the host does. An empty value is always no value.
+`invalid` paints a record with no value and lists it under `missingLabel`, else
+`(no value)`; on a continuous or threshold scale a value that is no number keeps
+the grey `not a number` row. No lift writes `unknown: ""`: a snapshot carries no
+version, so a lift could not tell an 11.x `{domain, range}` from a 12.0 one
+asking for the palette.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
 `hue`, this viewer's own hue ramp (11.x's `ggplot`, still read), and Vega's

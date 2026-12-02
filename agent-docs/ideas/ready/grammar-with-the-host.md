@@ -14,9 +14,10 @@ description:
 `encoding` (`residues`, `labels`, `branches`, `nodes`, the top-level
 `encoding`), `rows` and `facet`, `tracks`, one `color` channel per single-paint
 mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
-`position`, and the host's ordinal and predicate semantics. The "Upgrading from
-11" tables in `docs/layers.md` list every 11.x spelling the model lifts. What is
-left, by value over cost:
+`position`, and the host's predicate semantics and ordinal spelling
+(`agent-docs/reference/scales-and-guides.md` lists the three ordinal cases that
+draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
+11.x spelling the model lifts. What is left, by value over cost:
 
 - **ggmsaview takes the 12.0 spellings.** The viewer lifts each 11.x spelling on
   load, so the R package draws as before until it changes.

@@ -897,11 +897,17 @@ Every value takes a color. A `range` colors the values in order, the ones
 color at its place, from `scheme` or else the ggplot palette. `scale.unknown`
 paints every value the `domain` leaves out in one color instead, under a scheme
 as well as a `range`, and the legend lists those values as one `Other` row; with
-no `domain` that is every value. `unknown: ""` leaves them the plain mark: an
-uncolored tip label draws in the theme's text color, an uncolored row takes no
-wash, and an uncolored span draws grey. A record with no value, or an empty one,
-keeps the plain mark too, until `scale.invalid` names its color or
-`legend.missingLabel` lists it in grey.
+no `domain` that is every value. `unknown: ""` leaves them the plain mark and
+lists no `Other` row: an uncolored tip label draws in the theme's text color, an
+uncolored row takes no wash, and an uncolored span draws grey. A record with no
+value, or an empty one, keeps the plain mark too and lists no row, until
+`scale.invalid` names its color or `legend.missingLabel` lists it in grey.
+
+jbrowse-components reads three of these differently. It paints a record with no
+value grey under `(no value)` with nothing written, reads `unknown: ""` as that
+grey under an `Other` row, and deals a value `domain` leaves out the next
+palette color not near one already dealt, where the viewer gives it the palette
+color at its place in legend order.
 
 Every scale a part reads carries a legend, titled by `legend.title` or else the
 field name, drawn by the overlay on screen and reserved as a column in the SVG
@@ -2047,8 +2053,8 @@ exported figure.
 
 Four changes draw an 11.x snapshot differently, and no lift covers them:
 
-- An ordinal value that `domain` and `range` leave out takes the next palette
-  color, as in jbrowse-components; 11.x left it the plain mark. Write
+- An ordinal value that `domain` and `range` leave out takes the palette color
+  at its place in legend order; 11.x left it the plain mark. Write
   `scale.unknown: ""` for the plain mark. A snapshot carries no version, so a
   lift could not tell an 11.x `{domain, range}` from a 12.0 one asking for the
   palette.
