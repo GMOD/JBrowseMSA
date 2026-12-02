@@ -1870,8 +1870,10 @@ A link carries `rows` and `facet` as written: row names, field names and values.
 Rerooting the tree keeps them, and a new `rowData` table reapplies them.
 
 React: the `rows` and `facet` props on `MSAViewer`, or `model.setRows(rows)` and
-`model.setFacet(facet)`. Python: the `rows` and `facet` traits, of the same
-shape.
+`model.setFacet(facet)`. `setRows` replaces all of `rows`, so
+`model.setRowSort(sort)` sets `rows.sort` alone and keeps `filter`, `color` and
+`tree`, as `setTreeOrder` and `setTreeRoot` keep the members beside `rows.tree`.
+Python: the `rows` and `facet` traits, of the same shape.
 
 ## residueMappings
 

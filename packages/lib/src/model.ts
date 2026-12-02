@@ -199,6 +199,7 @@ import {
   rowsShapeNotes,
   sortKeys,
   tipNames,
+  withRowSort,
   withRowTree,
 } from './rowTransform.ts'
 import { colorProblems, valueScaleProblems } from './scaleProblems.ts'
@@ -328,6 +329,7 @@ import type {
   RowFacet,
   RowResidue,
   Rows,
+  RowSort,
   StructureResidue,
   TreeOrder,
   TreeRoot,
@@ -1657,6 +1659,16 @@ function stateModelFactory({
         self.rows = withRowTree(readRows(self.rows), {
           order: order === defaultTreeOrder ? undefined : order,
         })
+      },
+
+      /**
+       * #action
+       * set `rows.sort`, the row names that lead and the `{field, order}`
+       * keys, keeping `rows.filter`, `rows.color` and `rows.tree`; undefined
+       * leaves the sort out
+       */
+      setRowSort(sort?: RowSort[]) {
+        self.rows = withRowSort(self.rows, sort)
       },
 
       /**

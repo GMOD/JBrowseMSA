@@ -179,6 +179,32 @@ test('the menu setters write rows.tree, leaving the default order out', () => {
   expect(model.rows).toBeUndefined()
 })
 
+test('setRowSort writes rows.sort and keeps the filter, color and tree', () => {
+  const model = makeModel({ order: 'ladderize' })
+  model.setRows({
+    filter: [{ field: 'host', valid: true }],
+    color: { field: 'host' },
+    tree: { order: 'ladderize' },
+  })
+  model.setRowSort(['C', { field: 'year', order: 'descending' }])
+  expect(model.rows).toEqual({
+    filter: [{ field: 'host', valid: true }],
+    color: { field: 'host' },
+    tree: { order: 'ladderize' },
+    sort: ['C', { field: 'year', order: 'descending' }],
+  })
+  model.setRowSort(undefined)
+  expect(model.rows).toEqual({
+    filter: [{ field: 'host', valid: true }],
+    color: { field: 'host' },
+    tree: { order: 'ladderize' },
+  })
+  model.setRows(undefined)
+  model.setRowSort(['C'])
+  model.setRowSort(undefined)
+  expect(model.rows).toBeUndefined()
+})
+
 test('setRows clears the node state where the root changes, and keeps it otherwise', () => {
   const model = makeModel({ order: 'input' })
   const ab = idOf(model, ['A', 'B'])

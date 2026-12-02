@@ -94,6 +94,16 @@ export function withRowTree(rows: Rows = {}, change: RowTree) {
   return Object.keys(next).length > 0 ? next : undefined
 }
 
+/**
+ * `rows` with `sort` in `rows.sort`, the other members kept, where undefined
+ * leaves the sort out and an empty `rows` is undefined
+ */
+export function withRowSort(rows: Rows = {}, sort?: RowSort[]) {
+  const { sort: _replaced, ...rest } = rows
+  const next: Rows = { ...rest, ...(sort === undefined ? {} : { sort }) }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
 /** whether a row passes every test */
 export function passesFilters(
   fields: Record<string, string> | undefined,

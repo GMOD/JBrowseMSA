@@ -3582,6 +3582,15 @@ replace the row axis's filter, sort and tree, clearing the node state
 setRows: (rows?: Rows | undefined) => void
 ```
 
+#### action: setRowSort
+
+set `rows.sort`, the row names that lead and the `{field, order}` keys, keeping
+`rows.filter`, `rows.color` and `rows.tree`; undefined leaves the sort out
+
+```js
+setRowSort: (sort?: RowSort[] | undefined) => void
+```
+
 #### action: setScrollX
 
 ```js
