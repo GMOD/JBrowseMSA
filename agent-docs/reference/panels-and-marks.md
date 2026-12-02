@@ -263,9 +263,9 @@ reasons `data-layers.md` gives.
 The alignment panel draws two marks: the residue mark, a cell and its letter,
 and the span mark. A row panel and a column track each had a record for the span
 mark with its own `encoding`, and the alignment had none: its channels sat in
-top-level `featureColor` and `featureLabel` (12.0: `encoding.color` and
-`encoding.text`), and its geometry followed who filled the cells
-(`cellsFilledBy`). A host could not fill one feature set over the residue
+11.x `encodings` channels `featureFill` and `featureLabel` (12.0:
+`encoding.color` and `encoding.text`), and its geometry followed who filled the
+cells (`cellsFilledBy`). A host could not fill one feature set over the residue
 colors, which base modifications over DNA reads need, or draw two feature sets
 differently. `marks` is the alignment's list of span-mark records, the shape
 `columnTracks` and `rowPanels` take.
@@ -488,7 +488,7 @@ the shared path (`renderToSvg.tsx:299`). Half a day. Shipped 2026-09-16 as
 `drawNodeLabels`, a tree toggle beside `drawNodeBubbles` with no parity surface
 (12.0: `nodes.labels.show` and `nodes.show`).
 
-### 3. Scales, `rowData`, `rowLabelColor` and `rowTint`
+### 3. Scales, `rowData`, `tipLabel` and `rowTint`
 
 In 12.0 the channels are `labels.encoding.color`, `rows.color`,
 `branches.encoding.color`, `nodes.encoding.color` and the top-level `encoding`;
@@ -506,7 +506,7 @@ The gate for steps 5 through 11.
   members), `rowDataOf(name)`, `rowFields`, and `resolvedEncodings`, which
   resolves each scale once per change of inputs (12.0: `labelColorScale`,
   `rowColorScale`, `branchColorScale` and `nodeColorScale`).
-- `renderTreeLabels` (`renderTreeCanvas.ts:358`): color from the `rowLabelColor`
+- `renderTreeLabels` (`renderTreeCanvas.ts:358`): color from the `tipLabel`
   channel.
 - `rowTint`: the alpha wash over the culled overlay, across the tree gutter and
   the alignment. Closes the row-group-coloring idea.
@@ -527,9 +527,9 @@ encoding naming a field of the previous file would color nothing.
 
 Roughly 450 lines plus 250 of test. Three days. Shipped 2026-09-16: `scales.ts`,
 `rowData` over `data.treeMetadata`, `encodings`, `resolvedEncodings`,
-`rowLabelColors`, `rowTints`, both overlay fixes, and all four wrapper surfaces.
+`tipLabelColors`, `rowTints`, both overlay fixes, and all four wrapper surfaces.
 The `treeMetadata` getter is gone; `rowDataOf` replaces it. In 12.0
-`rowLabelColors` is `labelColors` and `rowTints` is `rowColors`.
+`tipLabelColors` is `labelColors` and `rowTints` is `rowColors`.
 
 ### 4. One legend for every scale
 
@@ -560,23 +560,23 @@ storing on each internal node the shared value of its tips or nothing.
 `renderTree` (`renderTreeCanvas.ts`) reads it when it strokes the edge from a
 node to its parent, in the color the resolved scale gives that value. The pass
 memoizes with `resolvedEncodings` from step 3, and the legend is the same one
-the `rowLabelColor` channel over the same field produces, so a figure that
-colors labels and branches by lineage lists lineage once. Half a day. Shipped
+the `tipLabel` channel over the same field produces, so a figure that colors
+labels and branches by lineage lists lineage once. Half a day. Shipped
 2026-09-16 as `model.branchColors`, a map from node id to color that
 `renderTree` and `renderCollapsedTriangles` read.
 
-### 6. `featureColor`, `featureLabel` and GFF `color=`
+### 6. `featureFill`, `featureLabel` and GFF `color=`
 
 In 12.0 these are the top-level `encoding.color` and `encoding.text`.
 
-The `featureColor` encoding resolves a scale over a field of the feature table,
+The `featureFill` channel resolves a scale over a field of the feature table,
 and `fillPalette` becomes the fallback when no encoding names one. A GFF
 `color=` attribute overrides per feature. `featureLabel` names the field drawn
 inside a span when it fits, with the same measure-then-draw test the exon number
 uses (`renderBoxFeatureCanvasBlock.ts:117`), so a gene arrow carries its name.
 Both apply to the alignment overlay first, and step 9 reads the same resolution.
 
-Closes `data-layers.md` item 3. One day. Shipped 2026-09-16: `featureColor`,
+Closes `data-layers.md` item 3. One day. Shipped 2026-09-16: `featureFill`,
 `featureLabel` and `Annotation.color` from a GFF `color=`, with the domain
 legend listing the scale's values under the field's name.
 

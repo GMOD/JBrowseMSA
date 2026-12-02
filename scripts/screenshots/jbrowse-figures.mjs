@@ -199,7 +199,7 @@ function inspectAndCenter(page, { expectCol, centerCol, queryName, center }) {
       const msa = window.JBrowseRootModel.session.views.find(
         v => v.type === 'MsaView',
       )
-      const queryRow = msa.rows.find(r => r[0] === query)?.[1]
+      const queryRow = msa.rowSequences.find(r => r[0] === query)?.[1]
       // center on centerCol (the middle of a highlighted domain band) rather
       // than the first highlighted column, so a wide band reads centered
       const col = centeredCol ?? expectedCol
