@@ -1355,7 +1355,11 @@ logo and the reference row.
 React:
 `residues={{ encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } } }}`
 on `MSAViewer`, `model.setResidues(residues)`, or
-`model.setResidueScale({ scheme: 'clustal' })`. Python:
+`model.setResidueScale({ scheme: 'clustal' })`. `setResidueScale` sets the scale
+alone and keeps each channel's `field`, so under a `fill` reading `feature` the
+marks keep the cells while one draws a feature; a scheme picked in **Settings →
+Color** also hands the cells back, through `setCellsFilledBy("residues")`.
+Python:
 `residues={"encoding": {"fill": {"field": "letter", "scale": {"scheme": "clustal"}}}}`.
 
 ## marks

@@ -168,6 +168,25 @@ function click(items: MenuItem[], label: string) {
   }
 }
 
+test('setResidueScale sets the scale alone, and a scheme picked in the menu also hands the cells back', () => {
+  const model = makeModel({ data: { msa, gff } })
+  model.setWidth(800)
+  model.setResidueScale({ scheme: 'clustal' })
+  expect(model.cellsFilledBy).toBe('marks')
+  expect(model.resolvedResidues.fill?.scheme).toBe('clustal')
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { fill: { scale: { scheme: 'clustal' } } },
+  })
+
+  click(colorSchemeMenuItems(model), 'Percent identity')
+  expect(model.cellsFilledBy).toBe('residues')
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'percent_identity_dynamic' } },
+    },
+  })
+})
+
 test('the menu checks Custom while a letter map is set, and a named scheme clears it', () => {
   const model = makeModel({
     ...protein,

@@ -3527,8 +3527,12 @@ setResidueMappings: (mappings: ResidueMapping[]) => void
 
 #### action: setResidueScale
 
-color the residues through `scale`: the cells, or the letters where
-`residues.encoding` writes `color` alone
+set the scale of the channel the cells take, or of the letters' where
+`residues.encoding` writes `color` alone. Each channel keeps its `field`, so
+under a `fill` reading `feature` the feature marks keep the cells while one
+draws a feature, and the scale shows in the logo, the reference row and the
+structure paint. A scheme picked in the color menu also calls
+`setCellsFilledBy('residues')` while the marks hold the cells
 
 ```js
 setResidueScale: (scale: ResidueScale) => void
