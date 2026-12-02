@@ -1,6 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { defaultOverviewHeight, defaultOverviewShown } from '../constants.ts'
+import { booleanOr, numberOr } from '../parts.ts'
 
 import type { Overview } from '../types.ts'
 
@@ -40,7 +41,7 @@ export function TreeModelF() {
        * whether the tree overview draws, `overview.show`, false where unset
        */
       get overviewShown() {
-        return self.overview?.show ?? defaultOverviewShown
+        return booleanOr(self.overview?.show, defaultOverviewShown)
       },
       /**
        * #getter
@@ -48,7 +49,7 @@ export function TreeModelF() {
        * default
        */
       get overviewHeight() {
-        return self.overview?.height ?? defaultOverviewHeight
+        return numberOr(self.overview?.height, defaultOverviewHeight)
       },
     }))
     .actions(self => ({

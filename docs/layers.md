@@ -1507,8 +1507,13 @@ that the viewer does not read is listed in `model.dataWarnings` as
 `rowPanels[0]: widht is not read here: the viewer reads mark, encoding, width, name`,
 and an 11.x member under its 12.0 spelling. A top-level snapshot key no property
 of the view reads is listed the same way, as
-`colourScheme is no property of the view, so nothing reads it`. The viewer's
-header shows these, and `react-msaview-cli export-svg` prints them to stderr.
+`colourScheme is no property of the view, so nothing reads it`. A `show`,
+`lengths`, `align` or `height` of the `labels`, `branches`, `nodes`, `overview`
+or `residues.letters` part written in another type reads as the member's default
+and is listed as
+`overview: height is "90", and height is a number, so the viewer reads the default`.
+The viewer's header shows these, and `react-msaview-cli export-svg` prints them
+to stderr.
 
 React: `marks={[{ mark: 'features', height: { band: 1 } }]}` on `MSAViewer`, or
 `model.setMarks(marks)`. Python: `marks=[{"mark": "features", "height": 3}]`.

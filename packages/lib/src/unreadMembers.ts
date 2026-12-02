@@ -239,22 +239,83 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   'residues.encoding.color.scale': residueScaleMembers,
 }
 
+function partAt(parts: Readonly<Record<string, unknown>>, path: string) {
+  const [part = '', ...rest] = path.split('.')
+  return rest.reduce<unknown>(
+    (value, key) => (isRecord(value) ? value[key] : undefined),
+    parts[part],
+  )
+}
+
+/** a member type a part reads, and how a notice spells it */
+interface MemberType {
+  reads: (value: unknown) => boolean
+  is: string
+}
+
+const aBoolean: MemberType = {
+  reads: value => typeof value === 'boolean',
+  is: 'true or false',
+}
+
+const aNumber: MemberType = {
+  reads: value => typeof value === 'number' && Number.isFinite(value),
+  is: 'a number',
+}
+
+const aSide: MemberType = {
+  reads: value => value === 'left' || value === 'right',
+  is: '"left" or "right"',
+}
+
+/** each part member read by its type, which another type leaves at the default */
+const partMemberTypes: Readonly<
+  Record<string, Readonly<Record<string, MemberType>>>
+> = {
+  labels: { show: aBoolean, align: aSide },
+  branches: { show: aBoolean, lengths: aBoolean },
+  nodes: { show: aBoolean },
+  'nodes.labels': { show: aBoolean },
+  overview: { show: aBoolean, height: aNumber },
+  'residues.letters': { show: aBoolean },
+}
+
+/** a part or member of the wrong type, which the viewer reads as its default */
+function partTypeLines(path: string, record: unknown) {
+  const members = partMemberTypes[path] ?? {}
+  return isRecord(record)
+    ? Object.entries(members).flatMap(([member, type]) => {
+        const value = record[member]
+        return value === undefined || type.reads(value)
+          ? []
+          : [
+              `${path}: ${member} is ${JSON.stringify(value)}, and ${member} is ${type.is}, so the viewer reads the default`,
+            ]
+      })
+    : record === undefined
+      ? []
+      : [
+          `${path} is ${JSON.stringify(record)}, and ${path} is an object, so the viewer reads the default`,
+        ]
+}
+
 /**
- * The members of the `labels`, `branches`, `nodes`, `residues` and top-level
- * `encoding` parts, of `rows`, `rows.tree`, `rows.color` and `facet`, that the
- * viewer does not read
+ * The members of the `labels`, `branches`, `nodes`, `overview`, `residues`
+ * and top-level `encoding` parts, of `rows`, `rows.tree`, `rows.color` and
+ * `facet`, that the viewer does not read, and a part or member of the wrong
+ * type, which reads as its default
  */
 export function partWarnings(parts: Readonly<Record<string, unknown>>) {
-  return Object.entries(partMembers).flatMap(([path, known]) => {
-    const [part = '', ...rest] = path.split('.')
-    const record = rest.reduce<unknown>(
-      (value, key) => (isRecord(value) ? value[key] : undefined),
-      parts[part],
-    )
-    return unreadMembers(record, known).map(
-      ({ message }) => `${path}: ${message}`,
-    )
-  })
+  return [
+    ...Object.entries(partMembers).flatMap(([path, known]) =>
+      unreadMembers(partAt(parts, path), known).map(
+        ({ message }) => `${path}: ${message}`,
+      ),
+    ),
+    ...Object.keys(partMemberTypes).flatMap(path =>
+      partTypeLines(path, partAt(parts, path)),
+    ),
+  ]
 }
 
 const residueFields = { fill: ['letter', 'feature'], color: ['letter'] }

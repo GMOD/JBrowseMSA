@@ -9,6 +9,21 @@ import { constantColor } from './scales.ts'
 
 import type { Branches, LabelAlign, Labels, Nodes, PartColor } from './types.ts'
 
+/** `value` where it is a boolean, else `fallback` */
+export function booleanOr(value: unknown, fallback: boolean) {
+  return typeof value === 'boolean' ? value : fallback
+}
+
+/** `value` where it is a finite number, else `fallback` */
+export function numberOr(value: unknown, fallback: number) {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+/** `value` where it names a side, else `fallback` */
+export function sideOr(value: unknown, fallback: LabelAlign): LabelAlign {
+  return value === 'left' || value === 'right' ? value : fallback
+}
+
 /**
  * `nodes` with `show` and `labels.show` set and `encoding` kept, each left
  * out at its default, and unset where nothing is left

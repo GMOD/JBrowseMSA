@@ -574,6 +574,49 @@ test('a tracks key on a view drawing no track is named without a track list', ()
   ])
 })
 
+test('a part member of the wrong type is named and reads as the default', () => {
+  const model = load({
+    data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE', tree: '(duck,chicken);' },
+    labels: { show: 'no', align: 'center' },
+    branches: { show: 'no', lengths: 0 },
+    nodes: { show: 1, labels: { show: 'yes' } },
+    overview: { show: 'yes', height: '90' },
+    residues: { letters: { show: 'no' } },
+  })
+  expect([
+    model.labelsShown,
+    model.labelsAlign,
+    model.branchesShown,
+    model.branchLengths,
+    model.nodesShown,
+    model.nodeLabelsShown,
+    model.overviewShown,
+    model.overviewHeight,
+    model.lettersShown,
+  ]).toEqual([true, 'left', true, true, true, false, false, 120, true])
+  model.setOverviewShown(true)
+  expect(model.treeOverviewHeight).toBe(120)
+  expect(model.dataWarnings).toEqual([
+    'labels: show is "no", and show is true or false, so the viewer reads the default',
+    'labels: align is "center", and align is "left" or "right", so the viewer reads the default',
+    'branches: show is "no", and show is true or false, so the viewer reads the default',
+    'branches: lengths is 0, and lengths is true or false, so the viewer reads the default',
+    'nodes: show is 1, and show is true or false, so the viewer reads the default',
+    'nodes.labels: show is "yes", and show is true or false, so the viewer reads the default',
+    'overview: height is "90", and height is a number, so the viewer reads the default',
+    'residues.letters: show is "no", and show is true or false, so the viewer reads the default',
+  ])
+})
+
+test('a part that is no object is named and reads as the default', () => {
+  const model = load({ branches: 'no', overview: 5 })
+  expect([model.branchesShown, model.overviewShown]).toEqual([true, false])
+  expect(model.dataWarnings).toEqual([
+    'branches is "no", and branches is an object, so the viewer reads the default',
+    'overview is 5, and overview is an object, so the viewer reads the default',
+  ])
+})
+
 test('a rows, rows.tree or facet member the viewer does not read is named', () => {
   const model = load({
     rows: { facet: 'clade', tree: { order: 'input', reroot: true } },

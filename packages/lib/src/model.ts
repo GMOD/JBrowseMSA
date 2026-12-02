@@ -171,7 +171,14 @@ import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
 import { MSAModelF } from './model/msaModel.ts'
 import { TreeModelF } from './model/treeModel.ts'
 import { calculateNeighborJoiningTree } from './neighborJoining.ts'
-import { branchesWith, constantByKey, labelsWith, nodesWith } from './parts.ts'
+import {
+  booleanOr,
+  branchesWith,
+  constantByKey,
+  labelsWith,
+  nodesWith,
+  sideOr,
+} from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
   letterTable,
@@ -1772,14 +1779,14 @@ function stateModelFactory({
        * `residues.letters.show`, true where it is unset
        */
       get lettersShown() {
-        return self.residues.letters?.show ?? true
+        return booleanOr(self.residues.letters?.show, true)
       },
       /**
        * #getter
        * whether the tip labels draw, `labels.show`, true where it is unset
        */
       get labelsShown() {
-        return self.labels?.show ?? defaultLabelsShown
+        return booleanOr(self.labels?.show, defaultLabelsShown)
       },
       /**
        * #getter
@@ -1787,7 +1794,7 @@ function stateModelFactory({
        * default, else `left`
        */
       get labelsAlign(): LabelAlign {
-        return self.labels?.align ?? hostLabelsAlign
+        return sideOr(self.labels?.align, hostLabelsAlign)
       },
       /**
        * #getter
@@ -1795,7 +1802,7 @@ function stateModelFactory({
        * unset; false leaves a labels-only gutter
        */
       get branchesShown() {
-        return self.branches?.show ?? defaultBranchesShown
+        return booleanOr(self.branches?.show, defaultBranchesShown)
       },
       /**
        * #getter
@@ -1803,7 +1810,7 @@ function stateModelFactory({
        * `branches.lengths`, true where it is unset; false draws a cladogram
        */
       get branchLengths() {
-        return self.branches?.lengths ?? defaultBranchLengths
+        return booleanOr(self.branches?.lengths, defaultBranchLengths)
       },
       /**
        * #getter
@@ -1843,7 +1850,7 @@ function stateModelFactory({
        * where it is unset
        */
       get nodesShown() {
-        return self.nodes?.show ?? defaultNodesShown
+        return booleanOr(self.nodes?.show, defaultNodesShown)
       },
       /**
        * #getter
@@ -1851,7 +1858,7 @@ function stateModelFactory({
        * `nodes.labels.show`, false where it is unset
        */
       get nodeLabelsShown() {
-        return self.nodes?.labels?.show ?? defaultNodeLabelsShown
+        return booleanOr(self.nodes?.labels?.show, defaultNodeLabelsShown)
       },
       /**
        * #getter
@@ -4892,11 +4899,7 @@ function stateModelFactory({
        * draw or hide the tree's edges, `branches.show`
        */
       setBranchesShown(show: boolean) {
-        self.branches = branchesWith(
-          self.branches,
-          show,
-          self.branches?.lengths ?? defaultBranchLengths,
-        )
+        self.branches = branchesWith(self.branches, show, self.branchLengths)
       },
       /**
        * #action
@@ -4904,11 +4907,7 @@ function stateModelFactory({
        * `branches.lengths`
        */
       setBranchLengths(lengths: boolean) {
-        self.branches = branchesWith(
-          self.branches,
-          self.branches?.show ?? defaultBranchesShown,
-          lengths,
-        )
+        self.branches = branchesWith(self.branches, self.branchesShown, lengths)
       },
       /**
        * #action
@@ -4918,7 +4917,7 @@ function stateModelFactory({
         self.labels = labelsWith(
           self.labels,
           show,
-          self.labels?.align ?? hostLabelsAlign,
+          self.labelsAlign,
           hostLabelsAlign,
         )
       },
@@ -4929,7 +4928,7 @@ function stateModelFactory({
       setLabelsAlign(align: LabelAlign) {
         self.labels = labelsWith(
           self.labels,
-          self.labels?.show ?? defaultLabelsShown,
+          self.labelsShown,
           align,
           hostLabelsAlign,
         )
