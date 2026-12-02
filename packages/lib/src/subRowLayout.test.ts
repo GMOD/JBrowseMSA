@@ -154,7 +154,7 @@ test('shallow stacks keep the nominal sub-row height', () => {
   ])
 })
 
-test('the sub-row toggle writes the default mark out, piled, and back to the plain overlay', () => {
+test('the sub-row toggle writes the default mark out, piled, and back to marks unset', () => {
   const gff = gffOf(feature('OUTER', 1, 40), feature('INNER', 8, 12))
   const model = unpiledModel(gff)
   const plain = drawnBoxes(model)
@@ -169,7 +169,7 @@ test('the sub-row toggle writes the default mark out, piled, and back to the pla
   expect(drawnBoxes(model)).not.toEqual(plain)
 
   toggleSubRows(model)
-  expect(getSnapshot(model).marks).toEqual([{ mark: 'features' }])
+  expect(getSnapshot(model).marks).toBeUndefined()
   expect(subRowsChecked(model)).toBe(false)
   expect(drawnBoxes(model)).toEqual(plain)
 })

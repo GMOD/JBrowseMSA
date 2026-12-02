@@ -190,17 +190,20 @@ export function alignmentMarks(
 /**
  * `marks` with every record at `position`, writing out the one mark over every
  * feature where `marks` is unset. `overlap`, the default, leaves `position`
- * out of each record.
+ * out of each record, and a result that is the one default mark is unset.
  */
 export function marksAtPosition(
   marks: readonly AlignmentMarkSpec[] | undefined,
   position: MarkPosition,
 ) {
-  return (marks ?? defaultMarks).map(mark => {
+  const placed = (marks ?? defaultMarks).map(mark => {
     const record: AlignmentMarkSpec = { ...mark }
     delete record.position
     return position === 'pile' ? { ...record, position } : record
   })
+  return JSON.stringify(placed) === JSON.stringify(defaultMarks)
+    ? undefined
+    : placed
 }
 
 function reads(filter: unknown): filter is FeatureFilter {

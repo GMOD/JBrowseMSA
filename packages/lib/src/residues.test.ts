@@ -1,11 +1,13 @@
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
+import { marksAtPosition } from './alignmentMarks.ts'
 import colorSchemes from './colorSchemes.ts'
 import {
   catalogedSchemeNames,
   colorSchemeMenuItems,
 } from './components/header/colorSchemeMenuItems.ts'
+import { colorSettingsItems } from './components/header/menuBarItems.ts'
 import { tileColorFn } from './components/msa/tileColor.ts'
 import MSAModelF from './model.ts'
 
@@ -229,4 +231,28 @@ test('Domains and back keep the scheme, and returning to the default writes no r
   model.setCellsFilledBy('none')
   model.setCellsFilledBy('marks')
   expect(getSnapshot(model).residues).toBeUndefined()
+})
+
+test('each settings menu action that returns to the default leaves residues and marks out of the snapshot', () => {
+  const model = makeModel({ data: { msa, gff } })
+  model.setWidth(800)
+  const letters = (on: boolean) => {
+    const item = colorSettingsItems(model).find(
+      i => 'label' in i && i.label === 'Color the letters, not the cells',
+    )
+    if (item && 'onClick' in item && item.type === 'checkbox') {
+      expect(item.checked).toBe(!on)
+      item.onClick()
+    }
+  }
+  letters(true)
+  expect(model.cellsFilledBy).toBe('none')
+  letters(false)
+  expect(model.cellsFilledBy).toBe('marks')
+  model.setResidueScale({ scheme: 'maeditor' })
+  model.setMarks(marksAtPosition(model.marks, 'pile'))
+  model.setMarks(marksAtPosition(model.marks, 'overlap'))
+  const snap = getSnapshot(model)
+  expect(snap.residues).toBeUndefined()
+  expect(snap.marks).toBeUndefined()
 })
