@@ -211,7 +211,7 @@ const residueScaleMembers = ['scheme', 'domain', 'range']
 
 /** each member of a part's object, by its path, that the part reads */
 const partMembers: Readonly<Record<string, readonly string[]>> = {
-  labels: ['encoding'],
+  labels: ['show', 'align', 'encoding'],
   'labels.encoding': ['color', 'text'],
   'labels.encoding.color': colorMembers,
   'labels.encoding.text': ['field'],

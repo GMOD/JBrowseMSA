@@ -1,9 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import {
-  defaultDrawLabels,
   defaultDrawTree,
-  defaultLabelsAlignRight,
   defaultOverviewHeight,
   defaultShowBranchLen,
   defaultShowTreeOverview,
@@ -13,22 +11,9 @@ import { stripDefault } from '../stripDefault.ts'
 /**
  * #stateModel Tree
  */
-export function TreeModelF(defaults: { labelsAlignRight?: boolean } = {}) {
+export function TreeModelF() {
   return types
     .model({
-      /**
-       * #property
-       */
-      drawLabels: stripDefault(types.boolean, defaultDrawLabels),
-      /**
-       * #property
-       * right-align the labels
-       */
-      labelsAlignRight: stripDefault(
-        types.boolean,
-        defaults.labelsAlignRight ?? defaultLabelsAlignRight,
-      ),
-
       /**
        * #property
        * width of the area the tree and its labels draw in, px. Undefined fits
@@ -94,12 +79,6 @@ export function TreeModelF(defaults: { labelsAlignRight?: boolean } = {}) {
       /**
        * #action
        */
-      setLabelsAlignRight(arg: boolean) {
-        self.labelsAlignRight = arg
-      },
-      /**
-       * #action
-       */
       setDrawTree(arg: boolean) {
         self.drawTree = arg
       },
@@ -116,12 +95,6 @@ export function TreeModelF(defaults: { labelsAlignRight?: boolean } = {}) {
        */
       setShowTreeOverview(arg: boolean) {
         self.showTreeOverview = arg
-      },
-      /**
-       * #action
-       */
-      setDrawLabels(arg: boolean) {
-        self.drawLabels = arg
       },
     }))
 }

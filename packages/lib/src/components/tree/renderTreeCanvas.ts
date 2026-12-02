@@ -380,7 +380,7 @@ function renderTreeLabels({
     showBranchLenEffective: showBranchLen,
     labelColors,
     blockSize,
-    labelsAlignRight,
+    labelsAlign,
     drawTree,
     treeAreaWidthMinusMargin,
     marginLeft,
@@ -393,7 +393,7 @@ function renderTreeLabels({
   const visibleLeaves = getVisibleLeaves({ model, offsetY, blockSizeY: by })
   const pad = blockPad(model)
   const emHeight = ctx.measureText('M').width
-  if (labelsAlignRight) {
+  if (labelsAlign === 'right') {
     ctx.textAlign = 'right'
     ctx.setLineDash([1, 3])
     ctx.strokeStyle = theme.palette.text.primary
@@ -423,7 +423,7 @@ function renderTreeLabels({
       const boxWidth = (width: number) => Math.max(width, fontSize)
 
       ctx.fillStyle = labelColors?.get(name) ?? theme.palette.text.primary
-      if (labelsAlignRight) {
+      if (labelsAlign === 'right') {
         const smallPadding = 2
         const offset = treeAreaWidthMinusMargin - smallPadding
         const { text, width } = fit(

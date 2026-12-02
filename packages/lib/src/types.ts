@@ -798,7 +798,16 @@ export type PartColor = ColorChannel | ColorValue
  * `rowData` field, and `encoding.text` names the `rowData` field each label
  * draws in place of the `genome` field
  */
+export type LabelAlign = 'left' | 'right'
+
+/**
+ * The tip labels: `show` draws them, `align` sets them against the tree or
+ * the alignment, `encoding.color` paints each label and `encoding.text` names
+ * the `rowData` field it draws
+ */
 export interface Labels {
+  show?: boolean
+  align?: LabelAlign
   encoding?: { color?: PartColor; text?: FieldChannel }
 }
 

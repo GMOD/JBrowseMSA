@@ -46,7 +46,7 @@ const TrackLabel = observer(function TrackLabel({
   const closeMenu = () => {
     setAnchorEl(undefined)
   }
-  const { drawLabels, fontSize, effectiveTreeAreaWidth: width } = model
+  const { labelsShown, fontSize, effectiveTreeAreaWidth: width } = model
   const {
     model: { name, height },
   } = track
@@ -78,7 +78,7 @@ const TrackLabel = observer(function TrackLabel({
           whiteSpace: 'nowrap',
         }}
       >
-        {drawLabels ? name : ''}
+        {labelsShown ? name : ''}
       </span>
       <IconButton
         className={classes.button}

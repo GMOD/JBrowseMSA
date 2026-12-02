@@ -42,9 +42,9 @@ function treeSwitches(model: MsaViewModel) {
     },
     {
       label: 'Align labels right',
-      checked: model.labelsAlignRight,
+      checked: model.labelsAlign === 'right',
       set: (on: boolean) => {
-        model.setLabelsAlignRight(on)
+        model.setLabelsAlign(on ? 'right' : 'left')
       },
     },
     {

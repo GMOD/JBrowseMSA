@@ -62,9 +62,6 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   spellings. They open through the lifts, and a figure regeneration repastes
   them; the norovirus link writes the branch-only `markPosition` and opens with
   its overlay unpiled until then.
-- **`drawLabels` and `labelsAlignRight`** are tree-label settings outside the
-  `labels` part; `labels.show` and a `labels` layout member would follow the
-  part lens.
 - **A features track takes `filter`.** A row panel and an alignment mark filter
   their features; a column track draws every span. Additive.
 - **`rows.sort` by attribute** is this viewer's own: the host's `rows.sort` is

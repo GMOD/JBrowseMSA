@@ -304,7 +304,7 @@ model.clearHighlight('protein3d')
 ```
 
 A host that composes `MSAModelF` into its own model can set its own default for
-`colWidth`, `rowHeight`, `labelsAlignRight`, `residues`, and which tracks start
+`colWidth`, `rowHeight`, `labels.align`, `residues`, and which tracks start
 shown. The snapshot leaves out a value equal to the host's default and keeps any
 other, the library's default included, so a session that sets `rowHeight: 16`
 reopens at 16. `resetZoom`, `fit` and the wheel zoom's stop at the default cell
@@ -316,7 +316,7 @@ const TView = types.compose(
   MSAModelF({
     defaults: {
       rowHeight: 12,
-      labelsAlignRight: true,
+      labels: { align: 'right' },
       residues: {
         encoding: {
           fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },

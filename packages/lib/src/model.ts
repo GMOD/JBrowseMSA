@@ -112,6 +112,8 @@ import {
   rowColorAlpha,
   defaultNodesShown,
   defaultNodeLabelsShown,
+  defaultLabelsAlign,
+  defaultLabelsShown,
   scrollZoomAxes,
   segmentFeatureTypes,
   segmentShades,
@@ -168,7 +170,7 @@ import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
 import { MSAModelF } from './model/msaModel.ts'
 import { TreeModelF } from './model/treeModel.ts'
 import { calculateNeighborJoiningTree } from './neighborJoining.ts'
-import { constantByKey, nodesWith } from './parts.ts'
+import { constantByKey, labelsWith, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
   baseScheme,
@@ -294,6 +296,7 @@ import type {
   FeatureFilter,
   HiddenCategory,
   Highlight,
+  LabelAlign,
   Labels,
   Nodes,
   PartColor,
@@ -450,8 +453,6 @@ export const preservedOnReset = new Set([
   'scrollZoomAxis',
   'residues',
   'showColumnStats',
-  'drawLabels',
-  'labelsAlignRight',
   'treeAreaWidth',
   'treeWidth',
   'showBranchLen',
@@ -618,7 +619,8 @@ type RowPanelScale =
 export interface MsaViewDefaults {
   colWidth?: number
   rowHeight?: number
-  labelsAlignRight?: boolean
+  /** the side the tip labels align to where a view writes no `labels.align` */
+  labels?: Pick<Labels, 'align'>
   residues?: Residues
   /** whether each track id named starts shown, as `tracks` spells it */
   tracks?: Record<string, { show?: boolean }>
@@ -670,6 +672,7 @@ function stateModelFactory({
   defaults = {},
 }: { maxInlineSnapshotBytes?: number; defaults?: MsaViewDefaults } = {}) {
   const hostScheme = baseScheme(defaults.residues ?? {})
+  const hostLabelsAlign = defaults.labels?.align ?? defaultLabelsAlign
   const homeColWidth = defaults.colWidth ?? defaultColWidth
   const homeRowHeight = defaults.rowHeight ?? defaultRowHeight
   const startsShown = (id: string) =>
@@ -679,7 +682,7 @@ function stateModelFactory({
   return types
     .compose(
       DialogQueueSessionMixin(),
-      TreeModelF(defaults),
+      TreeModelF(),
       MSAModelF(defaults.residues),
       types.model('MsaView', {
         /**
@@ -1757,6 +1760,21 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
+       * whether the tip labels draw, `labels.show`, true where it is unset
+       */
+      get labelsShown() {
+        return self.labels?.show ?? defaultLabelsShown
+      },
+      /**
+       * #getter
+       * the side the tip labels align to, `labels.align`, else the host's
+       * default, else `left`
+       */
+      get labelsAlign(): LabelAlign {
+        return self.labels?.align ?? hostLabelsAlign
+      },
+      /**
+       * #getter
        * `rows` with each member in the shape the viewer reads, a member of
        * another shape left out
        */
@@ -2464,11 +2482,11 @@ function stateModelFactory({
       /**
        * #getter
        * the px the tip labels take across the tree area: the widest label at
-       * labelFitFontSize and the gaps either side of it, or 0 with drawLabels
+       * labelFitFontSize and the gaps either side of it, or 0 with the labels
        * off
        */
       get labelColumnWidth() {
-        return self.drawLabels
+        return self.labelsShown
           ? this.maxTipLabelWidth + (this.treeDrawn ? 10 : 6)
           : 0
       },
@@ -2539,7 +2557,7 @@ function stateModelFactory({
        * #getter
        */
       get showTreeText() {
-        return self.drawLabels && self.rowHeight >= minLetterRowHeight
+        return self.labelsShown && self.rowHeight >= minLetterRowHeight
       },
       /**
        * #getter
@@ -4829,6 +4847,30 @@ function stateModelFactory({
       },
       /**
        * #action
+       * draw or hide the tip labels, `labels.show`
+       */
+      setLabelsShown(show: boolean) {
+        self.labels = labelsWith(
+          self.labels,
+          show,
+          self.labels?.align ?? hostLabelsAlign,
+          hostLabelsAlign,
+        )
+      },
+      /**
+       * #action
+       * align the tip labels to `left` or `right`, `labels.align`
+       */
+      setLabelsAlign(align: LabelAlign) {
+        self.labels = labelsWith(
+          self.labels,
+          self.labels?.show ?? defaultLabelsShown,
+          align,
+          hostLabelsAlign,
+        )
+      },
+      /**
+       * #action
        * replace the internal nodes' `show`, `labels` and `encoding`
        */
       setNodes(nodes?: Nodes) {
@@ -6381,7 +6423,7 @@ function stateModelFactory({
        * #action
        * Return to the import form: reset every property not in
        * `preservedOnReset` to its default, keeping `rows.tree.order`,
-       * `nodes.show` and `nodes.labels`, and the sub-row layout as the one
+       * `nodes.show`, `nodes.labels`, `labels.show` and `labels.align`, and the sub-row layout as the one
        * piled mark over every feature where a mark piles, then
        * clear the file-derived volatiles applySnapshot does not touch.
        */
@@ -6393,6 +6435,12 @@ function stateModelFactory({
           self.nodeLabelsShown,
         )
         const piled = self.alignmentMarks.some(m => m.position === 'pile')
+        const labels = labelsWith(
+          undefined,
+          self.labelsShown,
+          self.labelsAlign,
+          hostLabelsAlign,
+        )
         self.resetCount++
         self.loadWarnings = []
         self.dismissedWarnings = []
@@ -6405,6 +6453,7 @@ function stateModelFactory({
             ).filter(([key]) => preservedOnReset.has(key)),
             ...(order ? [['rows', { tree: { order } }] as const] : []),
             ...(nodes ? [['nodes', nodes] as const] : []),
+            ...(labels ? [['labels', labels] as const] : []),
             ...(piled
               ? [['marks', marksAtPosition(undefined, 'pile')] as const]
               : []),

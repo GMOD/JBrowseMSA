@@ -1088,16 +1088,19 @@ are one switch. A ramp or a threshold scale lists no row a click hides.
 
 ## labels
 
-The tip labels of the tree. `encoding.color` paints each label from a `rowData`
-field through the color object, or in one `{value}`. `encoding.text` names the
-`rowData` field each label draws, so a tree keyed by accession can print strain
-names. A row with no value in that field draws its row name, and with
-`encoding.text` unset the labels read a `genome` field. The tree area fits the
-labels it draws.
+The tip labels of the tree. `show: false` hides them, and `align: "right"` sets
+them against the alignment, with dotted leaders from the tips; `left`, the
+default, sets them against the tree. `encoding.color` paints each label from a
+`rowData` field through the color object, or in one `{value}`. `encoding.text`
+names the `rowData` field each label draws, so a tree keyed by accession can
+print strain names. A row with no value in that field draws its row name, and
+with `encoding.text` unset the labels read a `genome` field. The tree area fits
+the labels it draws.
 
 ```json
 {
   "labels": {
+    "align": "right",
     "encoding": {
       "color": { "field": "lineage", "scale": { "scheme": "set1" } },
       "text": { "field": "strain" }
@@ -1106,8 +1109,9 @@ labels it draws.
 }
 ```
 
-React: the `labels` prop on `MSAViewer`, or `model.setLabels(labels)`. Python:
-the `labels` trait.
+**Tree → Labels** writes `show` and `align`. React: the `labels` prop on
+`MSAViewer`, `model.setLabels(labels)`, `model.setLabelsShown(show)` or
+`model.setLabelsAlign(align)`. Python: the `labels` trait.
 
 ## rows.color
 
@@ -1991,6 +1995,8 @@ objects it holds, as the record setters do.
 | `encodings: [{channel: "featureLabel", field}]` | `encoding.text: {field}`                                                      | the snapshot's top level                                                                                             |
 | `drawNodeBubbles`                               | `nodes.show`                                                                  | the snapshot's top level                                                                                             |
 | `drawNodeLabels`                                | `nodes.labels.show`                                                           | the snapshot's top level                                                                                             |
+| `drawLabels`                                    | `labels.show`                                                                 | the snapshot's top level                                                                                             |
+| `labelsAlignRight: true`, `false`               | `labels.align: "right"`, `"left"`                                             | the snapshot's top level                                                                                             |
 | `encoding.fill`                                 | `encoding.color`                                                              | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
 | `header`                                        | `name`                                                                        | each record of `rowPanels`, the name a column track already takes                                                    |
 | `color`                                         | `encoding.color: {value}`                                                     | each record of `columnTracks`, left out beside a written `encoding.color`; the URL shorthand still takes it          |
@@ -2076,6 +2082,9 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `model.encodings`, `model.setEncodings(encodings)`                                      | `model.labels`, `model.rows.color`, `model.branches`, `model.nodes` and `model.encoding`, set through `setLabels`, `setRows`, `setBranches`, `setNodes` and `setEncoding` |
 | `model.drawNodeBubbles`, `model.setDrawNodeBubbles(on)`                                 | `model.nodesShown`, `model.setNodesShown(on)`, writing `nodes.show`                                                                                                       |
 | `model.drawNodeLabels`, `model.setDrawNodeLabels(on)`                                   | `model.nodeLabelsShown`, `model.setNodeLabelsShown(on)`, writing `nodes.labels.show`                                                                                      |
+| `model.drawLabels`, `model.setDrawLabels(on)`                                           | `model.labelsShown`, `model.setLabelsShown(on)`, writing `labels.show`                                                                                                    |
+| `model.labelsAlignRight`, `model.setLabelsAlignRight(on)`                               | `model.labelsAlign`, `model.setLabelsAlign("left" \| "right")`, writing `labels.align`                                                                                    |
+| `MSAModelF({defaults: {labelsAlignRight}})`                                             | `defaults.labels: {align}`                                                                                                                                                |
 | `model.tipLabelColors`                                                                  | `model.labelColors`                                                                                                                                                       |
 | `model.rowTints`                                                                        | `model.rowColors`                                                                                                                                                         |
 | `model.nodePointColors`                                                                 | `model.nodeColors`                                                                                                                                                        |

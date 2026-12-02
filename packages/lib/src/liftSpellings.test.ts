@@ -1170,3 +1170,22 @@ test('each record setter lifts an 11.x record as the snapshot does', () => {
     { mark: 'rect', name: 'Clade', encoding: { color: { field: 'clade' } } },
   ])
 })
+
+test('drawLabels and labelsAlignRight lift into labels, which reset keeps', () => {
+  const model = load({
+    drawLabels: false,
+    labelsAlignRight: true,
+    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+  })
+  expect(getSnapshot(model).labels).toEqual({
+    show: false,
+    align: 'right',
+    encoding: { color: { field: 'clade' } },
+  })
+  expect([model.labelsShown, model.labelsAlign]).toEqual([false, 'right'])
+  model.reset()
+  expect(getSnapshot(model).labels).toEqual({ show: false, align: 'right' })
+  model.setLabelsShown(true)
+  model.setLabelsAlign('left')
+  expect(getSnapshot(model).labels).toBeUndefined()
+})

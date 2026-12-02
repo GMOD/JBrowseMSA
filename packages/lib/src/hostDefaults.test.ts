@@ -9,36 +9,36 @@ import type { Residues } from './residues.ts'
 const msa = '>a\nACGT\n>b\nACGA\n'
 
 const Hosted = MSAModelF({
-  defaults: { colWidth: 5, rowHeight: 12, labelsAlignRight: true },
+  defaults: { colWidth: 5, rowHeight: 12, labels: { align: 'right' } },
 })
 
 test('a host default is the value and stays out of the snapshot', () => {
   const model = Hosted.create({ type: 'MsaView', data: { msa } })
   expect(model.colWidth).toBe(5)
   expect(model.rowHeight).toBe(12)
-  expect(model.labelsAlignRight).toBe(true)
+  expect(model.labelsAlign).toBe('right')
   const snap = getSnapshot(model)
   expect(snap.colWidth).toBeUndefined()
   expect(snap.rowHeight).toBeUndefined()
-  expect(snap.labelsAlignRight).toBeUndefined()
+  expect(snap.labels).toBeUndefined()
 })
 
 test("the library's own default is a choice under a host's, and travels", () => {
   const model = Hosted.create({ type: 'MsaView', data: { msa } })
   model.setColWidth(defaultColWidth)
   model.setRowHeight(defaultRowHeight)
-  model.setLabelsAlignRight(false)
+  model.setLabelsAlign('left')
   const snap = getSnapshot(model)
   expect(snap).toMatchObject({
     colWidth: defaultColWidth,
     rowHeight: defaultRowHeight,
-    labelsAlignRight: false,
+    labels: { align: 'left' },
   })
 
   const reopened = Hosted.create(snap)
   expect(reopened.colWidth).toBe(defaultColWidth)
   expect(reopened.rowHeight).toBe(defaultRowHeight)
-  expect(reopened.labelsAlignRight).toBe(false)
+  expect(reopened.labelsAlign).toBe('left')
 })
 
 test('the property types carry the host default', () => {

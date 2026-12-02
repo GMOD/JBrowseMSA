@@ -131,6 +131,7 @@ export type {
   FieldChannel,
   HiddenCategory,
   Highlight,
+  LabelAlign,
   Labels,
   Branches,
   Nodes,

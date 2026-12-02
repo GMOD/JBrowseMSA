@@ -241,6 +241,8 @@ export const liftedKeys = new Set([
   'encodings',
   'drawNodeBubbles',
   'drawNodeLabels',
+  'drawLabels',
+  'labelsAlignRight',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -567,11 +569,25 @@ const channelPaths = new Map([
   ['featureLabel', 'encoding.text'],
 ])
 
-/** the 12.0 path each 11.x top-level tree toggle lifts to */
-const togglePaths = new Map([
-  ['drawNodeBubbles', 'nodes.show'],
-  ['drawNodeLabels', 'nodes.labels.show'],
-])
+function boolean(value: unknown) {
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/**
+ * Each 11.x top-level setting, the 12.0 path it lifts to, and its value
+ * there, undefined for a value 11.x did not read
+ */
+const settingPaths: [string, string, (value: unknown) => unknown][] = [
+  ['drawNodeBubbles', 'nodes.show', boolean],
+  ['drawNodeLabels', 'nodes.labels.show', boolean],
+  ['drawLabels', 'labels.show', boolean],
+  [
+    'labelsAlignRight',
+    'labels.align',
+    value =>
+      typeof value === 'boolean' ? (value ? 'right' : 'left') : undefined,
+  ],
+]
 
 /** an 11.x spelling, the 12.0 path it lifts to, and its value there */
 interface PartLift {
@@ -635,9 +651,9 @@ function partLifts(snapshot: Record<string, unknown>) {
       })
     }
   })
-  for (const [from, to] of togglePaths) {
-    const value = snapshot[from]
-    if (typeof value === 'boolean') {
+  for (const [from, to, read] of settingPaths) {
+    const value = read(snapshot[from])
+    if (value !== undefined) {
       lifts.push({ from, to, value })
     }
   }

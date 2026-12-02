@@ -676,8 +676,8 @@ function TrackLabelsSVG({
   model: MsaViewModel
   theme: Theme
 }) {
-  const { shownTracks, effectiveTreeAreaWidth, fontSize, drawLabels } = model
-  if (!drawLabels) {
+  const { shownTracks, effectiveTreeAreaWidth, fontSize, labelsShown } = model
+  if (!labelsShown) {
     return null
   }
   const labels = shownTracks.map((track, i) => {

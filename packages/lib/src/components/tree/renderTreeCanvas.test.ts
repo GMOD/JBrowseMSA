@@ -111,7 +111,7 @@ function drawnTree(newick: string) {
   })
   model.setWidth(1000)
   // labels would need a canvas to measure; the branch geometry is the subject
-  model.setDrawLabels(false)
+  model.setLabelsShown(false)
   model.setNodesShown(false)
 
   const xs: number[] = []
@@ -175,7 +175,7 @@ describe('node bubble click targets', () => {
       data: { msa: '>a\nA\n>b\nA\n>c\nA\n>d\nA', tree },
     })
     model.setWidth(1000)
-    model.setDrawLabels(false)
+    model.setLabelsShown(false)
     model.setNodesShown(nodesShown)
 
     let arcs = 0
@@ -242,7 +242,7 @@ describe('leaf label click targets', () => {
     })
     model.setWidth(1000)
     model.setDrawTree(false)
-    model.setLabelsAlignRight(labelsAlignRight)
+    model.setLabelsAlign(labelsAlignRight ? 'right' : 'left')
 
     let tx = 0
     const drawn: number[] = []
@@ -308,7 +308,7 @@ describe('leaf label truncation', () => {
       treeWidth: 40,
     })
     model.setWidth(1000)
-    model.setLabelsAlignRight(labelsAlignRight)
+    model.setLabelsAlign(labelsAlignRight ? 'right' : 'left')
     model.setNodesShown(false)
 
     const drawn: string[] = []
@@ -426,7 +426,7 @@ describe('block culling', () => {
     })
     model.setWidth(1000)
     model.setRowHeight(30)
-    model.setDrawLabels(false)
+    model.setLabelsShown(false)
     model.setNodesShown(false)
 
     let moves = 0
@@ -486,7 +486,7 @@ describe('internal node labels', () => {
       data: { msa: '>a\nA\n>b\nA\n>c\nA\n>d\nA', tree: newick },
     })
     model.setWidth(1000)
-    model.setDrawLabels(false)
+    model.setLabelsShown(false)
     model.setNodeLabelsShown(nodeLabelsShown)
 
     const drawn: string[] = []

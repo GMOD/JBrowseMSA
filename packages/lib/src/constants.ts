@@ -1,3 +1,4 @@
+import type { LabelAlign } from './types.ts'
 import type { TreeOrder } from './types.ts'
 
 // Main model defaults
@@ -114,8 +115,8 @@ export const defaultColorSchemeName = 'maeditor'
 export const defaultShowColumnStats = true
 
 // Tree model defaults
-export const defaultDrawLabels = true
-export const defaultLabelsAlignRight = false
+export const defaultLabelsShown = true
+export const defaultLabelsAlign: LabelAlign = 'left'
 // The fitted tree area gives the tree pxPerTreeDepth per level of its depth,
 // between minTreeWidth and maxFitTreeWidth, beside the widest label, and takes
 // at most maxTreeAreaShare of a view with an alignment. Where the share binds,
