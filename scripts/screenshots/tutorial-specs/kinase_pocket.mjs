@@ -40,10 +40,7 @@ export const specs = [
       labels: { show: false },
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       ...FILES,
@@ -69,10 +66,7 @@ export const specs = [
       labels: { show: false },
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       tracks: { 'sequence-logo': { show: true } },
@@ -174,10 +168,7 @@ export const specs = [
       rowHeight: 46,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       // both tracks summarize all 474 rows, not the two visible here, so
@@ -225,10 +216,7 @@ export const specs = [
       rowHeight: 46,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       tracks: {

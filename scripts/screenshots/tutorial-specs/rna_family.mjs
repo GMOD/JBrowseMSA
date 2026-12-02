@@ -28,7 +28,7 @@ function view(extra) {
     treeAreaWidth: 240,
     colWidth: 8,
     residues: {
-      encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+      encoding: { fill: { scale: { scheme: 'nucleotide' } } },
     },
     msaFilehandle: msa,
     height: 150 + (ROWS + GC_TRACKS) * rowHeight + 40,

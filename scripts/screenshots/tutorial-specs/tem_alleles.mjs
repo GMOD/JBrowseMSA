@@ -138,7 +138,7 @@ const WIDE = {
   rowHeight: 16,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...FILES,

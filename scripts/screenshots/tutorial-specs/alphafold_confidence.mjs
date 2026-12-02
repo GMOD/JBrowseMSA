@@ -90,7 +90,7 @@ const wide = {
   rowHeight: 22,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   // the second conservation histogram repeats the first in another palette
@@ -108,7 +108,7 @@ const closeUp = (fromResidue, colWidth) => ({
   relativeTo: REF,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   tracks: { 'property-conservation': { show: false } },

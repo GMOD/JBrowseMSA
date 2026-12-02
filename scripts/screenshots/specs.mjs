@@ -49,10 +49,7 @@ export const specs = [
     url: data({
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
     }),
@@ -63,10 +60,7 @@ export const specs = [
     url: data({
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'percent_identity_dynamic' },
-          },
+          fill: { scale: { scheme: 'percent_identity_dynamic' } },
         },
       },
     }),
@@ -108,10 +102,7 @@ export const specs = [
       colWidth: 2,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/kinase.aln' },
@@ -136,10 +127,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -168,10 +156,7 @@ export const specs = [
       colWidth: 0.7586,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1-unaligned.aln' },
@@ -199,10 +184,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -247,10 +229,7 @@ export const specs = [
       scrollX: -34 * 14,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -290,10 +269,7 @@ export const specs = [
       allowedGappyness: 50,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: {
@@ -307,7 +283,7 @@ export const specs = [
     name: 'color-scheme-menu',
     url: data({
       residues: {
-        encoding: { fill: { field: 'feature', scale: { scheme: 'clustal' } } },
+        encoding: { fill: { scale: { scheme: 'clustal' } } },
       },
       height: 400,
     }),
@@ -363,10 +339,7 @@ export const specs = [
       relativeTo: 'Human',
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/p53.aln' },

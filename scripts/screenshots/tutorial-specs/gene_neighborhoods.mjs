@@ -70,10 +70,7 @@ export const specs = [
       colWidth: 2.9,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
     }),
@@ -144,10 +141,7 @@ export const specs = [
       colWidth: 0.9,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       // the GFF's positions are genome coordinates, so the overlay that reads

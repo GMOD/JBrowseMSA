@@ -201,7 +201,7 @@ snapshot <- list(msaview = c(
     height = 560,
     treeAreaWidth = 150,
     residues = list(encoding = list(fill = list(
-      field = "feature", scale = list(scheme = "clustalx_protein_dynamic")
+      scale = list(scheme = "clustalx_protein_dynamic")
     ))),
     msaFilehandle = list(uri = "data/proteases/proteases.aln"),
     treeFilehandle = list(uri = "data/proteases/proteases.nh")

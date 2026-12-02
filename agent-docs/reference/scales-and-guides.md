@@ -319,23 +319,25 @@ and the shared-URL key alike. It follows the part form of `labels` and
   `scheme` and leaves every letter it does not list uncolored, so clearing it
   returns the channel to `scheme`.
 
-`residues.encoding` left out is `{fill: {field: "feature"}}`, the 11.x default:
-the cells take the scale while no feature mark draws a feature, the marks take
-them while one does, and a mark with no `height` is as tall as the row. A `fill`
-reading `letter` keeps every cell's residue color, and a mark with no `height`
-draws as a bar under the row while the letters are drawn. The scale of a
-`feature` fill stays in effect while the marks hold the cells, so the sequence
-logo, the reference row and a connected structure take it, and turning the
-overlay off shows it.
+`residues.encoding` left out is `{fill: {}}`, a fill reading `feature`, the 11.x
+default: the cells take the scale while no feature mark draws a feature, the
+marks take them while one does, and a mark with no `height` is as tall as the
+row. A `fill` reading `letter` keeps every cell's residue color, and a mark with
+no `height` draws as a bar under the row while the letters are drawn. The scale
+of a `feature` fill stays in effect while the marks hold the cells, so the
+sequence logo, the reference row and a connected structure take it, and turning
+the overlay off shows it.
 
 A full-band mark over a `letter` fill does not reproduce the 11.x `feature`
 look: it leaves the cells no span covers in their residue colors and the
 `relativeTo` wash, where 11.x drew them plain, on every view loading a GFF with
 no `residueColor` written. `field: "feature"` keeps that look as the 11.x word
-for it. The options declined were leaving `encoding` out to mean the mode, which
-lost the scale and made a host's default unreachable, a `{value: ""}` fill,
-which draws plain cells even where no mark draws, and a member on `marks`, which
-is a list and cannot hold a mode for the cells between its records.
+for it, and a `fill` writing no `field` reads it, so a snapshot writes the word
+only where it differs from that default. The options declined were leaving
+`encoding` out to mean the mode, which lost the scale and made a host's default
+unreachable, a `{value: ""}` fill, which draws plain cells even where no mark
+draws, and a member on `marks`, which is a list and cannot hold a mode for the
+cells between its records.
 
 Three scheme names resolve to a function of the column and the letter in place
 of a letter table: `clustalx_protein_dynamic`, `blosum62_dynamic` and

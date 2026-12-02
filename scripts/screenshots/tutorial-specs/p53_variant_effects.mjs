@@ -57,7 +57,7 @@ const base = {
   relativeTo: 'Human',
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   // the second conservation histogram repeats the first in a different

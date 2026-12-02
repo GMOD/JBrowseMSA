@@ -9,7 +9,6 @@
       "residues": {
         "encoding": {
           "fill": {
-            "field": "feature",
             "scale": {
               "scheme": "clustalx_protein_dynamic"
             }
@@ -37,7 +36,6 @@
       "residues": {
         "encoding": {
           "fill": {
-            "field": "feature",
             "scale": {
               "scheme": "clustalx_protein_dynamic"
             }
@@ -186,7 +184,6 @@
       "residues": {
         "encoding": {
           "fill": {
-            "field": "feature",
             "scale": {
               "scheme": "clustalx_protein_dynamic"
             }
@@ -255,7 +252,6 @@
       "residues": {
         "encoding": {
           "fill": {
-            "field": "feature",
             "scale": {
               "scheme": "nucleotide"
             }

@@ -36,7 +36,7 @@ const base = {
   rowHeight: 16,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   msaFilehandle: { uri: 'data/h3n2/h3n2-ha.aln' },

@@ -48,10 +48,7 @@ export const specs = [
       colWidth: 0.76,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1-unaligned.aln' },
@@ -79,10 +76,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -111,10 +105,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -182,10 +173,7 @@ export const specs = [
       collapsed: ['node-0-0-1-0-2-0-3'],
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
@@ -234,10 +222,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       ...files,
@@ -290,10 +275,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       ...files,
@@ -320,10 +302,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       turnedOffFeatures: Object.fromEntries(NON_PYD.map(a => [a, true])),
@@ -390,10 +369,7 @@ export const specs = [
       scrollX: -34 * 14,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       ...files,
@@ -444,10 +420,7 @@ export const specs = [
       colWidth: 0.7,
       residues: {
         encoding: {
-          fill: {
-            field: 'feature',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       highlights: [

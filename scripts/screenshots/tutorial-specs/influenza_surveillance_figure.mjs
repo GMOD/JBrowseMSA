@@ -27,7 +27,7 @@ const WHOLE = {
   rowHeight: 8,
   labels: { show: false },
   residues: {
-    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -43,7 +43,7 @@ const READABLE = {
   rowHeight: ROW_H,
   scrollY: -WINDOW_TOP * ROW_H,
   residues: {
-    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { scale: { scheme: 'nucleotide' } } },
   },
 }
 

@@ -81,7 +81,7 @@ const base = {
   // separate treeFilehandle is needed
   msaFilehandle: { uri: MSA_URI },
   residues: {
-    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { scale: { scheme: 'nucleotide' } } },
   },
 }
 

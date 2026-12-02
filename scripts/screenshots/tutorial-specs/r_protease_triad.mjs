@@ -45,7 +45,7 @@ const base = {
   rowHeight: 18,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   msaFilehandle: { uri: 'data/proteases/proteases.aln' },

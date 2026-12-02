@@ -72,7 +72,7 @@ const wide = {
   rowHeight: 22,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...files,
@@ -87,7 +87,7 @@ const closeUp = (startCol, colWidth) => ({
   scrollX: -startCol * colWidth,
   residues: {
     encoding: {
-      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...files,

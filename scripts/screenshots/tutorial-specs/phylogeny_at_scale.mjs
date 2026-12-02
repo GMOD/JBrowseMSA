@@ -59,7 +59,7 @@ const READABLE = {
   rowHeight: ROW_H,
   scrollY: -WINDOW_TOP * ROW_H,
   residues: {
-    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -72,7 +72,7 @@ const WHOLE = {
   rowHeight: 8,
   labels: { show: false },
   residues: {
-    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -109,7 +109,7 @@ export const specs = [
       rowHeight: 1,
       residues: {
         encoding: {
-          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+          fill: { scale: { scheme: 'nucleotide' } },
         },
       },
       ...FULL,
@@ -135,7 +135,7 @@ export const specs = [
       scrollY: -1780 * 10,
       residues: {
         encoding: {
-          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+          fill: { scale: { scheme: 'nucleotide' } },
         },
       },
       collapsed: ['node-0-0-1'],
@@ -167,7 +167,7 @@ export const specs = [
       rowHeight: 16,
       residues: {
         encoding: {
-          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+          fill: { scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,
@@ -189,7 +189,7 @@ export const specs = [
       scrollX: -(G_HOTSPOT0 - 10) * COL_WIDTH_BASE,
       residues: {
         encoding: {
-          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+          fill: { scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,
@@ -211,7 +211,7 @@ export const specs = [
       scrollX: -(L_COLDSPOT0 - 10) * COL_WIDTH_BASE,
       residues: {
         encoding: {
-          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+          fill: { scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,

@@ -27,12 +27,12 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   - `R/msaview.R`: the `encodings`, `residue_color`, `tree_order`, `tree_root`,
     `row_transform`, `draw_tree` and `show_branch_len` arguments and their
     `convert_*` functions write the parts: `residues` (a bare scheme is
-    `encoding.fill: {field: "feature", scale: {scheme}}`), `labels`,
-    `branches: {show, lengths}`, `nodes`, the top-level `encoding`, `rows` and
-    `facet`. The channel check, the column-track `kind` check
-    (`convert_column_tracks` requires `kind`), the row-panel `x` check and the
-    clade `"highlight"` default follow; `inst/msaviewer-props.json` lists the
-    12.0 props, which no longer hold `drawTree` and `showBranchLen`.
+    `encoding.fill: {scale: {scheme}}`), `labels`, `branches: {show, lengths}`,
+    `nodes`, the top-level `encoding`, `rows` and `facet`. The channel check,
+    the column-track `kind` check (`convert_column_tracks` requires `kind`), the
+    row-panel `x` check and the clade `"highlight"` default follow;
+    `inst/msaviewer-props.json` lists the 12.0 props, which no longer hold
+    `drawTree` and `showBranchLen`.
   - `R/layers.R`: `geom_msa_track(kind = "arc" | "strip", color =, data)` writes
     `mark = "link" | "rect"`, `encoding.color.value` and `values`;
     `geom_msa_strip` writes `mark: "rect"` and `name`; `geom_msa_features`
