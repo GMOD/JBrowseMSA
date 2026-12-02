@@ -34,6 +34,7 @@ positions and aligned on one gene, which needs no alignment at all::
 from __future__ import annotations
 
 import os
+import warnings
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -44,6 +45,16 @@ from ._convert import column_track, features, gff_text, msa_text, tree_text
 from ._save import save as _save
 
 __all__ = ["MSAView"]
+
+# each 11.x keyword argument, the prop the viewer lifts from it, and the 12.0
+# argument holding it
+_RETIRED = {
+    "residue_color": ("residueColor", "residues"),
+    "encodings": ("encodings", "labels, branches, nodes, encoding and rows"),
+    "row_transform": ("rowTransform", "rows and facet"),
+    "tree_order": ("treeOrder", "rows"),
+    "tree_root": ("treeRoot", "rows"),
+}
 
 
 class _Document(traitlets.Unicode):
@@ -160,8 +171,21 @@ class MSAView(anywidget.AnyWidget):
     clicked = traitlets.Dict(default_value=None, allow_none=True, read_only=True).tag(sync=True)
     viewport = traitlets.Dict(default_value=None, allow_none=True, read_only=True).tag(sync=True)
 
+    # the 11.x keyword arguments by their prop names, which the viewer reads
+    # into the 12.0 props
+    _retired = traitlets.Dict().tag(sync=True)
+
     def __init__(self, msa: Any = None, tree: Any = None, **kwargs: Any) -> None:
-        super().__init__(msa=msa, tree=tree, **kwargs)
+        retired = {}
+        for name, (prop, spelling) in _RETIRED.items():
+            if name in kwargs:
+                warnings.warn(
+                    f"{name} is the 11.x spelling of {spelling}, and the viewer reads it there",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                retired[prop] = kwargs.pop(name)
+        super().__init__(msa=msa, tree=tree, _retired=retired, **kwargs)
 
     def save(
         self,

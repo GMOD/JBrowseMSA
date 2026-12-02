@@ -1,5 +1,6 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 
+import { liftedKeys } from './liftSpellings.ts'
 import { facetOf } from './rowTransform.ts'
 
 import type { MSAViewerProps } from './components/MSAViewer.tsx'
@@ -61,9 +62,22 @@ export function resolveTheme(theme: MSAViewerProps['theme']) {
 }
 
 /**
+ * The 11.x props, such as `residueColor`, `encodings` and `rowTransform`, as
+ * a caller still writing them sends them, for the model's lift to read
+ */
+function retiredProps(props: MSAViewerProps) {
+  return Object.fromEntries(
+    Object.entries(props).filter(
+      ([key, value]) => liftedKeys.has(key) && value !== undefined,
+    ),
+  )
+}
+
+/**
  * The model snapshot `MSAViewer` creates from its props. The CLI's `--props`
  * reads the same JSON the R and Python widgets send, so a figure exported
- * headlessly draws what the widget drew.
+ * headlessly draws what the widget drew. An 11.x prop reaches the snapshot
+ * as it is, and the model reads it into its 12.0 spelling.
  */
 export function viewerSnapshot(props: MSAViewerProps) {
   const {
@@ -102,6 +116,7 @@ export function viewerSnapshot(props: MSAViewerProps) {
   const { msaFilehandle, treeFilehandle, gffFilehandle } = fileLocations(props)
   return {
     type: 'MsaView' as const,
+    ...retiredProps(props),
     ...(msa || tree || gff || rowData
       ? {
           data: {

@@ -151,10 +151,13 @@ import {
   nodeCoveringRows,
 } from './hierarchy.ts'
 import {
+  liftChannels,
   liftClades,
   liftColumnTracks,
+  liftEncoding,
   liftRecords,
   liftRowPanels,
+  liftRowsColor,
   liftSpellings,
 } from './liftSpellings.ts'
 import { measureTextCanvas } from './measureTextCanvas.ts'
@@ -1635,7 +1638,7 @@ function stateModelFactory({
             self.rows?.tree?.root,
             rows?.tree?.root,
           )
-          self.rows = rows
+          self.rows = rows && liftRowsColor(rows)
           if (rerooted) {
             this.clearNodeState()
           }
@@ -4723,21 +4726,21 @@ function stateModelFactory({
        * replace the tip labels' `encoding`
        */
       setLabels(labels?: Labels) {
-        self.labels = labels
+        self.labels = labels && liftEncoding(labels)
       },
       /**
        * #action
        * replace the tree edges' `encoding`
        */
       setBranches(branches?: Branches) {
-        self.branches = branches
+        self.branches = branches && liftEncoding(branches)
       },
       /**
        * #action
        * replace the internal nodes' `show`, `labels` and `encoding`
        */
       setNodes(nodes?: Nodes) {
-        self.nodes = nodes
+        self.nodes = nodes && liftEncoding(nodes)
       },
       /**
        * #action
@@ -4760,7 +4763,7 @@ function stateModelFactory({
        * reads where it names none
        */
       setEncoding(encoding?: FeatureEncodingSpec) {
-        self.encoding = encoding
+        self.encoding = encoding && liftChannels(encoding)
       },
       /**
        * #action

@@ -70,6 +70,8 @@ export interface Traits {
   theme: 'auto' | 'light' | 'dark' | Exclude<MSAViewerProps['theme'], string>
   clicked: Cell | null
   viewport: Viewport | null
+  /** the 11.x keyword arguments by their prop names, for the viewer's lift */
+  _retired: Record<string, unknown>
 }
 
 type Model = AnyModel<Traits>
@@ -126,6 +128,7 @@ function optional<T>(value: T | null | '') {
 export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
   const theme = model.get('theme')
   return {
+    ...model.get('_retired'),
     msa: optional(model.get('msa')),
     tree: optional(model.get('tree')),
     gff: optional(model.get('gff')),

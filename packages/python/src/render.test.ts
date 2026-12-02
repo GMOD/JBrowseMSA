@@ -70,6 +70,7 @@ const defaults: Traits = {
   theme: 'auto',
   clicked: null,
   viewport: null,
+  _retired: {},
 }
 
 type Handler = (...args: never[]) => void

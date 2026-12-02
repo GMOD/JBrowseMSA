@@ -23,6 +23,7 @@ def props(view: Any) -> dict[str, Any]:
     `theme="auto"` follows the notebook in the browser and is light here."""
     theme = view.theme
     out = {
+        **view._retired,
         "msa": _optional(view.msa),
         "tree": _optional(view.tree),
         "gff": _optional(view.gff),

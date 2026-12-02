@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { liftClades } from './liftSpellings.ts'
 import MSAModelF from './model.ts'
 import { jsonSnapshot, loadJsonSnapshot } from './svgTestUtil.ts'
+import { viewerSnapshot } from './viewerSnapshot.ts'
 
 // an 11.3 link's snapshot, read as the app reads a #data= fragment
 function load(snapshot: Record<string, unknown>) {
@@ -890,4 +891,65 @@ test('a residues member the viewer does not read is named', () => {
     'residues.encoding: channel is not read here: the viewer reads fill, color',
     'residues.encoding.fill.scale: type is not read here: the viewer reads scheme, domain, range',
   ])
+})
+
+test('the 11.x props ggmsaview sends reach the lift through MSAViewer, the CLI and the widgets', () => {
+  const props = {
+    msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
+    tree: '(duck:0.1,chicken:0.2);',
+    rowData: { duck: { clade: 'a' }, chicken: { clade: 'b' } },
+    residueColor: { field: 'residue', scale: { scheme: 'clustal' } },
+    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+    rowTransform: { filter: [{ field: 'clade', oneOf: ['a', 'b'] }] },
+    treeOrder: 'ladderize',
+    treeRoot: 'midpoint',
+  }
+  const model = MSAModelF().create({
+    ...viewerSnapshot(props),
+    msaFormat: 'fasta',
+  })
+  const stored = getSnapshot(model)
+  expect(stored.residues).toEqual({
+    encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+  })
+  expect(stored.labels).toEqual({ encoding: { color: { field: 'clade' } } })
+  expect(stored.rows).toEqual({
+    filter: [{ field: 'clade', oneOf: ['a', 'b'] }],
+    tree: { order: 'ladderize', root: 'midpoint' },
+  })
+  expect(model.dataWarnings).toEqual([])
+})
+
+test('each part setter lifts legend.labels into scale.names, as the snapshot does', () => {
+  const color = {
+    field: 'clade',
+    scale: { domain: ['a'], range: ['#e41a1c'] },
+    legend: { title: 'Clade', labels: ['clade A'] },
+  }
+  const lifted = {
+    field: 'clade',
+    scale: { domain: ['a'], range: ['#e41a1c'], names: ['clade A'] },
+    legend: { title: 'Clade' },
+  }
+  const parts = {
+    labels: { encoding: { color } },
+    branches: { encoding: { color } },
+    nodes: { encoding: { color } },
+    encoding: { color },
+    rows: { color },
+  }
+  const fromSnapshot = getSnapshot(load(parts))
+  const model = load({})
+  model.setLabels(parts.labels)
+  model.setBranches(parts.branches)
+  model.setNodes(parts.nodes)
+  model.setEncoding(parts.encoding)
+  model.setRows(parts.rows)
+  for (const stored of [fromSnapshot, getSnapshot(model)]) {
+    expect(stored.labels).toEqual({ encoding: { color: lifted } })
+    expect(stored.branches).toEqual({ encoding: { color: lifted } })
+    expect(stored.nodes).toEqual({ encoding: { color: lifted } })
+    expect(stored.encoding).toEqual({ color: lifted })
+    expect(stored.rows).toEqual({ color: lifted })
+  }
 })

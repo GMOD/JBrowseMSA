@@ -61,21 +61,27 @@ export function liftColor<T extends object>(color: T) {
       : withoutMember(named, 'legend')
 }
 
+/** each channel of an `encoding` with its color lifted */
+export function liftChannels<T extends object>(encoding: T) {
+  return Object.entries(encoding).reduce(
+    (lifted, [channel, color]) =>
+      isRecord(color) ? withMember(lifted, channel, liftColor(color)) : lifted,
+    encoding,
+  )
+}
+
 /** each channel of a record's `encoding` with its color lifted */
-function liftEncoding<T extends object>(record: T) {
+export function liftEncoding<T extends object>(record: T) {
   const encoding = memberOf(record, 'encoding')
   return isRecord(encoding)
-    ? withMember(
-        record,
-        'encoding',
-        Object.fromEntries(
-          Object.entries(encoding).map(([channel, color]) => [
-            channel,
-            isRecord(color) ? liftColor(color) : color,
-          ]),
-        ),
-      )
+    ? withMember(record, 'encoding', liftChannels(encoding))
     : record
+}
+
+/** `rows` with the color object of `rows.color` lifted */
+export function liftRowsColor<T extends object>(rows: T) {
+  const color = memberOf(rows, 'color')
+  return isRecord(color) ? withMember(rows, 'color', liftColor(color)) : rows
 }
 
 function liftList<T extends object>(
@@ -195,7 +201,7 @@ export function liftClades<T extends object>(clades: readonly T[]) {
 }
 
 /** the 11.x top-level keys a lift reads */
-const liftedKeys = new Set([
+export const liftedKeys = new Set([
   'residueColor',
   'bgColor',
   'colorSchemeName',
@@ -587,12 +593,25 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
   return isRecord(snapshot) ? liftRecord(snapshot) : snapshot
 }
 
+/** the parts holding color objects, each with its 11.x legend members lifted */
+function liftPartColors(snapshot: Record<string, unknown>) {
+  const { labels, branches, nodes, encoding, rows } = snapshot
+  return {
+    ...(isRecord(labels) ? { labels: liftEncoding(labels) } : {}),
+    ...(isRecord(branches) ? { branches: liftEncoding(branches) } : {}),
+    ...(isRecord(nodes) ? { nodes: liftEncoding(nodes) } : {}),
+    ...(isRecord(encoding) ? { encoding: liftChannels(encoding) } : {}),
+    ...(isRecord(rows) ? { rows: liftRowsColor(rows) } : {}),
+  }
+}
+
 function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
   snapshot: S,
 ) {
   const { lifts, notes } = partLifts(snapshot)
   const lifted = {
     ...snapshot,
+    ...liftPartColors(snapshot),
     snapshotInput: snapshotInput(snapshot, notes),
     ...(snapshot.rowPanels
       ? { rowPanels: liftRowPanels(snapshot.rowPanels) }

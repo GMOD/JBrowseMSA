@@ -1946,6 +1946,16 @@ its next snapshot writes the new spelling. A record that writes both spellings
 is read in the 12.0 one, and `scaleProblems`, `markProblems` or `dataWarnings`
 name the 11.x member it also carries.
 
+An `MSAViewer` prop, a `react-msaview-cli export-svg --props` key or a Python
+keyword argument in its 11.x name (`residueColor`, `encodings`, `rowTransform`,
+`treeOrder`, `treeRoot`, and `residue_color`, `row_transform`, `tree_order`
+and `tree_root` in Python) reaches the snapshot as written and lifts the same
+way, and Python warns with a `DeprecationWarning`. The lift reads it once, as
+the view is created: a later change to such a prop, or an assignment to the
+retired Python name, draws nothing. Each part setter (`setLabels`, `setRows`,
+`setBranches`, `setNodes`, `setEncoding`) lifts the 11.x members of the color
+objects it holds, as the record setters do.
+
 | 11.x                                            | 12.0                                                    | Where                                                                                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `legend.labels`                                 | `scale.names`                                           | every color object: the parts, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks`                                     |

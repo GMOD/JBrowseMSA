@@ -85,3 +85,9 @@ def test_the_saved_figure_draws_the_widget_layers(tmp_path):
     assert "motif" in text and ">Mouse<" in text
     png = view.save(tmp_path / "fig.png", scale=1, cli=cli)
     assert png.read_bytes()[1:4] == b"PNG"
+
+
+def test_save_sends_an_11x_keyword_argument_for_the_viewer_to_lift():
+    with pytest.warns(DeprecationWarning):
+        view = MSAView(msa=MSA, tree_order="ladderize")
+    assert props(view)["treeOrder"] == "ladderize"

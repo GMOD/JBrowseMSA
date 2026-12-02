@@ -68,7 +68,7 @@ def test_the_front_end_reads_the_traits_python_declares():
     read = set(re.findall(r"model\.get\('([a-z_]+)'\)", source))
     reported = set(re.findall(r"report\(model, '([a-z_]+)'", source))
     assert inputs == synced_traits() - {"clicked", "viewport"}
-    assert read <= inputs
+    assert read <= inputs | {"_retired"}
     assert reported == {"clicked", "viewport", "selection"}
 
 
@@ -119,3 +119,19 @@ def test_facet_takes_a_field_name_or_an_object():
     assert view.facet == {"field": "host", "sort": ["duck"]}
     with pytest.raises(traitlets.TraitError):
         view.facet = 3
+
+
+@pytest.mark.parametrize(
+    "name, prop, value",
+    [
+        ("residue_color", "residueColor", {"field": "residue", "scale": {"scheme": "clustal"}}),
+        ("encodings", "encodings", [{"channel": "tipLabel", "field": "clade"}]),
+        ("row_transform", "rowTransform", {"filter": [{"field": "clade", "valid": True}]}),
+        ("tree_order", "treeOrder", "ladderize"),
+        ("tree_root", "treeRoot", "midpoint"),
+    ],
+)
+def test_an_11x_keyword_argument_reaches_the_viewer_under_its_prop_name(name, prop, value):
+    with pytest.warns(DeprecationWarning, match=f"{name} is the 11.x spelling"):
+        view = MSAView(**{name: value})
+    assert view._retired == {prop: value}
