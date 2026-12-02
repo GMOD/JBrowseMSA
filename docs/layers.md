@@ -1266,8 +1266,8 @@ each row, which is ggtree's `geom_facet`.
 
 Nine strips between the tree and the alignment: the phenotype of each allele,
 then the residue it carries at each of eight Ambler positions. The eight
-position strips share one `title`, so the matrix carries a single key for its
-residue colors.
+position strips share one `legend.title`, so the matrix carries a single key for
+its residue colors.
 
 ```json
 {
@@ -1532,18 +1532,19 @@ tree, the labels, the row panels and the alignment move together.
 | `sort`   | `[{field, order}]`, `order` being `ascending` (the default) or `descending`                  |
 | `facet`  | `{field, sort}`, where `sort` lists the values whose bands come first, in that order         |
 
-A predicate is jbrowse-components' field predicate plus `range`: a `field` and
-any of `equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every
-one passing. `equal` and `oneOf` list the values kept, together; a number member
-matches the value read as a number, so `1` matches `"1.0"`, and a text member
-matches the value's text. A `null` member, which R writes for an NA, matches
-nothing. The bounds compare the value as a number; a `range` is inclusive, and
-`null` leaves an end open. A row with no value for the field fails every test
-but `valid: false`, which keeps exactly those rows, and `valid: true` keeps the
-rest. A filter that does not read, such as `{field: "year", gte: "2010"}`, is
-left out and the header names it; a member that is not a test beside one that
-is, such as `label`, is named and the tests apply. A filter keeping no row is
-not applied, and the header warns that it keeps none.
+A predicate is jbrowse-components' field predicate: a `field` and any of
+`equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every one
+passing. `equal` names one value kept and `oneOf` a list, and written together a
+value must pass both; a number member matches the value read as a number, so `1`
+matches `"1.0"`, and a text member matches the value's text. A `null` member,
+which R writes for an NA, matches nothing. The bounds compare the value as a
+number; a `range` is inclusive, and `null` leaves an end open. A row with no
+value for the field fails every test but `valid: false`, which keeps exactly
+those rows, and `valid: true` keeps the rest. A filter that does not read, such
+as `{field: "year", gte: "2010"}`, is left out and the header names it; a member
+that is not a test beside one that is, such as `label`, is named and the tests
+apply. A filter keeping no row is not applied, and the header warns that it
+keeps none.
 
 A sort compares values in the natural order a scale's `domain` uses: numbers by
 value, and digit runs by magnitude, so `2.3.2.1a` sorts before `2.3.4.4b`. Each

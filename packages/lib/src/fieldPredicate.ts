@@ -1,12 +1,13 @@
 /**
  * A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238
  * there, `packages/core/src/util/fieldPredicate.ts`): the `field` it reads and
- * the tests its value passes, every one given. `equal` and `oneOf` list the
- * values kept, together, each compared in its own type: a number against the
- * value read as a number, so 1 matches "1.0", and text or a boolean against
- * the value's text. A `null` member, which R writes for an NA, matches
- * nothing. The bounds compare the value as a number. `range` is this viewer's
- * own test, inclusive bounds with either end `null` for open. A value that is
+ * the tests its value passes, every one given. `equal` names the one value
+ * kept and `oneOf` a list, and beside each other a value passes both; each
+ * member compares in its own type: a number against the value read as a
+ * number, so 1 matches "1.0", and text or a boolean against the value's text.
+ * A `null` member, which R writes for an NA, matches nothing. The bounds
+ * compare the value as a number, and `range` holds inclusive bounds with
+ * either end `null` for open. A value that is
  * absent or empty is missing: `valid: false` passes exactly those,
  * `valid: true` the rest, and every other test fails one.
  */
@@ -178,10 +179,15 @@ function bounded(p: FieldPredicate) {
   return p.range !== undefined || BOUNDS.some(key => p[key] !== undefined)
 }
 
-function listedOf(p: FieldPredicate) {
-  return p.equal === undefined && p.oneOf === undefined
-    ? undefined
-    : [...(p.equal === undefined ? [] : [p.equal]), ...(p.oneOf ?? [])]
+function listsValues(p: FieldPredicate) {
+  return p.equal !== undefined || p.oneOf !== undefined
+}
+
+function passesLists(value: string, p: FieldPredicate) {
+  return (
+    (p.equal === undefined || isListed(value, [p.equal])) &&
+    (p.oneOf === undefined || isListed(value, p.oneOf))
+  )
 }
 
 function isListed(value: string, listed: (string | number | boolean | null)[]) {
@@ -196,10 +202,9 @@ function isListed(value: string, listed: (string | number | boolean | null)[]) {
 
 /** whether a value read as text passes one predicate */
 export function passesPredicate(value: string | undefined, p: FieldPredicate) {
-  const listed = listedOf(p)
   return isMissing(value)
-    ? p.valid === false && listed === undefined && !bounded(p)
+    ? p.valid === false && !listsValues(p) && !bounded(p)
     : p.valid !== false &&
-        (listed === undefined || isListed(value, listed)) &&
+        passesLists(value, p) &&
         (!bounded(p) || inBounds(numberOf(value), p))
 }

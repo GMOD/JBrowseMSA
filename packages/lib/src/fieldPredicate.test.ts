@@ -61,12 +61,18 @@ test('a filter that does not read says why', () => {
   )
 })
 
-test('equal and oneOf list the values kept together, a number member read as a number', () => {
+test('equal beside oneOf keeps a value passing both, a number member read as a number', () => {
   expect(passesPredicate('1.0', { field: 'n', oneOf: [1] })).toBe(true)
   expect(passesPredicate('1.0', { field: 'n', oneOf: ['1'] })).toBe(false)
   expect(passesPredicate('a', { field: 'x', equal: 'a', oneOf: ['b'] })).toBe(
-    true,
+    false,
   )
+  expect(
+    passesPredicate('a', { field: 'x', equal: 'a', oneOf: ['a', 'b'] }),
+  ).toBe(true)
+  expect(
+    passesPredicate('b', { field: 'x', equal: 'a', oneOf: ['a', 'b'] }),
+  ).toBe(false)
   expect(
     passesPredicate('duck', { field: 'host', oneOf: ['duck', null] }),
   ).toBe(true)

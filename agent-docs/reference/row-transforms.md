@@ -32,15 +32,15 @@ and `filter`, and ADR-247, where a facet on a row attribute bands the rows.
 `filter` predicates are the host's Vega-Lite field predicates
 (`src/fieldPredicate.ts`, after jbrowse-components'
 `packages/core/src/util/fieldPredicateType.ts`), all of which a row must pass:
-`equal` and `oneOf` as one list of kept values, the bounds, `valid`, and this
-viewer's own `range` with open `null` ends. A row with no value fails every one
-but `valid: false`. A test that does not read is left out with a header warning,
-since a hand-written link reaches it, and a member that is not a test beside one
-that is is named while the tests apply, so a link written before the predicate
-filters as it did. `sort` is Vega-Lite's list of `{field, order}`, in natural
-order (`compareGroupKeys`, the order a scale's domain takes), rows with no value
-last. A facet's `sort` lists band values first and the rest follow in natural
-order, with the no-value rows last and unlabelled.
+`equal` and `oneOf`, each a test of its own, the bounds, `valid`, and `range`
+with open `null` ends. A row with no value fails every one but `valid: false`. A
+test that does not read is left out with a header warning, since a hand-written
+link reaches it, and a member that is not a test beside one that is is named
+while the tests apply, so a link written before the predicate filters as it did.
+`sort` is Vega-Lite's list of `{field, order}`, in natural order
+(`compareGroupKeys`, the order a scale's domain takes), rows with no value last.
+A facet's `sort` lists band values first and the rest follow in natural order,
+with the no-value rows last and unlabelled.
 
 The property is not named `rows`, because the model's `rows` getter is public
 API that downstream plugins read.
