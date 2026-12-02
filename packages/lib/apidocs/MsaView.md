@@ -35,11 +35,11 @@ and rebuilds the alignment from reads.
 `defaults` replaces the library's default for each property it names, so a
 snapshot leaves out the host's default and keeps any other value, the library's
 own included. `resetZoom`, `fit` and the zoom detent read the `colWidth` and
-`rowHeight` given here. A `residueColor` default sets the `channel`, `field` and
-`scheme` a member left out of `residueColor` takes, so a host whose default
-`field` is `residue` keeps an explicit `feature`. A `tracks` default says which
-tracks start shown, so a host whose rows have genome coordinates starts with
-`position-ruler` shown.
+`rowHeight` given here. A `residues` default is the `residues` a snapshot
+leaving it out draws, so a host whose cells keep a nucleotide scheme under every
+mark keeps an explicit `residues: {}`, which hands the cells to the marks. A
+`tracks` default says which tracks start shown, so a host whose rows have genome
+coordinates starts with `position-ruler` shown.
 
 ## Overview
 
@@ -86,11 +86,11 @@ that declares it.
 
 ### From [MSAModel](./MSAModel.md)
 
-**Properties:** [residueColor](./MSAModel.md#property-residuecolor),
+**Properties:** [residues](./MSAModel.md#property-residues),
 [showColumnStats](./MSAModel.md#property-showcolumnstats),
 [msaFormat](./MSAModel.md#property-msaformat)
 
-**Actions:** [setResidueColor](./MSAModel.md#action-setresiduecolor),
+**Actions:** [setResidues](./MSAModel.md#action-setresidues),
 [setShowColumnStats](./MSAModel.md#action-setshowcolumnstats),
 [setMSAFormat](./MSAModel.md#action-setmsaformat)
 
@@ -1005,15 +1005,15 @@ one of them
 categoryFields: Map<string, string[]>
 ```
 
-#### getter: cellFill
+#### getter: cellsFilledBy
 
-what colors the alignment's cells: the residue scheme, the feature marks
-covering them, or nothing, which leaves the scheme to the letters. The marks own
-the fill only while one draws a feature, so a file whose annotations all start
-hidden keeps its residue colors
+what colors the alignment's cells: the residues' `fill`, the feature marks
+covering them, or nothing. The marks take the cells while `residues.encoding` is
+left out and one draws a feature, so a file whose annotations all start hidden
+keeps its residue colors
 
 ```js
-cellFill: 'domain' | 'none' | 'residue'
+cellsFilledBy: CellsFilledBy
 ```
 
 #### getter: cladeGutterWidth
@@ -1082,8 +1082,8 @@ colorRecords: ColorRecord[]
 
 #### getter: colorScheme
 
-the color per residue letter: the `domain` and `range` of `residueColor` where
-it lists letters, else the table its `scheme` names
+the color per residue letter of the channel the cells take, else of the
+letters', which the sequence logo and the reference row draw
 
 ```js
 colorScheme: Record<string, string>
@@ -1231,10 +1231,10 @@ domainLegendItems: LegendItem[]
 
 whether an alignment mark with no `height` draws each span as a bar under its
 row in place of filling the row behind the letters: whenever the marks do not
-own the cell fill (`cellFill`), a filled box would paint over the residue colors
-the user picked. With the letters too small to draw, the filled box is the only
-thing left to read. A mark with `position: "pile"` draws sub-rows and reads none
-of this.
+fill the cells (`cellsFilledBy`), a filled box would paint over the residue
+colors the user picked. With the letters too small to draw, the filled box is
+the only thing left to read. A mark with `position: "pile"` draws sub-rows and
+reads none of this.
 
 ```js
 domainUnderline: boolean
@@ -1247,16 +1247,6 @@ the list; a record of another mark draws nothing, and `dataWarnings` names it
 
 ```js
 drawnRowPanels: {…}[]
-```
-
-#### getter: dynamicColorSchemeName
-
-the scheme coloring each cell from its column's statistics, or undefined while
-the cells take a fixed color per letter, from the built-in table or from the
-`domain` and `range` of `residueColor`
-
-```js
-dynamicColorSchemeName: string | undefined
 ```
 
 #### getter: effectiveHeight
@@ -1870,6 +1860,15 @@ view while the rows compared against it scroll
 referenceTrackModels: BasicTrack[]
 ```
 
+#### getter: residueChannel
+
+the residue channel a host painting another view with the alignment's colors
+reads: `fill` while it is written or implied, else `color`
+
+```js
+residueChannel: ResidueChannelName
+```
+
 #### getter: residueMappingProblems
 
 why each ignored residue mapping is ignored, so a host can tell a missing
@@ -1877,6 +1876,15 @@ structure from a mapping made against a different alignment.
 
 ```js
 residueMappingProblems: ResidueMappingProblem[]
+```
+
+#### getter: residueTables
+
+the color per residue letter of each residue channel: the `domain` and `range`
+where it lists letters, else the table its `scheme` names
+
+```js
+residueTables: { fill: Record<string, string> | undefined; color: Record<string, string> | undefined; }
 ```
 
 #### getter: resolvedClades
@@ -1911,14 +1919,16 @@ drawing order
 resolvedMarks: ResolvedMark[]
 ```
 
-#### getter: resolvedResidueColor
+#### getter: resolvedResidues
 
-`residueColor` with its defaults filled in: the `channel`, the `field`, the
-`scheme` name, and the `letters` table its `domain` and `range` give, undefined
-where it lists none
+each channel of `residues` in effect, `fill` and `color`, undefined where it
+draws none: the `scheme` name, the `letters` table its `domain` and `range`
+give, and `dynamic`, the scheme name where it colors a cell from its column's
+statistics. `yields` is true while `encoding` is left out, which hands the cells
+to the feature marks while one draws a feature
 
 ```js
-resolvedResidueColor: { channel: "color" | "fill"; field: "feature" | "residue"; scheme: string; letters: { [k: string]: string; } | undefined; }
+resolvedResidues: { fill: {…} | undefined; color: { scheme: string; letters: { [k: string]: string; } | undefined; dynamic: string | undefined; } | undefined; yields: boolean; }
 ```
 
 #### getter: resolvedRowPanels
@@ -3071,13 +3081,14 @@ replace the tree edges' `encoding`
 setBranches: (branches?: Branches | undefined) => void
 ```
 
-#### action: setCellFill
+#### action: setCellsFilledBy
 
-hand the cell fill to the residue scheme, the domains, or neither, which colors
-the letters instead: the `channel` and `field` of `residueColor`
+hand the cells to the residues, to the feature marks, or to neither, which moves
+the cells' color object to the letters: `marks` leaves `residues.encoding` out,
+and `residues` writes `encoding.fill`
 
 ```js
-setCellFill: (mode: "domain" | "none" | "residue") => void
+setCellsFilledBy: (by: CellsFilledBy) => void
 ```
 
 #### action: setClades
@@ -3405,6 +3416,15 @@ replace the alignment<->structure correspondence (see docs/layers.md)
 
 ```js
 setResidueMappings: (mappings: ResidueMapping[]) => void
+```
+
+#### action: setResidueScale
+
+color the residues through `scale`: the cells, or the letters where
+`residues.encoding` writes `color` alone
+
+```js
+setResidueScale: (scale: ResidueScale) => void
 ```
 
 #### action: setRowCoordinates

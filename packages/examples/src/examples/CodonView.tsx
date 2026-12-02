@@ -235,7 +235,11 @@ export default function CodonView() {
       <MSAViewer
         msa={f12CdsMSA}
         features={shown.features ? features : undefined}
-        residueColor={{ scale: { scheme: 'nucleotide' } }}
+        residues={{
+          encoding: {
+            fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          },
+        }}
         relativeTo={reference}
         region={{ row: 'human', start: 181, end: 240 }}
         height={510}

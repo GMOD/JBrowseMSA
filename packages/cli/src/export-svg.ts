@@ -234,10 +234,7 @@ export async function exportSvg({
     data,
   })
   if (colorScheme !== undefined) {
-    model.setResidueColor({
-      ...model.residueColor,
-      scale: { scheme: colorScheme },
-    })
+    model.setResidueScale({ scheme: colorScheme })
   }
   if (treeAreaWidth !== undefined) {
     model.setTreeAreaWidth(treeAreaWidth)

@@ -151,11 +151,11 @@ part of the mark it paints: `color` for a strip's cell, a span's body or a bar,
 `y.scale.domainMax` and a color channel's palette is `scale.scheme`.
 jbrowse-components paints every single-paint mark with `color`, and so does this
 viewer since 12.0; only the residue mark, a cell carrying a letter, keeps
-`residueColor.channel: fill | color` for its two paints. A strip's `width` is in
-pixels and defaults to the row height, and `name` defaults to the field,
-covering `gheatmap`'s `width` and `custom_column_labels`. A strip over a field
-every row shares one scale, so eight strips of segment lineages share one legend
-when they declare the same scale and `legend.title`.
+`residues.encoding.fill` and `residues.encoding.color` for its two paints. A
+strip's `width` is in pixels and defaults to the row height, and `name` defaults
+to the field, covering `gheatmap`'s `width` and `custom_column_labels`. A strip
+over a field every row shares one scale, so eight strips of segment lineages
+share one legend when they declare the same scale and `legend.title`.
 
 The marks the viewer always draws are parts, each a noun with its own `show`
 where it has one and its channels under `encoding`, the host's form
@@ -264,10 +264,11 @@ The alignment panel draws two marks: the residue mark, a cell and its letter,
 and the span mark. A row panel and a column track each had a record for the span
 mark with its own `encoding`, and the alignment had none: its channels sat in
 top-level `featureColor` and `featureLabel` (12.0: `encoding.color` and
-`encoding.text`), and its geometry followed `residueColor.field`. A host could
-not fill one feature set over the residue colors, which base modifications over
-DNA reads need, or draw two feature sets differently. `marks` is the alignment's
-list of span-mark records, the shape `columnTracks` and `rowPanels` take.
+`encoding.text`), and its geometry followed who filled the cells
+(`cellsFilledBy`). A host could not fill one feature set over the residue
+colors, which base modifications over DNA reads need, or draw two feature sets
+differently. `marks` is the alignment's list of span-mark records, the shape
+`columnTracks` and `rowPanels` take.
 
 - **Unset is the overlay.** `marks` left out resolves to `[{mark: "features"}]`,
   which reuses `domainBands`, `featureColors` and `featureLabels` by reference,
@@ -285,13 +286,13 @@ list of span-mark records, the shape `columnTracks` and `rowPanels` take.
   Vega-Lite and jbrowse-components give a rect mark. A row-tall span is a box
   over its cells and sets the ink of the letters on it; a shorter one is a bar
   at the row's foot. Unset follows the rule `domainUnderline` states, which is
-  the only place `residueColor.field` still reaches the span mark. Under the
-  sub-row layout every mark's spans in a row pack into one set of lanes
-  (`markedBands`), which is also what the pointer hits.
+  where `cellsFilledBy` reaches the span mark. Under the sub-row layout every
+  mark's spans in a row pack into one set of lanes (`markedBands`), which is
+  also what the pointer hits.
 - **Draw order** is the residue cells, each mark in list order, then the
   letters, on screen and in the SVG export.
 
-`residueColor` stays the residue mark's color object, outside the list, and a
+`residues` stays the residue mark's color object, outside the list, and a
 `mark: "residue"` record was declined. The residue fill is only useful as the
 bottom layer and the letters as the top, so a list position for them would be a
 way to draw a figure wrong. `marks` lists what may sit between them.

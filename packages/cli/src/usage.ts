@@ -82,7 +82,8 @@ export const commands = {
       'color-scheme': {
         type: 'string',
         arg: '<name>',
-        about: 'Residue color scheme, the `scale.scheme` of `residueColor`',
+        about:
+          'Residue color scheme, the `scale.scheme` of `residues.encoding.fill`',
         otherwise: '`maeditor`',
       },
       theme: {

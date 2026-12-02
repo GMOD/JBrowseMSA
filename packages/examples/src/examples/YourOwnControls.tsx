@@ -122,7 +122,9 @@ export default function YourOwnControls() {
         tree={globinTree}
         hideHeader
         theme={mode}
-        residueColor={{ scale: { scheme } }}
+        residues={{
+          encoding: { fill: { field: 'letter', scale: { scheme } } },
+        }}
         colWidth={colWidth}
         relativeTo={diff ? 'Human_beta' : undefined}
         drawTree={tree}

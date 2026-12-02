@@ -70,7 +70,11 @@ const wide = {
   treeAreaWidth: 170,
   colWidth: 0.8,
   rowHeight: 22,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   ...files,
 }
 // a close-up starts a few columns left of its feature, so the frame shows some
@@ -81,7 +85,11 @@ const closeUp = (startCol, colWidth) => ({
   colWidth,
   rowHeight: 22,
   scrollX: -startCol * colWidth,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   ...files,
 })
 
@@ -100,7 +108,7 @@ export const specs = [
   {
     name: 'spike-structure-domains',
     viewportWidth: 1600,
-    url: fileSnap({ ...wide, ...domains }),
+    url: fileSnap({ ...wide, ...domains, residues: {} }),
     settle: 2500,
     clip: 'viewer',
     annotations: [
@@ -263,6 +271,7 @@ export const specs = [
     url: fileSnap({
       ...wide,
       ...domains,
+      residues: {},
       showDomainLegend: false,
       columnTracks: [coverage],
       highlights: layers.highlights,

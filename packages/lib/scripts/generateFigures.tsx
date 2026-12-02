@@ -96,7 +96,9 @@ test('generate README figures', async () => {
       id: fig.name,
       type: 'MsaView',
       height: 400,
-      residueColor: { scale: { scheme: fig.scheme } },
+      residues: {
+        encoding: { fill: { field: 'letter', scale: { scheme: fig.scheme } } },
+      },
       data: fig.data,
     })
     if (fig.treeAreaWidth !== undefined) {

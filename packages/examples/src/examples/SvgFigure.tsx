@@ -23,7 +23,14 @@ const SvgFigure = observer(function SvgFigure() {
       height: 300,
       colWidth: 14,
       rowHeight: 16,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       relativeTo: 'Human',
       scrollX: -236 * 14,
       highlights: [

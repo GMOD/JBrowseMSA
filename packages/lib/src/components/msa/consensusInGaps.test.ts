@@ -27,7 +27,7 @@ function view(consensusInGaps: boolean) {
     type: 'MsaView',
     data: { msa },
     relativeTo: 'ref',
-    residueColor: { field: 'residue' },
+    residues: { encoding: { fill: { field: 'letter' } } },
     consensusInGaps,
   })
   model.setWidth(800)

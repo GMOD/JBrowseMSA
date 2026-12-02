@@ -241,7 +241,6 @@ export default function ProteinFamilies() {
         tree={tree}
         gff={gff}
         relativeTo={relativeTo}
-        residueColor={{ scale: { scheme: 'clustalx_protein_dynamic' } }}
         height={height}
       />
     </div>

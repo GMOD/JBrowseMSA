@@ -53,7 +53,6 @@ export default function KinaseEsmContacts() {
         msa={kinaseMSA}
         tree={kinaseTree}
         gff={kinaseDomainsGFF}
-        residueColor={{ scale: { scheme: 'clustalx_protein_dynamic' } }}
         colWidth={2}
         height={560}
         columnTracks={[

@@ -76,19 +76,20 @@ const schemes: SchemeEntry[] = [
 
 export const catalogedSchemeNames = schemes.map(s => s.name)
 
-// While the residue color lists letters in its `domain`, a checked Custom
-// entry stands for them and no named scheme is checked. Picking a named scheme
-// clears the letters. The active scheme always shows at the top level. While
-// the domains fill the cells no scheme is checked, and picking one hands the
-// cells back to it.
+// While the residue channel the menu edits lists letters in its `domain`, a
+// checked Custom entry stands for them and no named scheme is checked. Picking
+// a named scheme clears the letters. The active scheme always shows at the top
+// level. While the feature marks fill the cells no scheme is checked, and
+// picking one hands the cells back to the residues.
 export function colorSchemeMenuItems(model: MsaViewModel): MenuItem[] {
-  const { cellFill, resolvedResidueColor, sequenceType } = model
-  const { letters, scheme } = resolvedResidueColor
+  const { cellsFilledBy, resolvedResidues, residueChannel, sequenceType } =
+    model
+  const { letters, scheme } = resolvedResidues[residueChannel] ?? {}
   const alphabet = sequenceType === 'amino' ? 'protein' : 'nucleotide'
-  const schemeShown = cellFill !== 'domain'
+  const schemeShown = cellsFilledBy !== 'marks'
   function takeCells() {
-    if (model.cellFill === 'domain') {
-      model.setCellFill('residue')
+    if (model.cellsFilledBy === 'marks') {
+      model.setCellsFilledBy('residues')
     }
   }
   function radio(entry: SchemeEntry) {
@@ -97,11 +98,7 @@ export function colorSchemeMenuItems(model: MsaViewModel): MenuItem[] {
       type: 'radio',
       checked: schemeShown && !letters && scheme === entry.name,
       onClick: () => {
-        model.setResidueColor({
-          ...model.residueColor,
-          scale: { scheme: entry.name },
-        })
-        takeCells()
+        model.setResidueScale({ scheme: entry.name })
       },
     } as const
   }

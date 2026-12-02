@@ -219,10 +219,15 @@ export function StructureLinkedViewer({
           highlights={layers.highlights}
           columnTracks={layers.columnTracks}
           residueMappings={residueMappings}
-          residueColor={{
-            field: schemePicks > 0 ? 'residue' : 'feature',
-            scale: { scheme: colorScheme },
-          }}
+          residues={
+            schemePicks > 0 || !gffUrl
+              ? {
+                  encoding: {
+                    fill: { field: 'letter', scale: { scheme: colorScheme } },
+                  },
+                }
+              : undefined
+          }
           treeAreaWidth={150}
           height={height}
           region={focus}

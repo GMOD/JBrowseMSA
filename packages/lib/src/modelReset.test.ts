@@ -75,7 +75,7 @@ describe('reset', () => {
 
   test('display preferences survive', () => {
     const model = makeModel()
-    model.setResidueColor({ scale: { scheme: 'clustalx' } })
+    model.setResidueScale({ scheme: 'clustalx' })
     model.setNodes({
       show: false,
       labels: { show: true },
@@ -84,7 +84,7 @@ describe('reset', () => {
     model.toggleTrack('conservation')
 
     model.reset()
-    expect(model.resolvedResidueColor.scheme).toBe('clustalx')
+    expect(model.resolvedResidues.fill?.scheme).toBe('clustalx')
     expect(model.nodes).toEqual({ show: false, labels: { show: true } })
     expect(model.tracks.get('conservation')?.show).toBe(false)
   })

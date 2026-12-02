@@ -16,7 +16,7 @@ import type {
   MsaSelection,
   Nodes,
   Region,
-  ResidueColor,
+  Residues,
   ResidueMapping,
   RowCoordinates,
   RowDataInput,
@@ -38,7 +38,7 @@ export interface Traits {
   msa_filehandle: FileLocation | null
   tree_filehandle: FileLocation | null
   gff_filehandle: FileLocation | null
-  residue_color: ResidueColor | null
+  residues: Residues | null
   height: number | null
   col_width: number | null
   row_height: number | null
@@ -85,7 +85,7 @@ export const INPUT_TRAITS = [
   'msa_filehandle',
   'tree_filehandle',
   'gff_filehandle',
-  'residue_color',
+  'residues',
   'height',
   'col_width',
   'row_height',
@@ -135,7 +135,7 @@ export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
     msaFilehandle: optional(model.get('msa_filehandle')),
     treeFilehandle: optional(model.get('tree_filehandle')),
     gffFilehandle: optional(model.get('gff_filehandle')),
-    residueColor: optional(model.get('residue_color')),
+    residues: optional(model.get('residues')),
     height: optional(model.get('height')),
     colWidth: optional(model.get('col_width')),
     rowHeight: optional(model.get('row_height')),

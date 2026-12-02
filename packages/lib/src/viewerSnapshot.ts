@@ -1,6 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 
-import { normalizedResidueColor } from './residueColor.ts'
 import { facetOf } from './rowTransform.ts'
 
 import type { MSAViewerProps } from './components/MSAViewer.tsx'
@@ -72,7 +71,7 @@ export function viewerSnapshot(props: MSAViewerProps) {
     tree,
     gff,
     rowData,
-    residueColor,
+    residues,
     height,
     colWidth,
     rowHeight,
@@ -118,9 +117,7 @@ export function viewerSnapshot(props: MSAViewerProps) {
     ...(msaFilehandle ? { msaFilehandle } : {}),
     ...(treeFilehandle ? { treeFilehandle } : {}),
     ...(gffFilehandle ? { gffFilehandle } : {}),
-    ...(residueColor
-      ? { residueColor: normalizedResidueColor(residueColor) }
-      : {}),
+    ...(residues ? { residues } : {}),
     ...(height ? { height } : {}),
     ...(colWidth ? { colWidth } : {}),
     ...(rowHeight ? { rowHeight } : {}),

@@ -51,9 +51,9 @@ export function renderMSABlock({
     rowHeight,
     fontSize,
     highResScaleFactor,
-    cellFill,
+    cellsFilledBy,
   } = model
-  const fillsCells = cellFill !== 'none'
+  const fillsCells = cellsFilledBy !== 'none'
   const k = highResScaleFactorOverride ?? highResScaleFactor
   const bx = blockSizeXOverride ?? blockSize
   const by = blockSizeYOverride ?? blockSize
@@ -88,7 +88,7 @@ export function renderMSABlock({
     referenceSeq,
     // when the marks fill the cells the background comes from
     // renderBoxFeatureCanvasBlock, so only the letters are drawn here
-    drawTiles: cellFill !== 'domain',
+    drawTiles: cellsFilledBy !== 'marks',
     // ...and when the caller has already laid the raster down, the tiles are
     // there but nothing here has to paint them
     rasterTiles,
@@ -149,15 +149,19 @@ function drawTilesAndText({
   letters: boolean
   pass: 'tiles' | 'letters' | 'both'
 }) {
-  const { cellFill, columns, colWidth, rowHeight, fontSize, relativeTo } = model
+  const { cellsFilledBy, columns, colWidth, rowHeight, fontSize, relativeTo } =
+    model
   const { gapConsensus } = model
 
-  const fillsCells = cellFill !== 'none'
+  const fillsCells = cellsFilledBy !== 'none'
   const tiles = drawTiles && fillsCells
   const paintTiles = tiles && !rasterTiles && pass !== 'letters'
   const letters = lettersOn && pass !== 'tiles'
   if (paintTiles || letters) {
-    const tileColor = tileColorFn(model)
+    const tileColor = tileColorFn(model, 'fill')
+    const letterColor = model.resolvedResidues.color
+      ? tileColorFn(model, 'color')
+      : undefined
     const fillCell = cellFillRect(ctx)
     // Domain fills come from a categorical palette with no fixed lightness, and
     // a dynamic scheme colors a cell from its column, so a readable letter color
@@ -220,6 +224,7 @@ function drawTilesAndText({
 
           if (letters) {
             const covering = spanFillAt(col)
+            const ink = nonEmpty(letterColor?.(col, letter))
             ctx.fillStyle = covering
               ? // on top of a span: contrast against its fill
                 contrastText(covering.fill)
@@ -228,18 +233,20 @@ function drawTilesAndText({
                   // the theme's background with a little of its text color in
                   // it, or on the insertion tint
                   theme.palette.text.primary
-                : tiles
-                  ? // on top of a colored tile, or on the background where the
-                    // scheme gives that cell no color
-                    contrastText(color)
-                  : fillsCells || !color
-                    ? // plain background, uncolored letters
-                      theme.palette.text.primary
-                    : // letter-color mode: darken/lighten to stay readable
-                      adjustColorForContrast(
-                        color,
+                : ink
+                  ? // the letter's own color as drawn on a colored tile, and
+                    // darkened or lightened to stay readable on the background
+                    tiles && nonEmpty(color)
+                    ? ink
+                    : adjustColorForContrast(
+                        ink,
                         theme.palette.background.default,
                       )
+                  : tiles
+                    ? // on top of a colored tile, or on the background where
+                      // the scheme gives that cell no color
+                      contrastText(color)
+                    : theme.palette.text.primary
             ctx.fillText(
               (isMatchingReference && !isGap(letter)) || isMatchingConsensus
                 ? '.'
@@ -290,7 +297,7 @@ function drawInsertionIndicators({
   xStart: number
   xEnd: number
 }) {
-  const { cellFill, hideGapsEffective } = model
+  const { cellsFilledBy, hideGapsEffective } = model
   if (!hideGapsEffective) {
     return
   }
@@ -298,7 +305,7 @@ function drawInsertionIndicators({
   ctx.lineWidth = 1
   ctx.strokeStyle = '#f0f'
   drawZigZag({ visibleLeaves, xStart, ctx, model, xEnd, offset: 0 })
-  ctx.strokeStyle = cellFill === 'none' ? '#000' : '#fff'
+  ctx.strokeStyle = cellsFilledBy === 'none' ? '#000' : '#fff'
   drawZigZag({ visibleLeaves, xStart, ctx, model, xEnd, offset: -1 })
 }
 

@@ -94,7 +94,11 @@ export default function ModificationCalls() {
       features={features}
       marks={marks}
       relativeTo="reference"
-      residueColor={{ field: 'residue', scale: { scheme: 'jbrowse_dna' } }}
+      residues={{
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },
+        },
+      }}
       colWidth={13}
       rowHeight={15}
       height={260}

@@ -301,7 +301,14 @@ link:
     "type": "MsaView",
     "colWidth": 4.4,
     "rowHeight": 22,
-    "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
+    "residues": {
+      "encoding": {
+        "fill": {
+          "field": "letter",
+          "scale": { "scheme": "clustalx_protein_dynamic" }
+        }
+      }
+    },
     "msaFilehandle": { "uri": "https://example.org/hemoglobin.afa" },
     "treeFilehandle": { "uri": "https://example.org/hemoglobin.nwk" },
     "gffFilehandle": { "uri": "https://example.org/hemoglobin-subunits.gff" },

@@ -46,7 +46,14 @@ export const specs = [
       height: 360,
       treeAreaWidth: 150,
       colWidth: 0.76,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1-unaligned.aln' },
     }),
     settle: 2000,
@@ -70,7 +77,14 @@ export const specs = [
       height: 360,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
     }),
     settle: 2000,
@@ -95,7 +109,14 @@ export const specs = [
       height: 400,
       treeAreaWidth: 190,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
     }),
@@ -159,7 +180,14 @@ export const specs = [
       treeAreaWidth: 190,
       colWidth: 0.7,
       collapsed: ['node-0-0-1-0-2-0-3'],
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
     }),
@@ -204,7 +232,6 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       ...files,
     }),
     settle: 2000,
@@ -253,7 +280,6 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       ...files,
     }),
     settle: 2000,
@@ -276,7 +302,6 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       turnedOffFeatures: Object.fromEntries(NON_PYD.map(a => [a, true])),
       ...files,
     }),
@@ -339,7 +364,6 @@ export const specs = [
       // scrollX is a negative px offset: column 34 at the left edge puts the
       // PYD block (col 38) just inside the frame
       scrollX: -34 * 14,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       ...files,
     }),
     settle: 2000,
@@ -386,7 +410,6 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       highlights: [
         { start: PYD_START + 1, end: PYD_END + 1, label: 'PYD, Pfam PF02758' },
       ],

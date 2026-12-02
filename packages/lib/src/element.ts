@@ -14,7 +14,7 @@ type ElementData = Pick<
   | 'tree'
   | 'gff'
   | 'features'
-  | 'residueColor'
+  | 'residues'
   | 'highlights'
   | 'columnTracks'
   | 'residueMappings'
@@ -26,7 +26,7 @@ const dataProperties = [
   'tree',
   'gff',
   'features',
-  'residueColor',
+  'residues',
   'highlights',
   'columnTracks',
   'residueMappings',
@@ -57,9 +57,11 @@ const lazyMargin = '200px'
 // the attributes a <nightingale-manager> writes on the elements it holds
 const nightingaleAttributes = ['display-start', 'display-end', 'highlight']
 
-function schemeColor(element: HTMLElement) {
+function schemeResidues(element: HTMLElement) {
   const scheme = element.getAttribute('color-scheme')
-  return scheme === null ? undefined : { scale: { scheme } }
+  return scheme === null
+    ? undefined
+    : { encoding: { fill: { field: 'letter' as const, scale: { scheme } } } }
 }
 
 function numberAttribute(value: string | null | undefined) {
@@ -99,10 +101,10 @@ function residueRange(model: MsaViewModel, row: string, viewport: Viewport) {
  * Registers a custom element that renders MSAViewer, for pages with no React.
  * Attributes: msa-url, tree-url, gff-url, color-scheme, height, hide-header,
  * theme, tree-area-width, reference-row and loading. Properties: msa, tree and
- * gff text, features, residueColor, highlights, columnTracks, residueMappings
+ * gff text, features, residues, highlights, columnTracks, residueMappings
  * and selection. The color-scheme attribute names a built-in scheme, the
- * residueColor property's `scale.scheme`, and the property wins over it while
- * set. Events:
+ * residues property's `encoding.fill.scale.scheme`, and the property wins
+ * over it while set. Events:
  * cell-hover, cell-click, viewport-change and selection-change, each with the
  * MSAViewer callback's value as detail.
  *
@@ -138,7 +140,7 @@ export function defineMsaElement(tagName = 'jbrowse-msa') {
     declare tree: ElementData['tree']
     declare gff: ElementData['gff']
     declare features: ElementData['features']
-    declare residueColor: ElementData['residueColor']
+    declare residues: ElementData['residues']
     declare highlights: ElementData['highlights']
     declare columnTracks: ElementData['columnTracks']
     declare residueMappings: ElementData['residueMappings']
@@ -181,7 +183,7 @@ export function defineMsaElement(tagName = 'jbrowse-msa') {
         msaUrl: this.getAttribute('msa-url') ?? undefined,
         treeUrl: this.getAttribute('tree-url') ?? undefined,
         gffUrl: this.getAttribute('gff-url') ?? undefined,
-        residueColor: this.#data.residueColor ?? schemeColor(this),
+        residues: this.#data.residues ?? schemeResidues(this),
         height: numberAttribute(this.getAttribute('height')),
         treeAreaWidth: numberAttribute(this.getAttribute('tree-area-width')),
         hideHeader: this.hasAttribute('hide-header'),

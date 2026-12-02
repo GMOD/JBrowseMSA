@@ -46,7 +46,6 @@ import {
 import { blockFasta } from './blockFasta.ts'
 import { calculateBlocks } from './calculateBlocks.ts'
 import { clustalXColumnColors } from './clustalX.ts'
-import colorSchemes, { letterColorTable } from './colorSchemes.ts'
 import {
   columnCountsFromRows,
   letterOfResidueSlot,
@@ -80,7 +79,6 @@ import { scaleBarLength } from './components/tree/scaleBar.ts'
 import {
   defaultAllowedGappyness,
   defaultColWidth,
-  defaultColorSchemeName,
   defaultCurrentAlignment,
   defaultDrawMsaLetters,
   defaultHeight,
@@ -168,10 +166,11 @@ import { calculateNeighborJoiningTree } from './neighborJoining.ts'
 import { constantByKey, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
-  liftResidueColor,
-  residueColorBase,
-  resolveResidueColor,
-} from './residueColor.ts'
+  letterTable,
+  residuesFilledBy,
+  residuesWithScale,
+  resolveResidues,
+} from './residues.ts'
 import { coordinatesByRow, positionLabel, residueAt } from './rowCoordinates.ts'
 import {
   arrangeRows,
@@ -252,7 +251,12 @@ import type { HierarchyNode } from './hierarchy.ts'
 import type { LegendHides, LegendItem, LegendSection } from './legendSpec.ts'
 import type { SnapshotInput } from './liftSpellings.ts'
 import type { ExportSvgOptions } from './renderToSvg.tsx'
-import type { ResidueColorDefault } from './residueColor.ts'
+import type {
+  CellsFilledBy,
+  ResidueChannelName,
+  ResidueScale,
+  Residues,
+} from './residues.ts'
 import type { RecordScaleProblem } from './scaleProblems.ts'
 import type {
   ColorChannel,
@@ -428,7 +432,7 @@ export const preservedOnReset = new Set([
   'drawMsaLetters',
   'scrollZoom',
   'scrollZoomAxis',
-  'residueColor',
+  'residues',
   'showColumnStats',
   'drawLabels',
   'labelsAlignRight',
@@ -599,7 +603,7 @@ export interface MsaViewDefaults {
   colWidth?: number
   rowHeight?: number
   labelsAlignRight?: boolean
-  residueColor?: ResidueColorDefault
+  residues?: Residues
   /** whether each track id named starts shown, as `tracks` spells it */
   tracks?: Record<string, { show?: boolean }>
   consensusInGaps?: boolean
@@ -638,9 +642,10 @@ export interface MsaViewDefaults {
  * `defaults` replaces the library's default for each property it names, so a
  * snapshot leaves out the host's default and keeps any other value, the
  * library's own included. `resetZoom`, `fit` and the zoom detent read the
- * `colWidth` and `rowHeight` given here. A `residueColor` default sets the
- * `channel`, `field` and `scheme` a member left out of `residueColor` takes,
- * so a host whose default `field` is `residue` keeps an explicit `feature`.
+ * `colWidth` and `rowHeight` given here. A `residues` default is the
+ * `residues` a snapshot leaving it out draws, so a host whose cells keep a
+ * nucleotide scheme under every mark keeps an explicit `residues: {}`, which
+ * hands the cells to the marks.
  * A `tracks` default says which tracks start shown, so a host whose rows
  * have genome coordinates starts with `position-ruler` shown.
  */
@@ -650,7 +655,6 @@ function stateModelFactory({
 }: { maxInlineSnapshotBytes?: number; defaults?: MsaViewDefaults } = {}) {
   const homeColWidth = defaults.colWidth ?? defaultColWidth
   const homeRowHeight = defaults.rowHeight ?? defaultRowHeight
-  const residueBase = residueColorBase(defaults.residueColor)
   const startsShown = (id: string) =>
     defaults.tracks?.[id]?.show ?? !defaultHiddenTracks.has(id)
   const trackShown = (tracks: TrackStates, id: string) =>
@@ -659,7 +663,7 @@ function stateModelFactory({
     .compose(
       DialogQueueSessionMixin(),
       TreeModelF(defaults),
-      MSAModelF(residueBase),
+      MSAModelF(defaults.residues),
       types.model('MsaView', {
         /**
          * #property
@@ -1480,21 +1484,20 @@ function stateModelFactory({
       },
       /**
        * #action
-       * hand the cell fill to the residue scheme, the domains, or neither,
-       * which colors the letters instead: the `channel` and `field` of
-       * `residueColor`
+       * hand the cells to the residues, to the feature marks, or to neither,
+       * which moves the cells' color object to the letters: `marks` leaves
+       * `residues.encoding` out, and `residues` writes `encoding.fill`
        */
-      setCellFill(mode: 'residue' | 'domain' | 'none') {
-        const { residueColor } = self
-        self.setResidueColor(
-          mode === 'none'
-            ? { ...residueColor, channel: 'color' }
-            : {
-                ...residueColor,
-                channel: 'fill',
-                field: mode === 'domain' ? 'feature' : 'residue',
-              },
-        )
+      setCellsFilledBy(by: CellsFilledBy) {
+        self.setResidues(residuesFilledBy(self.residues, by))
+      },
+      /**
+       * #action
+       * color the residues through `scale`: the cells, or the letters where
+       * `residues.encoding` writes `color` alone
+       */
+      setResidueScale(scale: ResidueScale) {
+        self.setResidues(residuesWithScale(self.residues, scale))
       },
       /**
        * #action
@@ -1981,38 +1984,50 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
-       * `residueColor` with its defaults filled in: the `channel`, the
-       * `field`, the `scheme` name, and the `letters` table its `domain` and
-       * `range` give, undefined where it lists none
+       * each channel of `residues` in effect, `fill` and `color`, undefined
+       * where it draws none: the `scheme` name, the `letters` table its
+       * `domain` and `range` give, and `dynamic`, the scheme name where it
+       * colors a cell from its column's statistics. `yields` is true while
+       * `encoding` is left out, which hands the cells to the feature marks
+       * while one draws a feature
        */
-      get resolvedResidueColor() {
-        return resolveResidueColor(self.residueColor, residueBase)
+      get resolvedResidues() {
+        return resolveResidues(self.residues)
       },
 
       /**
        * #getter
-       * the color per residue letter: the `domain` and `range` of
-       * `residueColor` where it lists letters, else the table its `scheme`
+       * the color per residue letter of each residue channel: the `domain`
+       * and `range` where it lists letters, else the table its `scheme`
        * names
        */
-      get colorScheme() {
-        const { letters, scheme } = this.resolvedResidueColor
-        // the scheme is a free string (menus, snapshots, URL params), so a
-        // stale name falls back to the default
-        return letters
-          ? letterColorTable(letters)
-          : (colorSchemes[scheme] ?? colorSchemes[defaultColorSchemeName]!)
+      get residueTables() {
+        const { fill, color } = this.resolvedResidues
+        return {
+          fill: fill && letterTable(fill),
+          color: color && letterTable(color),
+        }
       },
 
       /**
        * #getter
-       * the scheme coloring each cell from its column's statistics, or
-       * undefined while the cells take a fixed color per letter, from the
-       * built-in table or from the `domain` and `range` of `residueColor`
+       * the color per residue letter of the channel the cells take, else of
+       * the letters', which the sequence logo and the reference row draw
        */
-      get dynamicColorSchemeName() {
-        const { letters, scheme } = this.resolvedResidueColor
-        return !letters && scheme.includes('dynamic') ? scheme : undefined
+      get colorScheme() {
+        return this.residueTables[this.residueChannel] ?? {}
+      },
+
+      /**
+       * #getter
+       * the residue channel a host painting another view with the
+       * alignment's colors reads: `fill` while it is written or implied,
+       * else `color`
+       */
+      get residueChannel(): ResidueChannelName {
+        return this.resolvedResidues.fill || !this.resolvedResidues.color
+          ? 'fill'
+          : 'color'
       },
 
       /**
@@ -4141,20 +4156,20 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * what colors the alignment's cells: the residue scheme, the feature
-       * marks covering them, or nothing, which leaves the scheme to the
-       * letters. The marks own the fill only while one draws a feature, so a
-       * file whose annotations all start hidden keeps its residue colors
+       * what colors the alignment's cells: the residues' `fill`, the feature
+       * marks covering them, or nothing. The marks take the cells while
+       * `residues.encoding` is left out and one draws a feature, so a file
+       * whose annotations all start hidden keeps its residue colors
        */
-      get cellFill(): 'residue' | 'domain' | 'none' {
-        const { channel, field } = self.resolvedResidueColor
-        return channel === 'color'
+      get cellsFilledBy(): CellsFilledBy {
+        const { fill, yields } = self.resolvedResidues
+        return !fill
           ? 'none'
-          : self.actuallyShowDomains &&
-              field === 'feature' &&
+          : yields &&
+              self.actuallyShowDomains &&
               this.markFeatures.some(features => features.length > 0)
-            ? 'domain'
-            : 'residue'
+            ? 'marks'
+            : 'residues'
       },
       get annotationsByRow() {
         const tips = new Set(tipNames(self.tree))
@@ -4296,6 +4311,7 @@ function stateModelFactory({
             branches: self.branches,
             nodes: self.nodes,
             encoding: self.encoding,
+            residues: self.residues,
           }),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
@@ -5262,7 +5278,7 @@ function stateModelFactory({
        * #getter
        * whether an alignment mark with no `height` draws each span as a bar
        * under its row in place of filling the row behind the letters:
-       * whenever the marks do not own the cell fill (`cellFill`), a filled box
+       * whenever the marks do not fill the cells (`cellsFilledBy`), a filled box
        * would paint over the residue colors the user picked. With the
        * letters too small to draw, the filled box is the only thing left to
        * read. A mark with `position: "pile"` draws sub-rows and reads none
@@ -5271,7 +5287,7 @@ function stateModelFactory({
       get domainUnderline() {
         return (
           self.actuallyShowDomains &&
-          self.cellFill !== 'domain' &&
+          self.cellsFilledBy !== 'marks' &&
           self.showMsaLetters
         )
       },
@@ -6612,7 +6628,10 @@ function stateModelFactory({
         addDisposer(
           self,
           autorun(() => {
-            if (self.dynamicColorSchemeName) {
+            if (
+              self.resolvedResidues.fill?.dynamic ||
+              self.resolvedResidues.color?.dynamic
+            ) {
               readComputed(self.colStats)
             }
             if (self.showColumnStats) {
@@ -6627,9 +6646,7 @@ function stateModelFactory({
         )
       },
     }))
-    .preProcessSnapshot(snapshot =>
-      liftSpellings(liftResidueColor(snapshot, residueBase)),
-    )
+    .preProcessSnapshot(snapshot => liftSpellings(snapshot))
     .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents
       // whose filehandle can refetch them

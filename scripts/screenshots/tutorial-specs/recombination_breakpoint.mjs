@@ -111,7 +111,9 @@ const scanView = tracks => ({
   treeAreaWidth: TREE,
   colWidth: PANEL / windowColumns,
   rowHeight: 26,
-  residueColor: { scale: { scheme: 'nucleotide' } },
+  residues: {
+    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+  },
   ...rbd,
   columnTracks: tracks,
   highlights: [breakBand],
@@ -147,7 +149,11 @@ export const specs = [
       treeWidth: 120,
       colWidth: END_WIDTH,
       rowHeight: 34,
-      residueColor: { scale: { scheme: 'nucleotide' } },
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+        },
+      },
       ...genome,
     }),
     settle: 2500,
@@ -172,7 +178,6 @@ export const specs = [
       treeAreaWidth: TREE,
       colWidth: PANEL / genomeColumns,
       rowHeight: 34,
-      residueColor: { scale: { scheme: 'nucleotide' } },
       ...genome,
       ...genes,
     }),
@@ -315,7 +320,11 @@ export const specs = [
       colWidth: BASE_WIDTH,
       rowHeight: 30,
       scrollX: -(breakpoint.firstColumn - 12) * BASE_WIDTH,
-      residueColor: { scale: { scheme: 'nucleotide' } },
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+        },
+      },
       relativeTo: CHILD,
       ...genome,
       // no label on the band: at this column width its pill would cover the

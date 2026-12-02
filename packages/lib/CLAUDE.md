@@ -6,16 +6,17 @@ Background on every subsystem below:
   check here and breaks ggmsaview's next build.
 - **Keep an MST property's name when its public name changes**
   (`showDomainLegend`), or read the old key in `preProcessSnapshot` the way
-  `liftResidueColor` does. Property names travel in shared URLs and snapshots,
-  and MST drops an unknown key without a word.
+  `liftResidues` in `liftSpellings.ts` does. Property names travel in shared
+  URLs and snapshots, and MST drops an unknown key without a word.
 - **A spelling change rewrites every producer in the same change**: tutorials,
   screenshot specs, `packages/app/public/data`, ggmsaview. The snapshot reads
   the old spelling only in `liftSpellings`, and `unreadMembers` names it
   wherever else it arrives.
 - Read `effectiveTreeAreaWidth` and `effectiveTreeWidth`; `treeAreaWidth` and
   `treeWidth` are undefined until something sets them.
-- Test for a per-column scheme with `dynamicColorSchemeName`; the `residueColor`
-  scheme stays set while a `domain` on its scale wins over it.
+- Test for a per-column scheme with `resolvedResidues.fill.dynamic` (or
+  `.color.dynamic`); a channel's `scheme` stays set while a `domain` on its
+  scale wins over it.
 - A new input to a cell's color goes into `msaRaster.ts`'s cache key, or the
   tiles keep the old color.
 - A new property holding tree node ids gets cleared in `clearNodeState`: the ids

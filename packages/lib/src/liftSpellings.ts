@@ -2,6 +2,8 @@
 // model loads it. A record writing both spellings keeps the old one, which
 // the unread-member notices then name.
 
+import { defaultColorSchemeName } from './constants.ts'
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
@@ -194,6 +196,7 @@ export function liftClades<T extends object>(clades: readonly T[]) {
 
 /** the 11.x top-level keys a lift reads */
 const liftedKeys = new Set([
+  'residueColor',
   'bgColor',
   'colorSchemeName',
   'customColorScheme',
@@ -222,6 +225,12 @@ function rowTransformOf(snapshot: Record<string, unknown>) {
 function retiredSpellings(snapshot: Record<string, unknown>) {
   const { filter, sort, facet } = rowTransformOf(snapshot)
   return [
+    ...residueKeys.map(from => ({
+      from,
+      to: 'residues',
+      key: 'residues',
+      value: snapshot[from],
+    })),
     {
       from: 'turnedOffTracks',
       to: 'tracks',
@@ -360,6 +369,77 @@ function liftFacet(snapshot: Record<string, unknown>) {
   return facet === undefined
     ? {}
     : { facet: typeof facet === 'string' ? { field: facet } : facet }
+}
+
+/** the 11.x top-level keys that held the residue colors */
+const residueKeys = [
+  'residueColor',
+  'bgColor',
+  'colorSchemeName',
+  'customColorScheme',
+  'domainFill',
+]
+
+/**
+ * Whether a snapshot draws feature marks as it loads: a GFF with a feature
+ * line or a `features` record, with the overlay on and `marks` not empty
+ */
+function drawsFeatures(snapshot: Record<string, unknown>) {
+  const data = isRecord(snapshot.data) ? snapshot.data : {}
+  const gff =
+    snapshot.gffFilehandle !== undefined ||
+    (typeof data.gff === 'string' &&
+      data.gff.split('\n').some(line => line.trim() && !line.startsWith('#')))
+  const features =
+    Array.isArray(snapshot.features) && snapshot.features.length > 0
+  const marks = !Array.isArray(snapshot.marks) || snapshot.marks.length > 0
+  return (gff || features) && snapshot.showDomains !== false && marks
+}
+
+/**
+ * 11.x `residueColor`, and the older `bgColor`, `colorSchemeName`,
+ * `customColorScheme` and `domainFill`, read into `residues` where the
+ * snapshot writes none. A `residueColor` member wins over the older key
+ * holding it. Its scale goes to `encoding.color` under `channel: "color"`,
+ * and to `encoding.fill` under `field: "residue"`. With no `field`, 11.x drew
+ * the scale only while no mark drew a feature: the scale goes to
+ * `encoding.fill` where it names letters or a scheme other than the default
+ * and the snapshot draws no feature, and `encoding` is left out where it
+ * draws one. An explicit `field: "feature"` leaves `encoding` out.
+ */
+function liftResidues(snapshot: Record<string, unknown>) {
+  const { bgColor, colorSchemeName, customColorScheme, domainFill } = snapshot
+  const color = isRecord(snapshot.residueColor) ? snapshot.residueColor : {}
+  const written = isRecord(color.scale) ? color.scale : {}
+  const letters = isRecord(customColorScheme) ? customColorScheme : undefined
+  const scale = {
+    ...(colorSchemeName === undefined ? {} : { scheme: colorSchemeName }),
+    ...(letters
+      ? { domain: Object.keys(letters), range: Object.values(letters) }
+      : {}),
+    ...written,
+  }
+  const channel = color.channel ?? (bgColor === false ? 'color' : 'fill')
+  const field = color.field ?? (domainFill === false ? 'residue' : undefined)
+  const scaled =
+    scale.domain !== undefined ||
+    (scale.scheme !== undefined && scale.scheme !== defaultColorSchemeName)
+  const object = {
+    field: 'letter',
+    ...(Object.keys(scale).length > 0 ? { scale } : {}),
+  }
+  const residues =
+    channel === 'color'
+      ? { encoding: { color: object } }
+      : field === 'residue' ||
+          (field === undefined && scaled && !drawsFeatures(snapshot))
+        ? { encoding: { fill: object } }
+        : field === 'feature'
+          ? {}
+          : undefined
+  return snapshot.residues === undefined && residues !== undefined
+    ? { residues }
+    : {}
 }
 
 /** the 12.0 path each 11.x `encodings` channel lifts to */
@@ -525,6 +605,7 @@ function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
     ...liftTracks(snapshot),
     ...liftRows(snapshot),
     ...liftFacet(snapshot),
+    ...liftResidues(snapshot),
   }
   return { ...lifted, ...liftParts(lifted, lifts) }
 }

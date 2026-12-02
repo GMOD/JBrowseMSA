@@ -27,7 +27,9 @@ function view(extra) {
   return fileSnap({
     treeAreaWidth: 240,
     colWidth: 8,
-    residueColor: { scale: { scheme: 'nucleotide' } },
+    residues: {
+      encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    },
     msaFilehandle: msa,
     height: 150 + (ROWS + GC_TRACKS) * rowHeight + 40,
     rowHeight,

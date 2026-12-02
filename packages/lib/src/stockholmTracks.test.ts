@@ -32,11 +32,11 @@ test('a #=GR line is an annotation on its row, hidden until turned on', () => {
   ])
   // hidden, so the residues keep the cells
   expect(model.filteredAnnotations).toEqual([])
-  expect(model.cellFill).toBe('residue')
+  expect(model.cellsFilledBy).toBe('residues')
 
   model.setFilter('pAS', true)
   expect(model.filteredAnnotations).toHaveLength(1)
-  expect(model.cellFill).toBe('domain')
+  expect(model.cellsFilledBy).toBe('marks')
   model.setFilter('pAS', false)
   expect(model.turnedOffFeatures.size).toBe(0)
 })

@@ -45,7 +45,14 @@ const FoldseekReplay = observer(function FoldseekReplay() {
     MSAModelF().create({
       type: 'MsaView',
       height: 260,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       data: { msa: globins.msa.replace('>MYG_HUMAN', `>${row}`) },
       highlights: hemeHistidines,
     }),

@@ -28,18 +28,16 @@ msaFormat: types.maybe(
 )
 ```
 
-#### property: residueColor
+#### property: residues
 
-the residue mark's color object, `{channel, field, scale}`: which of the cell
-and the letter the color paints, whether the cell reads its residue or the
-feature covering it, and the scheme or the letter colors. See docs/layers.md
-
-It holds the members that differ from the defaults and no others, so
-`setResidueColor({field: 'feature'})` reads back as `{}`. `resolvedResidueColor`
-has the value in effect for every member
+the residues, `{encoding: {fill, color}}`: `fill` paints each cell and `color`
+each letter, each the letter through a scheme or a `domain` and `range`. With
+`encoding` left out the cells take the default scheme while no feature mark
+draws a feature, and the marks take them while one does. `resolvedResidues` has
+each channel in effect. See docs/layers.md
 
 ```js
-residueColor: stripDefault(types.frozen<ResidueColor>(), {})
+residues: stripDefault(types.frozen<Residues>(), defaultResidues)
 ```
 
 #### property: showColumnStats
@@ -61,12 +59,10 @@ force a specific MSA parser, or pass undefined to auto-detect
 setMSAFormat: (arg?: MSAFormat | undefined) => void
 ```
 
-#### action: setResidueColor
-
-replace the residue color; a member left out takes its default
+#### action: setResidues
 
 ```js
-setResidueColor: (color: ResidueColor) => void
+setResidues: (residues: Residues) => void
 ```
 
 #### action: setShowColumnStats

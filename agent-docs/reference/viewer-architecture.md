@@ -50,26 +50,28 @@ background.
 The color object, its scales and their legends and axes are in
 `agent-docs/reference/scales-and-guides.md`.
 
-- The residue colors are one color object, `residueColor` (`residueColor.ts`),
-  which is the MST property, the shared-URL key and the `MSAViewer` prop:
-  `channel` is `fill` (the cell) or `color` (the letter), `field` is `feature`
-  or `residue`, and `scale` is a `scheme` name or a `domain` and `range` over
-  letters, which wins over the `scheme` while set. The vocabulary is the one
-  jbrowse-components uses for `LinearMarkDisplay` (marks, encodings, channels,
-  scales).
+- The residue colors are one object, `residues` (`residues.ts`), which is the
+  MST property, the shared-URL key and the `MSAViewer` prop. Its `encoding`
+  holds a `fill` channel (the cell) and a `color` channel (the letter), either
+  or both. A channel is `{field: "letter", scale}`, and `scale` is a `scheme`
+  name or a `domain` and `range` over letters, which wins over the `scheme`
+  while set. `resolvedResidues` gives each written channel as
+  `{scheme, letters, dynamic}`, and `residueTables` the letter table of each.
+  The vocabulary is the one jbrowse-components uses for `LinearMarkDisplay`
+  (marks, encodings, channels, scales).
 - Three scheme names resolve to a function of the column and the letter in place
-  of a letter table, and `dynamicColorSchemeName` names the one in use,
+  of a letter table, and `resolvedResidues.fill.dynamic` names the one in use,
   undefined under a `domain`.
 - `preProcessSnapshot` reads the keys the residue colors had before into
-  `residueColor` (`liftResidueColor`), so links written with `bgColor`,
-  `colorSchemeName`, `customColorScheme` or `domainFill` still open as they
-  drew.
-- A domain box and the scale contend for the cell fill, and `cellFill` in
-  `model.ts` names the owner: `residue` (the scheme), `domain` (the boxes), or
-  `none`, which is the `color` channel. Domains own it only while shown and the
-  `field` is `feature`, its default, so a loaded GFF fills the cells; picking a
-  scheme in the menu sets the `field` to `residue`, since a scheme picked under
-  the boxes would change nothing on screen.
+  `residues` (`liftSpellings.ts`), so links written with `residueColor`,
+  `bgColor`, `colorSchemeName`, `customColorScheme` or `domainFill` still open
+  as they drew.
+- A domain box and the scale contend for the cell fill, and `cellsFilledBy` in
+  `model.ts` names the owner: `residues` (the scheme), `marks` (the boxes), or
+  `none`, which is when only the `color` channel is written. The marks own it
+  only while shown and `residues.encoding` is left out, so a loaded GFF fills
+  the cells; picking a scheme in the menu writes `encoding.fill`, since a scheme
+  picked under the boxes would change nothing on screen.
 - Whenever the domains do not own the fill and the letters are big enough to
   draw, `domainUnderline` marks each span with a `domainUnderlineHeight` bar
   along the bottom of the row, drawn after the residue tiles. A filled box wins

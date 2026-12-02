@@ -71,7 +71,6 @@ export default function KinaseContacts() {
         msa={kinaseMSA}
         tree={kinaseTree}
         gff={kinaseDomainsGFF}
-        residueColor={{ scale: { scheme: 'clustalx_protein_dynamic' } }}
         region={{ row: structure.row, start: 1, end: rowLength }}
         height={460}
         columnTracks={[

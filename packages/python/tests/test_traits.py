@@ -26,7 +26,7 @@ def test_defaults_leave_every_prop_to_the_viewer():
         "msa_filehandle": None,
         "tree_filehandle": None,
         "gff_filehandle": None,
-        "residue_color": None,
+        "residues": None,
         "height": None,
         "col_width": None,
         "row_height": None,
@@ -93,13 +93,18 @@ def test_theme_takes_a_mode_or_theme_options():
         MSAView(theme="sepia")
 
 
-def test_residue_color_takes_the_color_object():
-    scheme = {"scale": {"scheme": "clustal"}}
-    assert MSAView(residue_color=scheme).residue_color == scheme
-    letters = {"channel": "color", "scale": {"domain": ["K"], "range": ["#1f77b4"]}}
-    assert MSAView(residue_color=letters).residue_color == letters
+def test_residues_takes_the_part():
+    scheme = {"encoding": {"fill": {"field": "letter", "scale": {"scheme": "clustal"}}}}
+    assert MSAView(residues=scheme).residues == scheme
+    letters = {
+        "encoding": {
+            "fill": {"field": "letter", "scale": {"scheme": "clustal"}},
+            "color": {"field": "letter", "scale": {"domain": ["K"], "range": ["#1f77b4"]}},
+        }
+    }
+    assert MSAView(residues=letters).residues == letters
     with pytest.raises(traitlets.TraitError):
-        MSAView(residue_color="clustal")
+        MSAView(residues="clustal")
 
 
 def test_positional_msa_and_tree():

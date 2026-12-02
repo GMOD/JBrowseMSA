@@ -279,19 +279,23 @@ export function alignmentSettingsItems(model: MsaViewModel): MenuItem[] {
 // the domains sit in the same radio group as the residue schemes, since only
 // one of them can fill the cells
 export function colorSettingsItems(model: MsaViewModel): MenuItem[] {
-  const { cellFill, filteredAnnotations } = model
+  const { cellsFilledBy, filteredAnnotations } = model
   return [
     { type: 'subHeader', label: 'Color by' },
     ...when(filteredAnnotations.length > 0, [
-      radio('Domains', cellFill === 'domain', () => {
+      radio('Domains', cellsFilledBy === 'marks', () => {
         model.setShowDomains(true)
-        model.setCellFill('domain')
+        model.setCellsFilledBy('marks')
       }),
     ]),
     ...colorSchemeMenuItems(model),
-    toggle('Color the letters, not the cells', cellFill === 'none', arg => {
-      model.setCellFill(arg ? 'none' : 'residue')
-    }),
+    toggle(
+      'Color the letters, not the cells',
+      cellsFilledBy === 'none',
+      arg => {
+        model.setCellsFilledBy(arg ? 'none' : 'residues')
+      },
+    ),
   ]
 }
 

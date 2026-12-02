@@ -29,7 +29,7 @@ def test_save_writes_every_prop_the_front_end_sends():
         msa_filehandle={"uri": "a.fa", "locationType": "UriLocation"},
         tree_filehandle={"uri": "a.nh", "locationType": "UriLocation"},
         gff_filehandle={"uri": "a.gff", "locationType": "UriLocation"},
-        residue_color={"scale": {"scheme": "clustal"}},
+        residues={"encoding": {"fill": {"field": "letter", "scale": {"scheme": "clustal"}}}},
         height=300,
         col_width=10,
         row_height=12,
@@ -51,10 +51,10 @@ def test_save_writes_every_prop_the_front_end_sends():
 
 
 def test_props_convert_the_traits_the_way_render_ts_does():
-    letters = {"field": "residue", "scale": {"domain": ["A"], "range": ["red"]}}
-    view = MSAView(msa=MSA, residue_color=letters, facet="", msa_url="https://x.org/a.fa")
+    letters = {"encoding": {"fill": {"field": "letter", "scale": {"domain": ["A"], "range": ["red"]}}}}
+    view = MSAView(msa=MSA, residues=letters, facet="", msa_url="https://x.org/a.fa")
     p = props(view)
-    assert p["residueColor"] == letters
+    assert p["residues"] == letters
     assert p["msaUrl"] == "https://x.org/a.fa"
     assert "theme" not in p and "height" not in p and "tree" not in p and "facet" not in p
 

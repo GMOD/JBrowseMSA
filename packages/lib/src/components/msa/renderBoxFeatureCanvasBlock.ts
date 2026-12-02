@@ -52,7 +52,7 @@ export function renderBoxFeatureCanvasBlock({
   const halo = theme.palette.background.default
   for (const mark of model.resolvedMarks) {
     const { source, bar } = markOverlaySource(model, mark, leaves)
-    if (model.cellFill === 'residue' && bar) {
+    if (model.cellsFilledBy === 'residues' && bar) {
       // over residue colors a bar in a categorical color blends into the
       // cells beside it, so a strip of the page background parts it from them
       const { height } = source.layout

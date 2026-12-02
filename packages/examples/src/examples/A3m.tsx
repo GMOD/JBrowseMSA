@@ -24,7 +24,14 @@ export default function A3m() {
   return (
     <MSAViewer
       msaUrl={A3M}
-      residueColor={{ scale: { scheme: 'clustalx_protein_dynamic' } }}
+      residues={{
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      }}
       drawTree={false}
       treeAreaWidth={130}
       allowedGappyness={50}

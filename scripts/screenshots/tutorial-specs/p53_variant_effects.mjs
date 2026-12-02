@@ -55,7 +55,11 @@ const base = {
   colWidth: 2.6,
   rowHeight: 15,
   relativeTo: 'Human',
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   // the second conservation histogram repeats the first in a different
   // palette and takes height from the three tracks below it
   tracks: { 'property-conservation': { show: false } },

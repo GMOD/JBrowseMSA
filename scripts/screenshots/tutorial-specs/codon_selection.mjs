@@ -77,7 +77,6 @@ const COL = {
 const base = {
   treeAreaWidth: 170,
   rowHeight: 11,
-  residueColor: { scale: { scheme: 'nucleotide' } },
   // the tree is embedded in the Stockholm file (#=GF NH), same as F12, so no
   // separate treeFilehandle is needed
   msaFilehandle: { uri: MSA_URI },
@@ -88,7 +87,16 @@ export const specs = [
     name: 'codon-alignment-tree',
     // whole 600-codon alignment at a small colWidth so the full tree and the
     // full alignment are both on screen, matching the nlrp1 overview shots
-    url: fileSnap({ ...base, colWidth: 0.7, height: 420 }),
+    url: fileSnap({
+      ...base,
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+        },
+      },
+      colWidth: 0.7,
+      height: 420,
+    }),
     viewportWidth: 1600,
     settle: 2000,
     clip: 'viewer',

@@ -23,7 +23,7 @@ function drawCells() {
     type: 'MsaView',
     data: { msa },
     relativeTo: 'ref',
-    residueColor: { field: 'residue' },
+    residues: { encoding: { fill: { field: 'letter' } } },
   })
   model.setWidth(800)
   model.setColWidth(20)

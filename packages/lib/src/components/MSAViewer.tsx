@@ -21,7 +21,7 @@ import {
 import Loading from './Loading.tsx'
 
 import type { MsaViewModel } from '../model.ts'
-import type { ResidueColor } from '../residueColor.ts'
+import type { Residues } from '../residues.ts'
 import type {
   AlignmentMarkSpec,
   Branches,
@@ -61,14 +61,14 @@ export interface MSAViewerProps {
   /** a URL the viewer fetches the GFF from; `gffFilehandle` wins */
   gffUrl?: string
   /**
-   * the residue mark's color object, `{channel, field, scale}`: `channel` is
-   * `fill` (default), the cell, or `color`, the letter; `field` is `feature`
-   * (default), which leaves the cells to the feature `marks` while one draws
-   * a feature, or `residue`; `scale` is `{scheme}`, a built-in scheme name, or
-   * `{domain, range}`, a color per residue letter that leaves every other
-   * letter uncolored (see docs/layers.md)
+   * the residues, `{encoding: {fill, color}}`: `fill` paints each cell and
+   * `color` each letter, each `{field: 'letter', scale}` with `scale` a
+   * built-in `{scheme}` or `{domain, range}`, a color per residue letter that
+   * leaves every other letter uncolored. With `encoding` left out the cells
+   * take the default scheme while no feature mark draws a feature (see
+   * docs/layers.md)
    */
-  residueColor?: ResidueColor
+  residues?: Residues
   height?: number
   /** initial per-column pixel width (zoom level) */
   colWidth?: number
@@ -426,9 +426,9 @@ const syncedProps = [
     { inSnapshot: true },
   ),
   synced(
-    p => p.residueColor,
+    p => p.residues,
     ifSet((m, v) => {
-      m.setResidueColor(v)
+      m.setResidues(v)
     }),
   ),
   synced(viewerHighlights, (m, v) => {

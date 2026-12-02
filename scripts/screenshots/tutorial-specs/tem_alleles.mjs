@@ -137,7 +137,11 @@ const WIDE = {
   colWidth: 4.2,
   rowHeight: 16,
   drawLabels: true,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   ...FILES,
 }
 // A close-up starts a few columns to the left of its position, so the frame

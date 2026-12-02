@@ -48,7 +48,7 @@ cost:
   Additive.
 - **`scheme` names one thing.** It is a categorical palette here, a ramp in the
   host (`core/util/colorSchemes.ts`), and a residue color scheme on
-  `residueColor`. Categorical names in the host's `scheme` would make this
+  `residues.encoding`. Categorical names in the host's `scheme` would make this
   viewer's use conform; protein3d's handoff parks the same host proposal
   (`agent-docs/handoffs/2026-11-28-color-grammar-handoff.md` there).
 - **`connectedDomains` sends what the alignment draws** (jbrowse-plugin-msaview,

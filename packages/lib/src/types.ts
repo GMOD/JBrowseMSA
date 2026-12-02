@@ -157,8 +157,8 @@ export interface SpanSpec {
  * The channels a column track reads. `y.scale` maps a bar's value onto its
  * height. `color` is one color as `{value}`, or else reads the track's own
  * values through its `scale`: a bar's or a rect's numbers, a link's `value`,
- * a text track's upper-case characters, painted on the channel `residueColor`
- * names. A features track reads `color` and `text` off its spans' fields.
+ * a text track's upper-case characters, as the cells when `residues` writes
+ * a `fill`, else as the letters. A features track reads `color` and `text` off its spans' fields.
  */
 export interface ColumnTrackEncoding {
   color?: ColorChannel | ColorSpec

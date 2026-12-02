@@ -43,7 +43,11 @@ const base = {
   treeAreaWidth: 200,
   colWidth: 3.4,
   rowHeight: 18,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   msaFilehandle: { uri: 'data/proteases/proteases.aln' },
   treeFilehandle: { uri: 'data/proteases/proteases.nh' },
 }

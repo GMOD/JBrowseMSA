@@ -332,8 +332,8 @@ view.observe(
 )
 ```
 
-Setting a trait such as `view.residue_color` or `view.highlights` redraws the
-widget in place and keeps its scroll and zoom.
+Setting a trait such as `view.residues` or `view.highlights` redraws the widget
+in place and keeps its scroll and zoom.
 
 ## 9. Share the link
 
@@ -348,7 +348,7 @@ snapshot = {"msaview": {
     "height": 560,
     "colWidth": 2.2,
     "rowHeight": 16,
-    "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
+    "residues": { "encoding": { "fill": { "field": "letter", "scale": { "scheme": "clustalx_protein_dynamic" } } } },
     "msaFilehandle": {"uri": "data/h3n2/h3n2-ha.aln"},
     "treeFilehandle": {"uri": "data/h3n2/h3n2-ha.nh"},
     "columnTracks": [{**drift, "values": changes.tolist()}],

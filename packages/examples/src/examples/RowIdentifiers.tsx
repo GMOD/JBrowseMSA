@@ -63,7 +63,14 @@ const RowIdentifiers = observer(function RowIdentifiers() {
     MSAModelF().create({
       type: 'MsaView',
       height: 360,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       data: { msa: renamed(p53MSA), tree: renamed(p53Tree) },
     }),
   )

@@ -82,11 +82,11 @@ class MSAView(anywidget.AnyWidget):
     tree_filehandle = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     gff_filehandle = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
 
-    # the residue color object, {"channel", "field", "scale"}: "channel" is
-    # "fill" (the cell) or "color" (the letter), "field" is "feature" (a
-    # domain covering the cell) or "residue", and "scale" is {"scheme": name}
-    # or {"domain": letters, "range": colors}
-    residue_color = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # the residues, {"encoding": {"fill", "color"}}: "fill" paints each cell
+    # and "color" each letter, each {"field": "letter", "scale"} with "scale"
+    # {"scheme": name} or {"domain": letters, "range": colors}. Left unset,
+    # the cells take the default scheme while no feature mark draws a feature
+    residues = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     height = traitlets.Int(None, allow_none=True).tag(sync=True)
     col_width = traitlets.Float(None, allow_none=True).tag(sync=True)
     row_height = traitlets.Float(None, allow_none=True).tag(sync=True)

@@ -46,7 +46,14 @@ export default function Insulin() {
       msa={insulinMSA}
       tree={insulinTree}
       relativeTo="Human"
-      residueColor={{ scale: { scheme: 'clustalx_protein_dynamic' } }}
+      residues={{
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      }}
       height={400}
       columnTracks={[
         {

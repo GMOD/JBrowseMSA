@@ -32,7 +32,7 @@ def props(view: Any) -> dict[str, Any]:
         "msaFilehandle": view.msa_filehandle,
         "treeFilehandle": view.tree_filehandle,
         "gffFilehandle": view.gff_filehandle,
-        "residueColor": view.residue_color,
+        "residues": view.residues,
         "height": view.height,
         "colWidth": view.col_width,
         "rowHeight": view.row_height,

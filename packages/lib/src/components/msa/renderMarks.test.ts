@@ -103,8 +103,8 @@ function drawBlock(model: ReturnType<typeof makeModel>) {
 
 test('a row-tall mark draws over the residue colors and under the letters', () => {
   const model = makeModel([calls])
-  model.setCellFill('residue')
-  expect(model.cellFill).toBe('residue')
+  model.setCellsFilledBy('residues')
+  expect(model.cellsFilledBy).toBe('residues')
   const ops = drawBlock(model)
   const { colWidth, rowHeight } = model
   const span = ops.findIndex(o => o.op === 'rect' && o.fill === '#000000')
@@ -120,7 +120,7 @@ test('a row-tall mark draws over the residue colors and under the letters', () =
 
 test('a letter under a row-tall span contrasts against it under the residue fill', () => {
   const model = makeModel([calls])
-  model.setCellFill('residue')
+  model.setCellsFilledBy('residues')
   const letters = drawBlock(model).filter(o => o.op === 'text')
   const ink = contrastTextFn(createJBrowseTheme())('#000000')
   expect(letters.slice(2, 4).map(l => l.fill)).toEqual([ink, ink])
@@ -136,7 +136,7 @@ test('the topmost row-tall span sets the ink where two marks cover a letter', ()
     },
     calls,
   ])
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   const ink = contrastTextFn(createJBrowseTheme())
   const letters = drawBlock(model).filter(o => o.op === 'text')
   expect(letters[0]!.fill).toBe(ink('#ffffff'))
@@ -145,7 +145,7 @@ test('the topmost row-tall span sets the ink where two marks cover a letter', ()
 
 test('marks draw in list order, and a bar over residue colors keeps its halo', () => {
   const model = makeModel([genes, calls])
-  model.setCellFill('residue')
+  model.setCellsFilledBy('residues')
   const { ctx, ops } = recordingCtx()
   renderBoxFeatureCanvasBlock({
     model,
@@ -176,5 +176,5 @@ test('an empty list draws no span and leaves the letters to the cells', () => {
     offsetY: 0,
   })
   expect(ops).toEqual([])
-  expect(model.cellFill).toBe('residue')
+  expect(model.cellsFilledBy).toBe('residues')
 })

@@ -6,7 +6,7 @@ import colorSchemes from './colorSchemes.ts'
 
 // Every color-scheme name a user copies out of the docs must be a registered
 // scheme. The R package and the CLI pass the name straight through as the
-// `scale.scheme` of `residueColor`, so an unregistered one there renders with
+// `scale.scheme` of `residues.encoding.fill`, so an unregistered one there renders with
 // no coloring. Their
 // READMEs may leave a scheme out; USAGE.md lists every one.
 

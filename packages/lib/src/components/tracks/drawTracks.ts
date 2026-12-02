@@ -673,7 +673,7 @@ export function drawTrackBlock({
           ? letter => colors.isHidden(letterValue(letter))
           : undefined,
         contrastText: contrastTextFn(theme),
-        fillsCells: model.resolvedResidueColor.channel === 'fill',
+        fillsCells: !!model.resolvedResidues.fill,
         drawLetters: showMsaLetters,
         colWidth,
         rowHeight,

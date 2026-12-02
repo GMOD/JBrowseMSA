@@ -6,7 +6,6 @@
       "type": "MsaView",
       "treeAreaWidth": 150,
       "colWidth": 0.7,
-      "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
       "msaFilehandle": {
         "uri": "data/nlrp1.aln"
       },
@@ -26,7 +25,6 @@
       "treeAreaWidth": 170,
       "colWidth": 0.8,
       "rowHeight": 22,
-      "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
       "msaFilehandle": {
         "uri": "data/spike/spike.afa"
       },
@@ -165,7 +163,14 @@
         "uri": "data/neighborhoods/trp-neighborhoods.gff"
       },
       "colWidth": 0.9,
-      "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
+      "residues": {
+        "encoding": {
+          "fill": {
+            "field": "letter",
+            "scale": { "scheme": "clustalx_protein_dynamic" }
+          }
+        }
+      },
       "showDomains": false,
       "rowPanels": [
         {
@@ -226,7 +231,11 @@
       "colWidth": 0.3,
       "rowHeight": 8,
       "drawLabels": false,
-      "residueColor": { "scale": { "scheme": "nucleotide" } },
+      "residues": {
+        "encoding": {
+          "fill": { "field": "letter", "scale": { "scheme": "nucleotide" } }
+        }
+      },
       "branches": {
         "encoding": { "color": { "field": "clade" } }
       },

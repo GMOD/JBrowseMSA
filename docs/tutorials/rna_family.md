@@ -169,7 +169,11 @@ Stockholm file, so a `#data=` link needs only its URL.
 {
   "msaview": {
     "type": "MsaView",
-    "residueColor": { "scale": { "scheme": "nucleotide" } },
+    "residues": {
+      "encoding": {
+        "fill": { "field": "letter", "scale": { "scheme": "nucleotide" } }
+      }
+    },
     "colWidth": 8,
     "rowHeight": 15,
     "msaFilehandle": { "uri": "https://example.org/sam-riboswitch.sto" }

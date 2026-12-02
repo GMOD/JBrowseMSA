@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import { liftClades } from './liftSpellings.ts'
 import MSAModelF from './model.ts'
-import { loadJsonSnapshot } from './svgTestUtil.ts'
+import { jsonSnapshot, loadJsonSnapshot } from './svgTestUtil.ts'
 
 // an 11.3 link's snapshot, read as the app reads a #data= fragment
 function load(snapshot: Record<string, unknown>) {
@@ -686,5 +686,208 @@ test('liftClades, which setClades applies, lifts an 11.x clade as the snapshot d
   ).toEqual([
     { mrca, tips: 2, mark: 'band' },
     { mrca, tips: 2, op: 'collapse' },
+  ])
+})
+
+const residueGff =
+  '##gff-version 3\nduck\tsrc\tDomain\t1\t3\t.\t.\t.\tName=Kinase'
+
+const residueLifts = [
+  {
+    name: 'the default residueColor',
+    old: { residueColor: {} },
+    residues: undefined,
+  },
+  {
+    name: 'an explicit default channel',
+    old: { residueColor: { channel: 'fill', field: 'feature' } },
+    residues: undefined,
+  },
+  {
+    name: 'channel: "color"',
+    old: { residueColor: { channel: 'color', scale: { scheme: 'clustal' } } },
+    residues: {
+      encoding: { color: { field: 'letter', scale: { scheme: 'clustal' } } },
+    },
+  },
+  {
+    name: 'field: "residue"',
+    old: { residueColor: { field: 'residue' } },
+    residues: { encoding: { fill: { field: 'letter' } } },
+  },
+  {
+    name: 'a scheme',
+    old: { residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } } },
+    residues: {
+      encoding: {
+        fill: {
+          field: 'letter',
+          scale: { scheme: 'clustalx_protein_dynamic' },
+        },
+      },
+    },
+  },
+  {
+    name: 'a scheme beside a GFF the marks draw',
+    old: {
+      data: { msa: '>duck\nMKAANSE', gff: residueGff },
+      residueColor: { scale: { scheme: 'clustal' } },
+    },
+    residues: undefined,
+  },
+  {
+    name: 'a scheme beside a GFF with no feature line',
+    old: {
+      data: { msa: '>duck\nMKAANSE', gff: '##gff-version 3' },
+      residueColor: { scale: { scheme: 'clustal' } },
+    },
+    residues: {
+      encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+    },
+  },
+  {
+    name: 'a scheme beside features with the overlay off',
+    old: {
+      features: [{ row: 'duck', start: 1, end: 3 }],
+      showDomains: false,
+      residueColor: { scale: { scheme: 'clustal' } },
+    },
+    residues: {
+      encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+    },
+  },
+  {
+    name: 'the default scheme',
+    old: { residueColor: { scale: { scheme: 'maeditor' } } },
+    residues: undefined,
+  },
+  {
+    name: 'a domain and range',
+    old: {
+      residueColor: {
+        field: 'residue',
+        scale: { domain: ['K', 'D'], range: ['#1f77b4', '#d62728'] },
+      },
+    },
+    residues: {
+      encoding: {
+        fill: {
+          field: 'letter',
+          scale: { domain: ['K', 'D'], range: ['#1f77b4', '#d62728'] },
+        },
+      },
+    },
+  },
+  {
+    name: 'an explicit field: "feature" beside a scheme, as Domains wrote it',
+    old: {
+      residueColor: { field: 'feature', scale: { scheme: 'clustal' } },
+    },
+    residues: undefined,
+  },
+  {
+    name: 'the keys before residueColor',
+    old: {
+      bgColor: false,
+      colorSchemeName: 'lesk',
+      customColorScheme: { K: '#1f77b4' },
+      domainFill: false,
+    },
+    residues: {
+      encoding: {
+        color: {
+          field: 'letter',
+          scale: { scheme: 'lesk', domain: ['K'], range: ['#1f77b4'] },
+        },
+      },
+    },
+  },
+  {
+    name: 'domainFill: false',
+    old: { domainFill: false },
+    residues: { encoding: { fill: { field: 'letter' } } },
+  },
+  {
+    name: 'a residueColor member over the older key holding it',
+    old: {
+      bgColor: false,
+      colorSchemeName: 'lesk',
+      residueColor: { channel: 'fill', scale: { scheme: 'flower' } },
+    },
+    residues: {
+      encoding: { fill: { field: 'letter', scale: { scheme: 'flower' } } },
+    },
+  },
+]
+
+test.each(residueLifts)(
+  '11.x $name lifts into residues',
+  ({ old, residues }) => {
+    const model = load(old)
+    expect(getSnapshot(model).residues).toEqual(residues)
+    expect(model.dataWarnings).toEqual([])
+    const snap = JSON.stringify(getSnapshot(model))
+    for (const key of [
+      'residueColor',
+      'bgColor',
+      'colorSchemeName',
+      'customColorScheme',
+      'domainFill',
+    ]) {
+      expect(snap).not.toContain(key)
+    }
+    roundTrips(model)
+  },
+)
+
+test('an 11.x field: "feature" under a host whose cells keep their residues hands them to the marks', () => {
+  const Host = MSAModelF({
+    defaults: {
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },
+        },
+      },
+    },
+  })
+  const model = Host.create(
+    jsonSnapshot({
+      data: { msa: '>a\nACGT' },
+      residueColor: { field: 'feature' },
+    }),
+  )
+  expect(getSnapshot(model).residues).toEqual({})
+  expect(model.resolvedResidues.yields).toBe(true)
+})
+
+test('a snapshot writing residueColor beside residues keeps residues and names residueColor', () => {
+  const residues = {
+    encoding: { color: { field: 'letter', scale: { scheme: 'lesk' } } },
+  }
+  const model = load({
+    residues,
+    residueColor: { field: 'residue', scale: { scheme: 'clustal' } },
+    colorSchemeName: 'flower',
+  })
+  expect(getSnapshot(model).residues).toEqual(residues)
+  expect(model.dataWarnings).toEqual([
+    'residueColor is the 11.x spelling of residues, which the viewer reads in its place',
+    'colorSchemeName is the 11.x spelling of residues, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})
+
+test('a residues member the viewer does not read is named', () => {
+  const model = load({
+    residues: {
+      encoding: {
+        fill: { field: 'letter', scale: { scheme: 'lesk', type: 'ordinal' } },
+        channel: 'color',
+      },
+    },
+  })
+  expect(model.dataWarnings).toEqual([
+    'residues.encoding: channel is not read here: the viewer reads fill, color',
+    'residues.encoding.fill.scale: type is not read here: the viewer reads scheme, domain, range',
   ])
 })

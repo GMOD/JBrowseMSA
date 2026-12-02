@@ -304,9 +304,9 @@ let supported: boolean | undefined
  * residue scheme fills the cells, with a 2d context that reads back, which
  * jsdom lacks. renderMSABlock paints each cell otherwise.
  */
-export function rasterApplies(model: Pick<MsaViewModel, 'cellFill'>) {
+export function rasterApplies(model: Pick<MsaViewModel, 'cellsFilledBy'>) {
   supported ??= !!makeRasterCanvas(1, 1)
-  return model.cellFill === 'residue' && supported
+  return model.cellsFilledBy === 'residues' && supported
 }
 
 interface RasterCache {
@@ -326,7 +326,7 @@ function rasterKeys(model: MsaViewModel, theme: Theme) {
   return [
     model.columns,
     model.leaves,
-    model.residueColor,
+    model.residues,
     tileColorTable(model),
     model.relativeTo,
     model.gapConsensus,
@@ -347,7 +347,7 @@ function getCache(model: MsaViewModel, theme: Theme) {
       rowNames: model.leaves.map(node => node.data.name),
       columns: model.columns,
       relativeTo: model.relativeTo,
-      colorAt: tileColorFn(model),
+      colorAt: tileColorFn(model, 'fill'),
       bg: theme.palette.background.default,
       hover: theme.palette.action.hover,
       gapConsensus: model.gapConsensus,

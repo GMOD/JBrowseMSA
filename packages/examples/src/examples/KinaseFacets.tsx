@@ -71,7 +71,14 @@ const KinaseFacets = observer(function KinaseFacets() {
     const created = MSAModelF().create({
       type: 'MsaView',
       height: 400,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       data: { msa: kinases.msa },
       facet: { field: 'group', sort: Object.keys(groupColors) },
       highlights: marks.map(({ name, color }) => ({

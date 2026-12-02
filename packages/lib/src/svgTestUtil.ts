@@ -40,12 +40,15 @@ function isViewSnapshot(value: unknown): value is Snapshot {
  * link, so a test can load a member the snapshot's type does not declare
  */
 export function loadJsonSnapshot(snapshot: Record<string, unknown>) {
+  return MSAModelF().create(jsonSnapshot(snapshot))
+}
+
+/** a snapshot written as JSON, typed as the model's, for a host's own factory */
+export function jsonSnapshot(snapshot: Record<string, unknown>) {
   const parsed: unknown = JSON.parse(
     JSON.stringify({ type: 'MsaView', ...snapshot }),
   )
-  return MSAModelF().create(
-    isViewSnapshot(parsed) ? parsed : { type: 'MsaView' },
-  )
+  return isViewSnapshot(parsed) ? parsed : { type: 'MsaView' as const }
 }
 
 // a protein alignment with no two neighbouring cells alike, so any color or

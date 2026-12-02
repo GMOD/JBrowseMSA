@@ -428,7 +428,6 @@ three layers go in the link:
     "type": "MsaView",
     "colWidth": 0.8,
     "rowHeight": 22,
-    "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
     "msaFilehandle": { "uri": "https://example.org/spike.afa" },
     "treeFilehandle": { "uri": "https://example.org/spike.nwk" },
     "gffFilehandle": { "uri": "https://example.org/spike-domains.gff" }

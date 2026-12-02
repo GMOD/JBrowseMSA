@@ -30,7 +30,9 @@ export default function App() {
     <MSAViewer
       msa={`>human\nMKAANSE\n>mouse\nMKA-NSE`}
       tree="(human:0.1,mouse:0.2);"
-      residueColor={{ scale: { scheme: 'clustal' } }}
+      residues={{
+        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+      }}
     />
   )
 }

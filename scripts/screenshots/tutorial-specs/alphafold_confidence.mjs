@@ -88,7 +88,11 @@ const wide = {
   treeAreaWidth: 190,
   colWidth: 3.2,
   rowHeight: 22,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   // the second conservation histogram repeats the first in another palette
   tracks: { 'property-conservation': { show: false } },
   ...files,
@@ -102,7 +106,11 @@ const closeUp = (fromResidue, colWidth) => ({
   rowHeight: 22,
   scrollX: -col(fromResidue) * colWidth,
   relativeTo: REF,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   tracks: { 'property-conservation': { show: false } },
   ...files,
 })

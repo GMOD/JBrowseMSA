@@ -27,7 +27,7 @@ ACGTACGTGGACGTNNNNACGT----ACGTACGTACGT`
 
 test('renders an impg fasta-aln block with declarative impg config', async () => {
   // everything except width is a declarative MST property, so it can be set in
-  // the create() snapshot -- no setResidueColor/setMSAFormat action calls
+  // the create() snapshot -- no setResidues/setMSAFormat action calls
   // needed. msaFormat:'fasta' forces the parser and skips the
   // heuristic fasta-vs-a3m sniffing. width is volatile (tracks container size)
   // so it remains an action.
@@ -35,15 +35,22 @@ test('renders an impg fasta-aln block with declarative impg config', async () =>
     id: 'impg-test',
     type: 'MsaView',
     height: 400,
-    residueColor: { scale: { scheme: 'percent_identity_dynamic' } },
+    residues: {
+      encoding: {
+        fill: {
+          field: 'letter',
+          scale: { scheme: 'percent_identity_dynamic' },
+        },
+      },
+    },
     msaFormat: 'fasta',
     data: { msa: impgFastaAln },
   })
   model.setWidth(1300)
 
   // the declarative config took effect
-  expect(model.dynamicColorSchemeName).toBe('percent_identity_dynamic')
-  expect(model.cellFill).toBe('residue')
+  expect(model.resolvedResidues.fill?.dynamic).toBe('percent_identity_dynamic')
+  expect(model.cellsFilledBy).toBe('residues')
   expect(model.msaFormat).toBe('fasta')
 
   // the alignment parsed and all 3 rows are present at equal width

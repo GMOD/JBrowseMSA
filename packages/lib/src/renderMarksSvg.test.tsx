@@ -24,7 +24,7 @@ test('a row-tall mark exports over the residue cells and under the letters', asy
         encoding: { color: { value: '#0000ff' } },
       },
     ],
-    residueColor: { field: 'residue' },
+    residues: { encoding: { fill: { field: 'letter' } } },
   })
   const svg = await renderToSvg(model, {
     theme: createJBrowseTheme(),

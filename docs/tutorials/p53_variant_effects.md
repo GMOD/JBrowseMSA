@@ -293,7 +293,7 @@ jq -rj --arg msa data/p53/p53-vertebrates.afa \
     msaview: {
       type: "MsaView",
       relativeTo: "Human",
-      residueColor: {scale: {scheme: "clustalx_protein_dynamic"}},
+      residues: {encoding: {fill: {field: "letter", scale: {scheme: "clustalx_protein_dynamic"}}}},
       msaFilehandle: {uri: $msa},
       treeFilehandle: {uri: $tree},
       highlights: .highlights,

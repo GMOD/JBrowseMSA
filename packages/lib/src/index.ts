@@ -81,10 +81,12 @@ export type {
   SharedScale,
 } from './scales.ts'
 export type {
-  ResidueColor,
-  ResidueColorDefault,
+  CellsFilledBy,
+  ResidueChannel,
+  ResidueChannelName,
   ResidueScale,
-} from './residueColor.ts'
+  Residues,
+} from './residues.ts'
 export type { RecordScaleProblem, ScaleProblem } from './scaleProblems.ts'
 export type {
   AlignmentMark,

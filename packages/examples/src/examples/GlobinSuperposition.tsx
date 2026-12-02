@@ -41,7 +41,14 @@ const GlobinSuperposition = observer(function GlobinSuperposition() {
     MSAModelF().create({
       type: 'MsaView',
       height: 340,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       data: { msa: globins.msa },
       highlights: hemeHistidines,
     }),

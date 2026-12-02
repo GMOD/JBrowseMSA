@@ -4,10 +4,10 @@
 `ColorSpec`, through an ordinal, linear, log, threshold or identity scale, and
 the part colors (`labels`, `rows.color`, `branches`, `nodes`, `encoding`), the
 row panels and every column track read it, so a dN/dS bar takes its color from
-its value. The cell fill reads `residueColor`, the residue mark's color object.
-The viewer adopts the color object jbrowse-components' displays declare, with
-the continuous and threshold scales it names, a guide for every scale, a legend
-or an axis, and the marks those unlock. [panels-and-marks](panels-and-marks.md)
+its value. The cells and the letters read `residues`, the residue part. The
+viewer adopts the color object jbrowse-components' displays declare, with the
+continuous and threshold scales it names, a guide for every scale, a legend or
+an axis, and the marks those unlock. [panels-and-marks](panels-and-marks.md)
 holds the vocabulary of panels, marks and channels this builds on.
 
 ## Vocabulary
@@ -281,55 +281,64 @@ commit.
   figure that fades calls of low confidence.
 - **A per-cell color matrix.** See `data-layers.md`.
 
-### One color object for the residue mark
+### The residues part
 
-`residueColor` in `packages/lib/src/residueColor.ts` is the residue mark's color
-object, `{channel, field, scale}`, and it is the `MSAViewer` prop, the MST
-property and the shared-URL key alike.
+`residues` in `packages/lib/src/residues.ts` is the residue part,
+`{encoding: {fill, color}}`, and it is the `MSAViewer` prop, the MST property
+and the shared-URL key alike. It follows the part form of `labels` and
+`branches`: a noun with its channels under `encoding`, one key per channel.
 
-- `channel` names what the color paints: `fill`, the default, colors the cell,
-  and `color` colors the letter and leaves the cell plain.
-- `field` names what a cell reads: `residue`, its letter through `scale`, or
-  `feature`, the default, which leaves the cells to the alignment panel's
-  feature marks ([panels-and-marks](panels-and-marks.md)). Under `feature` the
-  residue scale paints no cell while a mark draws a feature, and a mark with no
-  `height` is as tall as the row, so an alignment with no annotations keeps its
-  scheme and a loaded GFF takes the cells its spans cover. Under `residue` and
-  the `color` channel a mark with no `height` draws as a bar under the row, and
-  one whose `height` is as tall as the row draws over the residue colors.
+- `fill` paints each cell and `color` each letter. Both may be written, so the
+  cells can take one scheme and the letters another; the renderer reads each
+  through its own `tileColorFn(model, channel)`.
+- Each channel is `{field: 'letter', scale}`. `letter` is the only field, and it
+  is written: the explicit-object lens asks for it, and `residue` is the author
+  residue number in protein3d. The reader takes a channel with no `field` as
+  `letter`.
 - `scale` holds `scheme`, a built-in scheme name with `maeditor` where unset, or
   `domain` and `range`, a color per residue letter. A `domain` wins over
   `scheme` and leaves every letter it does not list uncolored, so clearing it
-  returns the cells to `scheme`.
+  returns the channel to `scheme`.
+
+`residues.encoding` left out is the default, and it is the one place the cells
+yield: they take `maeditor` while no feature mark draws a feature, the marks
+take them while one does, and a mark with no `height` is as tall as the row. A
+written `encoding` draws the channels it holds and no others, and a mark with no
+`height` draws as a bar under the row while the letters are drawn. 11.x spelled
+the two as `field: "feature"` and `field: "residue"`, a mode named as a field,
+and kept a scheme beside `feature` that drew only while no mark drew a feature.
+12.0 drops that hidden scheme: the settings menu already put **Domains** and the
+schemes in one radio group, and `resolvedResidues.yields` names the mode. The
+options declined were a `{value: ""}` fill, which draws plain cells where no
+mark draws, and a member on `marks`, which is a list and cannot hold a mode for
+the cells between its records.
 
 Three scheme names resolve to a function of the column and the letter in place
 of a letter table: `clustalx_protein_dynamic`, `blosum62_dynamic` and
 `percent_identity_dynamic` color a residue from its column's statistics, so one
 letter takes a different color in each column. They are no ordinal scale, and
 `scheme` names them anyway, the way jbrowse-components' `scheme` names a ramp
-the scale samples. `dynamicColorSchemeName` is the test for one, and is
-undefined while a `domain` wins.
+the scale samples. A resolved channel's `dynamic` names one, and is undefined
+while a `domain` wins.
 
-The marks own the fill as `field: "feature"`, and the color of a span stays with
-the mark: a GFF `color=`, the mark's own `encoding.color`, the top-level
-`encoding.color` and the accession palette, which color it under every layout: a
-filled box, a bar under the row, a sub-row, a panel. A feature field named on
-the residue channel, such as `field: "type"` through its own scale, was
+The marks take the cells while `encoding` is left out, and the color of a span
+stays with the mark: a GFF `color=`, the mark's own `encoding.color`, the
+top-level `encoding.color` and the accession palette, which color it under every
+layout: a filled box, a bar under the row, a sub-row, a panel. A feature field
+named on a residue channel, such as `field: "type"` through its own scale, was
 declined, because it would give one span two colors, one in the cell and another
 in its bar. A feature set filled over the residue colors is a mark with
-`height: {band: 1}` under `field: "residue"`, which keeps one color per span.
+`height: {band: 1}` beside a written `fill`, which keeps one color per span.
 
-The prop replaces `colorScheme` and `residueEncoding`. `preProcessSnapshot`
-reads the four keys a snapshot held before into `residueColor`
-(`liftResidueColor`): `bgColor: false` is `channel: "color"`,
-`domainFill: false` is `field: "residue"`, `colorSchemeName` is `scale.scheme`,
-and a `customColorScheme` map is `scale.domain` and `scale.range`. A
-`residueColor` in the same snapshot wins member by member. The lift exists for
-links already shared; every producer in the repository writes `residueColor`.
-`msaRaster.ts` keys its tile cache on the object, the menus and the settings
-panel write it through `setResidueColor` and `setCellFill`, the Python widget's
-`residue_color` trait carries it whole, and ggmsaview's `residue_color` argument
-and `scale_residue_color()` layer write it.
+`liftResidues` in `liftSpellings.ts` reads 11.x `residueColor` and the four keys
+before it (`bgColor`, `colorSchemeName`, `customColorScheme`, `domainFill`) into
+`residues`. A scale under no `field` lifts to `fill` where the snapshot carries
+no feature the marks draw, and to nothing where it does, so each link opens as
+11.x drew it. `msaRaster.ts` keys its tile cache on the part, which covers both
+channels, and on the fill's table. The menus and the settings panel write it
+through `setResidueScale` and `setCellsFilledBy`, the Python widget's `residues`
+trait carries it whole, and ggmsaview's `residue_color` argument and
+`scale_residue_color()` layer write the 11.x spelling until they move.
 
 ### Revisited: `identity` as a scale kind
 

@@ -47,14 +47,28 @@ export const specs = [
   {
     name: 'colorscheme-clustalx',
     url: data({
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
     }),
     clip: 'viewer',
   },
   {
     name: 'colorscheme-pid',
     url: data({
-      residueColor: { scale: { scheme: 'percent_identity_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'percent_identity_dynamic' },
+          },
+        },
+      },
     }),
     clip: 'viewer',
   },
@@ -63,7 +77,6 @@ export const specs = [
     // the logo track is hidden by default, and `show: true` in `tracks`
     // turns it on from a deep link
     url: data({
-      residueColor: { scale: { scheme: 'maeditor' } },
       height: 260,
       tracks: {
         'sequence-logo': { show: true },
@@ -76,7 +89,7 @@ export const specs = [
     name: 'settings-menu',
     // the panel is as tall as the view, so the view is tall enough to show
     // every section
-    url: data({ residueColor: { scale: { scheme: 'maeditor' } }, height: 760 }),
+    url: data({ height: 760 }),
     actions: [
       { click: '[data-testid="settings_button"]' },
       { waitFor: '::-p-text(Show letters)' },
@@ -93,7 +106,6 @@ export const specs = [
       height: 360,
       treeAreaWidth: 175,
       colWidth: 2,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/kinase.aln' },
       treeFilehandle: { uri: 'data/kinase.nh' },
       gffFilehandle: { uri: 'data/kinase-domains.gff' },
@@ -114,7 +126,6 @@ export const specs = [
       height: 340,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -139,7 +150,6 @@ export const specs = [
       height: 390,
       treeAreaWidth: 150,
       colWidth: 0.7586,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/nlrp1-unaligned.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -163,7 +173,6 @@ export const specs = [
       height: 390,
       treeAreaWidth: 150,
       colWidth: 0.7,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -204,7 +213,6 @@ export const specs = [
       // scrollX is a negative px offset: put column 34 at the left edge, so the
       // PYD block (col 38) starts just inside the frame
       scrollX: -34 * 14,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -240,7 +248,14 @@ export const specs = [
       colWidth: 9,
       rowHeight: 2,
       allowedGappyness: 50,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: {
         uri: 'https://www.ebi.ac.uk/interpro/api/entry/pfam/PF00042/?annotation=alignment:full',
       },
@@ -250,7 +265,12 @@ export const specs = [
   },
   {
     name: 'color-scheme-menu',
-    url: data({ residueColor: { scale: { scheme: 'clustal' } }, height: 400 }),
+    url: data({
+      residues: {
+        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+      },
+      height: 400,
+    }),
     actions: [
       { click: '[data-testid="settings_button"]' },
       { waitFor: '::-p-text(Percent identity)' },
@@ -301,7 +321,6 @@ export const specs = [
       treeAreaWidth: 175,
       colWidth: 3,
       relativeTo: 'Human',
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       msaFilehandle: { uri: 'data/p53.aln' },
       treeFilehandle: { uri: 'data/p53.nh' },
       gffFilehandle: { uri: 'data/p53-domains.gff' },

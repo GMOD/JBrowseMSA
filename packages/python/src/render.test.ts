@@ -5,7 +5,7 @@ import { createRender } from './render.ts'
 
 import type { Traits } from './render.ts'
 import type { AnyModel, Experimental, Host } from '@anywidget/types'
-import type { MSAViewerProps } from 'react-msaview'
+import type { MSAViewerProps, Residues } from 'react-msaview'
 
 const mounted = {
   props: [] as MSAViewerProps[],
@@ -24,6 +24,10 @@ const render = createRender((_el, props) => {
   }
 })
 
+const clustal: Residues = {
+  encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+}
+
 const defaults: Traits = {
   msa: '',
   tree: '',
@@ -34,7 +38,7 @@ const defaults: Traits = {
   msa_filehandle: null,
   tree_filehandle: null,
   gff_filehandle: null,
-  residue_color: null,
+  residues: null,
   height: null,
   col_width: null,
   row_height: null,
@@ -152,7 +156,7 @@ test('traits become MSAViewer props, with empty values left unset', () => {
     fakeModel({
       msa: '>a\nMK\n',
       tree_url: 'https://example.org/t.nh',
-      residue_color: { scale: { scheme: 'clustal' } },
+      residues: clustal,
       hide_header: true,
     }),
   )
@@ -163,7 +167,7 @@ test('traits become MSAViewer props, with empty values left unset', () => {
     treeUrl: 'https://example.org/t.nh',
     msaFilehandle: undefined,
     treeFilehandle: undefined,
-    residueColor: { scale: { scheme: 'clustal' } },
+    residues: clustal,
     height: undefined,
     relativeTo: undefined,
     hideHeader: true,
@@ -213,20 +217,23 @@ test('the labels, branches, nodes and encoding parts reach the viewer whole, and
   }
 })
 
-test('residue_color reaches the viewer as the color object, and None unsets it', () => {
-  const letters = {
-    channel: 'color' as const,
-    scale: { domain: ['K', 'R'], range: ['#1f77b4', '#1f77b4'] },
+test('residues reaches the viewer whole, and None unsets it', () => {
+  const letters: Residues = {
+    encoding: {
+      fill: clustal.encoding?.fill,
+      color: {
+        field: 'letter',
+        scale: { domain: ['K', 'R'], range: ['#1f77b4', '#1f77b4'] },
+      },
+    },
   }
-  const model = fakeModel({ residue_color: letters })
+  const model = fakeModel({ residues: letters })
   renderWidget(model)
-  expect(mounted.props[0]?.residueColor).toEqual(letters)
-  model.change('residue_color', { scale: { scheme: 'lesk' } })
-  expect(mounted.props.at(-1)?.residueColor).toEqual({
-    scale: { scheme: 'lesk' },
-  })
-  model.change('residue_color', null)
-  expect(mounted.props.at(-1)?.residueColor).toBeUndefined()
+  expect(mounted.props[0]?.residues).toEqual(letters)
+  model.change('residues', clustal)
+  expect(mounted.props.at(-1)?.residues).toEqual(clustal)
+  model.change('residues', null)
+  expect(mounted.props.at(-1)?.residues).toBeUndefined()
 })
 
 test('a trait change updates the mounted viewer', () => {

@@ -376,7 +376,14 @@ The snapshot loads the three files by URL:
     "type": "MsaView",
     "colWidth": 3.2,
     "rowHeight": 22,
-    "residueColor": { "scale": { "scheme": "clustalx_protein_dynamic" } },
+    "residues": {
+      "encoding": {
+        "fill": {
+          "field": "letter",
+          "scale": { "scheme": "clustalx_protein_dynamic" }
+        }
+      }
+    },
     "msaFilehandle": { "uri": "https://example.org/tardbp.afa" },
     "treeFilehandle": { "uri": "https://example.org/tardbp.nwk" },
     "treeMetadataFilehandle": {

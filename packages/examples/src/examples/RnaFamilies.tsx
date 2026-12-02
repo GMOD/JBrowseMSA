@@ -88,7 +88,11 @@ export default function RnaFamilies() {
       </Typography>
       <MSAViewer
         msa={msa}
-        residueColor={{ scale: { scheme: 'nucleotide' } }}
+        residues={{
+          encoding: {
+            fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          },
+        }}
         height={height}
       />
     </div>

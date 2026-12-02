@@ -107,7 +107,7 @@ test('the overlay fills the row when the background carries the color scheme', (
 test('letter-color mode shrinks the overlay to a bar under the row', () => {
   const boxes = drawOverlay(makeModel())
   const model = makeModel()
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   expect(model.domainUnderline).toBe(true)
 
   const bars = drawOverlay(model)
@@ -123,7 +123,7 @@ test('letter-color mode shrinks the overlay to a bar under the row', () => {
 
 test('letters under a domain take the color scheme, not a contrast color', () => {
   const model = makeModel()
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
 
   const letters = drawLetters(model)
   expect(letters).not.toHaveLength(0)
@@ -134,7 +134,7 @@ test('letters under a domain take the color scheme, not a contrast color', () =>
 
 test('sub-row layout keeps its stacked boxes and still colors the letters', () => {
   const model = makeModel()
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   model.setMarks([{ mark: 'features', position: 'pile' }])
 
   expect(drawOverlay(model).every(r => r.h < model.rowHeight)).toBe(true)
@@ -143,7 +143,7 @@ test('sub-row layout keeps its stacked boxes and still colors the letters', () =
 
 test('with the letters too small to draw, the overlay keeps its filled boxes', () => {
   const model = makeModel()
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   model.setRowHeight(3)
   model.setColWidth(2)
   expect(model.showMsaLetters).toBe(false)
@@ -170,9 +170,12 @@ test('letters over a box contrast against the color the box was painted', () => 
 
 test('residue fill keeps the scheme in the cells and draws domains as a bar', () => {
   const model = makeModel()
-  expect(model.cellFill).toBe('domain')
-  model.setCellFill('residue')
-  expect([model.cellFill, model.domainUnderline]).toEqual(['residue', true])
+  expect(model.cellsFilledBy).toBe('marks')
+  model.setCellsFilledBy('residues')
+  expect([model.cellsFilledBy, model.domainUnderline]).toEqual([
+    'residues',
+    true,
+  ])
   // each bar comes with a strip of the page background above it, which parts
   // it from the residue colors
   const marks = drawOverlay(model)
@@ -195,14 +198,16 @@ test('residue fill keeps the scheme in the cells and draws domains as a bar', ()
 
 test('the cell fill travels in the snapshot only off its default', () => {
   const model = makeModel()
-  expect(JSON.stringify(getSnapshot(model))).not.toContain('residueColor')
-  model.setCellFill('residue')
-  expect(getSnapshot(model).residueColor).toEqual({ field: 'residue' })
-  model.setCellFill('none')
-  expect(model.cellFill).toBe('none')
-  model.setCellFill('domain')
-  expect(model.cellFill).toBe('domain')
-  expect(JSON.stringify(getSnapshot(model))).not.toContain('residueColor')
+  expect(JSON.stringify(getSnapshot(model))).not.toContain('residues')
+  model.setCellsFilledBy('residues')
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { fill: { field: 'letter' } },
+  })
+  model.setCellsFilledBy('none')
+  expect(model.cellsFilledBy).toBe('none')
+  model.setCellsFilledBy('marks')
+  expect(model.cellsFilledBy).toBe('marks')
+  expect(JSON.stringify(getSnapshot(model))).not.toContain('residues')
 })
 
 test('picking a scheme while the domains fill the cells hands them back', () => {
@@ -213,9 +218,9 @@ test('picking a scheme while the domains fill the cells hands them back', () => 
   if (clustal && 'onClick' in clustal) {
     clustal.onClick()
   }
-  expect([model.resolvedResidueColor.scheme, model.cellFill]).toEqual([
+  expect([model.resolvedResidues.fill?.scheme, model.cellsFilledBy]).toEqual([
     'clustalx_protein',
-    'residue',
+    'residues',
   ])
 })
 
@@ -226,15 +231,15 @@ test('the settings check Domains or a scheme, never both', () => {
       .filter(item => 'checked' in item && item.checked)
       .map(item => 'label' in item && item.label)
   expect(checked()).toEqual(['Domains'])
-  model.setCellFill('residue')
+  model.setCellsFilledBy('residues')
   expect(checked()).toEqual(['MAEditor'])
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   expect(checked()).toEqual(['MAEditor', 'Color the letters, not the cells'])
 })
 
 test('sub-row boxes over residue colors sit under the letters', () => {
   const model = makeModel()
-  model.setCellFill('residue')
+  model.setCellsFilledBy('residues')
   model.setMarks([{ mark: 'features', position: 'pile' }])
   const ops: string[] = []
   const { ctx } = recordingCtx()

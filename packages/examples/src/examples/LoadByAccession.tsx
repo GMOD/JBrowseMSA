@@ -282,11 +282,16 @@ export default function LoadByAccession() {
         <MSAViewer
           msa={family.msa}
           tree={family.tree}
-          residueColor={{
-            scale: {
-              scheme: family.accession.startsWith('RF')
-                ? 'nucleotide'
-                : 'clustalx_protein_dynamic',
+          residues={{
+            encoding: {
+              fill: {
+                field: 'letter',
+                scale: {
+                  scheme: family.accession.startsWith('RF')
+                    ? 'nucleotide'
+                    : 'clustalx_protein_dynamic',
+                },
+              },
             },
           }}
           drawTree={family.tree !== undefined}

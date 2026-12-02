@@ -78,7 +78,11 @@ const wide = {
   treeAreaWidth: 150,
   colWidth: 4.4,
   rowHeight: 22,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   ...files,
 }
 // a close-up starts a few columns left of its feature, so the frame shows some
@@ -89,7 +93,11 @@ const closeUp = (startCol, colWidth) => ({
   colWidth,
   rowHeight: 22,
   scrollX: -startCol * colWidth,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   ...files,
 })
 
@@ -125,7 +133,7 @@ export const specs = [
     name: 'protein_complex-2',
     // the subunit spans from the GFF, one box per chain per row
     viewportWidth: 1600,
-    url: fileSnap({ ...wide, ...gff, showDomainLegend: false }),
+    url: fileSnap({ ...wide, ...gff, residues: {}, showDomainLegend: false }),
     settle: 2500,
     clip: 'viewer',
   },
@@ -137,6 +145,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(col(alphaEnd) - 24, 22),
       ...gff,
+      residues: {},
       showDomainLegend: false,
     }),
     settle: 2500,

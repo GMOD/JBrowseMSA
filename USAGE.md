@@ -20,7 +20,9 @@ export default function App() {
     <MSAViewer
       msa={`>human\nMKAANSE\n>mouse\nMKA-NSE`}
       tree="(human:0.1,mouse:0.2);"
-      residueColor={{ scale: { scheme: 'clustal' } }}
+      residues={{
+        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+      }}
     />
   )
 }
@@ -52,7 +54,7 @@ Props:
 | `msaUrl`            | `string`                 | URL of the alignment; `msaFilehandle` wins when both are set                                                                                                                                                          |
 | `treeUrl`           | `string`                 | URL of the Newick tree; `treeFilehandle` wins when both are set                                                                                                                                                       |
 | `gffUrl`            | `string`                 | URL of the GFF; `gffFilehandle` wins when both are set                                                                                                                                                                |
-| `residueColor`      | `ResidueColor`           | `{channel, field, scale}`: what the residue colors paint, and the scheme or the letter colors (see below)                                                                                                             |
+| `residues`          | `Residues`               | `{encoding: {fill, color}}`: the residue colors of the cells and of the letters, each a scheme or a letter map (see below)                                                                                            |
 | `height`            | `number`                 | Widget height in pixels                                                                                                                                                                                               |
 | `colWidth`          | `number`                 | Per-column width in pixels (horizontal zoom)                                                                                                                                                                          |
 | `rowHeight`         | `number`                 | Per-row height in pixels (vertical zoom)                                                                                                                                                                              |
@@ -207,7 +209,6 @@ return (
     <MSAViewer
       msaUrl={msaUrl}
       gffUrl={gffUrl}
-      residueColor={{ scale: { scheme: 'clustalx_dna' } }}
       drawTree={false}
       relativeTo={diff ? referenceRow : undefined}
       height={expanded ? 760 : 420}
@@ -289,7 +290,7 @@ built-in examples:
 The model exposes actions for programmatic control:
 
 ```ts
-model.setResidueColor({ ...model.residueColor, scale: { scheme: 'clustal' } })
+model.setResidueScale({ scheme: 'clustal' })
 model.setRowHeight(20)
 model.setColWidth(16)
 model.toggleCollapsed('node-id')
@@ -303,12 +304,11 @@ model.clearHighlight('protein3d')
 ```
 
 A host that composes `MSAModelF` into its own model can set its own default for
-`colWidth`, `rowHeight`, `labelsAlignRight`, the `channel`, `field` and
-`scale.scheme` of `residueColor`, and which tracks start shown. The snapshot
-leaves out a value equal to the host's default and keeps any other, the
-library's default included, so a session that sets `rowHeight: 16` reopens
-at 16. `resetZoom`, `fit` and the wheel zoom's stop at the default cell size use
-the host's numbers.
+`colWidth`, `rowHeight`, `labelsAlignRight`, `residues`, and which tracks start
+shown. The snapshot leaves out a value equal to the host's default and keeps any
+other, the library's default included, so a session that sets `rowHeight: 16`
+reopens at 16. `resetZoom`, `fit` and the wheel zoom's stop at the default cell
+size use the host's numbers.
 
 ```ts
 const TView = types.compose(
@@ -317,7 +317,11 @@ const TView = types.compose(
     defaults: {
       rowHeight: 12,
       labelsAlignRight: true,
-      residueColor: { field: 'residue', scale: { scheme: 'jbrowse_dna' } },
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },
+        },
+      },
       tracks: { 'position-ruler': { show: true } },
     },
   }),
@@ -330,9 +334,10 @@ shown. The library starts `position-ruler` and `sequence-logo` hidden, and
 `model.tracks` holds only the `show` choices that differ from the default in
 effect, beside any height a divider drag set.
 
-`model.residueColor` holds the members that differ from those defaults, so under
-the library's defaults `setResidueColor({ field: 'feature' })` reads back as
-`{}`. Read `model.resolvedResidueColor` for the value in effect.
+A `residues` default is the whole part a view leaving `residues` out draws. A
+view on that host writes `residues: {}` to hand the cells to the feature marks,
+as the library's default does. Read `model.resolvedResidues` for the channels in
+effect.
 
 ## Using react-msaview in a plain HTML file with UMD bundle
 
@@ -362,7 +367,13 @@ merges new props over the current ones, and `destroy` unmounts the viewer.
             : ''
         },
       })
-      viewer.update({ residueColor: { scale: { scheme: 'clustal' } } })
+      viewer.update({
+        residues: {
+          encoding: {
+            fill: { field: 'letter', scale: { scheme: 'clustal' } },
+          },
+        },
+      })
     </script>
   </body>
 </html>
@@ -400,13 +411,13 @@ components.
 
 Attributes: `msa-url`, `tree-url`, `gff-url`, `color-scheme`, `height`,
 `hide-header`, `theme`, `tree-area-width`, `reference-row` and `loading`.
-Properties: `msa`, `tree` and `gff` text, `features`, `residueColor`,
-`highlights`, `columnTracks`, `residueMappings` and `selection`. The
-`color-scheme` attribute names a built-in scheme, the `scale.scheme` of
-`residueColor`, and the `residueColor` property wins over it while set. Reading
-`selection` gives the block the reader selected. The element dispatches
-`cell-hover`, `cell-click`, `viewport-change` and `selection-change` events
-whose `detail` is the value the matching `MSAViewer` callback receives.
+Properties: `msa`, `tree` and `gff` text, `features`, `residues`, `highlights`,
+`columnTracks`, `residueMappings` and `selection`. The `color-scheme` attribute
+names a built-in scheme, the `scale.scheme` of `residues.encoding.fill`, and the
+`residues` property wins over it while set. Reading `selection` gives the block
+the reader selected. The element dispatches `cell-hover`, `cell-click`,
+`viewport-change` and `selection-change` events whose `detail` is the value the
+matching `MSAViewer` callback receives.
 
 Inside a [Nightingale](https://github.com/ebi-webcomponents/nightingale)
 `<nightingale-manager>`, the element registers with the manager like a
@@ -465,26 +476,29 @@ blosum62_dynamic
 
 **No residue colors:** none
 
-### The residueColor prop
+### The residues prop
 
-`residueColor` is the color object of the residue mark,
-`{channel, field, scale}`. `scale.scheme` names one of the schemes above.
-`channel` is `fill` (the default), which colors the cell, or `color`, which
-colors the letter. `field` is `feature` (the default), which hands a cell to the
-domain covering it wherever the overlay draws one, or `residue`, which keeps the
-residue colors in every cell and draws each domain as a bar under its row:
+`residues` holds the residue colors, `{encoding: {fill, color}}`. `fill` colors
+each cell and `color` each letter, and each is `{field: 'letter', scale}` with
+`scale.scheme` one of the schemes above. A view may write both, such as cells by
+one scheme and letters by another:
 
 ```tsx
 <MSAViewer
   msaUrl={msaUrl}
-  gffUrl={gffUrl}
-  residueColor={{
-    channel: 'color',
-    field: 'residue',
-    scale: { scheme: 'clustalx_protein_dynamic' },
+  residues={{
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      color: { field: 'letter', scale: { domain: ['C'], range: ['#ffff00'] } },
+    },
   }}
 />
 ```
+
+With `residues` left out, the cells take `maeditor` while no feature mark draws
+a feature, and a loaded GFF's domains take the cells they cover. A written
+`encoding` keeps its residue colors in every cell and draws each domain as a bar
+under its row.
 
 `scale` also takes `domain`, naming residue letters, and `range`, their colors,
 for coloring only the residues a host cares about:
@@ -492,10 +506,15 @@ for coloring only the residues a host cares about:
 ```tsx
 <MSAViewer
   msa={msa}
-  residueColor={{
-    scale: {
-      domain: ['K', 'R', 'D'],
-      range: ['#1f77b4', '#1f77b4', '#d62728'],
+  residues={{
+    encoding: {
+      fill: {
+        field: 'letter',
+        scale: {
+          domain: ['K', 'R', 'D'],
+          range: ['#1f77b4', '#1f77b4', '#d62728'],
+        },
+      },
     },
   }}
 />
@@ -506,8 +525,8 @@ expect, so a listed letter matches in either case: `k` or `K` colors every
 lysine, whether the file writes it `k` or `K`. Every letter `domain` leaves out
 is uncolored, gaps included; list `-` and `.` to color them. A `domain` wins
 over `scheme`, and picking a scheme under **Settings → Color** drops it.
-[docs/layers.md](https://gmod.org/JBrowseMSA/layers#residuecolor) lists the
-members, and how a link written with the earlier keys loads.
+[docs/layers.md](https://gmod.org/JBrowseMSA/layers#residues) lists the members,
+and how a link written with the 11.x `residueColor` loads.
 
 ### Painting another view with the scheme
 

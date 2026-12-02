@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { defaultColWidth, defaultRowHeight } from './constants.ts'
 import MSAModelF from './model.ts'
 
-import type { ResidueColorDefault } from './residueColor.ts'
+import type { Residues } from './residues.ts'
 
 const msa = '>a\nACGT\n>b\nACGA\n'
 
@@ -60,60 +60,63 @@ test('a zoom reset returns to the host default', () => {
   expect(model.rowHeight).toBe(12)
 })
 
-test("the library's residueColor holds departures from its defaults", () => {
+test("the library's residues default leaves encoding out", () => {
   const model = MSAModelF().create({ type: 'MsaView', data: { msa } })
-  model.setResidueColor({ field: 'feature' })
-  expect(model.residueColor).toEqual({})
-  expect(model.resolvedResidueColor.field).toBe('feature')
+  expect(model.residues).toEqual({})
+  expect(model.resolvedResidues).toMatchObject({
+    fill: { scheme: 'maeditor' },
+    color: undefined,
+    yields: true,
+  })
+  model.setResidues({})
+  expect(getSnapshot(model).residues).toBeUndefined()
 })
 
-const dna: ResidueColorDefault = {
-  field: 'residue',
-  scale: { scheme: 'jbrowse_dna' },
+const dna: Residues = {
+  encoding: { fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } } },
 }
 
 const DnaHost = types.compose(
   'TView',
-  MSAModelF({ defaults: { residueColor: dna } }),
+  MSAModelF({ defaults: { residues: dna } }),
   types.model({ type: types.literal('TView') }),
 )
 
-test('a host residueColor default colors an unset view', () => {
+test('a host residues default colors an unset view', () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
-  expect(model.residueColor).toEqual({})
-  expect(model.resolvedResidueColor).toMatchObject({
-    channel: 'fill',
-    field: 'residue',
-    scheme: 'jbrowse_dna',
+  expect(model.residues).toEqual(dna)
+  expect(model.resolvedResidues).toMatchObject({
+    fill: { scheme: 'jbrowse_dna' },
+    yields: false,
   })
-  expect(getSnapshot(model).residueColor).toBeUndefined()
+  expect(getSnapshot(model).residues).toBeUndefined()
 })
 
-test("the library's residueColor defaults are a choice under a host's, and travel", () => {
+test("the library's residues default is a choice under a host's, and travels", () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
-  model.setResidueColor({ field: 'feature', scale: { scheme: 'maeditor' } })
-  expect(model.residueColor).toEqual({
-    field: 'feature',
-    scale: { scheme: 'maeditor' },
-  })
+  model.setCellsFilledBy('marks')
+  expect(model.residues).toEqual({})
+  expect(getSnapshot(model).residues).toEqual({})
 
   const reopened = DnaHost.create({
     type: 'TView',
     data: { msa },
-    residueColor: getSnapshot(model).residueColor,
+    residues: getSnapshot(model).residues,
   })
-  expect(reopened.resolvedResidueColor).toMatchObject({
-    field: 'feature',
-    scheme: 'maeditor',
+  expect(reopened.resolvedResidues).toMatchObject({
+    fill: { scheme: 'maeditor' },
+    yields: true,
   })
 })
 
-test('handing the cells to the domains under a host default keeps the field', () => {
+test('handing the cells back to the residues under a host default writes the default fill', () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
-  model.setCellFill('domain')
-  expect(model.residueColor).toEqual({ field: 'feature' })
-  model.setCellFill('residue')
-  expect(model.residueColor).toEqual({})
+  model.setCellsFilledBy('none')
+  expect(model.residues).toEqual({
+    encoding: { color: dna.encoding?.fill },
+  })
+  model.setCellsFilledBy('residues')
+  expect(getSnapshot(model).residues).toBeUndefined()
 })
 
 const Ruled = MSAModelF({

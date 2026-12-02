@@ -22,7 +22,7 @@ test('default view produces a minimal snapshot (defaults stripped)', () => {
   expect(snap.colWidth).toBeUndefined()
   expect(snap.rowHeight).toBeUndefined()
   expect(snap.showDomains).toBeUndefined()
-  expect(snap.residueColor).toBeUndefined()
+  expect(snap.residues).toBeUndefined()
   expect(snap.drawTree).toBeUndefined()
   expect(snap.treeAreaWidth).toBeUndefined()
   expect(snap.collapsed).toBeUndefined()
@@ -55,12 +55,14 @@ test('a resized track travels in the snapshot, under the key it shares', () => {
 test('non-default values are retained in the snapshot', () => {
   const model = MsaView.create({ type: 'MsaView' })
   model.setColWidth(30)
-  model.setResidueColor({ scale: { scheme: 'clustalx' } })
+  model.setResidueScale({ scheme: 'clustalx' })
   model.setDrawTree(false)
   model.toggleCollapsed('nodeA')
   const snap = getSnapshot(model)
   expect(snap.colWidth).toBe(30)
-  expect(snap.residueColor).toEqual({ scale: { scheme: 'clustalx' } })
+  expect(snap.residues).toEqual({
+    encoding: { fill: { field: 'letter', scale: { scheme: 'clustalx' } } },
+  })
   expect(snap.drawTree).toBe(false)
   expect(snap.collapsed).toEqual(['nodeA'])
 })

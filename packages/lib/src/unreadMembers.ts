@@ -169,6 +169,10 @@ export function columnTrackWarnings(tracks: readonly unknown[]) {
   )
 }
 
+const residueChannelMembers = ['field', 'scale']
+
+const residueScaleMembers = ['scheme', 'domain', 'range']
+
 /** each member of a part's object, by its path, that the part reads */
 const partMembers: Readonly<Record<string, readonly string[]>> = {
   labels: ['encoding'],
@@ -186,11 +190,17 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   encoding: ['color', 'text'],
   'encoding.color': colorMembers,
   'encoding.text': ['field'],
+  residues: ['encoding'],
+  'residues.encoding': ['fill', 'color'],
+  'residues.encoding.fill': residueChannelMembers,
+  'residues.encoding.fill.scale': residueScaleMembers,
+  'residues.encoding.color': residueChannelMembers,
+  'residues.encoding.color.scale': residueScaleMembers,
 }
 
 /**
- * The members of the `labels`, `branches`, `nodes` and top-level `encoding`
- * parts, and of `rows.color`, that no part reads
+ * The members of the `labels`, `branches`, `nodes`, `residues` and top-level
+ * `encoding` parts, and of `rows.color`, that no part reads
  */
 export function partWarnings(parts: Readonly<Record<string, unknown>>) {
   return Object.entries(partMembers).flatMap(([path, known]) => {

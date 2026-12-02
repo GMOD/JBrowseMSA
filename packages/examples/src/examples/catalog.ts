@@ -115,8 +115,8 @@ export const catalog: CatalogEntry[] = [
     description:
       'Conservation, InterPro domains and ClinVar pathogenic missense counts ' +
       'over the same p53 columns. 94% of the variants land in the DNA-binding ' +
-      "domain. residueColor's channel switches the color scheme between the " +
-      'cell, under the domain boxes, and the letter, with each domain a bar.',
+      'domain. The channel of residues.encoding puts the color scheme on the ' +
+      'cells or on the letters, and each domain draws as a bar under its row.',
   },
   {
     id: 'GlobinSuperposition',

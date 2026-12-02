@@ -298,7 +298,11 @@ const temBase = {
   treeAreaWidth: 260,
   colWidth: 3,
   rowHeight: 14,
-  residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+  residues: {
+    encoding: {
+      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+    },
+  },
   tracks: { 'property-conservation': { show: false } },
   ...TEM_FILES,
 }
@@ -322,7 +326,9 @@ const marksSnapshot = {
     msa: '>ref\nTTACGGATCAGTCCGATT--AGCATCGTTACA\n>r1\nTTACGGATCAGTCCGATT--AGCATCGTTACA\n>r2\nTTACGGATTAGTCCGATT--AGCATCGTTACA\n>r3\nTTACGGATCAGTCCGATTGTAGCATCGTTACA\n>r4\nTTACGGATCAGTCTGATT--AGCATCGT-ACA',
   },
   relativeTo: 'ref',
-  residueColor: { field: 'residue', scale: { scheme: 'jbrowse_dna' } },
+  residues: {
+    encoding: { fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } } },
+  },
   features: [
     { row: 'ref', start: 5, end: 22, name: 'exon 1', type: 'exon' },
     ...[
@@ -420,7 +426,14 @@ export const specs = [
       // the residues stay readable beside the per-residue tracks
       colWidth: 12,
       rowHeight: 18,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       tracks: {
         conservation: { show: false },
         'property-conservation': { show: false },
@@ -444,7 +457,14 @@ export const specs = [
       colWidth: 2.4,
       rowHeight: 18,
       relativeTo: 'Human',
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       tracks: { 'property-conservation': { show: false } },
       highlights: p53Highlights,
       msaFilehandle: { uri: 'data/p53/p53-vertebrates.afa' },
@@ -554,7 +574,6 @@ export const specs = [
       treeAreaWidth: 215,
       colWidth: 1.8,
       rowHeight: 24,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       tracks: { 'property-conservation': { show: false } },
       encoding: {
         color: { field: 'description', scale: { scheme: 'set1' } },
@@ -599,7 +618,7 @@ export const specs = [
   },
 ]
 
-// The Shorthand, rowData, residueColor, selection and features sections
+// The Shorthand, rowData, residues, selection and features sections
 // of docs/layers.md link these states in the app and show no figure, so
 // generate.mjs never captures them and only genGuideLinks reads the list.
 export const linkSpecs = [
@@ -682,13 +701,18 @@ export const linkSpecs = [
   },
   {
     name: 'layers-residuecolor',
-    // the residueColor section's inline snapshot
+    // the residues section's inline snapshot
     url: fileSnap({
       data: { msa: '>human\nMKAANSE\n>mouse\nMKA-NSE' },
-      residueColor: {
-        scale: {
-          domain: ['K', 'R', 'D', 'E'],
-          range: ['#1f77b4', '#1f77b4', '#d62728', '#d62728'],
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: {
+              domain: ['K', 'R', 'D', 'E'],
+              range: ['#1f77b4', '#1f77b4', '#d62728', '#d62728'],
+            },
+          },
         },
       },
     }),

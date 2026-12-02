@@ -1,10 +1,9 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { defaultShowColumnStats } from '../constants.ts'
-import { normalizedResidueColor, residueColorBase } from '../residueColor.ts'
 import { stripDefault } from '../stripDefault.ts'
 
-import type { ResidueColor, ResidueColorBase } from '../residueColor.ts'
+import type { Residues } from '../residues.ts'
 import type { MSAFormat } from 'msa-parsers'
 
 const msaFormats: MSAFormat[] = ['stockholm', 'a3m', 'fasta', 'emf', 'clustal']
@@ -12,21 +11,19 @@ const msaFormats: MSAFormat[] = ['stockholm', 'a3m', 'fasta', 'emf', 'clustal']
 /**
  * #stateModel MSAModel
  */
-export function MSAModelF(residueBase: ResidueColorBase = residueColorBase()) {
+export function MSAModelF(defaultResidues: Residues = {}) {
   return types
     .model({
       /**
        * #property
-       * the residue mark's color object, `{channel, field, scale}`: which of
-       * the cell and the letter the color paints, whether the cell reads its
-       * residue or the feature covering it, and the scheme or the letter
-       * colors. See docs/layers.md
-       *
-       * It holds the members that differ from the defaults and no others, so
-       * `setResidueColor({field: 'feature'})` reads back as `{}`.
-       * `resolvedResidueColor` has the value in effect for every member
+       * the residues, `{encoding: {fill, color}}`: `fill` paints each cell and
+       * `color` each letter, each the letter through a scheme or a `domain`
+       * and `range`. With `encoding` left out the cells take the default
+       * scheme while no feature mark draws a feature, and the marks take them
+       * while one does. `resolvedResidues` has each channel in effect. See
+       * docs/layers.md
        */
-      residueColor: stripDefault(types.frozen<ResidueColor>(), {}),
+      residues: stripDefault(types.frozen<Residues>(), defaultResidues),
 
       /**
        * #property
@@ -48,10 +45,9 @@ export function MSAModelF(residueBase: ResidueColorBase = residueColorBase()) {
     .actions(self => ({
       /**
        * #action
-       * replace the residue color; a member left out takes its default
        */
-      setResidueColor(color: ResidueColor) {
-        self.residueColor = normalizedResidueColor(color, residueBase)
+      setResidues(residues: Residues) {
+        self.residues = residues
       },
 
       /**

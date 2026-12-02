@@ -38,7 +38,14 @@ export const specs = [
       colWidth: 4.6,
       rowHeight: 2,
       drawLabels: false,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       ...FILES,
     }),
     settle: 2500,
@@ -60,7 +67,14 @@ export const specs = [
       colWidth: 4.6,
       rowHeight: 2,
       drawLabels: false,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       tracks: { 'sequence-logo': { show: true } },
       // persisted bands under the four called-out columns, in 1-based
       // alignment coordinates (unlike the annotation anchors below, which
@@ -158,7 +172,14 @@ export const specs = [
       treeAreaWidth: 160,
       colWidth: 34,
       rowHeight: 46,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       // both tracks summarize all 474 rows, not the two visible here, so
       // they are off
       tracks: {
@@ -202,7 +223,14 @@ export const specs = [
       treeAreaWidth: 160,
       colWidth: 34,
       rowHeight: 46,
-      residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
+      residues: {
+        encoding: {
+          fill: {
+            field: 'letter',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       tracks: {
         conservation: { show: false },
         'property-conservation': { show: false },

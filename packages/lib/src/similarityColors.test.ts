@@ -65,14 +65,18 @@ describe('blosum62_dynamic', () => {
   function makeModel(msa: string) {
     return MSAModelF().create({
       type: 'MsaView',
-      residueColor: { scale: { scheme: 'blosum62_dynamic' } },
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'blosum62_dynamic' } },
+        },
+      },
       data: { msa },
     })
   }
 
   test('colors an amino acid alignment by BLOSUM62', () => {
     const model = makeModel('>a\nMKAL\n>b\nMRAI\n>c\nMKAL\n')
-    expect(model.dynamicColorSchemeName).toBe('blosum62_dynamic')
+    expect(model.resolvedResidues.fill?.dynamic).toBe('blosum62_dynamic')
     const color = tileColorFn(model)
     // K and R are a positive-scoring pair, so K is shaded in a mixed column
     expect(lightness(color(1, 'K'))).toBeLessThan(96)

@@ -76,7 +76,6 @@ const ModelApi = observer(function ModelApi() {
       height: 500,
       colWidth: 16,
       rowHeight: 20,
-      residueColor: { scale: { scheme: 'maeditor' } },
       data: { msa: proteinMSA, tree: proteinTree },
     }),
   )
@@ -123,12 +122,9 @@ const ModelApi = observer(function ModelApi() {
           select
           size="small"
           label="Color scheme"
-          value={model.resolvedResidueColor.scheme}
+          value={model.resolvedResidues.fill?.scheme ?? 'maeditor'}
           onChange={event => {
-            model.setResidueColor({
-              ...model.residueColor,
-              scale: { scheme: event.target.value },
-            })
+            model.setResidueScale({ scheme: event.target.value })
           }}
           sx={{ minWidth: 200 }}
         >

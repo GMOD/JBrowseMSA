@@ -77,7 +77,7 @@ test('unset marks draw one mark over every feature, with the overlay maps', () =
   expect(mark!.colors).toBe(model.featureColors)
   expect(model.markedBands).toBe(model.domainBands)
   expect(model.markBandsByStart[0]).toBe(model.domainBandsByStart)
-  expect(model.cellFill).toBe('domain')
+  expect(model.cellsFilledBy).toBe('marks')
   expect(getSnapshot(model).marks).toBeUndefined()
   expect(JSON.stringify(getSnapshot(model))).not.toContain('"marks"')
   dispose()
@@ -86,7 +86,7 @@ test('unset marks draw one mark over every feature, with the overlay maps', () =
 test('an empty list draws no mark, and the residues keep the cells', () => {
   const model = makeModel([])
   expect(model.resolvedMarks).toEqual([])
-  expect(model.cellFill).toBe('residue')
+  expect(model.cellsFilledBy).toBe('residues')
   expect(model.markedBands.size).toBe(0)
   expect(model.legends.map(l => l.id)).toEqual([])
   model.setMousePos(2, 0)
@@ -355,14 +355,14 @@ test('an unset height follows the cell fill and the letters', () => {
     ])
     return { h: source.layout.height(1), bar }
   }
-  expect(model.cellFill).toBe('domain')
+  expect(model.cellsFilledBy).toBe('marks')
   expect(layoutOf()).toEqual({ h: model.rowHeight, bar: false })
 
-  model.setCellFill('residue')
+  model.setCellsFilledBy('residues')
   expect(model.showMsaLetters).toBe(true)
   expect(layoutOf()).toEqual({ h: domainUnderlineHeight, bar: true })
 
-  model.setCellFill('none')
+  model.setCellsFilledBy('none')
   expect(layoutOf()).toEqual({ h: domainUnderlineHeight, bar: true })
 
   model.setRowHeight(3)
@@ -375,9 +375,9 @@ test('the domain fill needs some mark to draw a feature', () => {
   const model = makeModel([
     { mark: 'features', filter: [{ field: 'type', oneOf: ['repeat'] }] },
   ])
-  expect(model.cellFill).toBe('residue')
+  expect(model.cellsFilledBy).toBe('residues')
   model.setMarks([genes])
-  expect(model.cellFill).toBe('domain')
+  expect(model.cellsFilledBy).toBe('marks')
 })
 
 test('a row-table change or a re-sort leaves the marks as they are', () => {

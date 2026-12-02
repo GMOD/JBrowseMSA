@@ -134,7 +134,7 @@ const AnnotationFileDialog = observer(function ({
                 // in the snapshot and the shared URL like every other layer
                 model.setGFF(annotationTextToGFF(text))
                 model.setShowDomains(true)
-                model.setCellFill('domain')
+                model.setCellsFilledBy('marks')
                 handleClose()
               } catch (e) {
                 console.error(e)

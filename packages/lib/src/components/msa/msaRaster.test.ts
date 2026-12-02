@@ -207,14 +207,14 @@ test('a zoom reuses the tiles, a recolor rebuilds them', () => {
   model.setRowHeight(2)
   expect(imagesFor(model)[0]).toBe(tile)
 
-  model.setResidueColor({ scale: { scheme: 'clustalx_protein_dynamic' } })
+  model.setResidueScale({ scheme: 'clustalx_protein_dynamic' })
   expect(imagesFor(model)[0]).not.toBe(tile)
 })
 
 test('a changed letter map rebuilds the tiles and the minimap strip', () => {
   const model = make()
   const thumbnail = () => msaThumbnail({ model, theme: theme(), height: 12 })
-  model.setResidueColor({ scale: { domain: ['K'], range: ['#1f77b4'] } })
+  model.setResidueScale({ domain: ['K'], range: ['#1f77b4'] })
   const tile = imagesFor(model)[0]
   const strip = thumbnail()
   expect(tile).toBeDefined()
@@ -224,12 +224,12 @@ test('a changed letter map rebuilds the tiles and the minimap strip', () => {
   expect(imagesFor(model)[0]).toBe(tile)
   expect(thumbnail()).toBe(strip)
 
-  model.setResidueColor({ scale: { domain: ['K'], range: ['#d62728'] } })
+  model.setResidueScale({ domain: ['K'], range: ['#d62728'] })
   const recolored = imagesFor(model)[0]
   expect(recolored).not.toBe(tile)
   expect(thumbnail()).not.toBe(strip)
 
-  model.setResidueColor({})
+  model.setResidues({})
   expect(imagesFor(model)[0]).not.toBe(recolored)
 })
 

@@ -37,8 +37,8 @@ export function minimapDomainRects(
   width: number,
   height: number,
 ) {
-  const { cellFill, leaves, numColumns } = model
-  if (cellFill !== 'domain' || numColumns <= 0 || leaves.length === 0) {
+  const { cellsFilledBy, leaves, numColumns } = model
+  if (cellsFilledBy !== 'marks' || numColumns <= 0 || leaves.length === 0) {
     return []
   }
   const marks = model.resolvedMarks.filter(mark => markRowTall(model, mark))
