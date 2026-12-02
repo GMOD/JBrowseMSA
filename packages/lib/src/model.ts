@@ -5807,15 +5807,16 @@ function stateModelFactory({
           ]),
         )
       },
-
+    }))
+    .views(self => ({
       /**
        * #getter
-       * the color the `rowLabelColor` channel gives each row, by row name. Undefined
-       * when no encoding names the channel, which leaves the labels the theme's
-       * text color.
+       * the color the `rowLabelColor` channel gives each row, by row name.
+       * Undefined when no encoding names the channel, which leaves the labels
+       * the theme's text color.
        */
-      get rowLabelColors(): Map<string, string> | undefined {
-        const encoding = this.encodingFor('rowLabelColor')
+      get rowLabelColors() {
+        const encoding = self.encodingFor('rowLabelColor')
         return encoding
           ? colorByRow(self.rowData, encoding.field, encoding.colorOf)
           : undefined
@@ -5828,7 +5829,7 @@ function stateModelFactory({
        * so a tint stays out of the raster tile cache and its keys.
        */
       get rowTints(): (string | undefined)[] | undefined {
-        const encoding = this.encodingFor('rowTint')
+        const encoding = self.encodingFor('rowTint')
         if (!encoding) {
           return undefined
         }
@@ -5855,7 +5856,7 @@ function stateModelFactory({
        * focused clade keeps the color the full tree gives it.
        */
       get branchColors(): Map<string, string> | undefined {
-        const encoding = this.encodingFor('branch')
+        const encoding = self.encodingFor('branch')
         if (!encoding) {
           return undefined
         }
@@ -5887,7 +5888,7 @@ function stateModelFactory({
        * focused clade keeps its colors.
        */
       get nodePointColors(): Map<string, string> | undefined {
-        const encoding = this.encodingFor('nodePoint')
+        const encoding = self.encodingFor('nodePoint')
         return encoding
           ? new Map(
               preorder(self.tree).flatMap(node => {

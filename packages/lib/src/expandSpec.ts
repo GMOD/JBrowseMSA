@@ -126,7 +126,7 @@ function expandTrack(
   track: ColumnTrackShorthand,
   query: string | undefined,
   ids: Set<string>,
-): Omit<ColumnTrackSpec, 'mark'> & { mark?: ColumnTrackSpec['mark'] } {
+) {
   const { start, ...rest } = track
   const pad = start && start > 1 ? start - 1 : 0
   let id = track.id ?? (slug(track.name) || 'track')
@@ -135,7 +135,7 @@ function expandTrack(
   }
   ids.add(id)
   return {
-    ...(withRow(rest, query) as Omit<ColumnTrackSpec, 'id' | 'mark'>),
+    ...withRow(rest, query),
     id,
     ...(track.mark === undefined && !('kind' in track)
       ? { mark: markOf(track) }
