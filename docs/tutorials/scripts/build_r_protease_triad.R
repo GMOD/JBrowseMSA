@@ -158,7 +158,7 @@ tracks <- list(
     height = 60
   ),
   list(
-    id = "ss", name = "Disulfide bonds (chymotrypsinogen)", mark = "arc",
+    id = "ss", name = "Disulfide bonds (chymotrypsinogen)", mark = "link",
     arcs = bonds, row = "Chymotrypsinogen",
     encoding = list(color = list(value = "#b35806")), height = 50
   )
@@ -200,7 +200,9 @@ snapshot <- list(msaview = c(
     type = "MsaView",
     height = 560,
     treeAreaWidth = 150,
-    residueColor = list(scale = list(scheme = "clustalx_protein_dynamic")),
+    residues = list(encoding = list(fill = list(
+      field = "feature", scale = list(scheme = "clustalx_protein_dynamic")
+    ))),
     msaFilehandle = list(uri = "data/proteases/proteases.aln"),
     treeFilehandle = list(uri = "data/proteases/proteases.nh")
   ),

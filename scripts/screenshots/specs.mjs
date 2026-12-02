@@ -50,7 +50,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -64,7 +64,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'percent_identity_dynamic' },
           },
         },
@@ -106,6 +106,14 @@ export const specs = [
       height: 360,
       treeAreaWidth: 175,
       colWidth: 2,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/kinase.aln' },
       treeFilehandle: { uri: 'data/kinase.nh' },
       gffFilehandle: { uri: 'data/kinase-domains.gff' },
@@ -126,6 +134,14 @@ export const specs = [
       height: 340,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -150,6 +166,14 @@ export const specs = [
       height: 390,
       treeAreaWidth: 150,
       colWidth: 0.7586,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1-unaligned.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -173,6 +197,14 @@ export const specs = [
       height: 390,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -213,6 +245,14 @@ export const specs = [
       // scrollX is a negative px offset: put column 34 at the left edge, so the
       // PYD block (col 38) starts just inside the frame
       scrollX: -34 * 14,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/nlrp1.aln' },
       treeFilehandle: { uri: 'data/nlrp1.nh' },
       gffFilehandle: { uri: 'data/nlrp1-domains.gff' },
@@ -251,7 +291,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -267,7 +307,7 @@ export const specs = [
     name: 'color-scheme-menu',
     url: data({
       residues: {
-        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+        encoding: { fill: { field: 'feature', scale: { scheme: 'clustal' } } },
       },
       height: 400,
     }),
@@ -321,6 +361,14 @@ export const specs = [
       treeAreaWidth: 175,
       colWidth: 3,
       relativeTo: 'Human',
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       msaFilehandle: { uri: 'data/p53.aln' },
       treeFilehandle: { uri: 'data/p53.nh' },
       gffFilehandle: { uri: 'data/p53-domains.gff' },

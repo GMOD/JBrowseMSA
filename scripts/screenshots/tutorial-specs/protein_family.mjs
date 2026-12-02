@@ -49,7 +49,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -80,7 +80,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -112,7 +112,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -183,7 +183,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -232,6 +232,14 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       ...files,
     }),
     settle: 2000,
@@ -280,6 +288,14 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       ...files,
     }),
     settle: 2000,
@@ -302,6 +318,14 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       turnedOffFeatures: Object.fromEntries(NON_PYD.map(a => [a, true])),
       ...files,
     }),
@@ -364,6 +388,14 @@ export const specs = [
       // scrollX is a negative px offset: column 34 at the left edge puts the
       // PYD block (col 38) just inside the frame
       scrollX: -34 * 14,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       ...files,
     }),
     settle: 2000,
@@ -410,6 +442,14 @@ export const specs = [
       height: 370,
       treeAreaWidth: 150,
       colWidth: 0.7,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       highlights: [
         { start: PYD_START + 1, end: PYD_END + 1, label: 'PYD, Pfam PF02758' },
       ],

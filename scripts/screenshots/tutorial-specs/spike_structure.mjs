@@ -72,7 +72,7 @@ const wide = {
   rowHeight: 22,
   residues: {
     encoding: {
-      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...files,
@@ -87,7 +87,7 @@ const closeUp = (startCol, colWidth) => ({
   scrollX: -startCol * colWidth,
   residues: {
     encoding: {
-      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...files,
@@ -108,7 +108,7 @@ export const specs = [
   {
     name: 'spike-structure-domains',
     viewportWidth: 1600,
-    url: fileSnap({ ...wide, ...domains, residues: {} }),
+    url: fileSnap({ ...wide, ...domains }),
     settle: 2500,
     clip: 'viewer',
     annotations: [
@@ -271,7 +271,6 @@ export const specs = [
     url: fileSnap({
       ...wide,
       ...domains,
-      residues: {},
       showDomainLegend: false,
       columnTracks: [coverage],
       highlights: layers.highlights,

@@ -71,7 +71,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -145,7 +145,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },

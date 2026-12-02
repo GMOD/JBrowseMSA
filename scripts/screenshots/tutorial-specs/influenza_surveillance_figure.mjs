@@ -25,9 +25,9 @@ const WHOLE = {
   treeAreaWidth: 430,
   colWidth: 0.35,
   rowHeight: 8,
-  drawLabels: false,
+  labels: { show: false },
   residues: {
-    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -41,10 +41,9 @@ const READABLE = {
   treeAreaWidth: 560,
   colWidth: 0.35,
   rowHeight: ROW_H,
-  drawLabels: true,
   scrollY: -WINDOW_TOP * ROW_H,
   residues: {
-    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -167,7 +166,6 @@ const FINAL = {
   height: 1300,
   rowHeight: 12,
   treeAreaWidth: 620,
-  drawLabels: true,
   overview: { show: true },
   labels: { encoding: { color: byState } },
   branches: { encoding: { color: byState } },

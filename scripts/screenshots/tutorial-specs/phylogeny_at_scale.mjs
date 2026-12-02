@@ -57,10 +57,9 @@ const READABLE = {
   treeAreaWidth: 560,
   colWidth: 0.3,
   rowHeight: ROW_H,
-  drawLabels: true,
   scrollY: -WINDOW_TOP * ROW_H,
   residues: {
-    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -71,9 +70,9 @@ const WHOLE = {
   treeAreaWidth: 700,
   colWidth: 0.3,
   rowHeight: 8,
-  drawLabels: false,
+  labels: { show: false },
   residues: {
-    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
   },
 }
 
@@ -110,7 +109,7 @@ export const specs = [
       rowHeight: 1,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       ...FULL,
@@ -136,7 +135,7 @@ export const specs = [
       scrollY: -1780 * 10,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       collapsed: ['node-0-0-1'],
@@ -168,7 +167,7 @@ export const specs = [
       rowHeight: 16,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,
@@ -190,7 +189,7 @@ export const specs = [
       scrollX: -(G_HOTSPOT0 - 10) * COL_WIDTH_BASE,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,
@@ -212,7 +211,7 @@ export const specs = [
       scrollX: -(L_COLDSPOT0 - 10) * COL_WIDTH_BASE,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       ...SAMPLE,

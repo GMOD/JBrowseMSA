@@ -300,7 +300,7 @@ const temBase = {
   rowHeight: 14,
   residues: {
     encoding: {
-      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   tracks: { 'property-conservation': { show: false } },
@@ -429,7 +429,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -460,7 +460,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -574,6 +574,14 @@ export const specs = [
       treeAreaWidth: 215,
       colWidth: 1.8,
       rowHeight: 24,
+      residues: {
+        encoding: {
+          fill: {
+            field: 'feature',
+            scale: { scheme: 'clustalx_protein_dynamic' },
+          },
+        },
+      },
       tracks: { 'property-conservation': { show: false } },
       encoding: {
         color: { field: 'description', scale: { scheme: 'set1' } },
@@ -707,7 +715,7 @@ export const linkSpecs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: {
               domain: ['K', 'R', 'D', 'E'],
               range: ['#1f77b4', '#1f77b4', '#d62728', '#d62728'],

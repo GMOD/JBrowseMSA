@@ -574,26 +574,24 @@ const channelPaths = new Map([
   ['featureLabel', 'encoding.text'],
 ])
 
-function boolean(value: unknown) {
-  return typeof value === 'boolean' ? value : undefined
+/** a boolean other than `fallback`, which 12.0 leaves out of the part */
+function unlike(fallback: boolean) {
+  return (value: unknown) =>
+    typeof value === 'boolean' && value !== fallback ? value : undefined
 }
 
 /**
  * Each 11.x top-level setting, the 12.0 path it lifts to, and its value
- * there, undefined for a value 11.x did not read
+ * there, undefined for a value 11.x did not read or one at the part's default
  */
 const settingPaths: [string, string, (value: unknown) => unknown][] = [
-  ['drawNodeBubbles', 'nodes.show', boolean],
-  ['drawNodeLabels', 'nodes.labels.show', boolean],
-  ['drawLabels', 'labels.show', boolean],
-  ['drawTree', 'branches.show', boolean],
-  ['showBranchLen', 'branches.lengths', boolean],
-  ['showTreeOverview', 'overview.show', boolean],
-  [
-    'drawMsaLetters',
-    'residues.letters.show',
-    value => (value === false ? false : undefined),
-  ],
+  ['drawNodeBubbles', 'nodes.show', unlike(true)],
+  ['drawNodeLabels', 'nodes.labels.show', unlike(false)],
+  ['drawLabels', 'labels.show', unlike(true)],
+  ['drawTree', 'branches.show', unlike(true)],
+  ['showBranchLen', 'branches.lengths', unlike(true)],
+  ['showTreeOverview', 'overview.show', unlike(false)],
+  ['drawMsaLetters', 'residues.letters.show', unlike(true)],
   [
     'overviewHeight',
     'overview.height',

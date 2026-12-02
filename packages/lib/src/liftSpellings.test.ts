@@ -239,15 +239,15 @@ test('a part written beside encodings wins per member, and a notice names the 11
       { channel: 'tipLabel', field: 'clade' },
       { channel: 'rowLabel', field: 'strain' },
     ],
-    nodes: { show: false },
-    drawNodeBubbles: true,
+    nodes: { show: true },
+    drawNodeBubbles: false,
     drawNodeLabels: true,
   })
   expect(getSnapshot(model)).toMatchObject({
     labels: {
       encoding: { color: { value: '#123456' }, text: { field: 'strain' } },
     },
-    nodes: { show: false, labels: { show: true } },
+    nodes: { show: true, labels: { show: true } },
   })
   expect(model.dataWarnings).toEqual([
     'encodings[0] is the 11.x spelling of labels.encoding.color, which the viewer reads in its place',
@@ -1237,4 +1237,25 @@ test('drawMsaLetters lifts into residues.letters.show beside the host default en
   expect(dna.lettersShown).toBe(false)
   dna.setLettersShown(true)
   expect(getSnapshot(dna).residues).toBeUndefined()
+})
+
+test('an 11.x setting at the default of the part it lifts into writes nothing', () => {
+  const stored: unknown = JSON.parse(
+    JSON.stringify(
+      getSnapshot(
+        load({
+          drawLabels: true,
+          drawTree: true,
+          showBranchLen: true,
+          drawNodeBubbles: true,
+          drawNodeLabels: false,
+          showTreeOverview: false,
+          drawMsaLetters: true,
+        }),
+      ),
+    ),
+  )
+  for (const part of ['labels', 'branches', 'nodes', 'overview', 'residues']) {
+    expect(stored).not.toHaveProperty(part)
+  }
 })

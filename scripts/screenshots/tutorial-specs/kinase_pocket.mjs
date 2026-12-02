@@ -37,11 +37,11 @@ export const specs = [
       treeAreaWidth: 110,
       colWidth: 4.6,
       rowHeight: 2,
-      drawLabels: false,
+      labels: { show: false },
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -66,11 +66,11 @@ export const specs = [
       treeAreaWidth: 110,
       colWidth: 4.6,
       rowHeight: 2,
-      drawLabels: false,
+      labels: { show: false },
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -175,7 +175,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },
@@ -226,7 +226,7 @@ export const specs = [
       residues: {
         encoding: {
           fill: {
-            field: 'letter',
+            field: 'feature',
             scale: { scheme: 'clustalx_protein_dynamic' },
           },
         },

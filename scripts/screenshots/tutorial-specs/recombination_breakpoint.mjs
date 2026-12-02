@@ -112,7 +112,7 @@ const scanView = tracks => ({
   colWidth: PANEL / windowColumns,
   rowHeight: 26,
   residues: {
-    encoding: { fill: { field: 'letter', scale: { scheme: 'nucleotide' } } },
+    encoding: { fill: { field: 'feature', scale: { scheme: 'nucleotide' } } },
   },
   ...rbd,
   columnTracks: tracks,
@@ -151,7 +151,7 @@ export const specs = [
       rowHeight: 34,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       ...genome,
@@ -178,6 +178,11 @@ export const specs = [
       treeAreaWidth: TREE,
       colWidth: PANEL / genomeColumns,
       rowHeight: 34,
+      residues: {
+        encoding: {
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
+        },
+      },
       ...genome,
       ...genes,
     }),
@@ -322,7 +327,7 @@ export const specs = [
       scrollX: -(breakpoint.firstColumn - 12) * BASE_WIDTH,
       residues: {
         encoding: {
-          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+          fill: { field: 'feature', scale: { scheme: 'nucleotide' } },
         },
       },
       relativeTo: CHILD,

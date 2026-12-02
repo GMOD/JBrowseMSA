@@ -136,10 +136,9 @@ const WIDE = {
   treeAreaWidth: 200,
   colWidth: 4.2,
   rowHeight: 16,
-  drawLabels: true,
   residues: {
     encoding: {
-      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { field: 'feature', scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   ...FILES,
