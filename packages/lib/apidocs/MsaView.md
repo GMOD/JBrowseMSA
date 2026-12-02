@@ -1208,6 +1208,15 @@ read.
 domainUnderline: boolean
 ```
 
+#### getter: drawnRowPanels
+
+the `rowPanels` records whose `mark` a row panel draws, each with its place in
+the list; a record of another mark draws nothing, and `dataWarnings` names it
+
+```js
+drawnRowPanels: {…}[]
+```
+
 #### getter: dynamicColorSchemeName
 
 the scheme coloring each cell from its column's statistics, or undefined while

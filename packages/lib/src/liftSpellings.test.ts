@@ -2,32 +2,14 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import MSAModelF from './model.ts'
-
-type Snapshot = NonNullable<
-  Parameters<ReturnType<typeof MSAModelF>['create']>[0]
->
-
-function isViewSnapshot(value: unknown): value is Snapshot {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'type' in value &&
-    value.type === 'MsaView'
-  )
-}
+import { loadJsonSnapshot } from './svgTestUtil.ts'
 
 // an 11.3 link's snapshot, read as the app reads a #data= fragment
 function load(snapshot: Record<string, unknown>) {
-  const parsed: unknown = JSON.parse(
-    JSON.stringify({
-      type: 'MsaView',
-      data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE' },
-      ...snapshot,
-    }),
-  )
-  return MSAModelF().create(
-    isViewSnapshot(parsed) ? parsed : { type: 'MsaView' },
-  )
+  return loadJsonSnapshot({
+    data: { msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE' },
+    ...snapshot,
+  })
 }
 
 function roundTrips(model: ReturnType<typeof load>) {

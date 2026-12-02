@@ -32,6 +32,19 @@ const laneOverlap = 0.1
 // cell square, a gene neighborhood's width for a features panel, and 80 for a
 // bar, point or text panel. The row height is read only when used, so a panel
 // with a width of its own does not recompute on a vertical zoom
+const rowPanelMarks: readonly RowPanelSpec['mark'][] = [
+  'strip',
+  'features',
+  'bar',
+  'point',
+  'text',
+]
+
+/** whether a row panel's `mark` is one a row panel draws */
+export function drawsRowPanel(panel: RowPanelSpec) {
+  return rowPanelMarks.includes(panel.mark)
+}
+
 export function rowPanelWidth(
   panel: RowPanelSpec,
   view: { rowHeight: number },

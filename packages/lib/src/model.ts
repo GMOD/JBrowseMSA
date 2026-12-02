@@ -119,6 +119,7 @@ import { createPaletteMap } from './createPaletteMap.ts'
 import { exportFileName } from './exportFileName.ts'
 import { featureName, featureValues } from './featureFields.ts'
 import {
+  drawsRowPanel,
   colorByRow,
   featureColorMap,
   featureLabelMap,
@@ -1667,6 +1668,19 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
+       * the `rowPanels` records whose `mark` a row panel draws, each with its
+       * place in the list; a record of another mark draws nothing, and
+       * `dataWarnings` names it
+       */
+      get drawnRowPanels() {
+        return self.rowPanels.flatMap((panel, index) =>
+          drawsRowPanel(panel) ? [{ panel, index }] : [],
+        )
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
        * hideGaps takes effect when a collapse or a focus hides rows, whose
        * residues leave columns all gaps among the rest, or when
        * allowedGappyness is under 100
@@ -1725,37 +1739,41 @@ function stateModelFactory({
                 ]
               : [],
           ),
-          ...self.rowPanels.flatMap((panel, i): ColorRecord[] => {
-            const record = `rowPanels[${i}].encoding.fill`
-            const fill =
-              panel.mark === 'features'
-                ? fieldChannel(panel.encoding?.fill)
-                : undefined
-            const filter =
-              panel.mark === 'features' ? readFilters(panel.filter) : undefined
-            return panel.mark === 'strip'
-              ? [{ record, channel: panel.encoding.fill, table: 'rows' }]
-              : panel.mark === 'features'
-                ? fill
-                  ? [
-                      {
-                        record,
-                        channel: fill,
-                        table: 'features',
-                        ...(filter ? { filter } : {}),
-                      },
-                    ]
-                  : []
-                : panel.encoding.color
-                  ? [
-                      {
-                        record: `rowPanels[${i}].encoding.color`,
-                        channel: panel.encoding.color,
-                        table: 'rows',
-                      },
-                    ]
-                  : []
-          }),
+          ...self.drawnRowPanels.flatMap(
+            ({ panel, index: i }): ColorRecord[] => {
+              const record = `rowPanels[${i}].encoding.fill`
+              const fill =
+                panel.mark === 'features'
+                  ? fieldChannel(panel.encoding?.fill)
+                  : undefined
+              const filter =
+                panel.mark === 'features'
+                  ? readFilters(panel.filter)
+                  : undefined
+              return panel.mark === 'strip'
+                ? [{ record, channel: panel.encoding.fill, table: 'rows' }]
+                : panel.mark === 'features'
+                  ? fill
+                    ? [
+                        {
+                          record,
+                          channel: fill,
+                          table: 'features',
+                          ...(filter ? { filter } : {}),
+                        },
+                      ]
+                    : []
+                  : panel.encoding.color
+                    ? [
+                        {
+                          record: `rowPanels[${i}].encoding.color`,
+                          channel: panel.encoding.color,
+                          table: 'rows',
+                        },
+                      ]
+                    : []
+            },
+          ),
           ...self.columnTracks.flatMap((track, i): ColorRecord[] => {
             const fill = fieldChannel(track.encoding?.fill)
             const color = trackColorChannel(track)
@@ -2513,7 +2531,9 @@ function stateModelFactory({
        * alignment, the sum of each record's width
        */
       get rowPanelsWidth() {
-        return sum(self.rowPanels.map(p => rowPanelWidth(p, self)))
+        return sum(
+          self.drawnRowPanels.map(({ panel }) => rowPanelWidth(panel, self)),
+        )
       },
       /**
        * #getter
@@ -2521,7 +2541,7 @@ function stateModelFactory({
        * no row panels and leaves the top area as it was
        */
       get rowPanelsHeaderHeight() {
-        return self.rowPanels.length > 0 ? rowPanelHeaderHeight : 0
+        return self.drawnRowPanels.length > 0 ? rowPanelHeaderHeight : 0
       },
       /**
        * #getter
@@ -5508,7 +5528,7 @@ function stateModelFactory({
             legend: scale?.items ?? [],
           }
         }
-        return self.rowPanels.map((panel): RowPanelScale => {
+        return self.drawnRowPanels.map(({ panel }): RowPanelScale => {
           if (panel.mark === 'bar' || panel.mark === 'point') {
             const { x, color } = panel.encoding
             const values = rowNumbers(rowData, x.field)
@@ -5722,11 +5742,11 @@ function stateModelFactory({
       get resolvedRowPanels(): ResolvedRowPanel[] {
         const scales = this.rowPanelScales
         let offsetX = 0
-        return self.rowPanels.map((panel, index) => {
+        return self.drawnRowPanels.map(({ panel, index }, drawn) => {
           const width = rowPanelWidth(panel, self)
           const base = { id: `rowpanel-${index}`, width, offsetX }
           offsetX += width
-          const scale = scales[index]!
+          const scale = scales[drawn]!
           if (panel.mark === 'features' && scale.mark === 'features') {
             const align = panel.transform?.[0]
             return {
