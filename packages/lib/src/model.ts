@@ -40,6 +40,7 @@ import {
   markAnnotations,
   markProblems,
   markedBands,
+  readFilters,
 } from './alignmentMarks.ts'
 import { blockFasta } from './blockFasta.ts'
 import { calculateBlocks } from './calculateBlocks.ts'
@@ -123,6 +124,7 @@ import {
   featureLabelMap,
   UNSCALED_FEATURE,
   featurePanelSpans,
+  panelFilterWarnings,
   panelLanes,
   rowPanelWidth,
   stringFields,
@@ -249,6 +251,7 @@ import type {
   DomainBand,
   Encoding,
   Feature,
+  FeatureFilter,
   HiddenCategory,
   Highlight,
   MsaSelection,
@@ -966,8 +969,9 @@ function stateModelFactory({
          * panels drawn between the tree and the alignment:
          * `{kind: "strip", encoding: {fill}, width?, header?}` fills one cell
          * per row from a `rowData` field,
-         * `{kind: "features", x, encoding?, transform?, width?, header?}`
-         * draws the spans the GFF carries, `{kind: "bar" | "point",
+         * `{kind: "features", x, filter?, encoding?, transform?, width?,
+         * header?}` draws the spans the GFF carries that pass every `filter`
+         * test, `{kind: "bar" | "point",
          * encoding: {x: {field, scale?}, color?}}` draws a numeric field along
          * an axis, and `{kind: "text", encoding: {text: {field}, color?}}`
          * prints a field. See docs/layers.md
@@ -1714,11 +1718,20 @@ function stateModelFactory({
               panel.kind === 'features'
                 ? fieldChannel(panel.encoding?.fill)
                 : undefined
+            const filter =
+              panel.kind === 'features' ? readFilters(panel.filter) : undefined
             return panel.kind === 'strip'
               ? [{ record, channel: panel.encoding.fill, table: 'rows' }]
               : panel.kind === 'features'
                 ? fill
-                  ? [{ record, channel: fill, table: 'features' }]
+                  ? [
+                      {
+                        record,
+                        channel: fill,
+                        table: 'features',
+                        ...(filter ? { filter } : {}),
+                      },
+                    ]
                   : []
                 : panel.encoding.color
                   ? [
@@ -4084,7 +4097,12 @@ function stateModelFactory({
                 `0 of ${annotations.length} annotations name a row in this alignment`,
               ]
             : []),
-          ...(dataInitialized ? this.rowTransformWarnings : []),
+          ...(dataInitialized
+            ? [
+                ...this.rowTransformWarnings,
+                ...panelFilterWarnings(self.rowPanels),
+              ]
+            : []),
         ]
       },
       /**
@@ -4635,14 +4653,13 @@ function stateModelFactory({
           }))
       },
       /**
-       * #getter
-       * the rows of `domainLegendItems` for the accessions an alignment mark
-       * naming no fill draws: every one while such a mark has no filter
+       * #method
+       * the rows of `domainLegendItems` for the accessions a feature passing
+       * one of `filters` carries: every one where a filter is undefined
        */
-      get markDomainLegendItems(): LegendItem[] {
-        const filters = self.alignmentMarks
-          .filter(mark => mark.encoding?.fill === undefined)
-          .map(mark => mark.filter)
+      domainLegendItemsPassing(
+        filters: (FeatureFilter[] | undefined)[],
+      ): LegendItem[] {
         const items = this.domainLegendItems
         const drawn = filters.includes(undefined)
           ? undefined
@@ -4656,6 +4673,18 @@ function stateModelFactory({
               item => item.value !== undefined && drawn.has(item.value),
             )
           : items
+      },
+      /**
+       * #getter
+       * the rows of `domainLegendItems` for the accessions an alignment mark
+       * naming no fill draws: every one while such a mark has no filter
+       */
+      get markDomainLegendItems(): LegendItem[] {
+        return this.domainLegendItemsPassing(
+          self.alignmentMarks
+            .filter(mark => mark.encoding?.fill === undefined)
+            .map(mark => mark.filter),
+        )
       },
       /**
        * #getter
@@ -4761,7 +4790,8 @@ function stateModelFactory({
        * the color keys drawn for this view, one section per scale, shared by
        * the on-screen legend overlay and the SVG export's reserved column. The
        * domain overlay produces the first, listing the `featureFill` scale
-       * where an encoding names one. Every scale a row-table encoding, a row
+       * where an encoding names one, else the domain key over every accession
+       * a mark or a features panel naming no fill draws. Every scale a row-table encoding, a row
        * panel or a shown column track reads produces one more, keyed by its
        * declaration, so two
        * channels or two strips declaring one scale list it once, and strips
@@ -4783,6 +4813,18 @@ function stateModelFactory({
           overlay = false,
         ) => {
           const k = key ?? 'domains'
+          const listed = byKey.get(k)
+          if (listed && key === undefined) {
+            const values = new Set(
+              [...listed.items, ...items].map(item => item.value),
+            )
+            byKey.set(k, {
+              ...listed,
+              items: this.domainLegendItems.filter(item =>
+                values.has(item.value),
+              ),
+            })
+          }
           if (items.length > 0 && !byKey.has(k)) {
             const base =
               overlay || key === undefined ? 'domains' : `rowData-${title}`
@@ -5480,6 +5522,8 @@ function stateModelFactory({
           } else if (panel.kind === 'features') {
             const fill = fieldChannel(panel.encoding?.fill)
             const constant = constantColor(panel.encoding?.fill)
+            const filter = readFilters(panel.filter)
+            const passing = markAnnotations(annotations, filter)
             const encoding = fill
               ? { field: fill.field, ...this.scaleOf(fill, 'features') }
               : constant === undefined
@@ -5496,18 +5540,18 @@ function stateModelFactory({
               colors:
                 fill || constant !== undefined
                   ? featureColorMap(
-                      annotations,
+                      passing,
                       encoding,
                       annotation =>
                         constant ?? fillPalette[annotation.accession]!,
                     )
                   : this.featureColors,
-              labels: label
-                ? featureLabelMap(annotations, label)
-                : featureLabels,
+              labels: label ? featureLabelMap(passing, label) : featureLabels,
               legend:
                 encoding?.items ??
-                (constant === undefined ? this.domainLegendItems : []),
+                (constant === undefined
+                  ? this.domainLegendItemsPassing([filter])
+                  : []),
               legendNote: encoding?.note,
             }
           } else {
@@ -5697,9 +5741,9 @@ function stateModelFactory({
       /**
        * #getter
        * the shift an `align` transform gives each row, keyed by the feature
-       * name it aligns on: the offset putting the first feature of that name
-       * at zero. A row carrying no such feature is absent, and keeps its own
-       * origin.
+       * name it aligns on: the offset putting the first drawn feature of that
+       * name at zero, whatever a panel's `filter` passes. A row carrying no
+       * such feature is absent, and keeps its own origin.
        */
       get featureAlignShifts(): Map<string, Map<string, number>> {
         const names = new Set(

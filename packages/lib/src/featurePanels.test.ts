@@ -6,7 +6,11 @@ import { expect, test } from 'vitest'
 
 import MSAModelF from './model.ts'
 
-import type { ResolvedFeaturePanel, RowPanelSpec } from './types.ts'
+import type {
+  ResolvedFeaturePanel,
+  ResolvedRowPanel,
+  RowPanelSpec,
+} from './types.ts'
 
 const tree = '((g1:0.1,g2:0.1):0.2,g3:0.3);'
 
@@ -298,5 +302,138 @@ g2\tncbi\tgene\t801\t2000\t.\t+\t.\tName=genD`,
   expect(panel.spans.get('g2')!.map(s => [s.lane, s.laneCount])).toEqual([
     [0, 2],
     [1, 2],
+  ])
+})
+
+test('a filter draws only the passing features, and the x extent covers them', () => {
+  const { panel } = featurePanel([
+    {
+      kind: 'features',
+      x: 'position',
+      width: 201,
+      filter: [{ field: 'Name', oneOf: ['genE'] }],
+    },
+  ])
+  expect([...panel.spans.keys()]).toEqual(['g1', 'g2'])
+  expect(
+    panel.spans.get('g1')!.map(s => s.annotation.attributes?.Name),
+  ).toEqual(['genE'])
+  expect(panel.axis?.scale.domain).toEqual([199, 1000])
+  expect(span(panel, 'g2', 'genE').xStart).toBe(0)
+})
+
+test('a filtered column panel draws the passing bands of the overlay', () => {
+  const msa = '>g1\nMKAANSE\n>g2\nMKAANSE\n>g3\nMKAANSE'
+  const { model, panel } = featurePanel(
+    [
+      {
+        kind: 'features',
+        x: 'column',
+        filter: [{ field: 'class', oneOf: ['accessory'] }],
+      },
+    ],
+    {
+      tree,
+      gff: `g1\tncbi\tgene\t1\t3\t.\t+\t.\tName=genA;class=core
+g3\tncbi\tgene\t2\t5\t.\t-\t.\tName=genA;class=accessory`,
+      msa,
+    },
+  )
+  expect([...model.domainBands.keys()]).toEqual(['g1', 'g3'])
+  expect([...panel.spans.keys()]).toEqual(['g3'])
+  expect(span(panel, 'g3', 'genA').xStart).toBe(model.colWidth)
+})
+
+test('align shifts by the named feature where the filter leaves it undrawn', () => {
+  const { panel } = featurePanel([
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [{ field: 'Name', oneOf: ['genA'] }],
+      transform: [{ type: 'align', on: 'genE' }],
+    },
+  ])
+  expect([...panel.spans.keys()]).toEqual(['g1', 'g3'])
+  // g1's genA ends 100 bases before its genE starts, and g3 carries no genE
+  expect(panel.axis?.scale.domain).toEqual([-599, 400])
+})
+
+test("a filtered panel's scale and domain key list the passing features", () => {
+  const filtered = featurePanel([
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [{ field: 'class', oneOf: ['accessory'] }],
+      encoding: { fill: { field: 'class' } },
+    },
+  ])
+  expect(
+    filtered.model.legends.map(l => [l.title, l.items.map(e => e.value)]),
+  ).toEqual([['class', ['accessory']]])
+
+  const keyed = featurePanel([
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [{ field: 'Name', oneOf: ['genE'] }],
+    },
+  ])
+  expect(
+    keyed.model.legends.map(l => [l.id, l.items.map(e => e.value)]),
+  ).toEqual([['domains', ['genE']]])
+})
+
+test('two filtered panels list every accession either draws under one key', () => {
+  const { model } = featurePanel([
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [{ field: 'Name', equal: 'genE' }],
+    },
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [{ field: 'Name', equal: 'genA' }],
+    },
+  ])
+  expect(model.legends.map(l => [l.id, l.items.map(e => e.value)])).toEqual([
+    ['domains', ['genA', 'genE']],
+  ])
+})
+
+function spannedRows(panel: ResolvedRowPanel | undefined) {
+  return panel?.kind === 'features' ? [...panel.spans.keys()] : []
+}
+
+test('a filter test that does not read is left out and named', () => {
+  const { model } = featurePanel([
+    { kind: 'strip', encoding: { fill: { field: 'host' } } },
+    {
+      kind: 'features',
+      x: 'position',
+      filter: [
+        { field: '', oneOf: ['genA'] },
+        // @ts-expect-error a member the filter does not take, which is the warning
+        { field: 'Name', oneOf: ['genE'], label: 'E' },
+      ],
+    },
+  ])
+  expect(spannedRows(model.resolvedRowPanels[1])).toEqual(['g1', 'g2'])
+  expect(model.dataWarnings).toEqual([
+    'rowPanels[1].filter[0] is left out: a filter names the field it tests, and this one names none',
+    'rowPanels[1].filter[1]: label is not a test, so the filter leaves it out: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+  ])
+
+  model.setRowPanels([
+    {
+      kind: 'features',
+      x: 'position',
+      // @ts-expect-error a bound that is not a number, which is the warning
+      filter: [{ field: 'Name', gte: 'x' }],
+    },
+  ])
+  expect(spannedRows(model.resolvedRowPanels[0])).toEqual(['g1', 'g2', 'g3'])
+  expect(model.dataWarnings).toEqual([
+    'rowPanels[0].filter[0] is left out: gte is a number, and "x" is not',
   ])
 })

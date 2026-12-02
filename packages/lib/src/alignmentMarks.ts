@@ -121,14 +121,12 @@ export function alignmentMarks(
   return marks === undefined
     ? unsetMarks
     : marks.flatMap((mark, index) => {
-        const filter = Array.isArray(mark.filter)
-          ? mark.filter.filter(f => !filterProblem(f))
-          : []
+        const filter = readFilters(mark.filter)
         return drawnKind(mark)
           ? [
               {
                 index,
-                ...(filter.length > 0 ? { filter } : {}),
+                ...(filter ? { filter } : {}),
                 ...(mark.encoding ? { encoding: mark.encoding } : {}),
                 ...(mark.height !== undefined && !heightProblem(mark.height)
                   ? { height: mark.height }
@@ -137,6 +135,20 @@ export function alignmentMarks(
             ]
           : []
       })
+}
+
+function reads(filter: unknown): filter is FeatureFilter {
+  return predicateProblem(filter) === undefined
+}
+
+/**
+ * The tests of a mark's or a features panel's `filter` that read, or
+ * undefined where none does and every feature passes
+ */
+export function readFilters(filter: unknown) {
+  const tests: unknown[] = Array.isArray(filter) ? filter : []
+  const read = tests.filter(reads)
+  return read.length > 0 ? read : undefined
 }
 
 /** whether a feature passes every test of a mark's `filter` */

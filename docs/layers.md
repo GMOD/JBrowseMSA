@@ -1184,9 +1184,10 @@ reads, and r4 reads a T at the second CpG and carries none there.
 A filter reads a field the way `featureFill` does: `type`, `name`, any GFF
 attribute, or any field of a `features` record. A feature with no value for the
 field fails the test, and `range` reads numbers, with `null` for an open end. A
-feature passing two marks draws in each. A feature passing none is not drawn in
-the alignment and shows no tooltip there. The filter dialog and a click on a
-legend row take features out before any mark reads them.
+`features` panel takes the same `filter`. A feature passing two marks draws in
+each. A feature passing none is not drawn in the alignment and shows no tooltip
+there. The filter dialog and a click on a legend row take features out before
+any mark reads them.
 
 `encoding.fill` reads a field of the feature table through a color object, or
 holds one color as `{"value": "#bbbbbb"}`. A mark with no `fill` takes the
@@ -1342,6 +1343,7 @@ attribute while `encoding.text` reads `Name`.
 | Field       | Meaning                                                                                         |
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `x`         | `column` draws in the alignment's columns; `position` in each row's own residue positions       |
+| `filter`    | field predicates over fields of the features, every test passing, as a mark's `filter` takes    |
 | `encoding`  | `{fill: {field, scale, legend}, text: {field}}` over fields of the features, or `fill: {value}` |
 | `transform` | `[{type: "align", on: <Name value>}]`, only under `x: "position"`                               |
 | `position`  | `identity` stacks overlapping features; `strandpile` splits the row by strand                   |
@@ -1362,11 +1364,21 @@ an `align` transform, 0 is the start of the aligned feature: a tick at `-2 kb`
 marks two kilobases before `genE` starts in every row that carries one, and in a
 row with no `genE` it marks two kilobases before the row's own start.
 
+`filter` keeps the features passing every test, read as a mark's `filter` reads
+them, after the filter dialog and legend-click hides. Under `x: "position"` the
+x extent and the axis cover the passing features, and an `align` transform still
+shifts a row by its named feature where the filter leaves that feature out. A
+test that does not read is left out, and a member that is not a test is named
+while the tests apply, each in the header's warnings as
+`rowPanels[1].filter[0]`. A filter with no test that reads draws every feature.
+
 `encoding.fill` reads any field of the feature table, the same fields a
 `featureFill` encoding reads, or holds one color as `{"value": "#bbbbbb"}`. A
 record with no `fill` takes the colors the overlay gives the same features, and
 `encoding.text` falls back to the `featureLabel` encoding the same way. A
-feature's own GFF `color=` wins over either.
+feature's own GFF `color=` wins over either. A `fill` scale takes its values and
+lists its legend from the features the filter passes, and a record with no
+`fill` lists the domain key for the accessions those features carry.
 
 [![](media/layers-strandpile.png)][live-layers-strandpile]
 

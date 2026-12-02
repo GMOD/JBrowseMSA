@@ -385,8 +385,8 @@ rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
 panels drawn between the tree and the alignment:
 `{kind: "strip", encoding: {fill}, width?, header?}` fills one cell per row from
 a `rowData` field,
-`{kind: "features", x, encoding?, transform?, width?, header?}` draws the spans
-the GFF carries,
+`{kind: "features", x, filter?, encoding?, transform?, width?, header?}` draws
+the spans the GFF carries that pass every `filter` test,
 `{kind: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
 numeric field along an axis, and
 `{kind: "text", encoding: {text: {field}, color?}}` prints a field. See
@@ -1259,8 +1259,9 @@ facetClades: Clade[]
 #### getter: featureAlignShifts
 
 the shift an `align` transform gives each row, keyed by the feature name it
-aligns on: the offset putting the first feature of that name at zero. A row
-carrying no such feature is absent, and keeps its own origin.
+aligns on: the offset putting the first drawn feature of that name at zero,
+whatever a panel's `filter` passes. A row carrying no such feature is absent,
+and keeps its own origin.
 
 ```js
 featureAlignShifts: Map<string, Map<string, number>>
@@ -1501,11 +1502,12 @@ leaves: HierarchyNode < NodeWithIds > []
 the color keys drawn for this view, one section per scale, shared by the
 on-screen legend overlay and the SVG export's reserved column. The domain
 overlay produces the first, listing the `featureFill` scale where an encoding
-names one. Every scale a row-table encoding, a row panel or a shown column track
-reads produces one more, keyed by its declaration, so two channels or two strips
-declaring one scale list it once, and strips over eight fields naming one
-`legend.title` list one legend between them. A section's note is the first of
-its records' `scaleProblems`, else the scale's own note.
+names one, else the domain key over every accession a mark or a features panel
+naming no fill draws. Every scale a row-table encoding, a row panel or a shown
+column track reads produces one more, keyed by its declaration, so two channels
+or two strips declaring one scale list it once, and strips over eight fields
+naming one `legend.title` list one legend between them. A section's note is the
+first of its records' `scaleProblems`, else the scale's own note.
 
 ```js
 legends: LegendSection[]
@@ -2440,6 +2442,15 @@ zoom to it, so a sibling keeps its object and its canvas skips the redraw
 
 ```js
 columnTrackModel: (track: ColumnTrackSpec) => BasicTrack
+```
+
+#### method: domainLegendItemsPassing
+
+the rows of `domainLegendItems` for the accessions a feature passing one of
+`filters` carries: every one where a filter is undefined
+
+```js
+domainLegendItemsPassing: (filters: (FieldPredicate[] | undefined)[]) => LegendItem[]
 ```
 
 #### method: encodingFor

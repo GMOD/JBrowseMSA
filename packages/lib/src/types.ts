@@ -216,7 +216,8 @@ export interface FeatureEncodingSpec {
 
 /**
  * Shifts each row so that the first feature named `on` starts at zero, which
- * is gggenes' `make_alignment_dummies`. Only `x: "position"` reads it.
+ * is gggenes' `make_alignment_dummies`, whether or not the panel's `filter`
+ * passes that feature. Only `x: "position"` reads it.
  */
 export interface AlignTransform {
   type: 'align'
@@ -224,16 +225,17 @@ export interface AlignTransform {
 }
 
 /**
- * A features panel: the GFF's spans per row, as arrows where they carry a
- * strand. `x: "column"` draws them in the alignment's columns, and
- * `x: "position"` in each row's own residue positions on one linear scale, so
- * a genome with no alignment has an x.
+ * A features panel: the GFF's spans per row passing every `filter` test, as
+ * arrows where they carry a strand. `x: "column"` draws them in the
+ * alignment's columns, and `x: "position"` in each row's own residue
+ * positions on one linear scale, so a genome with no alignment has an x.
  */
 export interface RowFeaturesSpec {
   kind: 'features'
   x: 'column' | 'position'
   width?: number
   header?: string
+  filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
   transform?: AlignTransform[]
   /** how overlapping features share the row's height; see docs/layers.md */

@@ -620,6 +620,18 @@ it, onto the panel width. A record's own `encoding` resolves the way
 merges by field. The domain key lists nothing at zero columns, so a tree, a GFF
 and a `features` panel draw the gene figure with one legend and no alignment.
 
+A panel's `filter` is a mark's: `readFilters` in `alignmentMarks.ts` keeps the
+tests that read for both, `featurePanelSpans` draws the passing bands or
+features, and the panel's color record carries the filter, so its scale takes
+its values and its legend from the passing features. A panel naming no fill
+lists the domain key for the accessions its passing features carry, and
+`legends` lists under that key every accession a mark or a panel draws. Under
+`x: "position"` the extent covers the passing features. `featureAlignShifts`
+anchors on every drawn feature, so a row shifts by its `align` feature where the
+filter leaves it out, and one shift map serves every panel aligning on that
+name. `panelFilterWarnings` names a test left out, or a member that is not a
+test, in `dataWarnings` as `rowPanels[i].filter[j]`.
+
 A tree with no alignment already boots: `dataInitialized` is
 `!!(self.data.msa || self.data.tree)` (`model.ts:2254`), and `numColumns` of 0
 is guarded at `model.ts:2656` and `model.ts:3077`. With `msa` absent the

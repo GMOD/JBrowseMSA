@@ -1,3 +1,4 @@
+import { bandsPassing, markAnnotations, readFilters } from './alignmentMarks.ts'
 import { positionLabel } from './components/axis.ts'
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
 import {
@@ -5,11 +6,13 @@ import {
   defaultValuePanelWidth,
 } from './constants.ts'
 import { featureField } from './featureFields.ts'
+import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
 import { outlineColor } from './util.ts'
 
 import type {
   Annotation,
   DomainBand,
+  FeatureFilter,
   FeaturePosition,
   PanelAxis,
   RowFeaturesSpec,
@@ -194,14 +197,37 @@ export function panelLanes<T extends Unlaned>(
 }
 
 /**
+ * Each test of a `features` panel's `filter` the panel leaves out, and each
+ * member of a test that reads which is not a test, as a line naming the test
+ */
+export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
+  return panels.flatMap((panel, i) => {
+    const filters: unknown[] =
+      panel.kind === 'features' && Array.isArray(panel.filter)
+        ? panel.filter
+        : []
+    return filters.flatMap((filter, j) => {
+      const record = `rowPanels[${i}].filter[${j}]`
+      const problem = predicateProblem(filter)
+      const ignored = ignoredMembers(filter)
+      return problem
+        ? [`${record} is left out: ${problem}`]
+        : ignored
+          ? [`${record}: ${ignored}`]
+          : []
+    })
+  })
+}
+
+/**
  * The spans a `features` panel draws, keyed by row name and measured in the
- * panel's own pixels. `column` takes the bands the overlay draws, at the
- * alignment's column width. `position` packs each row's features in its own
- * residue positions, shifted by an `align` transform, and maps the extent they
- * cover across every row onto the panel width, so a row with no alignment
- * still has an x, and that linear scale is the panel's axis. A position counts
- * from 0 at the start of each row's sequence, or at the start of the feature
- * an `align` transform names.
+ * panel's own pixels, for the features passing its `filter`. `column` takes
+ * the bands the overlay draws, at the alignment's column width. `position`
+ * packs each row's features in its own residue positions, shifted by an
+ * `align` transform, and maps the extent they cover across every row onto the
+ * panel width, so a row with no alignment still has an x, and that linear
+ * scale is the panel's axis. A position counts from 0 at the start of each
+ * row's sequence, or at the start of the feature an `align` transform names.
  */
 export function featurePanelSpans({
   panel,
@@ -218,11 +244,12 @@ export function featurePanelSpans({
   annotationsByRow: Record<string, Annotation[]>
   shifts: Map<string, number> | undefined
 }): { spans: Map<string, RowPanelSpan[]>; axis?: PanelAxis } {
+  const filter = readFilters(panel.filter)
   return panel.x === 'column'
     ? {
         spans: panelLanes(
           panel.position,
-          [...domainBands].map(([name, bands]) => [
+          [...bandsPassing(domainBands, filter)].map(([name, bands]) => [
             name,
             bands.map(band => ({
               ...band,
@@ -232,7 +259,28 @@ export function featurePanelSpans({
           ]),
         ),
       }
-    : positionSpans({ panel, width, annotationsByRow, shifts })
+    : positionSpans({
+        panel,
+        width,
+        annotationsByRow: filter
+          ? passingByRow(annotationsByRow, filter)
+          : annotationsByRow,
+        shifts,
+      })
+}
+
+function passingByRow(
+  annotationsByRow: Record<string, Annotation[]>,
+  filter: FeatureFilter[],
+) {
+  return Object.fromEntries(
+    Object.entries(annotationsByRow)
+      .map(
+        ([name, annotations]) =>
+          [name, markAnnotations(annotations, filter)] as const,
+      )
+      .filter(([, passing]) => passing.length > 0),
+  )
 }
 
 function positionSpans({
