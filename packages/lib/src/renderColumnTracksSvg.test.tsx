@@ -64,7 +64,7 @@ test('a bar track from values exports one bar per column in its color', async ()
   const bars = rectsFilled(await exportSvg(model), barColor).toSorted(
     (a, b) => a.x - b.x,
   )
-  const trackHeight = model.trackHeight('bar')
+  const trackHeight = model.trackHeight('bar', 'conservation')
   expect(bars.map(b => b.x)).toEqual([0, colWidth, colWidth * 2, colWidth * 3])
   expect(bars.map(b => b.height)).toEqual([
     trackHeight,

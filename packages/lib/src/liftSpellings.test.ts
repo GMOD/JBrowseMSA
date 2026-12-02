@@ -462,25 +462,69 @@ test('a top-level key no property reads is named, as is subFeatureRows beside a 
   expect(MSAModelF().create(getSnapshot(model)).dataWarnings).toEqual([])
 })
 
-test('turnedOffTracks and trackHeights lift into one tracks entry per key', () => {
+test('turnedOffTracks and trackHeights lift into one tracks entry per track id', () => {
   const model = load({
     turnedOffTracks: { conservation: true, 'sequence-logo': false },
-    trackHeights: { bar: 90, 'own:t': 30 },
+    trackHeights: { bar: 90, logo: 60, 'own:t': 30 },
+    columnTracks: [{ id: 't', name: 'T', kind: 'bar', values: [1, 2] }],
   })
   const stored = getSnapshot(model)
   expect(stored.tracks).toEqual({
-    conservation: { show: false },
-    'sequence-logo': { show: true },
-    bar: { height: 90 },
-    'own:t': { height: 30 },
+    conservation: { show: false, height: 90 },
+    'property-conservation': { height: 90 },
+    'sequence-logo': { show: true, height: 60 },
+    t: { height: 30 },
   })
   expect(stored).not.toHaveProperty('turnedOffTracks')
   expect(stored).not.toHaveProperty('trackHeights')
   expect(model.shownTracks.map(t => t.model.id)).toContain('sequence-logo')
   expect(model.shownTracks.map(t => t.model.id)).not.toContain('conservation')
-  expect(model.trackHeight('bar')).toBe(90)
+  const height = (id: string) =>
+    model.allTracks.find(t => t.model.id === id)?.model.height
+  expect([
+    height('conservation'),
+    height('property-conservation'),
+    height('sequence-logo'),
+    height('t'),
+  ]).toEqual([90, 90, 60, 30])
   expect(model.dataWarnings).toEqual([])
   roundTrips(model)
+})
+
+test('tracks is keyed by the track id for show and height, and a key no track has is named', () => {
+  const model = load({
+    tracks: {
+      conservation: { height: 90 },
+      'own:t': { show: false },
+      t: { show: false, color: 'red' },
+      logo: true,
+    },
+    trackHeights: { strip: 20 },
+    columnTracks: [{ id: 't', name: 'T', mark: 'bar', values: [1, 2] }],
+  })
+  const height = (id: string) =>
+    model.allTracks.find(t => t.model.id === id)?.model.height
+  expect(height('conservation')).toBe(90)
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('t')
+  expect(model.dataWarnings).toEqual([
+    'tracks.own:t names no track of this view, so nothing reads it; the tracks are t, conservation, property-conservation, sequence-logo, position-ruler',
+    'trackHeights.strip names no track: 11.x keyed a height by bar, logo, arc or own:<id>, so nothing reads it',
+    'tracks.t: color is not read here: the viewer reads show, height',
+    'tracks.logo is true, and a tracks entry is {show, height}, so nothing reads it',
+    'trackHeights is the 11.x spelling of tracks, which the viewer reads in its place',
+  ])
+})
+
+test('a rows, rows.tree or facet member the viewer does not read is named', () => {
+  const model = load({
+    rows: { facet: 'clade', tree: { order: 'input', reroot: true } },
+    facet: { field: 'clade', order: 'descending' },
+  })
+  expect(model.dataWarnings).toEqual([
+    'rows: facet is not read here: the viewer reads filter, sort, color, tree',
+    'rows.tree: reroot is not read here: the viewer reads order, root',
+    'facet: order is not read here: the viewer reads field, sort',
+  ])
 })
 
 test('tracks written beside turnedOffTracks is read, and the 11.x key named', () => {
@@ -674,10 +718,10 @@ test("a column track's arc and strip marks lift to link and rect, as a row panel
   roundTrips(model)
 })
 
-test("the base-pair track's 11.x trackHeights key arc lifts to tracks.link", () => {
+test("the base-pair track's 11.x trackHeights key arc lifts to tracks.base-pairs", () => {
   const model = load({ trackHeights: { arc: 70 } })
-  expect(getSnapshot(model).tracks).toEqual({ link: { height: 70 } })
-  expect(model.trackHeight('link')).toBe(70)
+  expect(getSnapshot(model).tracks).toEqual({ 'base-pairs': { height: 70 } })
+  expect(model.trackHeight('link', 'base-pairs')).toBe(70)
   roundTrips(model)
 })
 

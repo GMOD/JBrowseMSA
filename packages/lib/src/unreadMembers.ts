@@ -179,7 +179,10 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   'labels.encoding': ['color', 'text'],
   'labels.encoding.color': colorMembers,
   'labels.encoding.text': ['field'],
+  rows: ['filter', 'sort', 'color', 'tree'],
+  'rows.tree': ['order', 'root'],
   'rows.color': colorMembers,
+  facet: ['field', 'sort'],
   branches: ['encoding'],
   'branches.encoding': ['color'],
   'branches.encoding.color': colorMembers,
@@ -200,7 +203,8 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
 
 /**
  * The members of the `labels`, `branches`, `nodes`, `residues` and top-level
- * `encoding` parts, and of `rows.color`, that no part reads
+ * `encoding` parts, of `rows`, `rows.tree`, `rows.color` and `facet`, that the
+ * viewer does not read
  */
 export function partWarnings(parts: Readonly<Record<string, unknown>>) {
   return Object.entries(partMembers).flatMap(([path, known]) => {

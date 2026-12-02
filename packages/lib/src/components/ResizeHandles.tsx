@@ -65,27 +65,14 @@ export const TrackResizeHandle = observer(function ({
   model: MsaViewModel
   track: BasicTrack
 }) {
-  const { id, heightKey, height } = track.model
-  // tracks sharing a key resize together, so only the last turned-on one of
-  // them carries the divider: a second between conservation and property
-  // conservation would move the pair this one already moves. The drag divides
-  // across the group, so its bottom edge follows the cursor rather than half
-  const siblings = model.shownTracks.filter(
-    t => t.model.heightKey === heightKey,
-  )
-  const count = siblings.length
+  const { id, resizable, height } = track.model
   const onDrag = useCallback(
     (delta: number, startHeight: number) => {
-      if (heightKey) {
-        model.setTrackHeight(
-          heightKey,
-          Math.max(10, startHeight + delta / count),
-        )
-      }
+      model.setTrackHeight(id, Math.max(10, startHeight + delta))
     },
-    [model, heightKey, count],
+    [model, id],
   )
-  return heightKey && siblings.at(-1)?.model.id === id ? (
+  return resizable ? (
     <DragHandle
       axis="y"
       variant="resizer"

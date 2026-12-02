@@ -42,14 +42,19 @@ test('showing every track records only the ones off by default', () => {
   expect(getSnapshot(model).tracks).toEqual({ conservation: { show: false } })
 })
 
-test('a resized track travels in the snapshot, under the key it shares', () => {
+test('a resized track travels in the snapshot, under its track id', () => {
   const model = MsaView.create({ type: 'MsaView' })
-  model.setTrackHeight('bar', 90)
-  expect(getSnapshot(model).tracks).toEqual({ bar: { height: 90 } })
+  model.setTrackHeight('conservation', 90)
+  expect(getSnapshot(model).tracks).toEqual({ conservation: { height: 90 } })
 
   const reopened = MsaView.create(getSnapshot(model))
-  expect(reopened.trackHeight('bar')).toBe(90)
-  expect(reopened.trackHeight('logo')).toBe(defaultTrackHeights.logo)
+  expect(reopened.trackHeight('bar', 'conservation')).toBe(90)
+  expect(reopened.trackHeight('bar', 'property-conservation')).toBe(
+    defaultTrackHeights.bar,
+  )
+  expect(reopened.trackHeight('logo', 'sequence-logo')).toBe(
+    defaultTrackHeights.logo,
+  )
 })
 
 test('non-default values are retained in the snapshot', () => {

@@ -388,10 +388,6 @@ function writeTrack(tracks: TrackStates, key: string, change: TrackState) {
   }
 }
 
-// a data track carries its own height rather than its kind's, so its divider
-// resizes it alone
-const ownHeightKey = (id: string) => `own:${id}`
-
 // base-pair arcs: one color for nested helices, one for pseudoknots, which cross
 // them
 const HELIX_ARC = '#4e79a7'
@@ -838,9 +834,8 @@ function stateModelFactory({
         cladesSeeded: stripDefault(types.boolean, false),
         /**
          * #property
-         * the user's choices per track: `show` keyed by track id, and
-         * `height` in px keyed by `heightKey`, the `kind` for the computed
-         * tracks a divider resizes together and `own:<id>` for a data track.
+         * the user's choices per track, keyed by track id: `show`, and
+         * `height` in px for a track a divider resizes.
          * A track's own default answers for a member left out
          * (`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,
          * `defaultTrackHeights` for `height`), and an entry holding neither
@@ -3349,9 +3344,9 @@ function stateModelFactory({
          * then the height its snapshot asked for, then its kind's default. Only
          * a text track falls through to rowHeight
          */
-        trackHeight(kind: TrackKind, heightKey: string = kind, given?: number) {
+        trackHeight(kind: TrackKind, id: string, given?: number) {
           return (
-            self.tracks.get(heightKey)?.height ??
+            self.tracks.get(id)?.height ??
             given ??
             defaultTrackHeights[kind] ??
             self.rowHeight
@@ -3368,9 +3363,6 @@ function stateModelFactory({
           let computedModel = columnTrackModels.get(track)
           if (!computedModel) {
             computedModel = computed(() => {
-              const heightKey = resizableKinds.has(track.mark)
-                ? ownHeightKey(track.id)
-                : undefined
               const content = this.columnTrackContent.get(track.id)
               const lanes = content?.spans?.[0]?.laneCount ?? 1
               return {
@@ -3378,10 +3370,10 @@ function stateModelFactory({
                   id: track.id,
                   name: track.name,
                   kind: track.mark,
-                  heightKey,
+                  resizable: resizableKinds.has(track.mark),
                   height: this.trackHeight(
                     track.mark,
-                    heightKey,
+                    track.id,
                     track.height ??
                       (track.mark === 'features'
                         ? lanes * featureLaneHeight
@@ -3478,8 +3470,8 @@ function stateModelFactory({
                   id: 'base-pairs',
                   name: 'Base pairs',
                   kind: 'link' as const,
-                  heightKey: 'link',
-                  height: self.trackHeight('link'),
+                  resizable: true,
+                  height: self.trackHeight('link', 'base-pairs'),
                   arcs,
                 },
               },
@@ -3522,12 +3514,10 @@ function stateModelFactory({
             kind: 'ruler' as const,
           },
         ].map(model => ({
-          // every computed track of a kind shares that kind's height, so the
-          // kind is its key
           model: {
             ...model,
-            heightKey: resizableKinds.has(model.kind) ? model.kind : undefined,
-            height: self.trackHeight(model.kind),
+            resizable: resizableKinds.has(model.kind),
+            height: self.trackHeight(model.kind, model.id),
           },
         }))
       },
@@ -4311,6 +4301,20 @@ function stateModelFactory({
        */
       /**
        * #getter
+       * a note on each `tracks` key no track of the view has
+       */
+      get unknownTrackWarnings() {
+        const ids = new Set(self.allTracks.map(t => t.model.id))
+        return [...self.tracks.keys()].flatMap(id =>
+          ids.has(id)
+            ? []
+            : [
+                `tracks.${id} names no track of this view, so nothing reads it; the tracks are ${[...ids].join(', ')}`,
+              ],
+        )
+      },
+      /**
+       * #getter
        * a note on each mark with `position: "overlap"` drawn as tall as the
        * row after a mark with `position: "pile"`, in the rows where both
        * draw a feature: its spans cover the sub-rows
@@ -4376,7 +4380,11 @@ function stateModelFactory({
               ]
             : []),
           ...(dataInitialized
-            ? [...this.rowsWarnings, ...panelFilterWarnings(self.rowPanels)]
+            ? [
+                ...this.rowsWarnings,
+                ...panelFilterWarnings(self.rowPanels),
+                ...this.unknownTrackWarnings,
+              ]
             : []),
           ...this.unreadSnapshotKeys,
           ...this.hiddenMarkWarnings,
@@ -4388,6 +4396,7 @@ function stateModelFactory({
             nodes: self.nodes,
             encoding: self.encoding,
             residues: self.residues,
+            facet: self.facet,
           }),
           ...residueFieldWarnings(self.residues),
           ...rowsShapeNotes(self.rows),
@@ -6352,10 +6361,10 @@ function stateModelFactory({
       },
       /**
        * #action
-       * resize every track sharing a `heightKey`; see `tracks`
+       * set the height of the track `id`; see `tracks`
        */
-      setTrackHeight(heightKey: string, height: number) {
-        writeTrack(self.tracks, heightKey, { height })
+      setTrackHeight(id: string, height: number) {
+        writeTrack(self.tracks, id, { height })
       },
       /**
        * #action

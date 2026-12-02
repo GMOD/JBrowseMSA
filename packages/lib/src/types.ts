@@ -36,9 +36,8 @@ export interface BasicTrackModel {
   name: string
   height: number
   kind: TrackKind
-  // the model height this track's divider writes, shared with every track
-  // carrying the same key. Absent on a track no divider resizes.
-  heightKey?: string
+  // whether a divider under the track resizes it, writing `tracks[id].height`
+  resizable?: boolean
 }
 
 export interface TextTrackModel extends BasicTrackModel {

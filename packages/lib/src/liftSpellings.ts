@@ -359,10 +359,24 @@ function entriesOf(value: unknown) {
   return isRecord(value) ? Object.entries(value) : []
 }
 
-/** the 11.x `trackHeights` key of a track whose 12.0 key differs */
-const heightKeys = new Map([['arc', 'link']])
+/** the track ids an 11.x `trackHeights` kind key resized together */
+const heightKeyTracks = new Map([
+  ['bar', ['conservation', 'property-conservation']],
+  ['logo', ['sequence-logo']],
+  ['arc', ['base-pairs']],
+])
 
-/** 11.x `turnedOffTracks` and `trackHeights` read into one `tracks` entry per key */
+/** the track ids an 11.x `trackHeights` key sized: a kind's, or `own:<id>` */
+function heightKeyIds(key: string) {
+  return key.startsWith('own:')
+    ? [key.slice('own:'.length)]
+    : (heightKeyTracks.get(key) ?? [])
+}
+
+/**
+ * 11.x `turnedOffTracks` and `trackHeights` read into one `tracks` entry per
+ * track id, and a note on a `trackHeights` key no track had
+ */
 function liftTracks(snapshot: Record<string, unknown>) {
   const tracks: Record<string, { show?: boolean; height?: number }> = {}
   for (const [id, off] of entriesOf(snapshot.turnedOffTracks)) {
@@ -370,15 +384,84 @@ function liftTracks(snapshot: Record<string, unknown>) {
       tracks[id] = { show: !off }
     }
   }
-  for (const [given, height] of entriesOf(snapshot.trackHeights)) {
-    const key = heightKeys.get(given) ?? given
-    if (typeof height === 'number') {
-      tracks[key] = { ...tracks[key], height }
+  for (const [key, height] of entriesOf(snapshot.trackHeights)) {
+    for (const id of heightKeyIds(key)) {
+      if (typeof height === 'number') {
+        tracks[id] = { ...tracks[id], height }
+      }
     }
   }
   return snapshot.tracks === undefined && Object.keys(tracks).length > 0
     ? { tracks }
     : {}
+}
+
+/**
+ * `tracks` with each entry's `show` and `height` of the types the viewer
+ * reads, and nothing else, which `trackNotes` names
+ */
+function readTracks(snapshot: Record<string, unknown>) {
+  return isRecord(snapshot.tracks)
+    ? {
+        tracks: Object.fromEntries(
+          entriesOf(snapshot.tracks).flatMap(([id, entry]) => {
+            const { show, height } = isRecord(entry) ? entry : {}
+            const read = {
+              ...(typeof show === 'boolean' ? { show } : {}),
+              ...(typeof height === 'number' ? { height } : {}),
+            }
+            return Object.keys(read).length > 0 ? [[id, read]] : []
+          }),
+        ),
+      }
+    : snapshot.tracks === undefined
+      ? {}
+      : { tracks: {} }
+}
+
+const trackMembers = new Map([
+  ['show', 'boolean'],
+  ['height', 'number'],
+])
+
+/**
+ * A note on each 11.x `trackHeights` key no track had, on `tracks` that is no
+ * object, and on each `tracks` entry that is no object or writes a member
+ * other than a boolean `show` and a number `height`
+ */
+function trackNotes(snapshot: Record<string, unknown>) {
+  return [
+    ...(snapshot.tracks === undefined || isRecord(snapshot.tracks)
+      ? []
+      : [
+          `tracks is ${JSON.stringify(snapshot.tracks)}, and tracks is an object of {show, height} by track id, so nothing reads it`,
+        ]),
+    ...entriesOf(snapshot.trackHeights).flatMap(([key]) =>
+      heightKeyIds(key).length === 0
+        ? [
+            `trackHeights.${key} names no track: 11.x keyed a height by bar, logo, arc or own:<id>, so nothing reads it`,
+          ]
+        : [],
+    ),
+    ...entriesOf(snapshot.tracks).flatMap(([id, entry]) =>
+      isRecord(entry)
+        ? Object.entries(entry).flatMap(([member, value]) => {
+            const type = trackMembers.get(member)
+            return type === undefined
+              ? [
+                  `tracks.${id}: ${member} is not read here: the viewer reads show, height`,
+                ]
+              : typeof value === type
+                ? []
+                : [
+                    `tracks.${id}: ${member} is ${JSON.stringify(value)}, and ${member} is a ${type}, so nothing reads it`,
+                  ]
+          })
+        : [
+            `tracks.${id} is ${JSON.stringify(entry)}, and a tracks entry is {show, height}, so nothing reads it`,
+          ],
+    ),
+  ]
 }
 
 /**
@@ -651,6 +734,7 @@ function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
     snapshotInput: snapshotInput(snapshot, [
       ...notes,
       ...colorShorthandNotes(snapshot.columnTracks),
+      ...trackNotes(snapshot),
     ]),
     ...(snapshot.rowPanels
       ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
@@ -660,6 +744,7 @@ function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
       : {}),
     ...liftMarks(snapshot),
     ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
+    ...readTracks(snapshot),
     ...liftTracks(snapshot),
     ...liftRows(snapshot),
     ...liftFacet(snapshot),

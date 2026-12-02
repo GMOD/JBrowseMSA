@@ -108,7 +108,7 @@ test('overlapping spans pack into lanes and the track grows a lane each', () => 
   ])
   const track = model.allTracks.find(t => t.model.id === 'exons')!
   expect(track.model.height).toBe(36)
-  expect(track.model.heightKey).toBe('own:exons')
+  expect(track.model.resizable).toBe(true)
 })
 
 test('strandpile puts forward spans above reverse ones', () => {

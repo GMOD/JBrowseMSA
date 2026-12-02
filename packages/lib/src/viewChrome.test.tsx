@@ -215,7 +215,7 @@ test("dragging a data track's divider resizes that track alone", async () => {
       { id: 'dnds', name: 'dN/dS', mark: 'bar', values: [1, 0.5, 0.25] },
     ])
   })
-  const conservation = model.trackHeight('bar')
+  const conservation = model.trackHeight('bar', 'conservation')
   const before = model.shownTracks.find(t => t.model.id === 'dnds')!.model
     .height
 
@@ -225,16 +225,15 @@ test("dragging a data track's divider resizes that track alone", async () => {
   const dnds = () =>
     model.shownTracks.find(t => t.model.id === 'dnds')!.model.height
   expect(dnds()).toBe(before + 30)
-  expect(model.trackHeight('bar')).toBe(conservation)
+  expect(model.trackHeight('bar', 'conservation')).toBe(conservation)
 
-  // and the conservation divider leaves the data track where it is: sharing
-  // the default no longer means sharing the height
+  // and the conservation divider leaves the data track where it is
   await drag(byCursor('ns-resize')[1]!, { y: 25 })
-  expect(model.trackHeight('bar')).toBe(conservation + 25)
+  expect(model.trackHeight('bar', 'conservation')).toBe(conservation + 25)
   expect(dnds()).toBe(before + 30)
 })
 
-test('one divider resizes conservation and property conservation together', async () => {
+test('each computed track has its own divider', async () => {
   const protein = names.map(n => `>${n}\n${'ACDEFGHIKLMNPQRSTVWY'.repeat(5)}`)
   act(() => {
     model.setMSA(protein.join('\n'))
@@ -242,14 +241,14 @@ test('one divider resizes conservation and property conservation together', asyn
   expect(model.shownTracks.map(t => t.model.id)).toContain(
     'property-conservation',
   )
-  // still the data-track-free count: the pair shares the one handle below it
-  expect(byCursor('ns-resize')).toHaveLength(2)
+  expect(byCursor('ns-resize')).toHaveLength(3)
 
-  const before = model.trackHeight('bar')
+  const before = model.trackHeight('bar', 'conservation')
+  const property = model.trackHeight('bar', 'property-conservation')
   await drag(byCursor('ns-resize')[0]!, { y: 40 })
 
-  // the drag splits across the pair, so the bottom edge follows the cursor
-  expect(model.trackHeight('bar')).toBe(before + 20)
+  expect(model.trackHeight('bar', 'conservation')).toBe(before + 40)
+  expect(model.trackHeight('bar', 'property-conservation')).toBe(property)
 })
 
 function clickCell(from: { x: number; y: number }, to = from) {
