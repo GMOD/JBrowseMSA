@@ -48,12 +48,14 @@ host's spelling (ADR-240 there declined `legend.labels`); 12.0 retired
 
 `scale.unknown` and `scale.invalid` take the host's meaning (`colorScale.ts`
 there). `unknown` paints every value an ordinal scale's `domain` leaves out,
-keyed as one `Other` row with no toggle, so it changes nothing until a record
-writes a `domain`. `invalid` paints a record with no value and lists it under
-`missingLabel`, else `(no value)`; on a continuous or threshold scale a value
-that is no number keeps the grey `not a number` row. With neither written the
-drawing is 11.x's: a `{domain, range}` leaves the values past it plain, and a
-record with no value stays plain until `missingLabel` lists it in grey.
+keyed as one `Other` row with no toggle, and with no `domain` that is every
+value. Either member makes an empty value no value, as the host reads `''`;
+without them it stays a value, as in 11.x. `invalid` paints a record with no
+value and lists it under `missingLabel`, else `(no value)`; on a continuous or
+threshold scale a value that is no number keeps the grey `not a number` row.
+With neither written the drawing is 11.x's: a `{domain, range}` leaves the
+values past it plain, and a record with no value stays plain until
+`missingLabel` lists it in grey.
 
 `range` takes a list of colors, and `scheme` a palette name. The names stay
 `ggplot`, `set1`, `dark2`, `okabeito` and `tableau`, and `okabeIto` and

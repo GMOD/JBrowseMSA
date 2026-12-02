@@ -3,9 +3,12 @@
 // packages/core/src/util/colorScale.ts (`colorProblems`, `scaleEndProblems`),
 // which no @jbrowse/core release the plugin's hosts run ships.
 
+import { colord, extend } from 'colord'
+import namesPlugin from 'colord/plugins/names'
+
 import { rampSchemes, isRampScheme } from './colorRamp.ts'
 import { namedPalettes, paletteNamed } from './ggplotPalettes.ts'
-import { missingColor, scaleKind } from './scales.ts'
+import { cssColorOf, missingColor, scaleKind } from './scales.ts'
 import { unreadMembers } from './unreadMembers.ts'
 
 import type { ColorSpec } from './scales.ts'
@@ -53,6 +56,14 @@ export function problemLine({
 }
 
 const palettes = ['ggplot', ...Object.keys(namedPalettes)]
+
+extend([namesPlugin])
+
+/** a color as lower-case hex, or its text where it names no color */
+function hexOf(color: string) {
+  const parsed = colord(cssColorOf(color))
+  return parsed.isValid() ? parsed.toHex() : color.trim().toLowerCase()
+}
 
 const scaleMembers = [
   'type',
@@ -264,7 +275,7 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
         rule: 'unknown-domain',
         slot: 'scale.unknown',
         message:
-          'unknown paints every value domain leaves out, and with no domain the scale reads it for no value; list the values that keep their own colors in domain',
+          'unknown paints every value domain leaves out, and with no domain that is every value; list the values that keep their own colors in domain',
       })
     }
   }
@@ -280,9 +291,7 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
     invalid &&
     kind !== 'ordinal' &&
     kind !== 'identity' &&
-    [...range, missingColor]
-      .map(color => color.toLowerCase())
-      .includes(invalid.toLowerCase())
+    [...range, missingColor].map(hexOf).includes(hexOf(invalid))
   ) {
     problems.push({
       rule: 'invalid-color',

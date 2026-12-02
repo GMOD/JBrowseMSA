@@ -818,9 +818,11 @@ length color the values they name, and a value they leave out keeps the plain
 mark: an uncolored tip label draws in the theme's text color, an uncolored row
 takes no tint, and an uncolored span draws grey. `scale.unknown` paints every
 value the `domain` leaves out in one color instead, under a scheme as well as a
-`range`, and the legend lists those values as one `Other` row. A record with no
-value keeps the plain mark too, until `scale.invalid` names its color or
-`legend.missingLabel` lists it in grey.
+`range`, and the legend lists those values as one `Other` row; with no `domain`
+that is every value. A record with no value keeps the plain mark too, until
+`scale.invalid` names its color or `legend.missingLabel` lists it in grey. Once
+`scale.unknown` or `scale.invalid` is written, an empty value is no value, as in
+jbrowse-components; without them it is a value of its own, as in 11.x.
 
 A tint draws at 25% opacity so the residues under it stay readable. A color
 carrying its own alpha, such as `rgba(228,26,28,0.5)`, draws at that alpha.

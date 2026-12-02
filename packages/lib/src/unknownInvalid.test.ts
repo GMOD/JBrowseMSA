@@ -101,3 +101,46 @@ test('unknown and invalid where nothing reads them, and an unread member, are pr
     colorProblems({ scale: { domain: ['a'], range: ['red'] }, legend: {} }),
   ).toEqual([])
 })
+
+test('unknown with no domain paints every value, keyed as one Other row', () => {
+  const { colorOf, items } = resolveScale({ unknown: '#999999' }, ['a', 'b'])
+  expect(['a', 'b'].map(colorOf)).toEqual(['#999999', '#999999'])
+  expect(items).toEqual([{ label: otherValuesLabel, color: '#999999' }])
+})
+
+test('an empty value is no value once unknown or invalid is written, and a value in 11.x otherwise', () => {
+  const withUnknown = resolveScale(
+    { domain: ['a'], range: ['#e41a1c'], unknown: '#999999' },
+    ['a', ''],
+  )
+  expect(withUnknown.colorOf('')).toBeUndefined()
+  expect(withUnknown.items.map(i => i.label)).toEqual(['a'])
+  const withInvalid = resolveScale({ invalid: '#000000' }, ['a', ''])
+  expect(withInvalid.colorOf('')).toBe('#000000')
+  expect(withInvalid.items.at(-1)).toEqual({
+    value: '',
+    label: noValueLabel,
+    color: '#000000',
+  })
+  const neither = resolveScale(undefined, ['a', ''])
+  expect(neither.colorOf('')).toBeDefined()
+  expect(neither.items.map(i => i.value)).toEqual(['a', ''])
+})
+
+test('invalid-color compares colors, not their spellings', () => {
+  const rules = (spec: Parameters<typeof colorProblems>[0]) =>
+    colorProblems(spec).map(p => p.rule)
+  expect(
+    rules({
+      scale: {
+        type: 'threshold',
+        domain: [1],
+        range: ['red', 'blue'],
+        invalid: '#ff0000',
+      },
+    }),
+  ).toEqual(['invalid-color'])
+  expect(
+    rules({ scale: { type: 'linear', invalid: 'rgb(217, 217, 217)' } }),
+  ).toEqual(['invalid-color'])
+})

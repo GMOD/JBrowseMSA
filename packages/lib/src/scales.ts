@@ -257,10 +257,14 @@ function resolveOrdinal(
   legend: ColorLegend | undefined,
   values: Iterable<string | undefined>,
 ): ResolvedScale {
+  const blankIsAbsent =
+    scale?.unknown !== undefined || scale?.invalid !== undefined
+  const isAbsent = (value: string | undefined): value is '' | undefined =>
+    value === undefined || (blankIsAbsent && value === '')
   const present = new Set<string>()
   let absent = false
   for (const value of values) {
-    if (value === undefined) {
+    if (isAbsent(value)) {
       absent = true
     } else {
       present.add(value)
@@ -273,9 +277,7 @@ function resolveOrdinal(
     ...[...present].filter(v => !listed.has(v)).toSorted(compareGroupKeys),
   ]
   const other =
-    scale?.unknown === undefined || declared.length === 0
-      ? undefined
-      : scale.unknown || missingColor
+    scale?.unknown === undefined ? undefined : scale.unknown || missingColor
   const colors = scaleColors(scale, other === undefined ? order : [...listed])
   const names = new Map(
     declared.flatMap((value, i) => {
@@ -289,7 +291,7 @@ function resolveOrdinal(
   return {
     kind: 'ordinal',
     colorOf: value =>
-      value === undefined
+      isAbsent(value)
         ? absentColor
         : other !== undefined && !listed.has(value)
           ? other
