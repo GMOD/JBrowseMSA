@@ -247,3 +247,20 @@ test("a column track's bare color lifts into its color object, which wins where 
   )
   roundTrips(model)
 })
+
+test('a top-level key no property reads is named, as is subFeatureRows beside markPosition', () => {
+  const model = load({
+    subFeatureRows: true,
+    markPosition: 'overlap',
+    colourScheme: 'clustal',
+    bgColor: false,
+  })
+  expect(model.markPosition).toBe('overlap')
+  expect(model.dataWarnings).toEqual([
+    'colourScheme is no property of the view, so nothing reads it',
+    'subFeatureRows is the 11.x spelling of markPosition, which the viewer reads in its place',
+  ])
+  expect(getSnapshot(model)).not.toHaveProperty('snapshotInput')
+  roundTrips(model)
+  expect(MSAModelF().create(getSnapshot(model)).dataWarnings).toEqual([])
+})

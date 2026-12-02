@@ -7,6 +7,7 @@ import {
   cast,
   getSnapshot,
   isStateTreeNode,
+  getPropertyMembers,
   types,
 } from '@jbrowse/mobx-state-tree'
 import {
@@ -234,6 +235,7 @@ import type { ValueScale } from './components/axis.ts'
 import type { ScrollZoomAxis } from './constants.ts'
 import type { HierarchyNode } from './hierarchy.ts'
 import type { LegendHides, LegendItem, LegendSection } from './legendSpec.ts'
+import type { SnapshotInput } from './liftSpellings.ts'
 import type { ExportSvgOptions } from './renderToSvg.tsx'
 import type { ResidueColorDefault } from './residueColor.ts'
 import type { RecordScaleProblem } from './scaleProblems.ts'
@@ -1011,6 +1013,14 @@ function stateModelFactory({
          * docs/layers.md
          */
         marks: types.frozen<AlignmentMarkSpec[] | undefined>(),
+        /**
+         * #property
+         * the top-level keys the loaded snapshot wrote and notes on an 11.x
+         * key written beside its 12.0 spelling, set as the model reads a
+         * snapshot and left out of the one it writes, so `dataWarnings` can
+         * name a key no property reads
+         */
+        snapshotInput: types.frozen<SnapshotInput | undefined>(),
       }),
     )
     .volatile(() => ({
@@ -4114,11 +4124,27 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * a line for each top-level key the loaded snapshot wrote that no
+       * property of the view, its host's composed ones included, reads
+       */
+      get unreadSnapshotKeys() {
+        const properties = new Set(
+          Object.keys(getPropertyMembers(self).properties),
+        )
+        return (self.snapshotInput?.keys ?? []).flatMap(key =>
+          !properties.has(key)
+            ? [`${key} is no property of the view, so nothing reads it`]
+            : [],
+        )
+      },
+      /**
+       * #getter
        * warnings that follow from the loaded data and clear when it changes. A
        * GFF whose first column names rows of some other alignment parses
-       * without error and draws nothing. A member of an `encodings`,
-       * `rowPanels` or `columnTracks` record the viewer does not read is
-       * listed too, an 11.x one under its 12.0 spelling
+       * without error and draws nothing. A top-level snapshot key no property
+       * reads, and a member of an `encodings`, `rowPanels` or `columnTracks`
+       * record the viewer does not read, are listed too, an 11.x one under
+       * its 12.0 spelling
        */
       get dataWarnings(): string[] {
         const { annotations, dataInitialized } = self
@@ -4139,6 +4165,8 @@ function stateModelFactory({
                 ...panelFilterWarnings(self.rowPanels),
               ]
             : []),
+          ...this.unreadSnapshotKeys,
+          ...(self.snapshotInput?.notes ?? []),
           ...encodingWarnings(self.encodings),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
@@ -6354,7 +6382,7 @@ function stateModelFactory({
     .preProcessSnapshot(snapshot =>
       liftSpellings(liftResidueColor(snapshot, residueBase)),
     )
-    .postProcessSnapshot(({ data, columnTracks, ...rest }) => ({
+    .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents
       // whose filehandle can refetch them
       ...rest,

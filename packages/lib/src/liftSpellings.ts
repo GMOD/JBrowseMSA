@@ -143,6 +143,42 @@ export function liftEncodings<T extends object>(encodings: readonly T[]) {
   )
 }
 
+/** the 11.x top-level keys a lift reads, with `subFeatureRows` while `markPosition` is unwritten */
+const liftedKeys = new Set([
+  'bgColor',
+  'colorSchemeName',
+  'customColorScheme',
+  'domainFill',
+])
+
+/**
+ * What a snapshot wrote at its top level that a lift did not read: `keys`,
+ * which the model checks against its own properties, and `notes` on an 11.x
+ * key written beside its 12.0 spelling
+ */
+export interface SnapshotInput {
+  keys: string[]
+  notes: string[]
+}
+
+function snapshotInput(snapshot: Record<string, unknown>): SnapshotInput {
+  const both =
+    snapshot.subFeatureRows !== undefined && snapshot.markPosition !== undefined
+  return {
+    keys: Object.keys(snapshot).filter(
+      key =>
+        !liftedKeys.has(key) &&
+        key !== 'subFeatureRows' &&
+        key !== 'snapshotInput',
+    ),
+    notes: both
+      ? [
+          'subFeatureRows is the 11.x spelling of markPosition, which the viewer reads in its place',
+        ]
+      : [],
+  }
+}
+
 export interface SpelledSnapshot {
   subFeatureRows?: boolean
   markPosition?: string
@@ -160,6 +196,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
   return isRecord(snapshot)
     ? {
         ...snapshot,
+        snapshotInput: snapshotInput(snapshot),
         ...(snapshot.subFeatureRows === true &&
         snapshot.markPosition === undefined
           ? { markPosition: pile }

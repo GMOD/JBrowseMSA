@@ -489,6 +489,16 @@ focus on particular subtree
 showOnly: types.maybe(types.string)
 ```
 
+#### property: snapshotInput
+
+the top-level keys the loaded snapshot wrote and notes on an 11.x key written
+beside its 12.0 spelling, set as the model reads a snapshot and left out of the
+one it writes, so `dataWarnings` can name a key no property reads
+
+```js
+snapshotInput: types.frozen<SnapshotInput | undefined>()
+```
+
 #### property: trackHeights
 
 the height of every track one divider resizes, keyed by `heightKey`: the `kind`
@@ -1158,8 +1168,9 @@ dataInitialized: boolean
 
 warnings that follow from the loaded data and clear when it changes. A GFF whose
 first column names rows of some other alignment parses without error and draws
-nothing. A member of an `encodings`, `rowPanels` or `columnTracks` record the
-viewer does not read is listed too, an 11.x one under its 12.0 spelling
+nothing. A top-level snapshot key no property reads, and a member of an
+`encodings`, `rowPanels` or `columnTracks` record the viewer does not read, are
+listed too, an 11.x one under its 12.0 spelling
 
 ```js
 dataWarnings: string[]
@@ -2342,6 +2353,15 @@ unreadRowFilters: {
   problem: string
 }
 ;[]
+```
+
+#### getter: unreadSnapshotKeys
+
+a line for each top-level key the loaded snapshot wrote that no property of the
+view, its host's composed ones included, reads
+
+```js
+unreadSnapshotKeys: string[]
 ```
 
 #### getter: unshareableData

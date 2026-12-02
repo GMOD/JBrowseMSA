@@ -1244,8 +1244,10 @@ beside the scale problems.
 A member of an `encodings`, `rowPanels` or `columnTracks` record, or of its
 `encoding`, that the viewer does not read is listed in `model.dataWarnings` as
 `rowPanels[0]: widht is not read here: the viewer reads mark, encoding, width, name`,
-and an 11.x member under its 12.0 spelling. The viewer's header shows these, and
-`react-msaview-cli export-svg` prints them to stderr.
+and an 11.x member under its 12.0 spelling. A top-level snapshot key no property
+of the view reads is listed the same way, as
+`colourScheme is no property of the view, so nothing reads it`. The viewer's
+header shows these, and `react-msaview-cli export-svg` prints them to stderr.
 
 React: `marks={[{ mark: 'features', height: { band: 1 } }]}` on `MSAViewer`, or
 `model.setMarks(marks)`. Python: `marks=[{"mark": "features", "height": 3}]`.
@@ -1722,9 +1724,11 @@ name the 11.x member it also carries.
 | `header`               | `name`                                                                              | each record of `rowPanels`, the name a column track already takes                                       |
 | `color`                | `encoding.color: {value}`, or `encoding.fill: {value}` on a strip or features track | each record of `columnTracks`; a link's shorthand still takes it                                        |
 
-A snapshot writing both `subFeatureRows` and `markPosition` reads `markPosition`
-and drops `subFeatureRows` with no notice, since the model never sees a
-top-level key it does not hold.
+A snapshot writing both `subFeatureRows` and `markPosition` reads
+`markPosition`, and `dataWarnings` names `subFeatureRows`. A member of `scale`
+or `legend` the viewer does not read, such as a stray one an 11.x link carried,
+is now a scale problem, so it shows as a note in the legend on screen and in an
+exported figure.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
