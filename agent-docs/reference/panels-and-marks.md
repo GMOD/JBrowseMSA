@@ -130,7 +130,7 @@ What the layout gives the API:
   },
   {
     "mark": "features",
-    "x": "residue",
+    "coordinates": "sequence",
     "encoding": {
       "color": { "field": "Name", "scale": { "scheme": "hue" } },
       "text": { "field": "Name" }
@@ -219,9 +219,9 @@ the CLI writes the GFF and the viewer draws it.
 
 `highlights` with `row`, `start`, `end` and `color` already draws one color
 block over the alignment. It lacks a scale, so a thousand blocks cannot share a
-legend. A `features` panel over `x: "column"` with the letters hidden covers
-that case, and the per-cell color matrix stays declined for the reasons
-`data-layers.md` gives.
+legend. A `features` panel over `coordinates: "alignment"` with the letters
+hidden covers that case, and the per-cell color matrix stays declined for the
+reasons `data-layers.md` gives.
 
 ### The alignment panel's feature marks are records too
 
@@ -605,23 +605,25 @@ band's height. `renderStrip.ts` is the one draw path, and the export adds a
 
 A `features` row panel draws `annotationsByRow` with the span mark from
 `renderBoxFeatureCanvasBlock.ts`, extracted so the alignment overlay and the
-panel call one function with a different x mapping. `x: "column"` reuses
-`domainBands`. `x: "residue"` maps `start`/`end` through a linear scale over the
-widest row after `align`, with `width` on the record as the panel's pixel width.
-Lane packing reuses `packDomainLanes` (`components/msa/packDomainLanes.ts:13`),
-generalized from `Omit<DomainBand, 'lane' | 'laneCount'>[]` to
+panel call one function with a different x mapping. `coordinates: "alignment"`
+reuses `domainBands`. `coordinates: "sequence"` maps `start`/`end` through a
+linear scale over the widest row after `align`, with `width` on the record as
+the panel's pixel width. Lane packing reuses `packDomainLanes`
+(`components/msa/packDomainLanes.ts:13`), generalized from
+`Omit<DomainBand, 'lane' | 'laneCount'>[]` to
 `<T extends { startCol: number; endCol: number }>`; a second packer is not
 needed. The fill and the label come from step 6.
 
 Shipped 2026-09-16 as the `features` kind and the `align` transform, reaching
 all four wrappers. `drawFeatureSpans.ts` is the one span mark: the overlay and
 the panel each give it an x mapping, the colors, the labels and a row geometry.
-`resolvedRowPanels` resolves a panel's spans to panel pixels, `x: "residue"`
-mapping the extent every row covers, after the shift `featureAlignShifts` gives
-it, onto the panel width. A record's own `encoding` resolves the way
-`featureColor` and `featureLabel` do and falls back to them, and its legend
-merges by field. The domain key lists nothing at zero columns, so a tree, a GFF
-and a `features` panel draw the gene figure with one legend and no alignment.
+`resolvedRowPanels` resolves a panel's spans to panel pixels,
+`coordinates: "sequence"` mapping the extent every row covers, after the shift
+`featureAlignShifts` gives it, onto the panel width. A record's own `encoding`
+resolves the way `featureColor` and `featureLabel` do and falls back to them,
+and its legend merges by field. The domain key lists nothing at zero columns, so
+a tree, a GFF and a `features` panel draw the gene figure with one legend and no
+alignment.
 
 A panel's `filter` is a mark's: `readFilters` in `alignmentMarks.ts` keeps the
 tests that read for both, `featurePanelSpans` draws the passing bands or
@@ -629,11 +631,11 @@ features, and the panel's color record carries the filter, so its scale takes
 its values and its legend from the passing features. A panel naming no fill
 lists the domain key for the accessions its passing features carry, and
 `legends` lists under that key every accession a mark or a panel draws. Under
-`x: "residue"` the extent covers the passing features. `featureAlignShifts`
-anchors on every drawn feature, so a row shifts by its `align` feature where the
-filter leaves it out, and one shift map serves every panel aligning on that
-name. `panelFilterWarnings` names a test left out, or a member that is not a
-test, in `dataWarnings` as `rowPanels[i].filter[j]`.
+`coordinates: "sequence"` the extent covers the passing features.
+`featureAlignShifts` anchors on every drawn feature, so a row shifts by its
+`align` feature where the filter leaves it out, and one shift map serves every
+panel aligning on that name. `panelFilterWarnings` names a test left out, or a
+member that is not a test, in `dataWarnings` as `rowPanels[i].filter[j]`.
 
 A tree with no alignment already boots: `dataInitialized` is
 `!!(self.data.msa || self.data.tree)` (`model.ts:2254`), and `numColumns` of 0

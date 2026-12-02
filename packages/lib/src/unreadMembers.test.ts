@@ -11,7 +11,7 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
   expect(
     rowPanelWarnings([
       { mark: 'strip', kind: 'strip', encoding: { color: { field: 'a' } } },
-      { mark: 'features', x: 'residue', encoding: { fill: { value: 'red' } } },
+      { mark: 'features', coordinates: 'sequence', encoding: { fill: { value: 'red' } } },
       { mark: 'pie' },
     ]),
   ).toEqual([

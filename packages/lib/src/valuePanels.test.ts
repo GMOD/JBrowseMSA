@@ -133,7 +133,7 @@ test('a features panel over positions carries an axis, zero at the aligned featu
   const model = makeModel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       width: 300,
       transform: [{ type: 'align', on: 'genB' }],
     },
@@ -149,7 +149,7 @@ chicken\tx\tgene\t1\t1000\t.\t+\t.\tName=genB`)
 })
 
 test('a features panel over columns carries no axis', () => {
-  const model = makeModel([{ mark: 'features', x: 'column' }])
+  const model = makeModel([{ mark: 'features', coordinates: 'alignment' }])
   model.applyGFFText(`##gff-version 3
 duck\tx\tgene\t1\t3\t.\t+\t.\tName=genA`)
   expect(model.resolvedRowPanels[0]!.axis).toBeUndefined()

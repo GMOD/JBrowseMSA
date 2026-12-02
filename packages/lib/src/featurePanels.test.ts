@@ -53,7 +53,7 @@ function span(panel: ResolvedFeaturePanel, row: string, name: string) {
 
 test('a tree and a GFF with no alignment give the panel its x', () => {
   const { model, panel } = featurePanel([
-    { mark: 'features', x: 'residue', width: 201 },
+    { mark: 'features', coordinates: 'sequence', width: 201 },
   ])
   expect(model.numColumns).toBe(0)
   expect(model.dataInitialized).toBe(true)
@@ -74,7 +74,7 @@ test('align puts the named gene at one x, and a row lacking it keeps its origin'
   const { model, panel } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       width: 201,
       transform: [{ type: 'align', on: 'genE' }],
     },
@@ -98,19 +98,19 @@ test('align puts the named gene at one x, and a row lacking it keeps its origin'
   )
 })
 
-test('an align transform over a column panel draws nothing different', () => {
+test('an align transform in alignment coordinates draws nothing different', () => {
   const msa = '>g1\nMKAANSE\n>g2\nMKAANSE\n>g3\nMKAANSE'
   const aligned = featurePanel(
     [
       {
         mark: 'features',
-        x: 'column',
+        coordinates: 'alignment',
         transform: [{ type: 'align', on: 'genE' }],
       },
     ],
     { tree, gff: 'g1\tncbi\tgene\t1\t3\t.\t+\t.\tName=genE', msa },
   )
-  const plain = featurePanel([{ mark: 'features', x: 'column' }], {
+  const plain = featurePanel([{ mark: 'features', coordinates: 'alignment' }], {
     tree,
     gff: 'g1\tncbi\tgene\t1\t3\t.\t+\t.\tName=genE',
     msa,
@@ -127,7 +127,7 @@ test('the panel colors its spans by its own field, and lists that scale', () => 
   const { model, panel } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       encoding: {
         color: {
           field: 'class',
@@ -153,7 +153,7 @@ test('hiding a feature type leaves the panel colors of the rest as they were', (
   const { model } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       encoding: { color: { field: 'class' } },
     },
   ])
@@ -167,7 +167,9 @@ test('hiding a feature type leaves the panel colors of the rest as they were', (
 })
 
 test('a panel taking the overlay colors lists them under the domain key', () => {
-  const { model } = featurePanel([{ mark: 'features', x: 'residue' }])
+  const { model } = featurePanel([
+    { mark: 'features', coordinates: 'sequence' },
+  ])
   expect(
     model.legends.map(l => [l.id, l.title, l.items.map(e => e.value)]),
   ).toEqual([['domains', 'Domains', ['genA', 'genE']]])
@@ -175,11 +177,14 @@ test('a panel taking the overlay colors lists them under the domain key', () => 
 
 test('the panel falls back to the top-level encoding, sharing its legend', () => {
   const msa = '>g1\nMKAANSE\n>g2\nMKAANSE\n>g3\nMKAANSE'
-  const { model, panel } = featurePanel([{ mark: 'features', x: 'residue' }], {
-    tree,
-    gff,
-    msa,
-  })
+  const { model, panel } = featurePanel(
+    [{ mark: 'features', coordinates: 'sequence' }],
+    {
+      tree,
+      gff,
+      msa,
+    },
+  )
   model.setEncodings([
     { channel: 'featureColor', field: 'class', scale: { scheme: 'set1' } },
   ])
@@ -197,8 +202,13 @@ test('the panel falls back to the top-level encoding, sharing its legend', () =>
 
 test('a features panel is wider than a strip until it says otherwise', () => {
   const { model } = featurePanel([
-    { mark: 'features', x: 'residue' },
-    { mark: 'features', x: 'residue', width: 40, name: 'neighborhood' },
+    { mark: 'features', coordinates: 'sequence' },
+    {
+      mark: 'features',
+      coordinates: 'sequence',
+      width: 40,
+      name: 'neighborhood',
+    },
   ])
   expect(model.resolvedRowPanels.map(p => [p.width, p.offsetX])).toEqual([
     [200, 0],
@@ -212,13 +222,16 @@ test('a features panel is wider than a strip until it says otherwise', () => {
 })
 
 test('overlapping features in a row stack into lanes', () => {
-  const { panel } = featurePanel([{ mark: 'features', x: 'residue' }], {
-    tree,
-    gff: `##gff-version 3
+  const { panel } = featurePanel(
+    [{ mark: 'features', coordinates: 'sequence' }],
+    {
+      tree,
+      gff: `##gff-version 3
 g1\tncbi\tgene\t1\t500\t.\t+\t.\tName=genA
 g1\tncbi\tgene\t100\t400\t.\t+\t.\tName=genB
 g2\tncbi\tgene\t1\t500\t.\t+\t.\tName=genA`,
-  })
+    },
+  )
   expect(panel.spans.get('g1')!.map(s => [s.lane, s.laneCount])).toEqual([
     [0, 2],
     [1, 2],
@@ -232,7 +245,7 @@ test('strandpile puts the forward genes above the reverse ones', () => {
   // g1 runs an operon one way with one gene coming back at it; g2 is all
   // forward, g3 all reverse
   const { panel } = featurePanel(
-    [{ mark: 'features', x: 'residue', position: 'strandpile' }],
+    [{ mark: 'features', coordinates: 'sequence', position: 'strandpile' }],
     {
       tree,
       gff: `##gff-version 3
@@ -263,7 +276,7 @@ test('strandpile stacks within a strand, keeping the other side its own', () => 
   // two forward genes overlap, so the forward side needs two lanes and the
   // reverse side drops below both
   const { panel } = featurePanel(
-    [{ mark: 'features', x: 'residue', position: 'strandpile' }],
+    [{ mark: 'features', coordinates: 'sequence', position: 'strandpile' }],
     {
       tree,
       gff: `##gff-version 3
@@ -287,14 +300,17 @@ g1\tncbi\tgene\t200\t800\t.\t-\t.\tName=genR`,
 test('genes sharing a few bases stay in one lane', () => {
   // trpE and trpD of E. coli share one base, and genD covers 200 bases of
   // genC, a fifth of it
-  const { panel } = featurePanel([{ mark: 'features', x: 'residue' }], {
-    tree,
-    gff: `##gff-version 3
+  const { panel } = featurePanel(
+    [{ mark: 'features', coordinates: 'sequence' }],
+    {
+      tree,
+      gff: `##gff-version 3
 g1\tncbi\tgene\t1\t1563\t.\t+\t.\tName=trpE
 g1\tncbi\tgene\t1563\t3158\t.\t+\t.\tName=trpD
 g2\tncbi\tgene\t1\t1000\t.\t+\t.\tName=genC
 g2\tncbi\tgene\t801\t2000\t.\t+\t.\tName=genD`,
-  })
+    },
+  )
   expect(panel.spans.get('g1')!.map(s => [s.lane, s.laneCount])).toEqual([
     [0, 1],
     [0, 1],
@@ -309,7 +325,7 @@ test('a filter draws only the passing features, and the x extent covers them', (
   const { panel } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       width: 201,
       filter: [{ field: 'Name', oneOf: ['genE'] }],
     },
@@ -322,13 +338,13 @@ test('a filter draws only the passing features, and the x extent covers them', (
   expect(span(panel, 'g2', 'genE').xStart).toBe(0)
 })
 
-test('a filtered column panel draws the passing bands of the overlay', () => {
+test('a filtered panel in alignment coordinates draws the passing bands of the overlay', () => {
   const msa = '>g1\nMKAANSE\n>g2\nMKAANSE\n>g3\nMKAANSE'
   const { model, panel } = featurePanel(
     [
       {
         mark: 'features',
-        x: 'column',
+        coordinates: 'alignment',
         filter: [{ field: 'class', oneOf: ['accessory'] }],
       },
     ],
@@ -348,7 +364,7 @@ test('align shifts by the named feature where the filter leaves it undrawn', () 
   const { panel } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [{ field: 'Name', oneOf: ['genA'] }],
       transform: [{ type: 'align', on: 'genE' }],
     },
@@ -362,7 +378,7 @@ test("a filtered panel's scale and domain key list the passing features", () => 
   const filtered = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [{ field: 'class', oneOf: ['accessory'] }],
       encoding: { color: { field: 'class' } },
     },
@@ -374,7 +390,7 @@ test("a filtered panel's scale and domain key list the passing features", () => 
   const keyed = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [{ field: 'Name', oneOf: ['genE'] }],
     },
   ])
@@ -387,12 +403,12 @@ test('two filtered panels list every accession either draws under one key', () =
   const { model } = featurePanel([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [{ field: 'Name', equal: 'genE' }],
     },
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [{ field: 'Name', equal: 'genA' }],
     },
   ])
@@ -410,7 +426,7 @@ test('a filter test that does not read is left out and named', () => {
     { mark: 'strip', encoding: { color: { field: 'host' } } },
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       filter: [
         { field: '', oneOf: ['genA'] },
         // @ts-expect-error a member the filter does not take, which is the warning
@@ -427,7 +443,7 @@ test('a filter test that does not read is left out and named', () => {
   model.setRowPanels([
     {
       mark: 'features',
-      x: 'residue',
+      coordinates: 'sequence',
       // @ts-expect-error a bound that is not a number, which is the warning
       filter: [{ field: 'Name', gte: 'x' }],
     },

@@ -148,14 +148,14 @@ site.
 ## 3. Draw the genes as a features panel
 
 A `rowPanels` record of kind `features` draws the GFF's spans per row.
-`x: "residue"` places each span by its position in the window, and the panel
-packs the spans into lanes per row:
+`coordinates: "sequence"` places each span by its position in the window, and
+the panel packs the spans into lanes per row:
 
 ```json
 "rowPanels": [
   {
     "mark": "features",
-    "x": "residue",
+    "coordinates": "sequence",
     "width": 1120,
     "name": "trp neighborhood",
     "encoding": {
@@ -253,7 +253,7 @@ width out of the alignment's:
   "treeFilehandle": { "uri": "data/neighborhoods/trpB.nwk" },
   "gffFilehandle": { "uri": "data/neighborhoods/trp-neighborhoods.gff" },
   "showDomains": false,
-  "rowPanels": [{ "mark": "features", "x": "residue", "width": 760 }]
+  "rowPanels": [{ "mark": "features", "coordinates": "sequence", "width": 760 }]
 }
 ```
 

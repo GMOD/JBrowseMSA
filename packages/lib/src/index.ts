@@ -123,6 +123,7 @@ export type {
   Feature,
   AlignmentFeaturesSpec,
   AlignmentMarkSpec,
+  FeatureCoordinates,
   FeatureEncodingSpec,
   FeatureFilter,
   FeaturePosition,

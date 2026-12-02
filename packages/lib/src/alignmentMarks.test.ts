@@ -211,7 +211,7 @@ test("a mark's scale lists a legend while drawn and merges with a panel declarin
   model.setRowPanels([
     {
       mark: 'features',
-      x: 'column',
+      coordinates: 'alignment',
       encoding: { color: probability.encoding!.color },
     },
   ])

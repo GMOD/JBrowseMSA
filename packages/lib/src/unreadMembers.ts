@@ -49,12 +49,23 @@ const retiredTrackMembers = {
 }
 
 const panelMembers: Readonly<
-  Record<string, { members: string[]; channels: string[] }>
+  Record<
+    string,
+    { members: string[]; channels: string[]; retired?: Record<string, string> }
+  >
 > = {
   strip: { members: ['width', 'name'], channels: ['color'] },
   features: {
-    members: ['x', 'width', 'name', 'filter', 'transform', 'position'],
+    members: [
+      'coordinates',
+      'width',
+      'name',
+      'filter',
+      'transform',
+      'position',
+    ],
     channels: ['color', 'text'],
+    retired: { x: 'coordinates' },
   },
   bar: { members: ['width', 'name'], channels: ['x', 'color'] },
   point: { members: ['width', 'name', 'size'], channels: ['x', 'color'] },
@@ -133,7 +144,7 @@ export function rowPanelWarnings(panels: readonly unknown[]) {
           path,
           ['mark', 'encoding', ...read.members],
           read.channels,
-          retiredPanelMembers,
+          { ...retiredPanelMembers, ...read.retired },
         )
       : [
           `${path}: mark is ${JSON.stringify(mark)}, and a row panel is one of ${Object.keys(panelMembers).join(', ')}`,

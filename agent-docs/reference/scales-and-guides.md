@@ -207,10 +207,10 @@ Stockholm `#=GR` line, which the dialog turns on.
 
 ### An axis is the guide of a value scale
 
-A `features` panel with `x: "residue"` maps each row's residue positions onto
-the panel width through a linear scale and draws no ruler, so a gene
-neighbourhood carries no kilobase scale. A `bar` or `point` row panel has the
-same scale along its width. `drawAxis` in `components/axis.ts` takes a value
+A `features` panel with `coordinates: "sequence"` maps each row's residue
+positions onto the panel width through a linear scale and draws no ruler, so a
+gene neighbourhood carries no kilobase scale. A `bar` or `point` row panel has
+the same scale along its width. `drawAxis` in `components/axis.ts` takes a value
 scale, a pixel extent and an orientation and draws the ticks and labels, on a
 canvas or the svgcanvas Context, with the 1/2/5 tick ladder the tree scale bar
 uses (`ladderStepBelow` in `components/tree/scaleBar.ts`). A row panel draws its

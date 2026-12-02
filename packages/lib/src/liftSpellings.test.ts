@@ -98,15 +98,37 @@ test('kind lifts into mark on row panels, column tracks and alignment marks', ()
   roundTrips(model)
 })
 
-test('a features panel under x: "position" lifts to x: "residue"', () => {
+test('a features panel under x: "position" or x: "column" lifts to coordinates', () => {
   const model = load({
-    rowPanels: [{ kind: 'features', x: 'position', width: 200 }],
+    rowPanels: [
+      { kind: 'features', x: 'position', width: 200 },
+      { mark: 'features', x: 'column' },
+    ],
   })
   expect(getSnapshot(model).rowPanels).toEqual([
-    { mark: 'features', x: 'residue', width: 200 },
+    { mark: 'features', coordinates: 'sequence', width: 200 },
+    { mark: 'features', coordinates: 'alignment' },
   ])
-  expect(model.resolvedRowPanels[0]).toMatchObject({ x: 'residue' })
+  expect(
+    model.resolvedRowPanels.map(p => p.mark === 'features' && p.coordinates),
+  ).toEqual(['sequence', 'alignment'])
+  expect(model.dataWarnings).toEqual([])
   roundTrips(model)
+})
+
+test('a features panel writing x beside coordinates draws coordinates and names x', () => {
+  const model = load({
+    rowPanels: [{ mark: 'features', x: 'position', coordinates: 'alignment' }],
+  })
+  expect(getSnapshot(model).rowPanels).toEqual([
+    { mark: 'features', x: 'position', coordinates: 'alignment' },
+  ])
+  expect(model.resolvedRowPanels[0]).toMatchObject({
+    coordinates: 'alignment',
+  })
+  expect(model.dataWarnings).toContain(
+    'rowPanels[0]: x is the 11.x spelling of coordinates, which the viewer reads in its place',
+  )
 })
 
 test('the tipLabel channel lifts to rowLabelColor', () => {
@@ -127,7 +149,9 @@ test('the tipLabel channel lifts to rowLabelColor', () => {
 test('subFeatureRows lifts to markPosition, and a position of identity to pile', () => {
   const model = load({
     subFeatureRows: true,
-    rowPanels: [{ kind: 'features', x: 'column', position: 'identity' }],
+    rowPanels: [
+      { kind: 'features', coordinates: 'alignment', position: 'identity' },
+    ],
     columnTracks: [
       {
         id: 'f',

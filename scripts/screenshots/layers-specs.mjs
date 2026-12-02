@@ -388,7 +388,7 @@ const ROLE_COLORS = {
 }
 const trpPanel = extra => ({
   mark: 'features',
-  x: 'residue',
+  coordinates: 'sequence',
   width: 1080,
   name: 'trp neighborhood',
   encoding: {

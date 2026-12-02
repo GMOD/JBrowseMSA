@@ -111,7 +111,6 @@ export function colorShorthand<T extends object>(record: T) {
 const recordLifts: (<T extends object>(record: T) => T)[] = [
   record => renamed(record, 'kind', 'mark'),
   record => renamed(record, 'header', 'name'),
-  record => respelled(record, 'x', 'position', 'residue'),
   record => respelled(record, 'position', 'identity', 'pile'),
   fillColor,
   colorShorthand,
@@ -123,6 +122,26 @@ export function liftRecords<T extends object>(records: readonly T[]) {
   return liftList(records, record =>
     recordLifts.reduce((lifted, lift) => lift(lifted), record),
   )
+}
+
+const coordinatesOfX = new Map([
+  ['column', 'alignment'],
+  ['position', 'sequence'],
+])
+
+/** a features panel's 11.x `x` read into `coordinates`, where the record writes none */
+function xCoordinates<T extends object>(record: T) {
+  const x = memberOf(record, 'x')
+  const coordinates = typeof x === 'string' ? coordinatesOfX.get(x) : undefined
+  return coordinates !== undefined &&
+    memberOf(record, 'coordinates') === undefined
+    ? withoutMember(withMember(record, 'coordinates', coordinates), 'x')
+    : record
+}
+
+/** row panels in their 12.0 spelling */
+export function liftRowPanels<T extends object>(panels: readonly T[]) {
+  return liftList(liftRecords(panels), xCoordinates)
 }
 
 /** encodings in their 12.0 spelling */
@@ -230,7 +249,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
           ? { encodings: liftEncodings(snapshot.encodings) }
           : {}),
         ...(snapshot.rowPanels
-          ? { rowPanels: liftRecords(snapshot.rowPanels) }
+          ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
           : {}),
         ...(snapshot.columnTracks
           ? { columnTracks: liftRecords(snapshot.columnTracks) }

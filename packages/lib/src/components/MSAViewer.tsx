@@ -131,8 +131,8 @@ export interface MSAViewerProps {
    * panels between the tree and the alignment:
    * `{mark: 'strip', encoding: {color: {field, scale?, legend?}}}`
    * fills one cell per row from a `rowData` field,
-   * `{mark: 'features', x, encoding?: {color?, text?}}` draws the annotation
-   * spans per row, `{mark: 'bar' | 'point', encoding: {x: {field, scale?},
+   * `{mark: 'features', coordinates, encoding?: {color?, text?}}` draws the
+   * annotation spans per row, `{mark: 'bar' | 'point', encoding: {x: {field, scale?},
    * color?}}` draws a numeric field along an axis, and
    * `{mark: 'text', encoding: {text: {field}, color?}}` prints a field (see
    * docs/layers.md)

@@ -202,7 +202,7 @@ test('setRowPanels replaces the layer', () => {
 test('a zoom reuses the legends and the panel scales', () => {
   const model = makeModel([
     { mark: 'strip', encoding: { color: { field: 'HA' } } },
-    { mark: 'features', x: 'column' },
+    { mark: 'features', coordinates: 'alignment' },
   ])
   model.applyGFFText(`##gff-version 3
 duck\tPfam\tprotein_match\t1\t3\t.\t+\t.\tName=PF00001`)
@@ -222,7 +222,7 @@ duck\tPfam\tprotein_match\t1\t3\t.\t+\t.\tName=PF00001`)
 })
 
 test('a features panel without its own color reuses featureColors', () => {
-  const model = makeModel([{ mark: 'features', x: 'column' }])
+  const model = makeModel([{ mark: 'features', coordinates: 'alignment' }])
   model.applyGFFText(`##gff-version 3
 duck\tPfam\tprotein_match\t1\t3\t.\t+\t.\tName=PF00001`)
   const dispose = autorun(() => {

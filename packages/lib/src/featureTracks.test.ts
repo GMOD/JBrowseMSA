@@ -215,7 +215,9 @@ test('a track and a features panel declaring one scale share it', () => {
     msaFormat: 'fasta',
     data: { msa },
     features: [{ row: 's2', start: 1, end: 4, type: 'domain' }],
-    rowPanels: [{ mark: 'features', x: 'column', encoding: { color: fill } }],
+    rowPanels: [
+      { mark: 'features', coordinates: 'alignment', encoding: { color: fill } },
+    ],
     columnTracks: [{ ...secondaryStructure, encoding: { color: fill } }],
   })
   const legends = model.legends.filter(l => l.title === 'type')

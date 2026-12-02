@@ -397,8 +397,8 @@ rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
 panels drawn between the tree and the alignment:
 `{mark: "strip", encoding: {color}, width?, name?}` fills one cell per row from
 a `rowData` field,
-`{mark: "features", x, filter?, encoding?, transform?, width?, name?}` draws the
-spans the GFF carries that pass every `filter` test,
+`{mark: "features", coordinates, filter?, encoding?, transform?, width?, name?}`
+draws the spans the GFF carries that pass every `filter` test,
 `{mark: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
 numeric field along an axis, and
 `{mark: "text", encoding: {text: {field}, color?}}` prints a field. See

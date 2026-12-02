@@ -22,7 +22,7 @@ g3\tncbi\tgene\t1\t400\t.\t-\t.\tName=genA;class=accessory`
 const panels: RowPanelSpec[] = [
   {
     mark: 'features',
-    x: 'residue',
+    coordinates: 'sequence',
     width: 216,
     name: 'neighborhood',
     encoding: {

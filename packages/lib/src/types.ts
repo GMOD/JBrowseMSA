@@ -217,22 +217,26 @@ export interface FeatureEncodingSpec {
 /**
  * Shifts each row so that the first feature named `on` starts at zero, which
  * is gggenes' `make_alignment_dummies`, whether or not the panel's `filter`
- * passes that feature. Only `x: "residue"` reads it.
+ * passes that feature. Only `coordinates: "sequence"` reads it.
  */
 export interface AlignTransform {
   type: 'align'
   on: string
 }
 
+/** the coordinate system a features panel draws in, ggplot's coord */
+export type FeatureCoordinates = 'alignment' | 'sequence'
+
 /**
  * A features panel: the GFF's spans per row passing every `filter` test, as
- * arrows where they carry a strand. `x: "column"` draws them in the
- * alignment's columns, and `x: "residue"` in each row's own residue
- * positions on one linear scale, so a genome with no alignment has an x.
+ * arrows where they carry a strand. `coordinates: "alignment"` draws them in
+ * the alignment's columns, and `coordinates: "sequence"` in each row's own
+ * residue positions on one linear scale, so a genome with no alignment has an
+ * x.
  */
 export interface RowFeaturesSpec {
   mark: 'features'
-  x: 'column' | 'residue'
+  coordinates: FeatureCoordinates
   width?: number
   name?: string
   filter?: FeatureFilter[]
@@ -387,14 +391,14 @@ export interface RowPanelSpan {
 }
 
 /**
- * A features panel with its x mapping and its scale resolved: the spans per
+ * A features panel with its coordinates and its scale resolved: the spans per
  * row name in panel pixels, the fill and outline of each feature, and the
  * label its `label` channel draws. `field` is the field its color scale reads,
  * which its legend is titled by.
  */
 export interface ResolvedFeaturePanel extends ResolvedPanelBase {
   mark: 'features'
-  x: 'column' | 'residue'
+  coordinates: FeatureCoordinates
   field?: string
   spans: Map<string, RowPanelSpan[]>
   colors: Map<Annotation, { fill: string; stroke: string }>

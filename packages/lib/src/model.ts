@@ -147,7 +147,12 @@ import {
   leaves,
   nodeCoveringRows,
 } from './hierarchy.ts'
-import { liftEncodings, liftRecords, liftSpellings } from './liftSpellings.ts'
+import {
+  liftEncodings,
+  liftRecords,
+  liftRowPanels,
+  liftSpellings,
+} from './liftSpellings.ts'
 import { measureTextCanvas } from './measureTextCanvas.ts'
 import { DataModelF } from './model/DataModel.ts'
 import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
@@ -1000,8 +1005,8 @@ function stateModelFactory({
          * panels drawn between the tree and the alignment:
          * `{mark: "strip", encoding: {color}, width?, name?}` fills one cell
          * per row from a `rowData` field,
-         * `{mark: "features", x, filter?, encoding?, transform?, width?,
-         * name?}` draws the spans the GFF carries that pass every `filter`
+         * `{mark: "features", coordinates, filter?, encoding?, transform?,
+         * width?, name?}` draws the spans the GFF carries that pass every `filter`
          * test, `{mark: "bar" | "point",
          * encoding: {x: {field, scale?}, color?}}` draws a numeric field along
          * an axis, and `{mark: "text", encoding: {text: {field}, color?}}`
@@ -4582,7 +4587,7 @@ function stateModelFactory({
        * replace the panels drawn between the tree and the alignment
        */
       setRowPanels(panels: RowPanelSpec[]) {
-        self.rowPanels.replace(liftRecords(panels))
+        self.rowPanels.replace(liftRowPanels(panels))
       },
       /**
        * #action
@@ -5616,7 +5621,7 @@ function stateModelFactory({
             const label = panel.encoding?.text?.field
             return {
               mark: panel.mark,
-              x: panel.x,
+              coordinates: panel.coordinates,
               header: panel.name ?? '',
               field: encoding?.field,
               legendKey: encoding?.key,
@@ -5829,7 +5834,7 @@ function stateModelFactory({
       get featureAlignShifts(): Map<string, Map<string, number>> {
         const names = new Set(
           self.rowPanels.flatMap(panel =>
-            panel.mark === 'features' && panel.x === 'residue'
+            panel.mark === 'features' && panel.coordinates === 'sequence'
               ? (panel.transform ?? []).map(t => t.on)
               : [],
           ),

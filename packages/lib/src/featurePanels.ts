@@ -234,8 +234,8 @@ export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
 
 /**
  * The spans a `features` panel draws, keyed by row name and measured in the
- * panel's own pixels, for the features passing its `filter`. `column` takes
- * the bands the overlay draws, at the alignment's column width. `position`
+ * panel's own pixels, for the features passing its `filter`. `alignment` takes
+ * the bands the overlay draws, at the alignment's column width. `sequence`
  * packs each row's features in its own residue positions, shifted by an
  * `align` transform, and maps the extent they cover across every row onto the
  * panel width, so a row with no alignment still has an x, and that linear
@@ -258,7 +258,7 @@ export function featurePanelSpans({
   shifts: Map<string, number> | undefined
 }): { spans: Map<string, RowPanelSpan[]>; axis?: PanelAxis } {
   const filter = readFilters(panel.filter)
-  return panel.x === 'column'
+  return panel.coordinates === 'alignment'
     ? {
         spans: panelLanes(
           panel.position,
@@ -272,7 +272,7 @@ export function featurePanelSpans({
           ]),
         ),
       }
-    : positionSpans({
+    : sequenceSpans({
         panel,
         width,
         annotationsByRow: filter
@@ -296,7 +296,7 @@ function passingByRow(
   )
 }
 
-function positionSpans({
+function sequenceSpans({
   panel,
   width,
   annotationsByRow,
