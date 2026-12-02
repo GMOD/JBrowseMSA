@@ -72,7 +72,7 @@ function drawConservationBars({
 
 // one cell per visible column, the full track height, in the color a scale
 // gives its value; a column with no color draws nothing
-function drawStrip({
+function drawRect({
   ctx,
   colors,
   colWidth,
@@ -554,7 +554,7 @@ export function drawTrackBlock({
       })
       break
     }
-    case 'arc': {
+    case 'link': {
       drawArcs({
         ctx,
         arcs,
@@ -614,8 +614,8 @@ export function drawTrackBlock({
       }
       break
     }
-    case 'strip': {
-      drawStrip({
+    case 'rect': {
+      drawRect({
         ctx,
         colors: model.columnTrackColors.get(id)?.columns ?? [],
         colWidth,

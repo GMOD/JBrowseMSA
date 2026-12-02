@@ -132,9 +132,13 @@ test('a branch inside the pixel its parent covers is not drawn', () => {
   expect(calls.moveTo).toBeLessThan(5000)
 })
 
-test('a clade highlight draws behind the tree', () => {
+test('a clade band draws behind the tree, and a bracket or an op draws nothing there', () => {
   const model = makeModel('((A,B),(C,D));')
-  model.setClades([{ mrca: ['C', 'D'], tips: 2, mark: 'highlight' }])
+  model.setClades([
+    { mrca: ['C', 'D'], tips: 2, mark: 'band' },
+    { mrca: ['A', 'B'], tips: 2, mark: 'bracket', label: 'I' },
+    { mrca: ['A', 'B'], tips: 2, op: 'rotate' },
+  ])
 
   const { ctx, calls } = countingCtx()
   drawTreeOverview({ model, ctx, theme, width: 400, height: 120 })

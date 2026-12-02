@@ -117,7 +117,7 @@ test('--spec prints each scale problem to stderr and still draws', async () => {
       },
       rowPanels: [
         {
-          mark: 'strip',
+          mark: 'rect',
           encoding: {
             color: {
               field: 'year',

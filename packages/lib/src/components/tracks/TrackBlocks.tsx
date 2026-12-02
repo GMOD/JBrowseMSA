@@ -115,7 +115,7 @@ const HoverMarks = observer(function ({
   const { kind, spans, height } = track.model
   const source =
     kind === 'features' ? featureTrackSource(model, track) : undefined
-  const arcs = kind === 'arc' ? hoveredArcs(model, track, pointer) : []
+  const arcs = kind === 'link' ? hoveredArcs(model, track, pointer) : []
   return source ? (
     <SpanTint
       source={source}
@@ -153,7 +153,7 @@ const TrackBlocks = observer(function ({
   // a track with nothing to draw would still take up its vertical space
   if (
     (kind === 'text' && !data) ||
-    (kind === 'arc' && !arcs?.length) ||
+    (kind === 'link' && !arcs?.length) ||
     (kind === 'features' && !spans?.length)
   ) {
     return null

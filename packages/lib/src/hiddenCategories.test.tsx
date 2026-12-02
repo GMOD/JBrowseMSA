@@ -68,11 +68,11 @@ function click(model: MsaViewModel, title: string, value: string) {
 }
 
 const strip: RowPanelSpec = {
-  mark: 'strip',
+  mark: 'rect',
   encoding: { color: { field: 'clade' } },
 }
 
-test('a hidden row value leaves its strip cell and tip label unpainted', () => {
+test('a hidden row value leaves its rect cell and tip label unpainted', () => {
   const model = makeModel({
     encodings: [{ channel: 'rowLabelColor', field: 'clade' }],
     rowPanels: [strip],
@@ -80,7 +80,7 @@ test('a hidden row value leaves its strip cell and tip label unpainted', () => {
   click(model, 'clade', 'bird')
 
   const [panel] = model.resolvedRowPanels
-  expect(panel?.mark === 'strip' && [...panel.colors.keys()]).toEqual([
+  expect(panel?.mark === 'rect' && [...panel.colors.keys()]).toEqual([
     'human',
     'mouse',
   ])
@@ -102,15 +102,15 @@ test('the hide travels in the snapshot, and a second click shows the value', () 
   click(model, 'clade', 'bird')
   expect(getSnapshot(model).hiddenCategories).toBeUndefined()
   const [panel] = model.resolvedRowPanels
-  expect(panel?.mark === 'strip' && panel.colors.has('chicken')).toBe(true)
+  expect(panel?.mark === 'rect' && panel.colors.has('chicken')).toBe(true)
 })
 
 test('a row of a legend two fields share hides the value in both', () => {
   const shared = { legend: { title: 'lineage' } }
   const model = makeModel({
     rowPanels: [
-      { mark: 'strip', encoding: { color: { field: 'clade', ...shared } } },
-      { mark: 'strip', encoding: { color: { field: 'host', ...shared } } },
+      { mark: 'rect', encoding: { color: { field: 'clade', ...shared } } },
+      { mark: 'rect', encoding: { color: { field: 'host', ...shared } } },
     ],
   })
   click(model, 'lineage', 'bird')
@@ -120,7 +120,7 @@ test('a row of a legend two fields share hides the value in both', () => {
     { field: 'host', value: 'bird' },
   ])
   const colored = model.resolvedRowPanels.map(panel =>
-    panel.mark === 'strip' ? [...panel.colors.keys()] : [],
+    panel.mark === 'rect' ? [...panel.colors.keys()] : [],
   )
   expect(colored).toEqual([['human', 'mouse'], ['human']])
 })

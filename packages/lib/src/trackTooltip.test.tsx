@@ -220,7 +220,7 @@ test('the span under the pointer darkens with the readout turned off', () => {
   expect(track.querySelectorAll('svg g > *')).toHaveLength(0)
 })
 
-test('hovering a bar or strip track reports the value it was given', () => {
+test('hovering a bar or rect track reports the value it was given', () => {
   act(() => {
     model.setColumnTracks([
       {
@@ -233,7 +233,7 @@ test('hovering a bar or strip track reports the value it was given', () => {
       {
         id: 'plddt',
         name: 'pLDDT',
-        mark: 'strip',
+        mark: 'rect',
         values: [91.27, 40, 70, 0, 0, 0],
       },
     ])

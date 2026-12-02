@@ -18,16 +18,12 @@ import { withAlpha } from './util.ts'
 import type { HierarchyNode } from './hierarchy.ts'
 import type {
   Clade,
-  CladeMark,
   NodeWithIds,
   ResolvedClade,
   TreeOrder,
   TreeRoot,
 } from './types.ts'
 import type { NewickNode } from '@gmod/newick'
-
-// the marks that set tree state from a node rather than drawing
-export const seedingMarks = new Set<CladeMark>(['collapse', 'focus', 'rotate'])
 
 function pushReversed(stack: HierarchyNode[], nodes: HierarchyNode[]) {
   for (let i = nodes.length - 1; i >= 0; i--) {
@@ -115,8 +111,8 @@ function cladeRows(
  * Every clade that resolves, with its fill color settled, against the rows of
  * `displayed`, the tree as drawn. The tree panel resolves against the
  * displayed rows and the overview against its own, so both take the tree they
- * draw. A `range` record names no node, so the seeding marks, which need one,
- * drop it.
+ * draw. A `range` record names no node, so its `op`, which needs one, drops,
+ * and a record left with neither a mark nor an op drops with it.
  */
 export function resolveClades(
   clades: Clade[],
@@ -127,12 +123,13 @@ export function resolveClades(
   const tips = tipRows(displayed)
   return clades.flatMap(clade => {
     const resolved = cladeRows(clade, root, index, tips)
-    const seeding = seedingMarks.has(clade.mark)
-    return resolved && !(seeding && resolved.nodeId === undefined)
+    const op = resolved?.nodeId === undefined ? undefined : clade.op
+    return resolved && (clade.mark !== undefined || op !== undefined)
       ? [
           {
             ...resolved,
             mark: clade.mark,
+            op,
             color: withAlpha(
               clade.color ?? cladeHighlightColor,
               cladeHighlightAlpha,

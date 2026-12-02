@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 
 import MSAModelF from './model.ts'
 
-import type { ResolvedStripPanel, RowPanelSpec } from './types.ts'
+import type { ResolvedRectPanel, RowPanelSpec } from './types.ts'
 
 const msa = `>duck
 MKAA
@@ -31,10 +31,10 @@ function makeModel(rowPanels: RowPanelSpec[], width = 800) {
   return model
 }
 
-test('a strip colors each row by its field', () => {
+test('a rect colors each row by its field', () => {
   const model = makeModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: {
         color: {
           field: 'HA',
@@ -54,10 +54,10 @@ test('a strip colors each row by its field', () => {
   ])
 })
 
-test('a strip is as wide as a row is tall until it says otherwise', () => {
+test('a rect is as wide as a row is tall until it says otherwise', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
-    { mark: 'strip', encoding: { color: { field: 'NA' } }, width: 30 },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'NA' } }, width: 30 },
   ])
   expect(model.rowHeight).toBe(16)
   expect(model.resolvedRowPanels.map(p => [p.width, p.offsetX])).toEqual([
@@ -70,7 +70,7 @@ test('a strip is as wide as a row is tall until it says otherwise', () => {
 test('a header names the column, defaulting to the field', () => {
   const model = makeModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'NA' } },
       name: 'NA segment',
     },
@@ -81,16 +81,16 @@ test('a header names the column, defaulting to the field', () => {
 test('the panels come out of the width the alignment gets', () => {
   const bare = makeModel([])
   const striped = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA' } }, width: 12 },
-    { mark: 'strip', encoding: { color: { field: 'NA' } }, width: 12 },
+    { mark: 'rect', encoding: { color: { field: 'HA' } }, width: 12 },
+    { mark: 'rect', encoding: { color: { field: 'NA' } }, width: 12 },
   ])
   expect(striped.msaAreaWidth).toBe(bare.msaAreaWidth - 24)
   expect(striped.msaCanvasWidth).toBe(bare.msaCanvasWidth - 24)
 })
 
-test('a strip and an encoding over one field share one legend', () => {
+test('a rect and an encoding over one field share one legend', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
   ])
   model.setEncodings([{ channel: 'rowLabelColor', field: 'HA' }])
   expect(model.legends).toHaveLength(1)
@@ -98,26 +98,26 @@ test('a strip and an encoding over one field share one legend', () => {
   expect(model.legends[0]!.items.map(e => e.value)).toEqual(['H5', 'H7'])
 })
 
-test('two strips declaring one scale over one field list it once', () => {
+test('two rect panels declaring one scale over one field list it once', () => {
   const model = makeModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
-    { mark: 'strip', encoding: { color: { field: 'NA' } } },
+    { mark: 'rect', encoding: { color: { field: 'NA' } } },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['HA', 'NA'])
 })
 
 test('two scales over one field list two legends', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'HA', scale: { scheme: 'set1' } } },
     },
   ])
@@ -125,7 +125,7 @@ test('two scales over one field list two legends', () => {
   expect(new Set(model.legends.map(l => l.id)).size).toBe(2)
 })
 
-test('strips naming one title list their values under it once', () => {
+test('rect panels naming one title list their values under it once', () => {
   const colors = {
     scale: {
       domain: ['H5', 'H7', 'N1'],
@@ -135,15 +135,15 @@ test('strips naming one title list their values under it once', () => {
     legend: { title: 'lineage' },
   }
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA', ...colors } } },
-    { mark: 'strip', encoding: { color: { field: 'NA', ...colors } } },
+    { mark: 'rect', encoding: { color: { field: 'HA', ...colors } } },
+    { mark: 'rect', encoding: { color: { field: 'NA', ...colors } } },
   ])
   expect(model.legends.map(l => l.title)).toEqual(['lineage'])
   expect(model.legends[0]!.items.map(e => e.value)).toEqual(['H5', 'H7', 'N1'])
   expect(model.resolvedRowPanels.map(p => p.header)).toEqual(['HA', 'NA'])
 })
 
-test('two strips over one palette and title color a shared value alike', () => {
+test('two rect panels over one palette and title color a shared value alike', () => {
   const model = MSAModelF().create({
     id: 'shared-value',
     type: 'MsaView',
@@ -157,7 +157,7 @@ test('two strips over one palette and title color a shared value alike', () => {
     },
     rowPanels: [
       {
-        mark: 'strip',
+        mark: 'rect',
         encoding: {
           color: {
             field: 'PB2',
@@ -167,7 +167,7 @@ test('two strips over one palette and title color a shared value alike', () => {
         },
       },
       {
-        mark: 'strip',
+        mark: 'rect',
         encoding: {
           color: {
             field: 'PB1',
@@ -178,7 +178,7 @@ test('two strips over one palette and title color a shared value alike', () => {
       },
     ],
   })
-  const [pb2, pb1] = model.resolvedRowPanels as ResolvedStripPanel[]
+  const [pb2, pb1] = model.resolvedRowPanels as ResolvedRectPanel[]
   const am4 = pb2!.colors.get('chicken')
   expect(pb1!.colors.get('duck')).toBe(am4)
   const [legend] = model.legends
@@ -194,14 +194,14 @@ test('setRowPanels replaces the layer', () => {
   const model = makeModel([])
   expect(model.resolvedRowPanels).toEqual([])
   expect(model.rowPanelsHeaderHeight).toBe(0)
-  model.setRowPanels([{ mark: 'strip', encoding: { color: { field: 'NA' } } }])
+  model.setRowPanels([{ mark: 'rect', encoding: { color: { field: 'NA' } } }])
   expect(model.resolvedRowPanels[0]!.field).toBe('NA')
   expect(model.rowPanelsHeaderHeight).toBeGreaterThan(0)
 })
 
 test('a zoom reuses the legends and the panel scales', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
     { mark: 'features', coordinates: 'alignment' },
   ])
   model.applyGFFText(`##gff-version 3
@@ -236,7 +236,7 @@ duck\tPfam\tprotein_match\t1\t3\t.\t+\t.\tName=PF00001`)
 
 test('a field the table lacks colors nothing and lists nothing', () => {
   const model = makeModel([
-    { mark: 'strip', encoding: { color: { field: 'host' } } },
+    { mark: 'rect', encoding: { color: { field: 'host' } } },
   ])
   expect(model.resolvedRowPanels[0]!.colors.size).toBe(0)
   expect(model.legends).toEqual([])

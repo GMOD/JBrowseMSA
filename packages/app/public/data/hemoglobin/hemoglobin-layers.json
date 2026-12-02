@@ -3,7 +3,7 @@
     {
       "id": "2hhb-contacts",
       "name": "2HHB chain contacts",
-      "mark": "arc",
+      "mark": "link",
       "row": "Human",
       "arcs": [
         {

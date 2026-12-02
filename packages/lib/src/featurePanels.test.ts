@@ -200,7 +200,7 @@ test('the panel falls back to the top-level encoding, sharing its legend', () =>
   )
 })
 
-test('a features panel is wider than a strip until it says otherwise', () => {
+test('a features panel is wider than a rect until it says otherwise', () => {
   const { model } = featurePanel([
     { mark: 'features', coordinates: 'sequence' },
     {
@@ -423,7 +423,7 @@ function spannedRows(panel: ResolvedRowPanel | undefined) {
 
 test('a filter test that does not read is left out and named', () => {
   const { model } = featurePanel([
-    { mark: 'strip', encoding: { color: { field: 'host' } } },
+    { mark: 'rect', encoding: { color: { field: 'host' } } },
     {
       mark: 'features',
       coordinates: 'sequence',

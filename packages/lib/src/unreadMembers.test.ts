@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { markProblems } from './alignmentMarks.ts'
 import {
+  cladeWarnings,
   columnTrackWarnings,
   encodingWarnings,
   rowPanelWarnings,
@@ -10,7 +11,7 @@ import {
 test('a member no record reads is named, an 11.x one under its 12.0 spelling', () => {
   expect(
     rowPanelWarnings([
-      { mark: 'strip', kind: 'strip', encoding: { color: { field: 'a' } } },
+      { mark: 'rect', kind: 'strip', encoding: { color: { field: 'a' } } },
       {
         mark: 'features',
         coordinates: 'sequence',
@@ -21,7 +22,7 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
   ).toEqual([
     'rowPanels[0]: kind is the 11.x spelling of mark, which the viewer reads in its place',
     'rowPanels[1]: encoding.fill is the 11.x spelling of encoding.color, which the viewer reads in its place',
-    'rowPanels[2]: mark is "pie", and a row panel is one of strip, features, bar, point, text',
+    'rowPanels[2]: mark is "pie", and a row panel is one of rect, features, bar, point, text',
   ])
   expect(
     columnTrackWarnings([{ id: 'a', name: 'A', mark: 'bar', valeus: [1] }]),
@@ -41,5 +42,21 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
   ).toEqual([
     ['mark-member', 'kind'],
     ['mark-member', 'heigth'],
+  ])
+})
+
+test("a clade's unread member, unknown mark or op, and 11.x op mark are named", () => {
+  expect(
+    cladeWarnings([
+      { mrca: ['A', 'B'], tips: 2, mark: 'circle' },
+      { mrca: ['C', 'D'], tips: 2, op: 'hide', colour: 'red' },
+      { mrca: ['C', 'D'], tips: 2, mark: 'focus', op: 'rotate' },
+      { mrca: ['C', 'D'], tips: 2, mark: 'band', op: 'collapse' },
+    ]),
+  ).toEqual([
+    'clades[0]: mark is "circle", and a clade\'s mark is one of band, bracket',
+    'clades[1]: colour is not read here: the viewer reads mrca, range, tips, mark, op, color, label',
+    'clades[1]: op is "hide", and a clade\'s op is one of collapse, focus, rotate',
+    'clades[2]: mark "focus" is the 11.x spelling of op, which the viewer reads in its place',
   ])
 })

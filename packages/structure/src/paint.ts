@@ -77,14 +77,14 @@ function rampColor(value: number | undefined) {
 
 /**
  * The column tracks a structure can be painted from: a bar track, through its
- * color scale or else the ramp, a strip, and a text track whose letters a
+ * color scale or else the ramp, a rect, and a text track whose letters a
  * color names
  */
 export function paintableTracks(model: MsaViewModel): ColumnTrackSpec[] {
   return model.columnTracks.filter(
     t =>
       t.mark === 'bar' ||
-      t.mark === 'strip' ||
+      t.mark === 'rect' ||
       (t.mark === 'text' && model.columnTrackColors.get(t.id)?.letters),
   )
 }
@@ -96,7 +96,7 @@ export function trackColorBy(track: ColumnTrackSpec) {
 
 /**
  * A track's color at each visible column, read the way the track draws: a bar
- * or strip value through the track's color scale, a bar with none through the
+ * or rect value through the track's color scale, a bar with none through the
  * ramp, a text letter through its scale in upper case, and nothing where the
  * track's own row has a gap, which the track fills with a zero or a blank. The
  * row is looked up in the alignment, so it need not be drawn.
@@ -105,7 +105,7 @@ function trackColumnColor(model: MsaViewModel, track: ColumnTrackSpec) {
   const content = model.columnTrackContent.get(track.id)
   const colors = model.columnTrackColors.get(track.id)
   const columns =
-    colors?.scale || track.mark === 'strip' ? colors?.columns : undefined
+    colors?.scale || track.mark === 'rect' ? colors?.columns : undefined
   const { row } = track
   const colorOf =
     track.mark === 'text'

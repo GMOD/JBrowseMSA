@@ -110,6 +110,8 @@ export function colorShorthand<T extends object>(record: T) {
 
 const recordLifts: (<T extends object>(record: T) => T)[] = [
   record => renamed(record, 'kind', 'mark'),
+  record => respelled(record, 'mark', 'arc', 'link'),
+  record => respelled(record, 'mark', 'strip', 'rect'),
   record => renamed(record, 'header', 'name'),
   record => respelled(record, 'position', 'identity', 'pile'),
   fillColor,
@@ -119,7 +121,7 @@ const recordLifts: (<T extends object>(record: T) => T)[] = [
 
 /**
  * a text track's 11.x `data` read into `values`, where the record writes none.
- * A track naming no mark, as a link's may, counts as a text track.
+ * A track naming no mark, as the URL shorthand's may, counts as a text track.
  */
 export function textValues<T extends object>(record: T) {
   const mark = memberOf(record, 'mark') ?? memberOf(record, 'kind')
@@ -191,6 +193,23 @@ export function liftEncodings<T extends object>(encodings: readonly T[]) {
   )
 }
 
+const cladeOps = new Set(['collapse', 'focus', 'rotate'])
+
+/** an 11.x clade `mark` that sets tree state read into `op`, where the record writes none */
+function cladeOp<T extends object>(record: T) {
+  const mark = memberOf(record, 'mark')
+  return typeof mark === 'string' && cladeOps.has(mark)
+    ? renamed(record, 'mark', 'op')
+    : record
+}
+
+/** clades in their 12.0 spelling */
+export function liftClades<T extends object>(clades: readonly T[]) {
+  return liftList(clades, clade =>
+    cladeOp(respelled(clade, 'mark', 'highlight', 'band')),
+  )
+}
+
 /** the 11.x top-level keys a lift reads */
 const liftedKeys = new Set([
   'bgColor',
@@ -238,6 +257,9 @@ function entriesOf(value: unknown) {
   return isRecord(value) ? Object.entries(value) : []
 }
 
+/** the 11.x `trackHeights` key of a track whose 12.0 key differs */
+const heightKeys = new Map([['arc', 'link']])
+
 /** 11.x `turnedOffTracks` and `trackHeights` read into one `tracks` entry per key */
 function liftTracks(snapshot: Record<string, unknown>) {
   const tracks: Record<string, { show?: boolean; height?: number }> = {}
@@ -246,7 +268,8 @@ function liftTracks(snapshot: Record<string, unknown>) {
       tracks[id] = { show: !off }
     }
   }
-  for (const [key, height] of entriesOf(snapshot.trackHeights)) {
+  for (const [given, height] of entriesOf(snapshot.trackHeights)) {
+    const key = heightKeys.get(given) ?? given
     if (typeof height === 'number') {
       tracks[key] = { ...tracks[key], height }
     }
@@ -263,6 +286,7 @@ export interface SpelledSnapshot {
   rowPanels?: readonly object[]
   columnTracks?: readonly object[]
   marks?: readonly object[]
+  clades?: readonly object[]
 }
 
 /**
@@ -288,6 +312,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
           ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
           : {}),
         ...(snapshot.marks ? { marks: liftRecords(snapshot.marks) } : {}),
+        ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
         ...liftTracks(snapshot),
       }
     : snapshot

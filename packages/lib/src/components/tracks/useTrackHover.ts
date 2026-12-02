@@ -11,7 +11,7 @@ import type React from 'react'
 /**
  * Translates pointer events over a track's row into the hovered column and a
  * tooltip anchor, which also holds the pointer's point in the track's content
- * px so an arc track can pick the stroke under it. The track shares the alignment's columns, so hovering it sets
+ * px so a link track can pick the stroke under it. The track shares the alignment's columns, so hovering it sets
  * the model's mouse column too and the alignment's hover band follows along. A
  * drag along the row selects the columns it covers across every row.
  *

@@ -25,7 +25,7 @@ export function numberText(value: number | null | undefined) {
   return n === undefined ? undefined : String(n)
 }
 
-/** a bar's or a strip's numbers, one per column */
+/** a bar's or a rect's numbers, one per column */
 export function trackNumbers(track: ColumnTrackSpec) {
   return typeof track.values === 'string' ? [] : (track.values ?? [])
 }
@@ -35,20 +35,20 @@ export function trackLetters(track: ColumnTrackSpec) {
   return typeof track.values === 'string' ? track.values : ''
 }
 
-/** the color object a bar, strip, text or arc track paints through */
+/** the color object a bar, rect, text or link track paints through */
 export function trackColor(track: ColumnTrackSpec) {
   return track.encoding?.color
 }
 
-/** the one color a bar, strip, text or arc track paints in, its color object's `value` */
+/** the one color a bar, rect, text or link track paints in, its color object's `value` */
 export function trackConstantColor(track: ColumnTrackSpec) {
   return track.mark === 'features' ? undefined : trackColor(track)?.value
 }
 
 /**
- * The color object a bar, strip, text or arc track reads its own values
+ * The color object a bar, rect, text or link track reads its own values
  * through, with the track's name standing as its field: one holding no
- * `value`, and a strip's unset one, which reads its values through the
+ * `value`, and a rect's unset one, which reads its values through the
  * default scale. This is jbrowse-components' `withImpliedField`.
  */
 export function trackColorChannel(
@@ -61,7 +61,7 @@ export function trackColorChannel(
       ? color.value === undefined
         ? { ...color, field: track.name }
         : undefined
-      : track.mark === 'strip'
+      : track.mark === 'rect'
         ? { field: track.name }
         : undefined
 }
@@ -78,12 +78,12 @@ export function arcColorValue(
 }
 
 /**
- * The values a track's color reads, as strings: a bar's or a strip's
+ * The values a track's color reads, as strings: a bar's or a rect's
  * numbers, each arc's value, and a text track's distinct characters in
  * upper case, a blank standing for no value
  */
 export function trackColorValues(track: ColumnTrackSpec, identity: boolean) {
-  return track.mark === 'arc'
+  return track.mark === 'link'
     ? (track.arcs ?? []).map(arc => arcColorValue(arc, identity))
     : track.mark === 'text'
       ? [...new Set(trackLetters(track))].map(letterValue)

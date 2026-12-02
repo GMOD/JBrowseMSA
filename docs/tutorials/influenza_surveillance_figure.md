@@ -151,7 +151,7 @@ one scale over amino acids, so a state keeps its color across the matrix:
 
 ```json
 {
-  "mark": "strip",
+  "mark": "rect",
   "encoding": {
     "color": {
       "field": "PB2 670",
@@ -220,7 +220,7 @@ A `clades` record marks a group of rows. `mrca` and `tips` address a clade as
 the
 [RSV tutorial's rectangle](https://gmod.org/JBrowseMSA/tutorials/phylogeny_at_scale#13-draw-a-rectangle-over-one-clade)
 does, and `range` names the first and last row of a run that is not a clade.
-`highlight` fills the rows, and `bracket` draws a labeled bar in the gutter:
+`band` fills the rows, and `bracket` draws a labeled bar in the gutter:
 
 ```json
 "clades": [
@@ -263,7 +263,7 @@ the 17 Idaho rows in blue, which sit together without descending from one node.
 
 ## 7. Collapse a clade
 
-A `collapse` mark folds a clade into one triangle and drops its rows from the
+A `collapse` op folds a clade into one triangle and drops its rows from the
 alignment. The script picks the largest node whose tips share one state and one
 host:
 
@@ -279,7 +279,7 @@ collapse target: 31 tips, all Cattle from California, display rows 147-177
     "A/cattle/CA/24-037190-002-original/2024"
   ],
   "tips": 31,
-  "mark": "collapse"
+  "op": "collapse"
 }
 ```
 
@@ -291,7 +291,7 @@ bottom of the amber rectangle, which shortens the NP 119V bar by 31 rows.
 ## 8. Focus a subtree under the overview band
 
 `showTreeOverview` draws the whole tree in a band above the tree panel and boxes
-the rows in view. A `focus` mark seeds the view with one subtree, so the
+the rows in view. A `focus` op seeds the view with one subtree, so the
 alignment shows 138 of the 204 rows:
 
 ```json
@@ -301,7 +301,7 @@ alignment shows 138 of the 204 rows:
     "A/chicken/CA/24-031285-004-original/2024"
   ],
   "tips": 138,
-  "mark": "focus"
+  "op": "focus"
 }
 ```
 

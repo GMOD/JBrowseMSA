@@ -319,7 +319,7 @@ ancestor is the clade, and `tips` is the leaf count under that ancestor:
   {
     "mrca": ["330103036|A.D.3|France|2019", "MZ151852|A.D.3|Russia|2020"],
     "tips": 13,
-    "mark": "highlight",
+    "mark": "band",
     "color": "#ffd54f"
   }
 ]
@@ -348,7 +348,7 @@ labels.
 ## 14. Add a strip of collection years
 
 The `year` field holds numbers, from 1977 to 2024, so a `linear` scale draws it
-on a ramp. A `strip` row panel puts one cell per row beside the tree, and the
+on a ramp. A `rect` row panel puts one cell per row beside the tree, and the
 `rowLabelColor` channel colors the labels through the same scale:
 
 ```json
@@ -361,7 +361,7 @@ on a ramp. A `strip` row panel puts one cell per row beside the tree, and the
 ],
 "rowPanels": [
   {
-    "mark": "strip",
+    "mark": "rect",
     "width": 14,
     "encoding": {
       "color": {

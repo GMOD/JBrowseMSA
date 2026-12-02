@@ -84,7 +84,7 @@ const byClade = channel => ({ channel, field: 'clade' })
 const AD3 = {
   mrca: ['330103036|A.D.3|France|2019', 'MZ151852|A.D.3|Russia|2020'],
   tips: 13,
-  mark: 'highlight',
+  mark: 'band',
   color: '#ffd54f',
 }
 
@@ -297,7 +297,7 @@ export const specs = [
     url: fileSnap({
       ...READABLE,
       encodings: [{ channel: 'rowLabelColor', ...YEAR }],
-      rowPanels: [{ mark: 'strip', encoding: { color: YEAR }, width: 14 }],
+      rowPanels: [{ mark: 'rect', encoding: { color: YEAR }, width: 14 }],
       ...TABLED,
     }),
     settle: 2500,

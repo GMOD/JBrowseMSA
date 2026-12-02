@@ -1,5 +1,5 @@
 import { renderFeaturePanel } from './renderFeaturePanel.ts'
-import { renderStrip } from './renderStrip.ts'
+import { renderRect } from './renderRect.ts'
 import { renderTextPanel } from './renderTextPanel.ts'
 import { renderValuePanel } from './renderValuePanel.ts'
 
@@ -27,8 +27,8 @@ export function renderRowPanel({ panel, ...rest }: PanelArgs) {
     renderFeaturePanel({ panel, ...rest })
   } else if (panel.mark === 'text') {
     renderTextPanel({ panel, ...rest })
-  } else if (panel.mark === 'strip') {
-    renderStrip({ panel, ...rest })
+  } else if (panel.mark === 'rect') {
+    renderRect({ panel, ...rest })
   } else {
     renderValuePanel({ panel, ...rest })
   }

@@ -109,7 +109,7 @@ const insulinTracks = [
     // processing cuts out; A6-A11 closes a loop inside the A chain.
     id: 'disulfides',
     name: 'Disulfide bonds',
-    mark: 'arc',
+    mark: 'link',
     arcs: [
       { start: 31, end: 96 },
       { start: 43, end: 109 },
@@ -215,10 +215,9 @@ const pureSubclassClades = (() => {
 // `mrca` takes two tips whose most recent common ancestor is the clade. The
 // first and the last leaf of a subtree sit in different children of its root,
 // so the pair resolves to that root whatever the tree's shape.
-const cladeMark = (clade, mark, extra) => ({
+const cladeRecord = (clade, extra) => ({
   mrca: [clade.leaves[0], clade.leaves.at(-1)],
   tips: clade.leaves.length,
-  mark,
   ...extra,
 })
 const [markedClade, collapsedClade] = pureSubclassClades
@@ -272,12 +271,12 @@ const RESIDUE_COLORS = {
 
 const temMatrix = [
   {
-    mark: 'strip',
+    mark: 'rect',
     encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
     width: 14,
   },
   ...temAmblerPositions.map(p => ({
-    mark: 'strip',
+    mark: 'rect',
     encoding: {
       color: {
         field: `Ambler ${p}`,
@@ -494,12 +493,13 @@ export const specs = [
         { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
       ],
       clades: [
-        cladeMark(markedClade, 'highlight', { color: '#fff3c4' }),
-        cladeMark(markedClade, 'bracket', {
+        cladeRecord(markedClade, { mark: 'band', color: '#fff3c4' }),
+        cladeRecord(markedClade, {
+          mark: 'bracket',
           color: '#b45309',
           label: `cephalosporin, ${markedClade.leaves.length}`,
         }),
-        cladeMark(collapsedClade, 'collapse'),
+        cladeRecord(collapsedClade, { op: 'collapse' }),
       ],
     }),
     settle: 3000,

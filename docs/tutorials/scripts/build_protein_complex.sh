@@ -268,7 +268,7 @@ layers = {
         {
             'id': f'{PDB.lower()}-contacts',
             'name': f'{PDB} chain contacts',
-            'mark': 'arc',
+            'mark': 'link',
             'row': ROW,
             'arcs': arcs,
             'height': 70,
@@ -334,7 +334,7 @@ for code, label in NAMES.items():
     invariant = sum(v == 1 for v in vals)
     print(f'{label:24s} {len(vals):3d} residues, mean identity {sum(vals) / len(vals):.2f}, {invariant} identical in all 11 rows')
 
-arcs = next(t for t in layers['columnTracks'] if t['mark'] == 'arc')['arcs']
+arcs = next(t for t in layers['columnTracks'] if t['mark'] == 'link')['arcs']
 kept = sum(identity[a['start'] - 1] == 1 and identity[a['end'] - 1] == 1 for a in arcs)
 print(f'{kept} of {len(arcs)} contact pairs have both residues identical in all 11 rows')
 

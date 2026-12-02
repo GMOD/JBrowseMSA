@@ -29,7 +29,7 @@ s2 GGGAAACCCUUU
 
 test('column-indexed arcs are 1-based and inclusive', () => {
   const model = makeModel([
-    { id: 'a', name: 'A', mark: 'arc', arcs: [{ start: 1, end: 7 }] },
+    { id: 'a', name: 'A', mark: 'link', arcs: [{ start: 1, end: 7 }] },
   ])
   expect(model.columnTrackContent.get('a')?.arcs).toEqual([
     { start: 0, end: 6, given: { start: 1, end: 7 } },
@@ -41,7 +41,7 @@ test('row-indexed arcs land on that row s residues', () => {
     {
       id: 'a',
       name: 'A',
-      mark: 'arc',
+      mark: 'link',
       arcs: [{ start: 1, end: 3, color: 'red', name: 'A-D' }],
       row: 's1',
     },
@@ -64,7 +64,7 @@ test('a reversed or degenerate pair is normalized or dropped', () => {
     {
       id: 'a',
       name: 'A',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 5, end: 2 },
         { start: 3, end: 3 },
@@ -79,7 +79,7 @@ test('a reversed or degenerate pair is normalized or dropped', () => {
 
 test('hiding gappy columns collapses an arc rather than dropping it', () => {
   const model = makeModel([
-    { id: 'a', name: 'A', mark: 'arc', arcs: [{ start: 1, end: 6 }] },
+    { id: 'a', name: 'A', mark: 'link', arcs: [{ start: 1, end: 6 }] },
   ])
   model.setHideGaps(true)
   model.setAllowedGappyness(99)
@@ -91,19 +91,19 @@ test('hiding gappy columns collapses an arc rather than dropping it', () => {
   ])
 })
 
-test('an arc track joins the track list with its own height and color', () => {
+test('a link track joins the track list with its own height and color', () => {
   const model = makeModel([
     {
       id: 'a',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [{ start: 1, end: 4 }],
       encoding: { color: { value: 'red' } },
     },
   ])
   const track = model.allTracks.find(t => t.model.id === 'a')!.model
   expect(track.arcColor).toBe('red')
-  expect(track.height).toBe(defaultTrackHeights.arc)
+  expect(track.height).toBe(defaultTrackHeights.link)
   expect(track.arcs).toHaveLength(1)
 })
 

@@ -12,11 +12,9 @@ export const bracketGap = 4
 // long name cannot squeeze the tree it annotates.
 export const maxCladeGutterWidth = 140
 
-/** whether a clade draws in the gutter: a bracket, or a highlight with a label */
+/** whether a clade draws in the gutter: a bracket, or a band with a label */
 function cladeInGutter(clade: Pick<Clade, 'mark' | 'label'>) {
-  return (
-    clade.mark === 'bracket' || (clade.mark === 'highlight' && !!clade.label)
-  )
+  return clade.mark === 'bracket' || (clade.mark === 'band' && !!clade.label)
 }
 
 /** the pixel height of the rows a clade covers */

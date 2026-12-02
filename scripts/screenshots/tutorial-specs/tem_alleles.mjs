@@ -100,13 +100,13 @@ const RESIDUE_COLORS = {
 }
 
 const phenotypeStrip = {
-  mark: 'strip',
+  mark: 'rect',
   encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
   width: 14,
   name: 'phenotype',
 }
 const positionStrips = positions.map(p => ({
-  mark: 'strip',
+  mark: 'rect',
   encoding: {
     color: {
       field: `Ambler ${p}`,

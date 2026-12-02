@@ -168,7 +168,7 @@ const Track = observer(function ({
   } = useTrackHover({
     model,
     tooltip: showColumnStats || !!bands,
-    marks: track.model.kind === 'features' || track.model.kind === 'arc',
+    marks: track.model.kind === 'features' || track.model.kind === 'link',
     bands,
   })
 

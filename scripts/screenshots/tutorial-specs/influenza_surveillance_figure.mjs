@@ -78,12 +78,12 @@ const SEGMENT_FIELDS = [
   'NS1 67',
 ]
 const hostStrip = {
-  mark: 'strip',
+  mark: 'rect',
   encoding: { color: { field: 'host', ...HOST_COLORS } },
   width: 12,
 }
 const segmentStrips = SEGMENT_FIELDS.map(field => ({
-  mark: 'strip',
+  mark: 'rect',
   encoding: {
     color: { field, ...RESIDUE_COLORS, legend: { title: 'amino acid' } },
   },
@@ -105,7 +105,7 @@ const SUBLINEAGE_MRCA = [
 const SUBLINEAGE_HL = {
   mrca: SUBLINEAGE_MRCA,
   tips: 138,
-  mark: 'highlight',
+  mark: 'band',
   color: '#ffd54f',
 }
 const SUBLINEAGE_BR = {
@@ -123,7 +123,7 @@ const CALIFORNIA_MRCA = [
 const CALIFORNIA_HL = {
   mrca: CALIFORNIA_MRCA,
   tips: 38,
-  mark: 'highlight',
+  mark: 'band',
   color: '#ffd54f',
 }
 const CALIFORNIA_BR = {
@@ -151,9 +151,9 @@ const COLLAPSE = {
     'A/cattle/CA/24-037190-002-original/2024',
   ],
   tips: 31,
-  mark: 'collapse',
+  op: 'collapse',
 }
-const FOCUS = { mrca: SUBLINEAGE_MRCA, tips: 138, mark: 'focus' }
+const FOCUS = { mrca: SUBLINEAGE_MRCA, tips: 138, op: 'focus' }
 
 // The figure the page ends on: the view focused on the 138-tip clade, its
 // labels and branches colored by state, the nine strips, the two brackets, the
@@ -233,7 +233,7 @@ export const specs = [
       ...WHOLE,
       rowPanels: [
         {
-          mark: 'strip',
+          mark: 'rect',
           encoding: { color: { field: 'NP 119', ...RESIDUE_COLORS } },
           width: 16,
         },

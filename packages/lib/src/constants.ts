@@ -150,7 +150,7 @@ export const maxNeighborJoiningRows = 500
 // keeps it.
 export const rowTintAlpha = 0.25
 
-// The fill a `clades` record with the `highlight` mark draws behind its rows,
+// The fill a `clades` record with the `band` mark draws behind its rows,
 // and the opacity a producer's own color takes when it carries none.
 export const cladeHighlightColor = '#fff3c4'
 export const cladeHighlightAlpha = 0.6

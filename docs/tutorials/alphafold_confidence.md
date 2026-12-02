@@ -239,14 +239,14 @@ columns and the fourth under very low ones.
 
 ## 6. Add three rows' own pLDDT
 
-A `strip` track with `row` set draws one cell per residue of that row, and the
+A `rect` track with `row` set draws one cell per residue of that row, and the
 viewer places each cell through the row's gaps. The script writes one for the
 reference row, the row with the fewest residues under 50 and the row with the
 longest run under 50, each reading the model's pLDDT through the color object of
 step 4:
 
 ```python
-{'id': f'plddt-{label.lower()}', 'name': f'{label} pLDDT', 'mark': 'strip',
+{'id': f'plddt-{label.lower()}', 'name': f'{label} pLDDT', 'mark': 'rect',
  'row': label, 'values': plddt[label], 'encoding': {'color': PLDDT}}
 ```
 

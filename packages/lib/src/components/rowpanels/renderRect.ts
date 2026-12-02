@@ -2,14 +2,14 @@ import { getVisibleLeaves } from '../getVisibleLeaves.ts'
 import { cellFillRect } from '../pixelSnap.ts'
 
 import type { MsaViewModel } from '../../model.ts'
-import type { ResolvedStripPanel } from '../../types.ts'
+import type { ResolvedRectPanel } from '../../types.ts'
 import type { RenderCtx } from '../renderCtx.ts'
 
 /**
- * One cell per row of a `strip` panel, in the color its field takes through
+ * One cell per row of a `rect` panel, in the color its field takes through
  * the panel's scale. A row the table has no value for leaves the cell empty.
  */
-export function renderStrip({
+export function renderRect({
   ctx,
   model,
   panel,
@@ -19,7 +19,7 @@ export function renderStrip({
 }: {
   ctx: RenderCtx
   model: MsaViewModel
-  panel: ResolvedStripPanel
+  panel: ResolvedRectPanel
   offsetY: number
   blockSizeYOverride?: number
   highResScaleFactorOverride?: number

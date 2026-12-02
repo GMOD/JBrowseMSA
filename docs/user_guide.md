@@ -390,7 +390,7 @@ A host can also supply a track as data. A `columnTracks` entry in the shared URL
 or session carries per-column values drawn as bars, a per-column string drawn
 like a Stockholm annotation line, or pairs of positions drawn as arcs. Values
 can index alignment columns or the residues of one row, and each track gets a
-name, a color and its own menu entry. Use an arc track for a pairing: a
+name, a color and its own menu entry. Use a link track for a pairing: a
 disulfide bond, a residue contact from a structure, a base pair the file does
 not already annotate. The [layers reference](https://gmod.org/JBrowseMSA/layers)
 lists the fields.

@@ -236,10 +236,10 @@ channels.
   date, a trait. `width` defaults to 80.
 - **A `text` row panel** prints a `rowData` field beside the tips, the way a
   tip-aligned table does, in the panel's width.
-- **A `strip` column track** (`columnTrackColor.ts`): one cell per column
-  colored from `values` through `encoding.color`, a heatmap row. pLDDT per
-  residue, disorder, a hydropathy scale. It is the column twin of the row strip
-  and shares its legend machinery.
+- **A `rect` column track** (`columnTrackColor.ts`): one cell per column colored
+  from `values` through `encoding.color`, a heatmap row. pLDDT per residue,
+  disorder, a hydropathy scale. It is the column twin of the row strip and
+  shares its legend machinery.
 - **`encoding.color` on a `bar` column track** over `values`, so a threshold
   scale at 1 colors dN/dS.
 - **`nodePoint` in `encodings`**, reading each internal node's support value
@@ -353,5 +353,5 @@ legend lists nothing, ADR-243 as its ADR-265 amends it.
 - The tree overview draws no node points.
 - jbrowse-components' `agent-docs/reference/GRAMMAR_OF_GRAPHICS.md` reads clade
   focus, branch lengths and clade collapse as missing from react-msaview in its
-  row-panel table; all three exist (`clades` with `focus` and `collapse`,
-  `showBranchLen`).
+  row-panel table; all three exist (`clades` with the `focus` and `collapse`
+  ops, `showBranchLen`).

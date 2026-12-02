@@ -178,7 +178,7 @@ export function renderHighlights({
     yMax: height,
   }
   for (const { rows, color, mark } of resolvedClades) {
-    if (mark === 'highlight') {
+    if (mark === 'band') {
       ctx.fillStyle = color
       fillRowRuns(area, [rows])
     }

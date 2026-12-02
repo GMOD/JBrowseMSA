@@ -2,7 +2,7 @@
 # Build the TDP-43 alignment of docs/tutorials/alphafold_confidence.md:
 # fourteen vertebrate orthologs from UniProt, aligned, with a tree, the mean
 # pLDDT of their AlphaFold models per column as a bar track, three rows' own
-# pLDDT as strip tracks, each row's count of residues under 50 as a bar panel,
+# pLDDT as rect tracks, each row's count of residues under 50 as a bar panel,
 # and the Pfam domains of the human row as highlights. The tracks color pLDDT
 # in AlphaFold DB's four bands. Every step is the one the page shows.
 #
@@ -330,7 +330,7 @@ layers = {
             {
                 'id': f'plddt-{label.lower()}',
                 'name': f'{label} pLDDT',
-                'mark': 'strip',
+                'mark': 'rect',
                 'row': label,
                 'values': plddt[label],
                 'encoding': {'color': PLDDT},

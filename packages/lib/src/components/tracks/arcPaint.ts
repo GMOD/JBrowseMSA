@@ -19,7 +19,7 @@ function trackColors(model: MsaViewModel, track: BasicTrack) {
 }
 
 /**
- * How an arc track paints each arc. An arc strokes in its own color, else the
+ * How a link track paints each arc. An arc strokes in its own color, else the
  * color the track's scale gives its value, else the track's color, and an arc
  * whose value the legend hid draws nothing.
  */

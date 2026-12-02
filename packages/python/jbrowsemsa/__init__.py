@@ -96,7 +96,8 @@ class MSAView(anywidget.AnyWidget):
     # {row, start, end, ...} dicts or a DataFrame with those columns
     features = _Features(traitlets.Dict()).tag(sync=True)
     highlight_columns = traitlets.List(traitlets.Int()).tag(sync=True)
-    # clades of the tree with a mark over them, keyed by tip names
+    # clades of the tree with a mark over them or an op on their node, keyed
+    # by tip names
     clades = traitlets.List(traitlets.Dict()).tag(sync=True)
     column_tracks = _ColumnTracks(traitlets.Dict()).tag(sync=True)
     residue_mappings = traitlets.List(traitlets.Dict()).tag(sync=True)

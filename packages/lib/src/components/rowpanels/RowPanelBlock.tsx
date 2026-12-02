@@ -19,8 +19,8 @@ import type {
   RowPanelSpan,
 } from '../../types.ts'
 
-// what the cell, mark or span under the pointer reads: the field a strip
-// colors by; the field a bar, point or text panel draws and the one it colors
+// what the cell, mark or span under the pointer reads: the field a rect
+// panel colors by; the field a bar, point or text panel draws and the one it colors
 // by; and a span's name, its coordinates and its encoded field. A cell or mark
 // whose color value a legend click hid reads nothing.
 function hoverLines({
@@ -37,7 +37,7 @@ function hoverLines({
   const row = model.rowDataOf(name)
   const value = (field: string) => row?.[field]
   const hidden =
-    panel.mark === 'strip'
+    panel.mark === 'rect'
       ? rowValueHidden(model, panel.field, value(panel.field))
       : panel.mark !== 'features' && panel.hiddenRows.has(name)
   return panel.mark === 'features'
@@ -46,7 +46,7 @@ function hoverLines({
       ? []
       : [
           `${panel.header}: ${value(panel.field) ?? '(none)'}`,
-          ...(panel.mark !== 'strip' &&
+          ...(panel.mark !== 'rect' &&
           panel.colorField !== undefined &&
           panel.colorField !== panel.field
             ? [`${panel.colorField}: ${value(panel.colorField) ?? '(none)'}`]

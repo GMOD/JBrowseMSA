@@ -28,12 +28,12 @@ export const UNSCALED_FEATURE = '#d9d9d9'
 // its own in a `features` panel
 const laneOverlap = 0.1
 
-// a row panel's own width, or a default: the row height, which makes a strip
+// a row panel's own width, or a default: the row height, which makes a rect
 // cell square, a gene neighborhood's width for a features panel, and 80 for a
 // bar, point or text panel. The row height is read only when used, so a panel
 // with a width of its own does not recompute on a vertical zoom
 const rowPanelMarks: readonly RowPanelSpec['mark'][] = [
-  'strip',
+  'rect',
   'features',
   'bar',
   'point',
@@ -53,7 +53,7 @@ export function rowPanelWidth(
     panel.width ??
     (panel.mark === 'features'
       ? defaultFeaturePanelWidth
-      : panel.mark === 'strip'
+      : panel.mark === 'rect'
         ? view.rowHeight
         : defaultValuePanelWidth)
   )

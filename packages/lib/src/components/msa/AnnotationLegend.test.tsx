@@ -19,7 +19,7 @@ function mount() {
   const model = createTestModel({
     id: 'legend-zindex-test',
     data: { msa, treeMetadata: JSON.stringify(rowData) },
-    rowPanels: [{ mark: 'strip', encoding: { color: { field: 'HA' } } }],
+    rowPanels: [{ mark: 'rect', encoding: { color: { field: 'HA' } } }],
   })
   const markup = (node: React.ReactElement) =>
     renderToStaticMarkup(

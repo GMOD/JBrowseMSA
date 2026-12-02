@@ -81,7 +81,7 @@ test('rotating a node swaps its clades, and rotating again restores them', () =>
 test('a rotate clade seeds the rotation at load', () => {
   const model = makeModel({
     treeOrder: 'input',
-    clades: [{ mrca: ['A', 'B'], tips: 2, mark: 'rotate' }],
+    clades: [{ mrca: ['A', 'B'], tips: 2, op: 'rotate' }],
   })
   expect(model.rowNames).toEqual(['B', 'A', 'C', 'D', 'E'])
 })

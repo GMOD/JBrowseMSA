@@ -60,7 +60,7 @@ export default function KinaseEsmContacts() {
           {
             id: 'esm2',
             name: `ESM-2 top ${resolved} contacts`,
-            mark: 'arc',
+            mark: 'link',
             arcs: toArcs(esm.predicted),
             row: esm.row,
             height: 90,
@@ -79,7 +79,7 @@ export default function KinaseEsmContacts() {
           {
             id: 'contacts',
             name: 'Contacts in 2SRC',
-            mark: 'arc',
+            mark: 'link',
             arcs: [...toArcs(esm.missed, missed), ...toArcs(esm.found, found)],
             row: esm.row,
             height: 90,

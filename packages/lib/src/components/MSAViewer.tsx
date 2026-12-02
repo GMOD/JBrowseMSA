@@ -95,17 +95,18 @@ export interface MSAViewerProps {
    */
   features?: Feature[]
   /**
-   * clades of the tree with a mark drawn over them: `{mrca, tips, mark}` or
-   * `{range, tips, mark}`, where `mark` is `highlight`, `bracket`, `collapse`,
+   * clades of the tree with a mark drawn over them or an op applied to their
+   * node: `{mrca, tips, mark}` or `{range, tips, mark}`, where `mark` is
+   * `band` or `bracket`, and `{mrca, tips, op}`, where `op` is `collapse`,
    * `focus` or `rotate` (see docs/layers.md)
    */
   clades?: Clade[]
   /** row name to diff every other row against (matches render as ".") */
   relativeTo?: string
   /**
-   * tracks supplied as data: per-column bar values, a strip of colored
-   * cells, a text row, arcs joining pairs of columns, or spans (see
-   * docs/layers.md)
+   * tracks supplied as data, each naming its `mark`: per-column bar values,
+   * a `rect` of colored cells, a text row, a `link` joining pairs of columns,
+   * or spans (see docs/layers.md)
    */
   columnTracks?: ColumnTrackSpec[]
   /** which residue of which structure each row's residues are (see docs/layers.md) */
@@ -129,7 +130,7 @@ export interface MSAViewerProps {
   encodings?: Encoding[]
   /**
    * panels between the tree and the alignment:
-   * `{mark: 'strip', encoding: {color: {field, scale?, legend?}}}`
+   * `{mark: 'rect', encoding: {color: {field, scale?, legend?}}}`
    * fills one cell per row from a `rowData` field,
    * `{mark: 'features', coordinates, encoding?: {color?, text?}}` draws the
    * annotation spans per row, `{mark: 'bar' | 'point', encoding: {x: {field, scale?},

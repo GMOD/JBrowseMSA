@@ -546,7 +546,7 @@ export interface ScaleUse {
  * the snapshot (`encodings[0]`, `rowPanels[2].encoding.color`). A features
  * column track carries its spans in place of the feature table, an alignment
  * mark the `filter` its features pass, and a bar,
- * strip, text or arc track carries the values its color reads, with its name
+ * rect, text or link track carries the values its color reads, with its name
  * standing as the field.
  */
 export type ColorRecord = { record: string; channel: ColorChannel } & (
@@ -573,7 +573,7 @@ function rampEnds(scale: ColorScale | undefined) {
 
 /**
  * The key records share a scale under: the table, the scale and the legend as
- * declared, with the legend's title standing in for the field. Two strips over
+ * declared, with the legend's title standing in for the field. Two rect panels over
  * one scheme with no title read two fields and list two legends; naming one
  * title gives them one scale and one legend. A ramp pinned at both ends is its
  * declaration whatever the field, and a ramp with an open end follows its own

@@ -77,7 +77,7 @@ function rects(svg: string, fill: string, opacity = '0.6') {
 
 test('a clade draws in the tree panel and across the alignment', async () => {
   const { model, svg } = await exportWith([
-    { mrca: ['C', 'D'], tips: 2, mark: 'highlight', color: 'rgb(1, 2, 3)' },
+    { mrca: ['C', 'D'], tips: 2, mark: 'band', color: 'rgb(1, 2, 3)' },
   ])
   const { rowHeight, effectiveTreeAreaWidth, totalWidth } = model
   expect(model.resolvedClades[0]!.rows).toEqual([2, 3])
@@ -101,7 +101,7 @@ test('a clade draws in the tree panel and across the alignment', async () => {
 
 test('a clade over the whole tree draws under the branches', async () => {
   const { svg } = await exportWith([
-    { mrca: ['A', 'D'], tips: 4, mark: 'highlight' },
+    { mrca: ['A', 'D'], tips: 4, mark: 'band' },
   ])
   const drawn = rects(svg, '#fff3c4')
   expect(drawn).toHaveLength(2)
@@ -149,12 +149,12 @@ test('a clade shorter than the font turns its label on its side', async () => {
   expect(labels(tall.svg)[0]!.attrs).not.toContain('rotate')
 })
 
-test('a highlight carrying a label draws the label and no bar', async () => {
+test('a band carrying a label draws the label and no bar', async () => {
   const { svg } = await exportWith([
     {
       mrca: ['C', 'D'],
       tips: 2,
-      mark: 'highlight',
+      mark: 'band',
       color: 'rgb(1, 2, 3)',
       label: 'clade II',
     },

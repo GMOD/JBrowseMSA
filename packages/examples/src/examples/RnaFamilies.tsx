@@ -40,7 +40,7 @@ const families = {
       'reads through this element to translate ORF1b because the RNA folds ' +
       'into a pseudoknot, a pair that crosses stem 1. WUSS writes a crossing ' +
       'pair as the letter pair A/a, so the bracket track shows two separate ' +
-      'runs of letters, and the "Base pairs" arc track draws them as arcs ' +
+      'runs of letters, and the "Base pairs" link track draws them as arcs ' +
       'crossing the stem.',
   },
   lysine: {

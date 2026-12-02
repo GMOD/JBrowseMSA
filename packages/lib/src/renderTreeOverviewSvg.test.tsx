@@ -68,9 +68,9 @@ test('the focused subtree is a box on it', async () => {
   )
 })
 
-test('a clade highlight is a rectangle on it', async () => {
+test('a clade band is a rectangle on it', async () => {
   const clades: Clade[] = [
-    { mrca: ['C', 'D'], tips: 2, mark: 'highlight', color: 'rgb(1, 2, 3)' },
+    { mrca: ['C', 'D'], tips: 2, mark: 'band', color: 'rgb(1, 2, 3)' },
   ]
   const { svg } = await exportWith({ showTreeOverview: true, clades })
   const drawn = rects(group(svg)!)

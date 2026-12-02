@@ -73,8 +73,8 @@ What the layout gives the API:
 
 - **One mark vocabulary on both axes.** A `bar` of one value per column is a
   `columnTracks` record today. A `bar` of one value per row, such as genome
-  size, is a `rowPanels` record reading a `rowData` field. `text` and `strip`
-  work the same way, `features` and `arc` index positions along the axis, and
+  size, is a `rowPanels` record reading a `rowData` field. `text` and `rect`
+  work the same way, `features` and `link` index positions along the axis, and
   the record fields match across the two lists: `mark`, `id`, `name`, `encoding`
   keyed by channel, and `height` or `width` for the extent across the shared
   axis.
@@ -94,23 +94,23 @@ What the layout gives the API:
 
 ## What the figures need
 
-| Mark                             | ggtree / gggenes                 | react-msaview today                                               |
-| -------------------------------- | -------------------------------- | ----------------------------------------------------------------- |
-| Phylogram, scale bar             | `ggtree`                         | `renderTree`, `TreeRuler`                                         |
-| Collapsed clade + tip count      | `collapse`                       | `renderCollapsedTriangles`, seeded by `clades` `mark: "collapse"` |
-| Tip labels                       | `geom_tiplab`                    | `renderTreeLabels` (`renderTreeCanvas.ts:287`)                    |
-| Tip labels colored by a field    | `aes(color=)`                    | missing; `treeMetadata` holds the data and no channel reads it    |
-| Support values on internal nodes | `geom_nodelab`                   | missing; parsed and never drawn                                   |
-| Clade highlight rectangle        | `geom_hilight`                   | `clades` with `mark: "highlight"` (`renderTreeCanvas.ts`)         |
-| Clade bracket + label            | `geom_cladelab`                  | `clades` with `mark: "bracket"` (`cladeBrackets.ts`)              |
-| Bracket over a run of tips       | `geom_strip`                     | a `bracket` record over `range`                                   |
-| Branches colored by a group      | `groupClade`, `aes(color=group)` | missing                                                           |
-| Tree overview inset              | `viewClade`, `geom_zoom_clade`   | `showTreeOverview` (`renderTreeOverview.ts`)                      |
-| Tip-aligned categorical matrix   | `gheatmap`                       | missing                                                           |
-| Legend for a categorical scale   | `scale_*_manual`                 | `AnnotationLegend`, keyed to domain accessions only               |
-| Strand arrow spans per row       | `geom_gene_arrow`                | `drawFeatureSpans.ts`, over columns or over residue positions     |
-| Arrow filled by a field, labeled | `aes(fill=)`                     | `featureColor` and `featureLabel`, or a record's own `encoding`   |
-| Rows aligned on one gene         | `make_alignment_dummies`         | the `align` transform on a `features` panel                       |
+| Mark                             | ggtree / gggenes                 | react-msaview today                                             |
+| -------------------------------- | -------------------------------- | --------------------------------------------------------------- |
+| Phylogram, scale bar             | `ggtree`                         | `renderTree`, `TreeRuler`                                       |
+| Collapsed clade + tip count      | `collapse`                       | `renderCollapsedTriangles`, seeded by `clades` `op: "collapse"` |
+| Tip labels                       | `geom_tiplab`                    | `renderTreeLabels` (`renderTreeCanvas.ts:287`)                  |
+| Tip labels colored by a field    | `aes(color=)`                    | missing; `treeMetadata` holds the data and no channel reads it  |
+| Support values on internal nodes | `geom_nodelab`                   | missing; parsed and never drawn                                 |
+| Clade highlight rectangle        | `geom_hilight`                   | `clades` with `mark: "band"` (`renderTreeCanvas.ts`)            |
+| Clade bracket + label            | `geom_cladelab`                  | `clades` with `mark: "bracket"` (`cladeBrackets.ts`)            |
+| Bracket over a run of tips       | `geom_strip`                     | a `bracket` record over `range`                                 |
+| Branches colored by a group      | `groupClade`, `aes(color=group)` | missing                                                         |
+| Tree overview inset              | `viewClade`, `geom_zoom_clade`   | `showTreeOverview` (`renderTreeOverview.ts`)                    |
+| Tip-aligned categorical matrix   | `gheatmap`                       | missing                                                         |
+| Legend for a categorical scale   | `scale_*_manual`                 | `AnnotationLegend`, keyed to domain accessions only             |
+| Strand arrow spans per row       | `geom_gene_arrow`                | `drawFeatureSpans.ts`, over columns or over residue positions   |
+| Arrow filled by a field, labeled | `aes(fill=)`                     | `featureColor` and `featureLabel`, or a record's own `encoding` |
+| Rows aligned on one gene         | `make_alignment_dummies`         | the `align` transform on a `features` panel                     |
 
 ## Decisions
 
@@ -119,12 +119,12 @@ What the layout gives the API:
 ```json
 "rowPanels": [
   {
-    "mark": "strip",
+    "mark": "rect",
     "encoding": { "color": { "field": "HA", "scale": { "scheme": "hue" } } },
     "width": 12
   },
   {
-    "mark": "strip",
+    "mark": "rect",
     "encoding": { "color": { "field": "NA" } },
     "name": "NA segment"
   },
@@ -141,7 +141,7 @@ What the layout gives the API:
 ```
 
 `columnTracks` is already an array of `{mark}` records on the column scale, and
-`rowPanels` is its counterpart on the row scale. Eight `strip` records reproduce
+`rowPanels` is its counterpart on the row scale. Eight `rect` records reproduce
 a `gheatmap`, and one `features` record reproduces the gene figure. Each record
 carries its own `encoding`, the way each mark in `LinearMarkDisplay` does, so a
 panel's channels sit beside the panel they color. A channel is named for the
@@ -187,10 +187,10 @@ such a property through without enumerating its values, and R reaches every kind
 through one function per property. An object keyed by channel or by kind was
 declined: `embedApiParity.test.ts` and `test-layer-coverage.R` compare property
 names as sets, so a per-key object counts as one name and lets a wrapper expose
-`strip`, omit `features`, and keep both tests green.
+`rect`, omit `features`, and keep both tests green.
 
 `data-layers.md` sketches `rowStrips: [{key, colors}]`. `rowPanels` with
-`mark: "strip"` is that property under the name the other kinds share.
+`mark: "rect"` is that property under the name the other kinds share.
 
 ### One span mark draws domains, genes and color blocks
 
@@ -352,7 +352,7 @@ produces a single id of roughly 200 kB. `model.ts:2389` already clears
   {
     "mrca": ["Gs/TW/TNC1/2015", "Ck/TW/a174/2015"],
     "tips": 47,
-    "mark": "highlight",
+    "mark": "band",
     "color": "#fff3c4",
     "label": "2.3.4.4 H5Nx"
   }
@@ -382,14 +382,16 @@ A bracket does not always cover a clade. ggtree's `geom_strip(taxa1, taxa2)`
 brackets every tip between two names in display order, monophyletic or not, and
 the sublineage brackets beside the H5 matrix are of that kind. A `clades` record
 therefore takes `range: ["Gs/TW/TNC1/2015", "Gs/TW/TN013/2015"]` in place of
-`mrca`, resolved against the current leaf order, and only `highlight` and
-`bracket` accept it. `collapse` and `focus` name a node and need `mrca`.
+`mrca`, resolved against the current leaf order, and takes only a `mark`, `band`
+or `bracket`. An `op` (`collapse`, `focus` or `rotate`) names a node and needs
+`mrca`. A record may carry both a `mark` and an `op`, since the mark draws over
+the rows and the op changes the node, and one record then states the clade once.
 
 `geom_hilight` extends its rectangle to a common right edge with `extendto` and
 `align = "right"`. The rectangle here always runs to the tree area edge, which
 is that setting with no option.
 
-`mark: "collapse"` and `mark: "focus"` seed the existing `collapsed` array and
+`op: "collapse"` and `op: "focus"` seed the existing `collapsed` array and
 `showOnly` once in `afterCreate`, the way `highlightColumns` seeds
 `highlightedColumns` (`model.ts:3088`). A parallel collapse list would miss
 `hideGapsEffective` (`model.ts:940`), `get root()` and
@@ -570,7 +572,7 @@ alignment band comes through `renderHighlights`, the path the row sets take.
 ### 8. The `rowPanels` container and the `strip` kind
 
 `components/rowpanels/`: `RowPanels.tsx` mounting one canvas per record,
-`renderStrip.ts`. Mount between `TreePanel` and `VerticalResizeHandle` in
+`renderRect.ts`. Mount between `TreePanel` and `VerticalResizeHandle` in
 `MainArea` (`MSAView.tsx:103-108`).
 
 - Subtract the panels' total width in `msaAreaWidth` (`model.ts:1198`). That
@@ -668,8 +670,8 @@ into a 400x120 band.
 
 The bracket needs `treeAreaWidth` to reserve a right gutter or it lands under
 the first row panel. Draw the label horizontally, as ggtree does where it fits.
-The `collapse` and `focus` marks seed `collapsed` and `showOnly` per the
-decision above. Seeding a collapse rebuilds the raster tile cache at load, since
+The `collapse` and `focus` ops seed `collapsed` and `showOnly` per the decision
+above. Seeding a collapse rebuilds the raster tile cache at load, since
 `collapsed` changes `leaves` and `leaves` keys `rasterKeys`
 (`msaRaster.ts:298`).
 

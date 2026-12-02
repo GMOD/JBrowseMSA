@@ -78,7 +78,7 @@ export default function KinaseContacts() {
           {
             id: 'contacts',
             name: 'Contacts in 2SRC',
-            mark: 'arc',
+            mark: 'link',
             arcs,
             row: structure.row,
             height: 90,

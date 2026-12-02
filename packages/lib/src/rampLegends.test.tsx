@@ -52,15 +52,15 @@ function exportEntire(model: MsaViewModel) {
   })
 }
 
-test('a strip over a numeric field reads it through a ramp', () => {
+test('a rect over a numeric field reads it through a ramp', () => {
   const model = stripModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'year', scale: { type: 'linear' } } },
     },
   ])
   const colors = model.resolvedRowPanels.flatMap(panel =>
-    panel.mark === 'strip' ? [panel.colors] : [],
+    panel.mark === 'rect' ? [panel.colors] : [],
   )[0]
   expect(colors?.get('duck')).toBe('#440154')
   expect(colors?.get('chicken')).toBe('#fde725')
@@ -74,11 +74,11 @@ test('a strip over a numeric field reads it through a ramp', () => {
   })
 })
 
-test('two strips over one pinned ramp share a legend, and open ones do not', () => {
+test('two rect panels over one pinned ramp share a legend, and open ones do not', () => {
   const strip = (
     field: string,
     scale: typeof pinnedYears | { type: 'linear' },
-  ) => ({ mark: 'strip', encoding: { color: { field, scale } } }) as const
+  ) => ({ mark: 'rect', encoding: { color: { field, scale } } }) as const
   expect(
     stripModel([strip('year', pinnedYears), strip('collected', pinnedYears)])
       .legends,
@@ -91,9 +91,9 @@ test('two strips over one pinned ramp share a legend, and open ones do not', () 
   ).toHaveLength(2)
 })
 
-test('a strip over numbers on the default scale notes the ramp member', () => {
+test('a rect over numbers on the default scale notes the ramp member', () => {
   const model = stripModel([
-    { mark: 'strip', encoding: { color: { field: 'year' } } },
+    { mark: 'rect', encoding: { color: { field: 'year' } } },
   ])
   expect(model.legends[0]!.note).toContain('scale: {type: "linear"}')
 })
@@ -138,7 +138,7 @@ test('featureColor reads a numeric attribute through a threshold scale', () => {
 test('the export draws a ramp as a linearGradient in defs', async () => {
   const model = stripModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'year', scale: pinnedYears } },
     },
   ])
@@ -156,7 +156,7 @@ test('the export draws a ramp as a linearGradient in defs', async () => {
 test('the overlay draws a ramp as a CSS gradient with its ends', () => {
   const model = stripModel([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'year', scale: pinnedYears } },
     },
   ])
@@ -170,7 +170,7 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
   const model = stripModel(
     [
       {
-        mark: 'strip',
+        mark: 'rect',
         encoding: {
           color: {
             field: 'year',

@@ -22,13 +22,19 @@ unread members and top-level keys (the "Upgrading from 11" tables in
     argument, `geom_msa_features(x = "position", position = "identity")`,
     `scale_row_color(channel = "tipLabel")` and the channel check in
     `R/msaview.R`, `header =` on `geom_msa_strip`, `geom_msa_bar` and
-    `geom_msa_features`, and `color =` on `geom_msa_track`, which writes the
-    track's bare `color`.
+    `geom_msa_features`, `color =` on `geom_msa_track`, which writes the track's
+    bare `color`, `geom_msa_track(kind = "arc" | "strip")` (now
+    `mark = "link" | "rect"`), `geom_msa_strip`'s `"strip"` panel (now
+    `"rect"`), and `geom_msa_clade(mark =)`, whose `"highlight"` is `"band"` and
+    whose `"collapse"`, `"focus"` and `"rotate"` move to `op =`.
   - ggmsaview's `convert_column_tracks` requires `kind`, while this repo's R
     snippets now write `mark =` and `encoding = list(color = list(value =))`.
   - ggmsaview's `js/bridge.ts` reads `panel.kind` and `model.tipLabelColors`
-    (now `mark` and `rowLabelColors`); its `track.model.kind` on the internal
-    track model is unchanged.
+    (now `mark` and `rowLabelColors`), compares `track.model.kind` and a row
+    panel's mark with `"arc"` and `"strip"` (now `"link"` and `"rect"`), imports
+    `ResolvedStripPanel` (now `ResolvedRectPanel`), and compares a resolved
+    clade's `mark` with `"highlight"` (now `"band"`; an op-only clade resolves
+    with no `mark`).
   - The viewer lifts each old spelling on load, so the R package draws as before
     until it changes.
   - The plugin writes none of them outside `kind: 'bar'` in

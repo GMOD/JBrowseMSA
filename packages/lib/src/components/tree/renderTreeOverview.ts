@@ -26,7 +26,7 @@ function rowScale(numTips: number, height: number) {
 }
 
 /**
- * The whole tree at the size of the overview band, with the clade highlights
+ * The whole tree at the size of the overview band, with the clade bands
  * under it.
  *
  * A branch that moves less than a pixel on both axes is dropped. The 230k-tip
@@ -104,7 +104,7 @@ export function drawTreeOverviewBox({
 }
 
 /**
- * The overview as the figure carries it: the tree, the clade highlights and
+ * The overview as the figure carries it: the tree, the clade bands and
  * the focus box. The SVG export draws it straight onto a svgcanvas Context,
  * and the live canvas blits `treeOverviewImage` in place of the first two.
  */

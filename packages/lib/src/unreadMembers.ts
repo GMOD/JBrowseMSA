@@ -55,7 +55,7 @@ const panelMembers: Readonly<
     { members: string[]; channels: string[]; retired?: Record<string, string> }
   >
 > = {
-  strip: { members: ['width', 'name'], channels: ['color'] },
+  rect: { members: ['width', 'name'], channels: ['color'] },
   features: {
     members: [
       'coordinates',
@@ -175,5 +175,47 @@ export function encodingWarnings(encodings: readonly unknown[]) {
     unreadMembers(encoding, encodingMembers).map(
       ({ message }) => `encodings[${i}]: ${message}`,
     ),
+  )
+}
+
+const cladeMembers = ['mrca', 'range', 'tips', 'mark', 'op', 'color', 'label']
+
+const cladeMarks = ['band', 'bracket']
+
+const cladeOps = ['collapse', 'focus', 'rotate']
+
+function isOneOf(value: unknown, values: readonly string[]) {
+  return typeof value === 'string' && values.includes(value)
+}
+
+/** why a clade's `mark` or `op` draws nothing, if it does not */
+function cladeValueLines(clade: Record<string, unknown>) {
+  const { mark, op } = clade
+  return [
+    ...(mark === undefined || isOneOf(mark, cladeMarks)
+      ? []
+      : [
+          isOneOf(mark, cladeOps)
+            ? `mark ${JSON.stringify(mark)} is the 11.x spelling of op, which the viewer reads in its place`
+            : `mark is ${JSON.stringify(mark)}, and a clade's mark is one of ${cladeMarks.join(', ')}`,
+        ]),
+    ...(op === undefined || isOneOf(op, cladeOps)
+      ? []
+      : [
+          `op is ${JSON.stringify(op)}, and a clade's op is one of ${cladeOps.join(', ')}`,
+        ]),
+    ...(op !== undefined && clade.mrca === undefined
+      ? ['op needs mrca, so a range record takes only a mark']
+      : []),
+  ]
+}
+
+/** the members of each `clades` record the viewer does not read, and a mark or op it does not draw */
+export function cladeWarnings(clades: readonly unknown[]) {
+  return clades.flatMap((clade, i) =>
+    [
+      ...unreadMembers(clade, cladeMembers).map(({ message }) => message),
+      ...(isRecord(clade) ? cladeValueLines(clade) : []),
+    ].map(line => `clades[${i}]: ${line}`),
   )
 }

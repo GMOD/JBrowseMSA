@@ -24,12 +24,12 @@ export type TrackKind =
   | 'text'
   | 'bar'
   | 'logo'
-  | 'arc'
+  | 'link'
   | 'ruler'
   | 'reference'
   | 'highlights'
   | 'features'
-  | 'strip'
+  | 'rect'
 
 export interface BasicTrackModel {
   id: string
@@ -47,7 +47,7 @@ export interface TextTrackModel extends BasicTrackModel {
 }
 
 // a track that draws a per-column bar chart (conservation, property
-// conservation), or a strip of one cell per column. `columnColors` holds the
+// conservation), or a rect of one cell per column. `columnColors` holds the
 // color of each visible column's bar or cell where a scale colors them.
 export interface BarTrackModel extends BasicTrackModel {
   barColor?: string
@@ -66,8 +66,8 @@ export interface Arc {
   given?: { start: number; end: number }
 }
 
-// a track that joins pairs of columns with arcs (RNA base pairs, disulfide
-// bonds, residue contacts). `row` names the row a data track's arcs index
+// a link track, which joins pairs of columns with arcs (RNA base pairs,
+// disulfide bonds, residue contacts). `row` names the row a data track's arcs index
 export interface ArcTrackModel extends BasicTrackModel {
   arcs?: Arc[]
   arcColor?: string
@@ -123,7 +123,7 @@ export interface BasicTrack {
     FeatureTrackModel
 }
 
-// one arc of an arc track, in the snapshot's own coordinates: 1-based and
+// one arc of a link track, in the snapshot's own coordinates: 1-based and
 // inclusive, alignment columns unless the track names a `row`. `value`, such
 // as a contact probability, is what the track's `encoding.color` reads, and
 // the arc's own `color` wins over it. The tooltip over an arc shows its `name`.
@@ -156,7 +156,7 @@ export interface SpanSpec {
 /**
  * The channels a column track reads. `y.scale` maps a bar's value onto its
  * height. `color` is one color as `{value}`, or else reads the track's own
- * values through its `scale`: a bar's or a strip's numbers, an arc's `value`,
+ * values through its `scale`: a bar's or a rect's numbers, a link's `value`,
  * a text track's upper-case characters, painted on the channel `residueColor`
  * names. A features track reads `color` and `text` off its spans' fields.
  */
@@ -168,13 +168,13 @@ export interface ColumnTrackEncoding {
 
 // a track supplied as data in the snapshot rather than computed from the
 // alignment. `values` index alignment columns, or the 1-based residues of
-// `row` when it names one: a number each on a bar or strip, a character each
-// of a string on a text track. `arcs` (arc) name two such positions each, and
+// `row` when it names one: a number each on a bar or rect, a character each
+// of a string on a text track. `arcs` (link) name two such positions each, and
 // `features` (features) the two ends of a span.
 export interface ColumnTrackSpec {
   id: string
   name: string
-  mark: 'bar' | 'strip' | 'text' | 'arc' | 'features'
+  mark: 'bar' | 'rect' | 'text' | 'link' | 'features'
   values?: number[] | string
   arcs?: ArcSpec[]
   features?: SpanSpec[]
@@ -191,14 +191,14 @@ export interface FieldChannel {
 }
 
 /**
- * A strip panel: one cell per row, its `color` read from a `rowData` field
+ * A rect panel: one cell per row, its `color` read from a `rowData` field
  * through a color object, which is ggtree's `gheatmap`. `width` is in pixels
  * and defaults to the row height, and `name` labels the column and defaults
- * to the field. Strips declaring the same scale and legend title share one
- * scale and one legend.
+ * to the field. Rect panels declaring the same scale and legend title share
+ * one scale and one legend.
  */
-export interface RowStripSpec {
-  mark: 'strip'
+export interface RowRectSpec {
+  mark: 'rect'
   encoding: { color: ColorChannel }
   width?: number
   name?: string
@@ -347,7 +347,7 @@ export interface RowTextSpec {
  * ColumnTrackSpec on the column scale. See docs/layers.md
  */
 export type RowPanelSpec =
-  | RowStripSpec
+  | RowRectSpec
   | RowFeaturesSpec
   | RowBarSpec
   | RowPointSpec
@@ -377,11 +377,11 @@ interface ResolvedPanelBase {
 }
 
 /**
- * A strip with its scale resolved: the color each row takes, keyed by row
+ * A rect panel with its scale resolved: the color each row takes, keyed by row
  * name, and the pixel column the panel draws in.
  */
-export interface ResolvedStripPanel extends ResolvedPanelBase {
-  mark: 'strip'
+export interface ResolvedRectPanel extends ResolvedPanelBase {
+  mark: 'rect'
   field: string
   colors: Map<string, string>
 }
@@ -445,7 +445,7 @@ export interface ResolvedTextPanel extends ResolvedPanelBase {
 }
 
 export type ResolvedRowPanel =
-  | ResolvedStripPanel
+  | ResolvedRectPanel
   | ResolvedFeaturePanel
   | ResolvedValuePanel
   | ResolvedTextPanel
@@ -606,18 +606,18 @@ export interface Feature extends SpanSpec {
 }
 
 /**
- * What the viewer draws over a clade. `highlight` fills the rows behind it,
- * across the tree and the alignment. `bracket` draws a bar and the clade's
- * `label` in the gutter right of the tip labels. `collapse`, `focus` and
- * `rotate` seed the collapsed list, the subtree in focus and the rotated nodes
- * at load.
+ * What the viewer draws over a clade. `band` fills the rows behind it, across
+ * the tree and the alignment. `bracket` draws a bar and the clade's `label` in
+ * the gutter right of the tip labels.
  */
-export type CladeMark =
-  | 'highlight'
-  | 'bracket'
-  | 'collapse'
-  | 'focus'
-  | 'rotate'
+export type CladeMark = 'band' | 'bracket'
+
+/**
+ * What the viewer does to a clade's node at load: `collapse` adds it to the
+ * collapsed list, `focus` makes it the subtree in focus, and `rotate` adds it
+ * to the rotated nodes.
+ */
+export type CladeOp = 'collapse' | 'focus' | 'rotate'
 
 /**
  * The order each node's children draw in, top to bottom. `branchLength` puts
@@ -640,18 +640,21 @@ export type TreeOrder =
 export type TreeRoot = 'midpoint' | { outgroup: string[] }
 
 /**
- * A clade of the tree and the mark drawn over it. `mrca` names tips whose most
- * recent common ancestor is the clade; `range` names the first and last tip of
- * a run in display order, in either order. `tips` is the leaf count the
- * producer measured, and a clade that resolves to a different count is dropped.
- * `label` names the clade beside a bracket, and a highlight carrying one draws
- * the label without the bar. See docs/layers.md
+ * A clade of the tree, the mark drawn over it and the op applied to its node.
+ * `mrca` names tips whose most recent common ancestor is the clade; `range`
+ * names the first and last tip of a run in display order, in either order.
+ * `tips` is the leaf count the producer measured, and a clade that resolves to
+ * a different count is dropped. `label` names the clade beside a bracket, and
+ * a band carrying one draws the label without the bar. An `op` needs the node
+ * an `mrca` names, so a `range` record takes only a `mark`. A record may carry
+ * both, which draws the mark over the clade the op changes. See docs/layers.md
  */
 export interface Clade {
   mrca?: string[]
   range?: [string, string]
   tips: number
-  mark: CladeMark
+  mark?: CladeMark
+  op?: CladeOp
   color?: string
   label?: string
 }
@@ -687,14 +690,15 @@ export interface RowTransform {
 
 /**
  * A Clade resolved to the rows it covers, with its fill color settled. `color`
- * is the highlight fill; `markColor` is the producer's own color for a bracket
+ * is the band fill; `markColor` is the producer's own color for a bracket
  * bar and its label, unset where the theme's text color stands. `nodeId` is the
- * node an `mrca` resolved to, which `collapse` and `focus` seed themselves
- * with, and a `range` record has none.
+ * node an `mrca` resolved to, which the `op` applies to, and a `range` record
+ * has none.
  */
 export interface ResolvedClade {
   rows: [number, number]
-  mark: CladeMark
+  mark?: CladeMark
+  op?: CladeOp
   color: string
   markColor?: string
   label?: string

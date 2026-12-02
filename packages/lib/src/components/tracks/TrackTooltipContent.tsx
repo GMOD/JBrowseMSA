@@ -53,7 +53,7 @@ function BarTooltip({
   )
 }
 
-function StripTooltip({
+function RectTooltip({
   model,
   track,
   col,
@@ -73,7 +73,7 @@ function StripTooltip({
   )
 }
 
-// whether a legend click hid the value a bar or strip track holds at `col`
+// whether a legend click hid the value a bar or rect track holds at `col`
 function columnHidden(model: MsaViewModel, id: string, col: number) {
   return !!model.columnTrackColors.get(id)?.hiddenColumns?.[col]
 }
@@ -232,7 +232,7 @@ function HighlightTooltip({ model }: { model: MsaViewModel }) {
 }
 
 /**
- * One track's reading at the hovered column: a bar or strip track's value,
+ * One track's reading at the hovered column: a bar or rect track's value,
  * the logo's
  * information content and composition, the arcs under the pointer, the letter on a
  * text track, the fields of every span a features track draws there. `drawTrackBlock` dispatches on the same `kind`, so a new kind
@@ -252,8 +252,8 @@ const TrackTooltipContent = observer(function ({
     case 'bar': {
       return <BarTooltip model={model} track={track} col={col} />
     }
-    case 'strip': {
-      return <StripTooltip model={model} track={track} col={col} />
+    case 'rect': {
+      return <RectTooltip model={model} track={track} col={col} />
     }
     case 'logo': {
       return <LogoTooltip model={model} col={col} />
@@ -262,7 +262,7 @@ const TrackTooltipContent = observer(function ({
     case 'reference': {
       return <TextTooltip model={model} track={track} col={col} />
     }
-    case 'arc': {
+    case 'link': {
       return <ArcTooltip model={model} track={track} pointer={pointer} />
     }
     case 'features': {

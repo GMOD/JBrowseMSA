@@ -81,7 +81,7 @@ test('a text track paints the letters its scale names, in either case', () => {
   expect(colorOf('a', 1)).toBeUndefined()
 })
 
-test('a bar or strip with a color scale paints each residue in its scale color', () => {
+test('a bar or rect with a color scale paints each residue in its scale color', () => {
   const model = makeModel()
   const color = {
     scale: {
@@ -101,7 +101,7 @@ test('a bar or strip with a color scale paints each residue in its scale color',
     {
       id: 'plddt',
       name: 'pLDDT',
-      mark: 'strip',
+      mark: 'rect',
       values: [2, 0.5, 0, 0, 0, 0, 0],
       encoding: { color: color },
     },

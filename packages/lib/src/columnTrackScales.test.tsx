@@ -128,12 +128,12 @@ test('a log value scale follows the positive values, and domainMin lifts the flo
   expect(model.columnTrackContent.get('floor')?.values).toEqual([0, 0, 0.5, 1])
 })
 
-test('a strip colors each column through its scale, and draws nothing where a value is missing', () => {
+test('a rect colors each column through its scale, and draws nothing where a value is missing', () => {
   const model = makeModel([
     {
       id: 'plddt',
       name: 'pLDDT',
-      mark: 'strip',
+      mark: 'rect',
       values: [95, 80, 60, Number.NaN],
       encoding: {
         color: {
@@ -158,9 +158,9 @@ test('a strip colors each column through its scale, and draws nothing where a va
   expect(model.legends).toEqual([])
 })
 
-test('a strip with no fill reads its values through the default scale', () => {
+test('a rect with no fill reads its values through the default scale', () => {
   const model = makeModel([
-    { id: 's', name: 'Disorder', mark: 'strip', values: [0, 1, 1, 0] },
+    { id: 's', name: 'Disorder', mark: 'rect', values: [0, 1, 1, 0] },
   ])
   expect(model.colorRecords.map(r => r.record)).toEqual([
     'columnTracks[0].encoding.color',
@@ -171,7 +171,7 @@ test('a strip with no fill reads its values through the default scale', () => {
   expect(model.legends[0]?.note).toContain('scale: {type: "linear"}')
 })
 
-test('a bar and a strip declaring one scale and title list one legend', () => {
+test('a bar and a rect declaring one scale and title list one legend', () => {
   const model = makeModel([
     {
       id: 'bar',
@@ -183,7 +183,7 @@ test('a bar and a strip declaring one scale and title list one legend', () => {
     {
       id: 'strip',
       name: 'dN/dS strip',
-      mark: 'strip',
+      mark: 'rect',
       values: [3, 0.1],
       encoding: { color: dndsColor },
     },
@@ -217,12 +217,12 @@ test('a text track lists the legend of the scale its characters read', () => {
   })
 })
 
-test("an arc track's color reads each arc's value, and an arc's own color wins", async () => {
+test("a link track's color reads each arc's value, and an arc's own color wins", async () => {
   const model = makeModel([
     {
       id: 'contacts',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 1, end: 3, value: 0.9 },
         { start: 2, end: 4, value: 0.2 },
@@ -266,7 +266,7 @@ test('a features track fill takes one color as value, ahead of the color shortha
   expect(model.legends).toEqual([])
 })
 
-test('a legend click hides a value on a bar, a strip, a text track and an arc track', async () => {
+test('a legend click hides a value on a bar, a rect, a text track and a link track', async () => {
   const ordinal: ColorSpec = {
     scale: { domain: ['1', '2'], range: [red, blue] },
     legend: { title: 'class' },
@@ -282,7 +282,7 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
     {
       id: 'strip',
       name: 'Strip',
-      mark: 'strip',
+      mark: 'rect',
       values: [2, 1, 2, 1],
       encoding: { color: ordinal },
     },
@@ -296,7 +296,7 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
     {
       id: 'arcs',
       name: 'Arcs',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 1, end: 3, value: 1 },
         { start: 2, end: 4, value: 2 },
@@ -324,12 +324,12 @@ test('a legend click hides a value on a bar, a strip, a text track and an arc tr
   expect(svg).not.toMatch(/<text[^>]*dominant-baseline="central"[^>]*>2</)
 })
 
-test("an identity scale on an arc track lists the arcs' own colors", () => {
+test("an identity scale on a link track lists the arcs' own colors", () => {
   const model = makeModel([
     {
       id: 'contacts',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 1, end: 3, color: red },
         { start: 2, end: 4, color: blue },
@@ -359,12 +359,12 @@ test("an identity scale on an arc track lists the arcs' own colors", () => {
   expect(colors.colorOf(red)).toBe(red)
 })
 
-test('an identity scale on a strip paints each value that names a color', () => {
+test('an identity scale on a rect paints each value that names a color', () => {
   const model = makeModel([
     {
       id: 's',
       name: 'S',
-      mark: 'strip',
+      mark: 'rect',
       values: [1, 2],
       encoding: { color: { scale: { type: 'identity' } } },
     },
@@ -407,12 +407,12 @@ test('a column track scale reports its problems under its record', () => {
   ])
 })
 
-test('the export draws a strip cell per column in its scale color', async () => {
+test('the export draws a rect cell per column in its scale color', async () => {
   const model = makeModel([
     {
       id: 'dnds',
       name: 'dN/dS',
-      mark: 'strip',
+      mark: 'rect',
       values: [0.2, 2, 3, 0.4],
       encoding: { color: dndsColor },
     },

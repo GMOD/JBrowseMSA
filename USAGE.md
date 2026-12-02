@@ -63,7 +63,7 @@ Props:
 | `columnTracks`      | `ColumnTrackSpec[]`      | Tracks supplied as data (see below)                                                                                |
 | `highlights`        | `Highlight[]`            | Labeled highlights (see below)                                                                                     |
 | `highlightColumns`  | `number[]`               | Columns (1-based, like `highlights`), one band per run of adjacent columns                                         |
-| `clades`            | `Clade[]`                | Tree clades with a mark over them                                                                                  |
+| `clades`            | `Clade[]`                | Tree clades with a mark over them or an op on their node                                                           |
 | `residueMappings`   | `ResidueMapping[]`       | Structure residue for each residue of a row                                                                        |
 | `rowCoordinates`    | `RowCoordinates[]`       | `{row, start, name?}`: the coordinates the ruler and tooltips number a row's residues in                           |
 | `rowData`           | `Record<string, ...>`    | Extra fields per row name, such as a lineage or a host                                                             |
@@ -141,7 +141,7 @@ return (
 ### Data layers
 
 `highlights`, `columnTracks` and `residueMappings` take data the host computed:
-a labeled band over a residue or column range, a bar, strip, text, arc or
+a labeled band over a residue or column range, a bar, rect, text, link or
 features track above the alignment, and the residue-by-residue correspondence
 between a row and a structure. Each is also a model property, so it travels in a
 shared URL and the SVG export draws it.
@@ -168,15 +168,16 @@ shared URL and the SVG export draws it.
 />
 ```
 
-`clades` marks a clade of the tree with a highlight, a bracket, a collapse or a
-focus. `rowData` is a field table keyed by row name. `encodings` colors the tip
-labels, rows and branches by a `rowData` field, and the annotation spans by a
-field of the GFF. `rowPanels` draws per-row panels between the tree and the
-alignment: colored strips, or the GFF's spans as gene arrows. `rowTransform`
-filters the rows by a `rowData` field, and without a tree sorts them and stacks
-them in labelled bands. `marks` lists the feature marks the alignment draws over
-its cells, each over the features its `filter` passes, so modification calls can
-fill the cells over the residue colors while exons draw as bars under the row.
+`clades` marks a clade of the tree with a band or a bracket, and collapses,
+focuses or rotates it. `rowData` is a field table keyed by row name. `encodings`
+colors the tip labels, rows and branches by a `rowData` field, and the
+annotation spans by a field of the GFF. `rowPanels` draws per-row panels between
+the tree and the alignment: colored strips, or the GFF's spans as gene arrows.
+`rowTransform` filters the rows by a `rowData` field, and without a tree sorts
+them and stacks them in labelled bands. `marks` lists the feature marks the
+alignment draws over its cells, each over the features its `filter` passes, so
+modification calls can fill the cells over the residue colors while exons draw
+as bars under the row.
 
 The [layers reference](https://gmod.org/JBrowseMSA/layers) lists every field of
 every layer, with examples, and the coordinate rules they share. At runtime

@@ -473,7 +473,7 @@ function renderTreeLabels({
 // the first row of a set, as a loop: spreading into Math.min passes one
 // argument per row, and the ~125k argument limit throws RangeError on a set
 // covering the 230k-tip COVID tree
-// the highlight mark of the `clades` layer: a translucent rectangle from the
+// the band mark of the `clades` layer: a translucent rectangle from the
 // clade's common ancestor to the right edge of the tree area, under the
 // branches. A clade spanning hundreds of rows crosses several blocks, so each
 // block draws the whole rectangle and the canvas takes the part that is its.
@@ -504,7 +504,7 @@ function renderCladeHighlights({
   const by = blockSizeYOverride ?? blockSize
   const right = effectiveTreeAreaWidth - marginLeft
   for (const { rows, color, mark } of resolvedClades) {
-    if (mark !== 'highlight') {
+    if (mark !== 'band') {
       continue
     }
     const top = rows[0] * rowHeight

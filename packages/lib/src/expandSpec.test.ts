@@ -147,7 +147,7 @@ test('column tracks take id, kind and row from what they carry', () => {
     {
       id: 'contacts',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [{ start: 1, end: 5 }],
     },
     {
@@ -205,7 +205,7 @@ test("a column track's color is shorthand for the color object its mark paints t
   const { columnTracks } = expandSpec({
     columnTracks: [
       { name: 'Bars', values: [1], color: 'red' },
-      { name: 'Cells', mark: 'strip', values: [1], color: 'blue' },
+      { name: 'Cells', mark: 'rect', values: [1], color: 'blue' },
     ],
   })
   expect(columnTracks).toEqual([
@@ -219,7 +219,7 @@ test("a column track's color is shorthand for the color object its mark paints t
     {
       id: 'cells',
       name: 'Cells',
-      mark: 'strip',
+      mark: 'rect',
       values: [1],
       encoding: { color: { value: 'blue' } },
     },

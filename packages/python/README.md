@@ -50,14 +50,14 @@ case. `highlights` and `column_tracks` take the JSON shapes in
 | `col_width`, `row_height`                             | pixels per column and per row                                                                                                    |
 | `highlights`                                          | list of `{start, end}`, `{row, start, end}` or `{rows}`                                                                          |
 | `features`                                            | list of `{row, start, end, ...}` features, or a DataFrame with those columns                                                     |
-| `clades`                                              | list of `{mrca or range, tips, mark}` clades of the tree to mark                                                                 |
+| `clades`                                              | list of `{mrca or range, tips, mark}` or `{mrca, tips, op}` clades of the tree to mark, collapse, focus or rotate                |
 | `highlight_columns`                                   | columns (1-based, like `highlights`), one band per run of adjacent columns                                                       |
 | `residue_mappings`                                    | which structure residue each row residue is                                                                                      |
 | `row_coordinates`                                     | list of `{row, start, name}`: residue 1 of `row` is position `start` of `name`, as the ruler and tooltips print it               |
-| `column_tracks`                                       | list of bar, strip, text, arc or features tracks; a features track's `features` may be a DataFrame                               |
+| `column_tracks`                                       | list of bar, rect, text, link or features tracks; a features track's `features` may be a DataFrame                               |
 | `row_data`                                            | extra fields per row name, such as a lineage or a host                                                                           |
 | `encodings`                                           | `{channel, field, scale, legend}`: `rowLabelColor`, `rowTint`, `branch`, `nodePoint`, `featureColor`, `featureLabel`, `rowLabel` |
-| `row_panels`                                          | `strip` and `features` panels drawn beside the tree                                                                              |
+| `row_panels`                                          | `rect` and `features` panels drawn beside the tree                                                                               |
 | `row_transform`                                       | `{filter, sort, facet}` over `row_data` fields: keep, order and band the rows                                                    |
 | `marks`                                               | feature marks over the alignment's cells, `{mark, filter, encoding, height}`; `None` draws one over every feature                |
 | `relative_to`                                         | a row name; other rows draw as their differences from it                                                                         |

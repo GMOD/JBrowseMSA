@@ -69,9 +69,9 @@ through unchanged.
 | a highlight `"102-292 DB"` | residues 102-292 labeled "DB"; `"248"` is residue 248 and `"248 hotspot"` labels it             |
 | `region: "170-290"`        | `{row, start: 170, end: 290}`                                                                   |
 | a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
-| a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `arc` for `arcs`, `features` for `features`  |
+| a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
 | a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
-| a column track's `color`   | `encoding.color: {value}` on a strip or features track, `encoding.color: {value}` on the others |
+| a column track's `color`   | `encoding.color: {value}` on a rect or features track, `encoding.color: {value}` on the others  |
 
 Without `query`, the same highlight forms are alignment columns and a single one
 gets no label. `"row": null` on an object entry takes it off the query row onto
@@ -83,9 +83,9 @@ label `{residue}{position}`. A malformed string, such as `"R175"` or
 ## columnTracks
 
 A track above the alignment, supplied as data. `mark` picks what it draws: `bar`
-and `strip` read `values` as a list of numbers, `text` reads `values` as a
-string, `arc` reads `arcs`, `features` reads `features`. `row` makes any of them
-index that row's residues instead of alignment columns, so the first one is
+and `rect` read `values` as a list of numbers, `text` reads `values` as a
+string, `link` reads `arcs`, `features` reads `features`. `row` makes any of
+them index that row's residues instead of alignment columns, so the first one is
 residue 1 and the viewer fills in the row's gaps. A data track appears in the
 Tracks menu, toggles like any other, and exports to SVG.
 
@@ -135,7 +135,7 @@ B19-A20 reach across the C peptide that processing cuts out.
     {
       "id": "disulfides",
       "name": "Disulfide bonds",
-      "mark": "arc",
+      "mark": "link",
       "arcs": [
         { "start": 31, "end": 96 },
         { "start": 43, "end": 109 }
@@ -147,22 +147,28 @@ B19-A20 reach across the C peptide that processing cuts out.
 }
 ```
 
-| Field            | Kind       | Meaning                                                                                                               |
-| ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `id`             | all        | Unique key. The Tracks menu and `tracks` use it                                                                       |
-| `name`           | all        | Label beside the track, and the title of its legend when `legend.title` is unset                                      |
-| `values`         | bar, strip | One number per column, or per residue of `row`; `null` draws nothing                                                  |
-| `values`         | text       | A string of one character per column, or per residue of `row`                                                         |
-| `encoding.y`     | bar        | `{scale: {type, domainMin, domainMax, domainQuantile}}`, how a value maps onto the bar's height                       |
-| `encoding.color` | bar, strip | `{value}`, one color, or `{scale, legend}`, a color per value                                                         |
-| `encoding.color` | text       | `{value}`, or `{scale, legend}` over the upper-case characters, painted on the channel `residueColor` names           |
-| `encoding.color` | arc        | `{value}`, or `{scale, legend}` over each arc's `value`                                                               |
-| `arcs`           | arc        | `{start, end, color?, value?, name?}` pairs; each end is a column or a residue                                        |
-| `features`       | features   | `{start, end, strand?, ...}` spans; see [the features track](#the-features-track)                                     |
-| `row`            | all        | Row name whose residues the values or characters index                                                                |
-| `height`         | all        | Pixel height (default 40 for a bar, 12 for a strip, 50 for an arc, the row height for text, 18 per lane for features) |
+| Field            | Kind      | Meaning                                                                                                              |
+| ---------------- | --------- | -------------------------------------------------------------------------------------------------------------------- |
+| `id`             | all       | Unique key. The Tracks menu and `tracks` use it                                                                      |
+| `name`           | all       | Label beside the track, and the title of its legend when `legend.title` is unset                                     |
+| `values`         | bar, rect | One number per column, or per residue of `row`; `null` draws nothing                                                 |
+| `values`         | text      | A string of one character per column, or per residue of `row`                                                        |
+| `encoding.y`     | bar       | `{scale: {type, domainMin, domainMax, domainQuantile}}`, how a value maps onto the bar's height                      |
+| `encoding.color` | bar, rect | `{value}`, one color, or `{scale, legend}`, a color per value                                                        |
+| `encoding.color` | text      | `{value}`, or `{scale, legend}` over the upper-case characters, painted on the channel `residueColor` names          |
+| `encoding.color` | link      | `{value}`, or `{scale, legend}` over each arc's `value`                                                              |
+| `arcs`           | link      | `{start, end, color?, value?, name?}` pairs; each end is a column or a residue                                       |
+| `features`       | features  | `{start, end, strand?, ...}` spans; see [the features track](#the-features-track)                                    |
+| `row`            | all       | Row name whose residues the values or characters index                                                               |
+| `height`         | all       | Pixel height (default 40 for a bar, 12 for a rect, 50 for a link, the row height for text, 18 per lane for features) |
 
-A `row` on an arc track carries both ends of every arc, so a contact map
+A `link` draws each pair as a dome inside the track: a curve rising from one end
+to the other, with its apex at a height that grows with the square root of the
+span, so the widest pair reaches the top of the track. A jbrowse-components link
+keeps its curve inside its band the same way under its default `interpolate`,
+`dome`, so a link track here takes no `interpolate`.
+
+A `row` on a link track carries both ends of every arc, so a contact map
 computed in a protein's own numbering lands on the alignment without conversion.
 The viewer draws arcs on one baseline in the order given, and a `color` on an
 individual arc overrides the track's and its scale's, as a GFF `color=`
@@ -175,10 +181,10 @@ is on them.
 
 `encoding.color` on a column track is the color object of
 [`encodings`](#encodings), with the track's own values in place of a field: a
-bar's or a strip's numbers, each arc's `value`, a text track's characters. It
+bar's or a rect's numbers, each arc's `value`, a text track's characters. It
 holds one color as `{"value": "#6a51a3"}`, or a `scale` and a `legend` that read
 the values. A `{value}` keeps the object one color even beside a `scale`. Unset,
-a bar draws grey and an arc in the theme's text color, and a link's
+a bar draws grey and a link in the theme's text color, and the
 [shorthand](#shorthand) `color` writes the `{value}`.
 
 The dN/dS bar above reads its values through a threshold at 1, so a codon above
@@ -189,10 +195,10 @@ scale and title share one legend and one set of colors.
 [Scale problems](#scale-problems) name the record as
 `columnTracks[0].encoding.color`.
 
-A `strip` track draws one cell per column, the full track height, in the color
+A `rect` track draws one cell per column, the full track height, in the color
 `encoding.color` gives its value, which makes a heatmap row of a per-residue
 score: AlphaFold's pLDDT, a disorder prediction, a hydropathy scale. A column
-with no value draws nothing. A strip with no `encoding.color` reads its values
+with no value draws nothing. A rect with no `encoding.color` reads its values
 through the default ordinal scale, one color per distinct value, and its legend
 notes that `scale: {"type": "linear"}` draws them on a ramp.
 
@@ -200,7 +206,7 @@ notes that `scale: {"type": "linear"}` draws them on a ramp.
 {
   "id": "plddt",
   "name": "pLDDT",
-  "mark": "strip",
+  "mark": "rect",
   "row": "human",
   "values": [96.2, 94.8, 71.3, 48.0, 33.5],
   "encoding": {
@@ -217,11 +223,11 @@ notes that `scale: {"type": "linear"}` draws them on a ramp.
 }
 ```
 
-An arc track's scale reads each arc's `value`, such as a contact probability,
+A link track's scale reads each arc's `value`, such as a contact probability,
 and an arc with no `value` draws in the track's color. Under
-`scale: {"type": "identity"}` an arc track reads each arc's own `color`, so
+`scale: {"type": "identity"}` a link track reads each arc's own `color`, so
 `domain` and `scale.names` give the arcs' colors a legend, as they give a GFF's
-`color=` one. On a bar, strip or text track an identity scale paints each value
+`color=` one. On a bar, rect or text track an identity scale paints each value
 that names a color and leaves the rest undrawn.
 
 `encoding.y.scale` is the value scale of a `bar` row panel's `encoding.x`,
@@ -233,10 +239,10 @@ track's positive values, clipped at `domainQuantile` as a color ramp's end is. A
 value past an end draws at that end, and a value at or below 0 on a log scale
 draws no bar.
 
-Hovering a bar or a strip prints the value as given, and hovering an arc's end
+Hovering a bar or a rect prints the value as given, and hovering an arc's end
 prints each partner with its `value`.
 
-An RNA Stockholm file needs no arc track, because `#=GC SS_cons` already pairs
+An RNA Stockholm file needs no link track, because `#=GC SS_cons` already pairs
 the columns. The viewer draws a **Base pairs** track from it and gives
 pseudoknot pairs their own color. WUSS writes a pseudoknot pair as `A`/`a`
 because it crosses a helix, and brackets can only nest.
@@ -336,9 +342,9 @@ starts shown.
 
 `height` is keyed by what one divider resizes. The computed tracks of a kind
 share one height, keyed by the kind: `bar` for the two conservation tracks,
-`logo` and `arc`. A `columnTracks` bar, strip, arc or features track has its
-own, keyed `own:` and its id. A text track follows the row height, and the
-position ruler has a fixed height.
+`logo`, and `link` for the base pairs. A `columnTracks` bar, rect, link or
+features track has its own, keyed `own:` and its id. A text track follows the
+row height, and the position ruler has a fixed height.
 
 The Tracks menu and each track's own menu write `show`, and a divider drag
 writes `height`. A `show` back at the track's default leaves the entry, and an
@@ -441,7 +447,8 @@ kept, zooms to it, and trims the view to it.
 the minimap, the structure panel and the SVG export draw the remaining columns,
 and the position ruler and the "Find" box keep the file's column numbers.
 Clearing the selection clears the trim. The trim leaves every row in place,
-since hiding rows by name would prune the tree; a `focus` clade hides rows.
+since hiding rows by name would prune the tree; a `focus` op on a clade hides
+rows.
 
 The SVG export's **Selection only** choice draws the block: its columns, and the
 rows from the first selected to the last in the order the view draws them.
@@ -566,33 +573,38 @@ React: the `rowCoordinates` prop on `MSAViewer`, or
 
 ## clades
 
-A clade of the tree with a mark over it. `mark` takes one of five values:
+A clade of the tree with a mark drawn over it, an op applied to its node, or
+both. `mark` draws over the clade's rows, as `highlights[].mark` does over
+columns:
 
-- `highlight` fills the rows behind the clade with a translucent rectangle,
-  running from the clade's common ancestor to the right edge of the tree area
-  and on across the alignment, which is ggtree's `geom_hilight`.
+- `band` fills the rows behind the clade with a translucent rectangle, running
+  from the clade's common ancestor to the right edge of the tree area and on
+  across the alignment, which is ggtree's `geom_hilight`.
 - `bracket` draws a vertical bar beside the clade's rows carrying the record's
   `label`, which is ggtree's `geom_cladelab` and, over a `range`, `geom_strip`.
-- `collapse` collapses the clade at load, the way the branch menu's "Collapse
-  clade" does.
+
+`op` changes the tree at load:
+
+- `collapse` collapses the clade, the way the branch menu's "Collapse clade"
+  does.
 - `focus` opens the viewer on the clade alone, the way "Show only this clade"
   does.
-- `rotate` swaps the order of the clade's children at load, the way "Rotate
-  clade" does, which is ggtree's `rotate`. The rows follow the tips.
+- `rotate` swaps the order of the clade's children, the way "Rotate clade" does,
+  which is ggtree's `rotate`. The rows follow the tips.
 
 [![](media/layers-clades.png)][live-layers-clades]
 
-46 TEM beta-lactamase alleles. The seven-tip clade at the top carries a
-`highlight` and a `bracket` over the same `mrca`; the clade under it carries a
-`collapse` and draws as a triangle labeled with its six tips. Tip labels take
-their color from an `encodings` entry over the phenotype field.
+46 TEM beta-lactamase alleles. The seven-tip clade at the top carries a `band`
+and a `bracket` over the same `mrca`; the clade under it carries a `collapse` op
+and draws as a triangle labeled with its six tips. Tip labels take their color
+from an `encodings` entry over the phenotype field.
 
 ```json
 "clades": [
   {
     "mrca": ["Gs/TW/TNC1/2015", "Ck/TW/a174/2015"],
     "tips": 47,
-    "mark": "highlight",
+    "mark": "band",
     "color": "#fff3c4",
     "label": "2.3.4.4 H5Nx"
   },
@@ -603,7 +615,7 @@ their color from an `encodings` entry over the phenotype field.
     "color": "#b45309",
     "label": "2.3.4.4 H5Nx"
   },
-  { "mrca": ["Dk/VN/1/2012", "Ck/VN/14/2012"], "tips": 6, "mark": "collapse" }
+  { "mrca": ["Dk/VN/1/2012", "Ck/VN/14/2012"], "tips": 6, "op": "collapse" }
 ]
 ```
 
@@ -621,28 +633,42 @@ and covers every tip between them, monophyletic or not. Its `tips` is checked
 against the length of the run:
 
 ```json
-{ "range": ["Dk/VN/1/2012", "Ck/VN/14/2012"], "tips": 6, "mark": "highlight" }
+{ "range": ["Dk/VN/1/2012", "Ck/VN/14/2012"], "tips": 6, "mark": "band" }
 ```
 
-`color` is any CSS color, defaulting to a light yellow. A highlight's color
-carrying no alpha of its own draws at 60% opacity, so the branches and the
-residues under it stay readable. A bracket draws its bar and its label in that
-color at full strength, and takes the theme's text color without one.
+`color` is any CSS color, defaulting to a light yellow. A band's color carrying
+no alpha of its own draws at 60% opacity, so the branches and the residues under
+it stay readable. A bracket draws its bar and its label in that color at full
+strength, and takes the theme's text color without one.
 
 The bracket gutter is at the right of the tree area, between the tip labels and
 the first row panel or the alignment, as wide as the bar plus the widest label
 at the font of a 16px row, to a limit of 140px, past which a label is cut with
 an ellipsis. A label draws at the tree font up to that size, so taller rows keep
 it whole. A label reads across the rows where they are taller than its font, and
-runs up the bar where they are not. A `highlight` record carrying a `label`
-draws it the same way, with no bar.
+runs up the bar where they are not. A `band` record carrying a `label` draws it
+the same way, with no bar.
 
-`collapse`, `focus` and `rotate` seed the viewer's own `collapsed`, `showOnly`
-and `rotated` lists when the tree resolves, so `hideGaps` counts the rows that
-remain exactly as when the user collapses a clade by hand. The three marks name
-a node, so they need `mrca`: a `range` record carrying one of them drops.
-Expanding a seeded clade or clearing the focus holds until the tree is rerooted,
-and the record applies again the next time the link is opened.
+The `collapse`, `focus` and `rotate` ops seed the viewer's own `collapsed`,
+`showOnly` and `rotated` lists when the tree resolves, so `hideGaps` counts the
+rows that remain exactly as when the user collapses a clade by hand. An op names
+a node, so it needs `mrca`: a `range` record takes only a `mark`, and
+`dataWarnings` names an `op` written on one. Expanding a seeded clade or
+clearing the focus holds until the tree is rerooted, and the record applies
+again the next time the link is opened.
+
+One record may carry a `mark` and an `op`, which draws the mark over the clade
+the op changes: a `bracket` with `op: "collapse"` labels the collapsed triangle.
+
+```json
+{
+  "mrca": ["Dk/VN/1/2012", "Ck/VN/14/2012"],
+  "tips": 6,
+  "op": "collapse",
+  "mark": "bracket",
+  "label": "6 alleles"
+}
+```
 
 Every mark resolves against the tree as loaded, so collapsing a clade's ancestor
 or focusing on part of the tree keeps the mark on the rows that remain on
@@ -914,7 +940,7 @@ An end left unset follows the field's values: the lowest and the highest, or
 with `domainQuantile` below 1 the nearest-rank quantile at each end, so `0.99`
 sets aside the outermost 1% and one outlier date leaves the rest of the ramp in
 use. A scale with an unset end is resolved per field. A scale pinned at both
-ends is its declaration, so two strips over different fields with the same
+ends is its declaration, so two rect panels over different fields with the same
 pinned scale share one ramp and one gradient legend.
 
 A `threshold` scale cuts the number line at the values `domain` lists, in
@@ -994,8 +1020,8 @@ A click on a row of an ordinal or identity scale's legend hides that value, and
 a second click shows it again. The overlay strikes a hidden row through, and the
 SVG export leaves it out of the legend and the figure.
 
-- A hidden `rowData` value leaves the marks it colors unpainted: a strip draws
-  no cell, a bar, point or text panel draws no bar, dot or text for a row its
+- A hidden `rowData` value leaves the marks it colors unpainted: a rect draws no
+  cell, a bar, point or text panel draws no bar, dot or text for a row its
   `encoding.color` reads the value in, a tip label and a branch draw in the
   default color, and a row takes no tint. The row stays in the tree and the
   alignment; a `rowTransform` filter drops rows.
@@ -1003,7 +1029,7 @@ SVG export leaves it out of the legend and the figure.
   `features` panels and the `features` tracks, and out of their tooltips.
 - A hidden `support` value leaves its node's bubble plain.
 - A hidden value of a column track, whose legend's field is the track's `name`,
-  leaves the bar, strip cell, character or arc holding it undrawn, and the bar's
+  leaves the bar, rect cell, character or arc holding it undrawn, and the bar's
   or cell's tooltip empty.
 
 The hides persist as `hiddenCategories`, a list of `{field, value}`, and travel
@@ -1295,18 +1321,18 @@ React: `marks={[{ mark: 'features', height: { band: 1 } }]}` on `MSAViewer`, or
 ## rowPanels
 
 A panel beside the tree on the row scale, the counterpart of `columnTracks` on
-the column scale. Each record names a `mark`. A `strip` reads a field of
-`rowData` and fills each row's cell through its color object, and eight strips
-make the tip-aligned matrix ggtree draws with `gheatmap`. A `features` panel
-draws the spans `gff` carries, one row per alignment row, which is gggenes. A
-`bar`, `point` or `text` panel draws a number or a string from `rowData` beside
-each row, which is ggtree's `geom_facet`.
+the column scale. Each record names a `mark`. A `rect` reads a field of
+`rowData` and fills each row's cell through its color object, and eight rect
+panels make the tip-aligned matrix ggtree draws with `gheatmap`. A `features`
+panel draws the spans `gff` carries, one row per alignment row, which is
+gggenes. A `bar`, `point` or `text` panel draws a number or a string from
+`rowData` beside each row, which is ggtree's `geom_facet`.
 
 [![](media/layers-rowpanels.png)][live-layers-rowpanels]
 
-Nine strips between the tree and the alignment: the phenotype of each allele,
-then the residue it carries at each of eight Ambler positions. The eight
-position strips share one `legend.title`, so the matrix carries a single key for
+Nine rect panels between the tree and the alignment: the phenotype of each
+allele, then the residue it carries at each of eight Ambler positions. The eight
+position panels share one `legend.title`, so the matrix carries a single key for
 its residue colors.
 
 ```json
@@ -1318,12 +1344,12 @@ its residue colors.
   },
   "rowPanels": [
     {
-      "mark": "strip",
+      "mark": "rect",
       "encoding": { "color": { "field": "HA", "scale": { "scheme": "set1" } } },
       "width": 12
     },
     {
-      "mark": "strip",
+      "mark": "rect",
       "encoding": { "color": { "field": "NA" } },
       "name": "NA segment"
     }
@@ -1331,21 +1357,21 @@ its residue colors.
 }
 ```
 
-| Field      | Meaning                                                                                       |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `mark`     | `strip`, `features`, `bar`, `point` or `text`                                                 |
-| `encoding` | a strip's `{color: {field, scale, legend}}`, the color object of `encodings`                  |
-| `width`    | the column's pixel width: a row height for a strip, 200 for features, 80 for bar, point, text |
-| `name`     | the name drawn above the column, defaulting to the field a strip, bar, point or text reads    |
+| Field      | Meaning                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| `mark`     | `rect`, `features`, `bar`, `point` or `text`                                                 |
+| `encoding` | a rect's `{color: {field, scale, legend}}`, the color object of `encodings`                  |
+| `width`    | the column's pixel width: a row height for a rect, 200 for features, 80 for bar, point, text |
+| `name`     | the name drawn above the column, defaulting to the field a rect, bar, point or text reads    |
 
-A strip's `color` reads a `rowData` field, and its `legend.title` names the
-legend its values list under, defaulting to the field. A strip over a numeric
+A rect's `color` reads a `rowData` field, and its `legend.title` names the
+legend its values list under, defaulting to the field. A rect over a numeric
 field reads it through a `linear`, `log` or `threshold` scale the way an
 encoding does, so a column of collection years takes a ramp and a gradient
 legend.
 
 The panels take their width out of the alignment's, so the alignment scrolls and
-fits within what is left. A strip scrolls with the tree and the alignment, and a
+fits within what is left. A rect scrolls with the tree and the alignment, and a
 row the table gives no value leaves its cell empty.
 
 Each header draws in the band the tree's scale bar and the minimap share, turned
@@ -1360,14 +1386,14 @@ the foot of the band and writes its header across above it.
 A panel's scale carries a legend of its own, titled by the field, and every
 panel and encoding declaring the same members over one field lists it once.
 Eight columns over one set of colors read eight fields, so give them one
-`legend.title`. The strips then share one scale over every value the eight
+`legend.title`. The rect panels then share one scale over every value the eight
 fields take, a value two segments carry draws one color in both, and the figure
 carries one key for the matrix:
 
 ```json
 "rowPanels": [
   {
-    "mark": "strip",
+    "mark": "rect",
     "encoding": {
       "color": {
         "field": "PB2",
@@ -1377,7 +1403,7 @@ carries one key for the matrix:
     }
   },
   {
-    "mark": "strip",
+    "mark": "rect",
     "encoding": {
       "color": {
         "field": "PB1",
@@ -1536,7 +1562,7 @@ mark, and its tooltip reads `(none)`.
 The axis ticks step along 1, 2 and 5 times a power of ten, the ladder the tree's
 scale bar uses, and print a thousand or more as `k`, `M` or `G`. A log axis
 ticks each power of ten. `encoding.color` resolves through the same declarations
-as the strips and the encodings, so a bar colored by `host` and a strip over
+as the rect panels and the encodings, so a bar colored by `host` and a rect over
 `host` with one scale list one legend. Under `scale: {type: "identity"}` each
 bar, dot or text takes the color its field names. A bar or point with no
 `encoding.color` draws grey, and a text with none draws in the theme's text
@@ -1606,11 +1632,11 @@ With a tree, the tree sets the row order:
 
 - `filter` prunes the tree to the tips it keeps, as "Show only this clade"
   narrows it. An internal node whose tips all fail drops with them. The `clades`
-  marks resolve against the whole tree, so a highlight keeps the rows of its
-  clade that remain.
+  marks resolve against the whole tree, so a band keeps the rows of its clade
+  that remain.
 - `sort` is not applied, and the header warns that the tree sets the order. This
   holds with `drawTree` off, since collapses, the focus and the `clades` marks
-  all follow the tree.
+  and ops all follow the tree.
 - `facet` labels each band whose rows are one clade of the pruned tree: the most
   recent common ancestor of the band's tips has no other tips under it. A band
   that is not a clade draws no label, and the header warns, naming it. The rows
@@ -1758,60 +1784,74 @@ its next snapshot writes the new spelling. A record that writes both spellings
 is read in the 12.0 one, and `scaleProblems`, `markProblems` or `dataWarnings`
 name the 11.x member it also carries.
 
-| 11.x                          | 12.0                          | Where                                                                                                   |
-| ----------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `legend.labels`               | `scale.names`                 | every color object: `encodings`, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks` |
-| `kind`                        | `mark`                        | each record of `rowPanels`, `columnTracks` and `marks`                                                  |
-| `x: "column"`                 | `coordinates: "alignment"`    | a `features` record of `rowPanels`                                                                      |
-| `x: "position"`               | `coordinates: "sequence"`     | a `features` record of `rowPanels`                                                                      |
-| `subFeatureRows: true`        | `markPosition: "pile"`        | the snapshot's top level                                                                                |
-| `position: "identity"`        | `position: "pile"`            | a `features` record of `rowPanels` and `columnTracks`                                                   |
-| `channel: "tipLabel"`         | `channel: "rowLabelColor"`    | `encodings`                                                                                             |
-| `encoding.fill`               | `encoding.color`              | each `rowPanels` strip and features record, `columnTracks` features record and `marks` record           |
-| `channel: "featureFill"`      | `channel: "featureColor"`     | `encodings`                                                                                             |
-| `header`                      | `name`                        | each record of `rowPanels`, the name a column track already takes                                       |
-| `color`                       | `encoding.color: {value}`     | each record of `columnTracks`; a link's shorthand still takes it                                        |
-| `turnedOffTracks: {id: true}` | `tracks: {id: {show: false}}` | the snapshot's top level; `id: false` reads as `show: true`                                             |
-| `trackHeights: {key: px}`     | `tracks: {key: {height: px}}` | the snapshot's top level, one entry per key with any `show` beside it                                   |
-| `data`                        | `values`                      | a `text` record of `columnTracks`, a string of one character per column                                 |
-| `size: px`                    | `encoding.size: {value: px}`  | a `point` record of `rowPanels`; a bare `encoding.size` number reads as `{value}`                       |
+| 11.x                          | 12.0                           | Where                                                                                                   |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `legend.labels`               | `scale.names`                  | every color object: `encodings`, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks` |
+| `kind`                        | `mark`                         | each record of `rowPanels`, `columnTracks` and `marks`                                                  |
+| `x: "column"`                 | `coordinates: "alignment"`     | a `features` record of `rowPanels`                                                                      |
+| `x: "position"`               | `coordinates: "sequence"`      | a `features` record of `rowPanels`                                                                      |
+| `subFeatureRows: true`        | `markPosition: "pile"`         | the snapshot's top level                                                                                |
+| `position: "identity"`        | `position: "pile"`             | a `features` record of `rowPanels` and `columnTracks`                                                   |
+| `channel: "tipLabel"`         | `channel: "rowLabelColor"`     | `encodings`                                                                                             |
+| `encoding.fill`               | `encoding.color`               | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record            |
+| `channel: "featureFill"`      | `channel: "featureColor"`      | `encodings`                                                                                             |
+| `header`                      | `name`                         | each record of `rowPanels`, the name a column track already takes                                       |
+| `color`                       | `encoding.color: {value}`      | each record of `columnTracks`; the URL shorthand still takes it                                         |
+| `turnedOffTracks: {id: true}` | `tracks: {id: {show: false}}`  | the snapshot's top level; `id: false` reads as `show: true`                                             |
+| `trackHeights: {key: px}`     | `tracks: {key: {height: px}}`  | the snapshot's top level, one entry per key with any `show` beside it                                   |
+| `data`                        | `values`                       | a `text` record of `columnTracks`, a string of one character per column                                 |
+| `size: px`                    | `encoding.size: {value: px}`   | a `point` record of `rowPanels`; a bare `encoding.size` number reads as `{value}`                       |
+| `kind: "arc"`                 | `mark: "link"`                 | each record of `columnTracks`                                                                           |
+| `kind: "strip"`               | `mark: "rect"`                 | each record of `rowPanels` and `columnTracks`                                                           |
+| `trackHeights: {arc: px}`     | `tracks: {link: {height: px}}` | the snapshot's top level, the height of the Base pairs track                                            |
+| `mark: "highlight"`           | `mark: "band"`                 | each record of `clades`, the spelling `highlights` already takes                                        |
+| `mark: "collapse"`            | `op: "collapse"`               | each record of `clades`                                                                                 |
+| `mark: "focus"`               | `op: "focus"`                  | each record of `clades`                                                                                 |
+| `mark: "rotate"`              | `op: "rotate"`                 | each record of `clades`                                                                                 |
 
 A snapshot writing both `subFeatureRows` and `markPosition` reads
 `markPosition`, and `dataWarnings` names `subFeatureRows`. One writing `tracks`
 beside `turnedOffTracks` or `trackHeights` reads `tracks`, and `dataWarnings`
-names the 11.x key. A member of `scale` or `legend` the viewer does not read,
-such as a stray one an 11.x link carried, is now a scale problem, so it shows as
-a note in the legend on screen and in an exported figure.
+names the 11.x key. A clade writing `op` beside an 11.x `mark: "collapse"`,
+`"focus"` or `"rotate"` applies `op`, and `dataWarnings` names the mark. A
+member of `scale` or `legend` the viewer does not read, such as a stray one an
+11.x link carried, is now a scale problem, so it shows as a note in the legend
+on screen and in an exported figure.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
-| 11.x                                          | 12.0                                                                               |
-| --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `model.setSubFeatureRows(true)`               | `model.setMarkPosition("pile")`                                                    |
-| `model.subFeatureRows`                        | `model.markPosition`                                                               |
-| `model.tipLabelColors`                        | `model.rowLabelColors`                                                             |
-| `markProblems` rule `mark-kind`, slot `kind`  | rule `mark-type`, slot `mark`                                                      |
-| `scaleProblems` rule `labels-domain`          | rule `names-domain`, slot `scale.names`                                            |
-| `scaleProblems` rule `names-twice`            | rule `unread-member`, slot `legend.labels`                                         |
-| `ColorLegend.labels`                          | `ColorScale.names`                                                                 |
-| `ResolvedRowPanel.kind`                       | `ResolvedRowPanel.mark`                                                            |
-| `RowPanelSpec.header`                         | `RowPanelSpec.name`; the resolved panel keeps `header` for the text its band draws |
-| `RowFeaturesSpec.x`, `ResolvedFeaturePanel.x` | `.coordinates`, `"alignment"` or `"sequence"`                                      |
-| `ColumnTrackSpec.color`                       | `encoding.color.value`; `ColumnTrackShorthand.color` stays                         |
-| `ColumnTrackSpec.data`                        | `ColumnTrackSpec.values`, a string on a text track                                 |
-| `RowPointSpec.size`                           | `RowPointSpec.encoding.size.value`                                                 |
-| `model.turnedOffTracks.get(id)`               | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                       |
-| `model.trackHeights.get(key)`                 | `model.tracks.get(key)?.height`                                                    |
-| `model.tracks`, every track                   | `model.allTracks`                                                                  |
-| `model.turnedOnTracks`                        | `model.shownTracks`                                                                |
-| `MSAModelF({defaults: {turnedOffTracks}})`    | `defaults.tracks: {id: {show}}`                                                    |
+| 11.x                                            | 12.0                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `model.setSubFeatureRows(true)`                 | `model.setMarkPosition("pile")`                                                    |
+| `model.subFeatureRows`                          | `model.markPosition`                                                               |
+| `model.tipLabelColors`                          | `model.rowLabelColors`                                                             |
+| `markProblems` rule `mark-kind`, slot `kind`    | rule `mark-type`, slot `mark`                                                      |
+| `scaleProblems` rule `labels-domain`            | rule `names-domain`, slot `scale.names`                                            |
+| `scaleProblems` rule `names-twice`              | rule `unread-member`, slot `legend.labels`                                         |
+| `ColorLegend.labels`                            | `ColorScale.names`                                                                 |
+| `ResolvedRowPanel.kind`                         | `ResolvedRowPanel.mark`                                                            |
+| `RowPanelSpec.header`                           | `RowPanelSpec.name`; the resolved panel keeps `header` for the text its band draws |
+| `RowFeaturesSpec.x`, `ResolvedFeaturePanel.x`   | `.coordinates`, `"alignment"` or `"sequence"`                                      |
+| `ColumnTrackSpec.color`                         | `encoding.color.value`; `ColumnTrackShorthand.color` stays                         |
+| `ColumnTrackSpec.data`                          | `ColumnTrackSpec.values`, a string on a text track                                 |
+| `RowPointSpec.size`                             | `RowPointSpec.encoding.size.value`                                                 |
+| `model.turnedOffTracks.get(id)`                 | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                       |
+| `model.trackHeights.get(key)`                   | `model.tracks.get(key)?.height`                                                    |
+| `model.tracks`, every track                     | `model.allTracks`                                                                  |
+| `model.turnedOnTracks`                          | `model.shownTracks`                                                                |
+| `model.seedCladeMarks()`                        | `model.seedCladeOps()`                                                             |
+| `RowStripSpec`                                  | `RowRectSpec`                                                                      |
+| `TrackKind` `"arc"` and `"strip"`               | `"link"` and `"rect"`                                                              |
+| `CladeMark` `"collapse"`, `"focus"`, `"rotate"` | `CladeOp`, read from `Clade.op` and `ResolvedClade.op`                             |
+| `CladeMark` `"highlight"`                       | `"band"`                                                                           |
+| `MSAModelF({defaults: {turnedOffTracks}})`      | `defaults.tracks: {id: {show}}`                                                    |
 
 <!-- live-demo links (generated by genGuideLinks.mjs) -->
 
 [live-layers-shorthand]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22msa%22%3A%22data%2Fp53%2Fp53-vertebrates.afa%22%2C%22tree%22%3A%22data%2Fp53%2Fp53-vertebrates.nh%22%2C%22query%22%3A%22Human%22%2C%22highlights%22%3A%5B%22102-292%20DNA-binding%22%2C175%2C248%2C273%5D%2C%22region%22%3A%22170-290%22%2C%22columnTracks%22%3A%5B%7B%22name%22%3A%22ClinVar%22%2C%22color%22%3A%22%23c0392b%22%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A8%7D%7D%7D%2C%22start%22%3A104%2C%22values%22%3A%5B2%2C1%2C0%2C0%2C2%2C4%5D%7D%5D%7D%7D
 [live-layers-columntracks]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A150%2C%22colWidth%22%3A12%2C%22rowHeight%22%3A18%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%2C%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22columnTracks%22%3A%5B%7B%22id%22%3A%22hydropathy%22%2C%22name%22%3A%22Hydropathy%22%2C%22mark%22%3A%22bar%22%2C%22values%22%3A%5B6.4%2C6.3%2C8.3%2C3.6%2C6.4%2C0%2C8.3%2C8.3%2C2.9%2C8.3%2C8.3%2C6.3%2C8.3%2C8.3%2C6.3%2C8.3%2C3.6%2C4.1%2C2.9%2C1%2C2.9%2C6.3%2C6.3%2C6.3%2C7.3%2C8.7%2C1%2C1%2C1.2999999999999998%2C8.3%2C7%2C4.1%2C3.7%2C1.2999999999999998%2C8.3%2C8.7%2C1%2C6.3%2C8.3%2C3.2%2C8.3%2C8.7%2C7%2C4.1%2C1%2C0%2C4.1%2C7.3%2C7.3%2C3.2%2C3.8%2C2.9%2C0.6000000000000001%2C3.8%2C0%2C0%2C1%2C6.3%2C1%2C1%2C8.3%2C1%2C8.7%2C4.1%2C1%2C8.7%2C1%2C8.3%2C4.1%2C4.1%2C4.1%2C2.9%2C4.1%2C6.3%2C4.1%2C3.7%2C8.3%2C1%2C2.9%2C8.3%2C6.3%2C8.3%2C1%2C4.1%2C3.7%2C8.3%2C1%2C0.6000000000000001%2C0%2C4.1%2C9%2C8.7%2C1%2C1%2C7%2C7%2C3.8%2C3.7%2C9%2C7%2C3.7%2C8.3%2C3.2%2C1%2C8.3%2C1%2C1%2C3.2%2C7%2C1%5D%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A9%7D%7D%7D%2C%22color%22%3A%22%236a51a3%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A55%7D%2C%7B%22id%22%3A%22chain%22%2C%22name%22%3A%22Chain%22%2C%22mark%22%3A%22text%22%2C%22values%22%3A%22SSSSSSSSSSSSSSSSSSSSSSSSBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAAAAAAAAAAAAAAAA%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22domain%22%3A%5B%22S%22%2C%22B%22%2C%22C%22%2C%22A%22%2C%22.%22%5D%2C%22range%22%3A%5B%22%23bdbdbd%22%2C%22%234e79a7%22%2C%22%23e8e8e8%22%2C%22%23e15759%22%2C%22%23fafafa%22%5D%7D%7D%7D%2C%22row%22%3A%22Human%22%7D%2C%7B%22id%22%3A%22disulfides%22%2C%22name%22%3A%22Disulfide%20bonds%22%2C%22mark%22%3A%22arc%22%2C%22arcs%22%3A%5B%7B%22start%22%3A31%2C%22end%22%3A96%7D%2C%7B%22start%22%3A43%2C%22end%22%3A109%7D%2C%7B%22start%22%3A95%2C%22end%22%3A100%7D%5D%2C%22color%22%3A%22%23b8860b%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A70%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.nh%22%7D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A150%2C%22colWidth%22%3A12%2C%22rowHeight%22%3A18%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%2C%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22columnTracks%22%3A%5B%7B%22id%22%3A%22hydropathy%22%2C%22name%22%3A%22Hydropathy%22%2C%22mark%22%3A%22bar%22%2C%22values%22%3A%5B6.4%2C6.3%2C8.3%2C3.6%2C6.4%2C0%2C8.3%2C8.3%2C2.9%2C8.3%2C8.3%2C6.3%2C8.3%2C8.3%2C6.3%2C8.3%2C3.6%2C4.1%2C2.9%2C1%2C2.9%2C6.3%2C6.3%2C6.3%2C7.3%2C8.7%2C1%2C1%2C1.2999999999999998%2C8.3%2C7%2C4.1%2C3.7%2C1.2999999999999998%2C8.3%2C8.7%2C1%2C6.3%2C8.3%2C3.2%2C8.3%2C8.7%2C7%2C4.1%2C1%2C0%2C4.1%2C7.3%2C7.3%2C3.2%2C3.8%2C2.9%2C0.6000000000000001%2C3.8%2C0%2C0%2C1%2C6.3%2C1%2C1%2C8.3%2C1%2C8.7%2C4.1%2C1%2C8.7%2C1%2C8.3%2C4.1%2C4.1%2C4.1%2C2.9%2C4.1%2C6.3%2C4.1%2C3.7%2C8.3%2C1%2C2.9%2C8.3%2C6.3%2C8.3%2C1%2C4.1%2C3.7%2C8.3%2C1%2C0.6000000000000001%2C0%2C4.1%2C9%2C8.7%2C1%2C1%2C7%2C7%2C3.8%2C3.7%2C9%2C7%2C3.7%2C8.3%2C3.2%2C1%2C8.3%2C1%2C1%2C3.2%2C7%2C1%5D%2C%22encoding%22%3A%7B%22y%22%3A%7B%22scale%22%3A%7B%22domainMax%22%3A9%7D%7D%7D%2C%22color%22%3A%22%236a51a3%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A55%7D%2C%7B%22id%22%3A%22chain%22%2C%22name%22%3A%22Chain%22%2C%22mark%22%3A%22text%22%2C%22values%22%3A%22SSSSSSSSSSSSSSSSSSSSSSSSBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAAAAAAAAAAAAAAAA%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22scale%22%3A%7B%22domain%22%3A%5B%22S%22%2C%22B%22%2C%22C%22%2C%22A%22%2C%22.%22%5D%2C%22range%22%3A%5B%22%23bdbdbd%22%2C%22%234e79a7%22%2C%22%23e8e8e8%22%2C%22%23e15759%22%2C%22%23fafafa%22%5D%7D%7D%7D%2C%22row%22%3A%22Human%22%7D%2C%7B%22id%22%3A%22disulfides%22%2C%22name%22%3A%22Disulfide%20bonds%22%2C%22mark%22%3A%22link%22%2C%22arcs%22%3A%5B%7B%22start%22%3A31%2C%22end%22%3A96%7D%2C%7B%22start%22%3A43%2C%22end%22%3A109%7D%2C%7B%22start%22%3A95%2C%22end%22%3A100%7D%5D%2C%22color%22%3A%22%23b8860b%22%2C%22row%22%3A%22Human%22%2C%22height%22%3A70%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Finsulin.nh%22%7D%7D%7D
 [live-layers-highlights]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A340%2C%22treeAreaWidth%22%3A140%2C%22colWidth%22%3A2.4%2C%22rowHeight%22%3A18%2C%22relativeTo%22%3A%22Human%22%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22highlights%22%3A%5B%7B%22row%22%3A%22Human%22%2C%22start%22%3A102%2C%22end%22%3A292%2C%22label%22%3A%22DNA-binding%22%2C%22color%22%3A%22rgba(255%2C140%2C0%2C0.15)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A325%2C%22end%22%3A356%2C%22label%22%3A%22Oligomerization%22%2C%22color%22%3A%22rgba(255%2C140%2C0%2C0.15)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A175%2C%22end%22%3A175%2C%22label%22%3A%22175%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A245%2C%22end%22%3A245%2C%22label%22%3A%22245%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A248%2C%22end%22%3A248%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A249%2C%22end%22%3A249%2C%22label%22%3A%22248%2F249%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A273%2C%22end%22%3A273%2C%22label%22%3A%22273%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22row%22%3A%22Human%22%2C%22start%22%3A282%2C%22end%22%3A282%2C%22label%22%3A%22282%22%2C%22color%22%3A%22rgba(192%2C57%2C43%2C0.45)%22%7D%2C%7B%22rows%22%3A%5B%22Chicken%22%2C%22Turtle%22%2C%22Anole%22%2C%22Frog%22%2C%22Zebrafish%22%5D%2C%22label%22%3A%22non-mammals%22%2C%22color%22%3A%22rgba(78%2C121%2C167%2C0.22)%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fp53%2Fp53-vertebrates.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fp53%2Fp53-vertebrates.nh%22%7D%7D%7D
 [live-layers-selection]:
@@ -1821,7 +1861,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 [live-layers-row-coordinates]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Ereference%5CnACGTACGTACGT---ACGTACGTACGTACGTACGT%5Cn%3Eread%5CnACGTACGTACGTTTTACGTACGTACGTACGTACGT%22%7D%2C%22relativeTo%22%3A%22reference%22%2C%22rowCoordinates%22%3A%5B%7B%22row%22%3A%22reference%22%2C%22name%22%3A%22chrX%22%2C%22start%22%3A146993531%7D%5D%2C%22tracks%22%3A%7B%22position-ruler%22%3A%7B%22show%22%3Atrue%7D%7D%7D%7D
 [live-layers-clades]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A700%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%5D%2C%22clades%22%3A%5B%7B%22mrca%22%3A%5B%22TEM-5%22%2C%22TEM-109%22%5D%2C%22tips%22%3A7%2C%22mark%22%3A%22highlight%22%2C%22color%22%3A%22%23fff3c4%22%7D%2C%7B%22mrca%22%3A%5B%22TEM-5%22%2C%22TEM-109%22%5D%2C%22tips%22%3A7%2C%22mark%22%3A%22bracket%22%2C%22color%22%3A%22%23b45309%22%2C%22label%22%3A%22cephalosporin%2C%207%22%7D%2C%7B%22mrca%22%3A%5B%22TEM-3%22%2C%22TEM-7%22%5D%2C%22tips%22%3A6%2C%22mark%22%3A%22collapse%22%7D%5D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A700%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%5D%2C%22clades%22%3A%5B%7B%22mrca%22%3A%5B%22TEM-5%22%2C%22TEM-109%22%5D%2C%22tips%22%3A7%2C%22mark%22%3A%22band%22%2C%22color%22%3A%22%23fff3c4%22%7D%2C%7B%22mrca%22%3A%5B%22TEM-5%22%2C%22TEM-109%22%5D%2C%22tips%22%3A7%2C%22mark%22%3A%22bracket%22%2C%22color%22%3A%22%23b45309%22%2C%22label%22%3A%22cephalosporin%2C%207%22%7D%2C%7B%22mrca%22%3A%5B%22TEM-3%22%2C%22TEM-7%22%5D%2C%22tips%22%3A6%2C%22op%22%3A%22collapse%22%7D%5D%7D%7D
 [live-layers-rowdata]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Educk%5CnMKAANSE%5Cn%3Echicken%5CnMKA-NSE%22%2C%22treeMetadata%22%3A%22%7B%5C%22duck%5C%22%3A%7B%5C%22clade%5C%22%3A%5C%222.3.4.4b%5C%22%7D%2C%5C%22chicken%5C%22%3A%7B%5C%22clade%5C%22%3A%5C%222.3.2.1c%5C%22%7D%7D%22%7D%7D%7D
 [live-layers-features]:
@@ -1835,7 +1875,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 [live-layers-marks]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Eref%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er1%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er2%5CnTTACGGATTAGTCCGATT--AGCATCGTTACA%5Cn%3Er3%5CnTTACGGATCAGTCCGATTGTAGCATCGTTACA%5Cn%3Er4%5CnTTACGGATCAGTCTGATT--AGCATCGT-ACA%22%7D%2C%22relativeTo%22%3A%22ref%22%2C%22residueColor%22%3A%7B%22field%22%3A%22residue%22%2C%22scale%22%3A%7B%22scheme%22%3A%22jbrowse_dna%22%7D%7D%2C%22features%22%3A%5B%7B%22row%22%3A%22ref%22%2C%22start%22%3A5%2C%22end%22%3A22%2C%22name%22%3A%22exon%201%22%2C%22type%22%3A%22exon%22%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A96%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A91%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A9%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A88%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A83%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A14%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A97%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A79%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A26%2C%22end%22%3A26%2C%22type%22%3A%225mC%22%2C%22probability%22%3A6%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A92%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A11%7D%5D%2C%22marks%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%225mC%22%5D%7D%5D%2C%22height%22%3A%7B%22band%22%3A1%7D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22probability%22%2C%22scale%22%3A%7B%22type%22%3A%22linear%22%2C%22domainMin%22%3A0%2C%22domainMax%22%3A100%2C%22range%22%3A%5B%22%230000ff%22%2C%22%23ff0000%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%225mC%20%25%22%7D%7D%7D%7D%2C%7B%22mark%22%3A%22features%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%22exon%22%5D%7D%5D%2C%22height%22%3A3%2C%22encoding%22%3A%7B%22color%22%3A%7B%22value%22%3A%22%23333333%22%7D%7D%7D%5D%2C%22height%22%3A140%2C%22colWidth%22%3A20%2C%22rowHeight%22%3A22%2C%22treeAreaWidth%22%3A90%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%7D%7D%7D
 [live-layers-rowpanels]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A830%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%5D%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%7D%2C%22width%22%3A14%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20104%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22104%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20164%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22164%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20238%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22238%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20240%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22240%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%2069%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%2269%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20244%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22244%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20276%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22276%22%7D%2C%7B%22mark%22%3A%22strip%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20265%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22265%22%7D%5D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A830%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22rowLabelColor%22%2C%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%5D%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%7D%2C%22width%22%3A14%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20104%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22104%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20164%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22164%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20238%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22238%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20240%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22240%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%2069%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%2269%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20244%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22244%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20276%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22276%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20265%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22265%22%7D%5D%7D%7D
 [live-layers-featurespanel]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A240%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2FtrpB.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2Ftrp-neighborhoods.gff%22%7D%2C%22height%22%3A430%2C%22rowHeight%22%3A26%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22coordinates%22%3A%22sequence%22%2C%22width%22%3A1080%2C%22name%22%3A%22trp%20neighborhood%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22role%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22trp%22%2C%22regulator%22%2C%22pseudogene%22%2C%22other%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%23f28e2b%22%2C%22%23d9d9d9%22%5D%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%2C%22transform%22%3A%5B%7B%22type%22%3A%22align%22%2C%22on%22%3A%22trpB%22%7D%5D%7D%5D%7D%7D
 [live-layers-strandpile]:

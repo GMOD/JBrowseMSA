@@ -110,10 +110,11 @@ allowedGappyness: stripDefault(types.number, 100)
 
 #### property: clades
 
-clades of the tree with a mark drawn over them. `mrca` names tips whose common
-ancestor is the clade, or `range` its first and last tip in display order, and
-`tips` is the leaf count the producer measured. `mark` is `highlight`,
-`bracket`, `collapse`, `focus` or `rotate`. See docs/layers.md
+clades of the tree with a mark drawn over them or an op applied to their node.
+`mrca` names tips whose common ancestor is the clade, or `range` its first and
+last tip in display order, and `tips` is the leaf count the producer measured.
+`mark` is `band` or `bracket`, and `op` is `collapse`, `focus` or `rotate`. See
+docs/layers.md
 
 ```js
 clades: stripDefault(types.array(types.frozen<Clade>()), [])
@@ -121,7 +122,7 @@ clades: stripDefault(types.array(types.frozen<Clade>()), [])
 
 #### property: cladesSeeded
 
-whether the `collapse`, `focus` and `rotate` clade marks have seeded
+whether the clades' `collapse`, `focus` and `rotate` ops have seeded
 `collapsed`, `showOnly` and `rotated`, so a restored snapshot keeps what the
 reader changed after the seeding
 
@@ -395,8 +396,8 @@ rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
 #### property: rowPanels
 
 panels drawn between the tree and the alignment:
-`{mark: "strip", encoding: {color}, width?, name?}` fills one cell per row from
-a `rowData` field,
+`{mark: "rect", encoding: {color}, width?, name?}` fills one cell per row from a
+`rowData` field,
 `{mark: "features", coordinates, filter?, encoding?, transform?, width?, name?}`
 draws the spans the GFF carries that pass every `filter` test,
 `{mark: "bar" | "point", encoding: {x: {field, scale?}, color?}}` draws a
@@ -1049,7 +1050,7 @@ colorRecordProblems: { record: string; key: string; problems: ScaleProblem[]; }[
 #### getter: colorRecords
 
 every record that reads a field through a color object: each color encoding,
-each strip's `color`, each features panel's, features track's or alignment
+each rect panel's `color`, each features panel's, features track's or alignment
 mark's `color` naming a field, each bar, point or text panel's `color`, and each
 other column track's `encoding.color` reading the track's own values, with where
 it sits in the snapshot and the table its field is read from
@@ -1098,10 +1099,10 @@ columns2d: string[]
 
 #### getter: columnTrackColors
 
-each bar, strip, text and arc track's colors, keyed by track id, for the tracks
+each bar, rect, text and link track's colors, keyed by track id, for the tracks
 whose `encoding.color` or `color` sets them: the shared scale its values read
 through, if any, `colorOf` over a value, the color of each visible column's bar
-or strip cell, and a text track's color per upper-case character. A value hidden
+or rect cell, and a text track's color per upper-case character. A value hidden
 through the legend paints nothing, and `hiddenColumns` marks the columns holding
 one. An identity scale paints each value that names a color. An arc's own
 `color` wins over the scale at draw time.
@@ -1114,7 +1115,7 @@ columnTrackColors: Map<…>
 
 a data track's values, string, arcs or spans, projected from its row's residues
 onto alignment columns when it names a row, and onto the visible columns when
-gappy ones are hidden. A bar or strip track's `raw` holds its numbers, undefined
+gappy ones are hidden. A bar or rect track's `raw` holds its numbers, undefined
 where it has none, and a bar's `values` the fraction of the track's height each
 draws at through `encoding.y.scale`
 
@@ -1167,8 +1168,8 @@ dataInitialized: boolean
 warnings that follow from the loaded data and clear when it changes. A GFF whose
 first column names rows of some other alignment parses without error and draws
 nothing. A top-level snapshot key no property reads, and a member of an
-`encodings`, `rowPanels` or `columnTracks` record the viewer does not read, are
-listed too, an 11.x one under its 12.0 spelling
+`encodings`, `rowPanels`, `columnTracks` or `clades` record the viewer does not
+read, are listed too, an 11.x one under its 12.0 spelling
 
 ```js
 dataWarnings: string[]
@@ -1530,9 +1531,9 @@ overlay produces the first, listing the `featureColor` scale where an encoding
 names one, else the domain key over every accession a mark or a features panel
 naming no fill draws. Every scale a row-table encoding, a row panel or a shown
 column track reads produces one more, keyed by its declaration, so two channels
-or two strips declaring one scale list it once, and strips over eight fields
-naming one `legend.title` list one legend between them. A section's note is the
-first of its records' `scaleProblems`, else the scale's own note.
+or two rect panels declaring one scale list it once, and rect panels over eight
+fields naming one `legend.title` list one legend between them. A section's note
+is the first of its records' `scaleProblems`, else the scale's own note.
 
 ```js
 legends: LegendSection[]
@@ -1793,8 +1794,8 @@ residueMappingProblems: ResidueMappingProblem[]
 `clades` resolved to the rows each one covers. The tip names resolve against
 `tree` rather than `root`, so a clade whose ancestor the user collapsed keeps
 its rows. One leaf pass over the tree serves every clade. A `range` record names
-no node, so `collapse`, `focus` and `rotate`, which need one, drop it. The
-`facetClades` brackets follow, resolved against `arrangedTree`.
+no node, so an `op`, which needs one, drops it. The `facetClades` brackets
+follow, resolved against `arrangedTree`.
 
 ```js
 resolvedClades: ResolvedClade[]
@@ -1855,10 +1856,10 @@ resolvedRowPanels: ResolvedRowPanel[]
 
 every color object the encodings, the row panels and the column tracks declare,
 keyed by declaration (`declarationKey`) and resolved once over the union of the
-values its records' fields take, so a value two strips share takes one color in
-both. A feature field reads every feature loaded, so hiding a type in the filter
-dialog leaves the rest in their colors, and its legend lists the values of the
-drawn features. A column track reads its own values.
+values its records' fields take, so a value two rect panels share takes one
+color in both. A feature field reads every feature loaded, so hiding a type in
+the filter dialog leaves the rest in their colors, and its legend lists the
+values of the drawn features. A column track reads its own values.
 
 ```js
 resolvedScales: Map<string, SharedScale>
@@ -2270,8 +2271,8 @@ treeNewick: string
 
 #### getter: treeOverviewClades
 
-the `clades` highlights in the overview's own row space, which the focus does
-not narrow
+the `clades` bands in the overview's own row space, which the focus does not
+narrow
 
 ```js
 treeOverviewClades: ResolvedClade[]
@@ -2908,14 +2909,14 @@ scroll where they put it.
 revealRegion: (region: Region) => void
 ```
 
-#### action: seedCladeMarks
+#### action: seedCladeOps
 
-apply the `collapse`, `focus` and `rotate` clade marks to the node state. A mark
-that resolves to no node, as against the flat stub before a tree loads, leaves
-the marks to seed again
+apply each clade's `op` (`collapse`, `focus` or `rotate`) to the node state. An
+op that resolves to no node, as against the flat stub before a tree loads,
+leaves the ops to seed again
 
 ```js
-seedCladeMarks: () => void
+seedCladeOps: () => void
 ```
 
 #### action: selectBlock

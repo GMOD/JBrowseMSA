@@ -210,7 +210,7 @@ alpha1beta2: 26 residue pairs within 4.0 A, 14 alpha residues and 14 beta residu
 ```
 
 Chain residue n is row residue n + 1 within its subunit, and beta residue n is
-row residue 143 + n. Each pair becomes an arc in an `arc` column track, and a
+row residue 143 + n. Each pair becomes an arc in a `link` column track, and a
 `text` track classes every other residue as buried, exposed or in between, from
 `ShrakeRupley` over the tetramer divided by the residue type's maximum
 accessible area.

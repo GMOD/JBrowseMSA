@@ -27,7 +27,7 @@ const rowData = {
 
 const panels: RowPanelSpec[] = [
   {
-    mark: 'strip',
+    mark: 'rect',
     encoding: {
       color: {
         field: 'HA',
@@ -37,7 +37,7 @@ const panels: RowPanelSpec[] = [
     width: 12,
   },
   {
-    mark: 'strip',
+    mark: 'rect',
     encoding: { color: { field: 'NA' } },
     name: 'NA segment',
     width: 12,
@@ -65,7 +65,7 @@ const panelGroup = (svg: string, i: number) =>
     `<clipPath id="rowpanel-rowpanels-svg-test-${i}"><rect x="0" y="0" width="(\\d+)"[^>]*></rect></clipPath></defs><g clip-path="[^"]+" transform="translate\\(([\\d.]+) 0\\)"><g id="rowpanel-${i}">([\\s\\S]*?)</g></g>`,
   ).exec(svg)
 
-test('the strips draw a cell per row in the scale colors', async () => {
+test('the rect panels draw a cell per row in the scale colors', async () => {
   const { model, svg } = await exportWith(panels)
   const { rowHeight } = model
 
@@ -112,7 +112,7 @@ test('each header draws over its column, turned on its side', async () => {
 test('a panel wider than the header band writes its header across', async () => {
   const { svg } = await exportWith([
     {
-      mark: 'strip',
+      mark: 'rect',
       encoding: { color: { field: 'NA' } },
       name: 'neighborhood',
       width: 200,
@@ -124,7 +124,7 @@ test('a panel wider than the header band writes its header across', async () => 
   expect(header![1]).toContain('text-anchor="middle"')
 })
 
-test('the alignment moves right by the strips, and the page grows with them', async () => {
+test('the alignment moves right by the rect panels, and the page grows with them', async () => {
   const bare = await exportWith([])
   const striped = await exportWith(panels)
 

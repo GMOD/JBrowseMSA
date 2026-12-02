@@ -247,7 +247,7 @@ export const catalog: CatalogEntry[] = [
     description:
       'Four Rfam seeds with their SS_cons track: the tRNA cloverleaf, the ' +
       'hammerhead ribozyme junction, the coronavirus frameshift pseudoknot ' +
-      'on an arc track, and a lysine riboswitch whose tree comes from the ' +
+      'on a link track, and a lysine riboswitch whose tree comes from the ' +
       'Stockholm file.',
   },
   {

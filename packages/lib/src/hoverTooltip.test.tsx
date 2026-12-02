@@ -68,7 +68,7 @@ beforeEach(() => {
         c: { HA: 'H7' },
       }),
     },
-    rowPanels: [{ mark: 'strip', encoding: { color: { field: 'HA' } } }],
+    rowPanels: [{ mark: 'rect', encoding: { color: { field: 'HA' } } }],
   })
   model.setWidth(800)
   act(() => {

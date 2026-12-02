@@ -47,12 +47,12 @@ function pathsStroked(svg: string, stroke: string) {
     .map(attrs => /d="([^"]*)"/.exec(attrs)?.[1] ?? '')
 }
 
-test('an arc track exports one quadratic path per pair', async () => {
+test('a link track exports one quadratic path per pair', async () => {
   const model = makeModel([
     {
       id: 'contacts',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 1, end: 8 },
         { start: 3, end: 6 },
@@ -76,7 +76,7 @@ test('a per-arc color overrides the track color', async () => {
     {
       id: 'contacts',
       name: 'Contacts',
-      mark: 'arc',
+      mark: 'link',
       arcs: [
         { start: 1, end: 8 },
         { start: 2, end: 7, color: '#abcdef' },

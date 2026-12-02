@@ -116,7 +116,7 @@ function markOf(track: ColumnTrackShorthand) {
     return 'bar'
   }
   if (track.arcs) {
-    return 'arc'
+    return 'link'
   }
   if (track.features) {
     return 'features'

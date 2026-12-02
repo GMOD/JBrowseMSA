@@ -1,6 +1,7 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
+import { liftClades } from './liftSpellings.ts'
 import MSAModelF from './model.ts'
 import { loadJsonSnapshot } from './svgTestUtil.ts'
 
@@ -88,13 +89,13 @@ test('kind lifts into mark on row panels, column tracks and alignment marks', ()
   })
   const stored = getSnapshot(model)
   expect(stored.rowPanels).toEqual([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
   ])
   expect(stored.columnTracks).toEqual([
     { id: 'c', name: 'C', mark: 'bar', values: [1, 2] },
   ])
   expect(stored.marks).toEqual([{ mark: 'features', height: 3 }])
-  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
+  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['rect'])
   roundTrips(model)
 })
 
@@ -174,11 +175,11 @@ test('subFeatureRows lifts to markPosition, and a position of identity to pile',
 test('a record writing both spellings draws the 12.0 one and names the 11.x one', () => {
   const model = load({
     rowPanels: [
-      { mark: 'strip', kind: 'bar', encoding: { fill: { field: 'HA' } } },
+      { mark: 'rect', kind: 'bar', encoding: { fill: { field: 'HA' } } },
     ],
     marks: [{ mark: 'features', kind: 'features' }],
   })
-  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['strip'])
+  expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['rect'])
   expect(model.dataWarnings).toContain(
     'rowPanels[0]: kind is the 11.x spelling of mark, which the viewer reads in its place',
   )
@@ -188,7 +189,7 @@ test('a record writing both spellings draws the 12.0 one and names the 11.x one'
 test('encoding.fill lifts to encoding.color, and the featureFill channel to featureColor', () => {
   const model = load({
     encodings: [{ channel: 'featureFill', field: 'type' }],
-    rowPanels: [{ mark: 'strip', encoding: { fill: { field: 'HA' } } }],
+    rowPanels: [{ mark: 'rect', encoding: { fill: { field: 'HA' } } }],
     columnTracks: [
       {
         id: 'f',
@@ -203,7 +204,7 @@ test('encoding.fill lifts to encoding.color, and the featureFill channel to feat
   const stored = getSnapshot(model)
   expect(stored.encodings).toEqual([{ channel: 'featureColor', field: 'type' }])
   expect(stored.rowPanels).toEqual([
-    { mark: 'strip', encoding: { color: { field: 'HA' } } },
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
   ])
   expect(stored.columnTracks?.[0]).toMatchObject({
     encoding: { color: { field: 'type' } },
@@ -222,7 +223,7 @@ test("a row panel's header lifts to name", () => {
     ],
   })
   expect(getSnapshot(model).rowPanels).toEqual([
-    { mark: 'strip', encoding: { color: { field: 'HA' } }, name: 'HA' },
+    { mark: 'rect', encoding: { color: { field: 'HA' } }, name: 'HA' },
   ])
   expect(model.resolvedRowPanels[0]?.header).toBe('HA')
   roundTrips(model)
@@ -405,4 +406,85 @@ test('a point panel writing size beside encoding.size draws encoding.size and na
     'rowPanels[0]: size is the 11.x spelling of encoding.size, which the viewer reads in its place',
   ])
   roundTrips(model)
+})
+
+test("a column track's arc and strip marks lift to link and rect, as a row panel's strip does", () => {
+  const model = load({
+    columnTracks: [
+      { id: 'l', name: 'L', kind: 'arc', arcs: [{ start: 1, end: 4 }] },
+      { id: 'r', name: 'R', kind: 'strip', values: [1, 2] },
+    ],
+    rowPanels: [{ kind: 'strip', encoding: { fill: { field: 'HA' } } }],
+  })
+  const stored = getSnapshot(model)
+  expect(stored.columnTracks).toEqual([
+    { id: 'l', name: 'L', mark: 'link', arcs: [{ start: 1, end: 4 }] },
+    { id: 'r', name: 'R', mark: 'rect', values: [1, 2] },
+  ])
+  expect(stored.rowPanels).toEqual([
+    { mark: 'rect', encoding: { color: { field: 'HA' } } },
+  ])
+  expect(model.columnTrackModels.map(t => t.model.kind)).toEqual([
+    'link',
+    'rect',
+  ])
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test("the base-pair track's 11.x trackHeights key arc lifts to tracks.link", () => {
+  const model = load({ trackHeights: { arc: 70 } })
+  expect(getSnapshot(model).tracks).toEqual({ link: { height: 70 } })
+  expect(model.trackHeight('link')).toBe(70)
+  roundTrips(model)
+})
+
+test("a clade's highlight mark lifts to band, and its collapse, focus and rotate marks to op", () => {
+  const mrca = ['duck', 'chicken']
+  const model = load({
+    clades: [
+      { mrca, tips: 2, mark: 'highlight', label: 'birds' },
+      { mrca, tips: 2, mark: 'collapse' },
+      { mrca, tips: 2, mark: 'focus' },
+      { mrca, tips: 2, mark: 'rotate' },
+      { mrca, tips: 2, mark: 'bracket' },
+    ],
+  })
+  expect(getSnapshot(model).clades).toEqual([
+    { mrca, tips: 2, mark: 'band', label: 'birds' },
+    { mrca, tips: 2, op: 'collapse' },
+    { mrca, tips: 2, op: 'focus' },
+    { mrca, tips: 2, op: 'rotate' },
+    { mrca, tips: 2, mark: 'bracket' },
+  ])
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('a clade writing an 11.x op mark beside op applies op and names the mark', () => {
+  const model = load({
+    clades: [
+      { mrca: ['duck', 'chicken'], tips: 2, mark: 'collapse', op: 'rotate' },
+    ],
+  })
+  expect(getSnapshot(model).clades).toEqual([
+    { mrca: ['duck', 'chicken'], tips: 2, mark: 'collapse', op: 'rotate' },
+  ])
+  expect(model.dataWarnings).toEqual([
+    'clades[0]: mark "collapse" is the 11.x spelling of op, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})
+
+test('liftClades, which setClades applies, lifts an 11.x clade as the snapshot does', () => {
+  const mrca = ['duck', 'chicken']
+  expect(
+    liftClades([
+      { mrca, tips: 2, mark: 'highlight' },
+      { mrca, tips: 2, mark: 'collapse' },
+    ]),
+  ).toEqual([
+    { mrca, tips: 2, mark: 'band' },
+    { mrca, tips: 2, op: 'collapse' },
+  ])
 })

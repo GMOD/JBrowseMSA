@@ -157,12 +157,12 @@ are Ambler 238 and 240, and 249 and 250 are Ambler 252 and 254.
 
 Four positions carry the extended-spectrum substitutions (104, 164, 238, 240),
 three the inhibitor-resistance ones (69, 244, 276), and the eighth is step 7's
-control. Each is a `strip` row panel, and the eight share one `legend.title`:
+control. Each is a `rect` row panel, and the eight share one `legend.title`:
 
 ```json
 "rowPanels": [
-  { "mark": "strip", "encoding": { "color": { "field": "phenotype" } }, "width": 14, "name": "phenotype" },
-  { "mark": "strip", "encoding": { "color": { "field": "Ambler 104", "legend": { "title": "residue" } } }, "width": 12, "name": "104" }
+  { "mark": "rect", "encoding": { "color": { "field": "phenotype" } }, "width": 14, "name": "phenotype" },
+  { "mark": "rect", "encoding": { "color": { "field": "Ambler 104", "legend": { "title": "residue" } } }, "width": 12, "name": "104" }
 ]
 ```
 
