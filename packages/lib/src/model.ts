@@ -675,9 +675,10 @@ export interface MsaViewDefaults {
  * snapshot leaves out the host's default and keeps any other value, the
  * library's own included. `resetZoom`, `fit` and the zoom detent read the
  * `colWidth` and `rowHeight` given here. A `residues` default is the
- * `residues` a snapshot leaving it out draws, so a host whose cells keep a
- * nucleotide scheme under every mark keeps an explicit `residues: {}`, which
- * hands the cells to the marks.
+ * `residues` a snapshot leaving it out draws, and a `residues` writing no
+ * `encoding` draws the default's, so on a host whose cells keep a nucleotide
+ * scheme under every mark a view hands the cells to the marks with
+ * `residues: {encoding: {fill: {}}}`, a fill reading `feature`.
  * A `tracks` default says which tracks start shown, so a host whose rows
  * have genome coordinates starts with `position-ruler` shown.
  */
