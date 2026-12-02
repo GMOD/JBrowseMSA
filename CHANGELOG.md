@@ -4,6 +4,95 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [12.0.0](https://github.com/GMOD/JBrowseMSA/compare/v11.3.0...v12.0.0) (2026-12-02)
+
+### Bug Fixes
+
+- Scale.unknown with no domain paints every value, an empty value is no value beside unknown or invalid, and invalid-color compares colors ([90fb255](https://github.com/GMOD/JBrowseMSA/commit/90fb25546ffc701222201a6c9eeeb66673ae72b2))
+- A row panel with no mark, or a mark no panel draws, draws nothing in place of throwing ([0397242](https://github.com/GMOD/JBrowseMSA/commit/0397242f3c29731bafdbac032c482f0a69d210d4))
+- The entropy notebook writes its column track's mark ([055196f](https://github.com/GMOD/JBrowseMSA/commit/055196f51fa17285b51ee9a426cd658cc7c551b9))
+- **BREAKING** A predicate's equal beside oneOf keeps a value passing both, and the docs stop calling range this viewer's own ([8a15e43](https://github.com/GMOD/JBrowseMSA/commit/8a15e436819c46767925b9e5cb69bf63d3cac266))
+- The 11.x props and Python keyword arguments reach the lift, and the part setters lift legend.labels ([f82e11c](https://github.com/GMOD/JBrowseMSA/commit/f82e11cf3494e3c9025612b79f844433003f6fd5))
+- A bare color lifts on column tracks alone, after the fill lift, and is left out beside a written encoding.color ([126db20](https://github.com/GMOD/JBrowseMSA/commit/126db2083ad449fbfcb6456c69d2083cd990e308))
+- A rows, rowTransform or marks of another shape loads with a notice, and the row lifts fill a written rows member by member ([3f7bde0](https://github.com/GMOD/JBrowseMSA/commit/3f7bde07c00bc8f0e0e53f9f48e53d3a2a25b13d))
+- A piled mark keeps its height for overlap, reset keeps the sub-row layout, and an overlap mark covering sub-rows is named ([474b6d8](https://github.com/GMOD/JBrowseMSA/commit/474b6d82cb9cbcd0ebe9b7d5cca91be0820aefc1))
+- X lifts only on a features panel and only from column or position, and another x or coordinates value is named ([539b7f9](https://github.com/GMOD/JBrowseMSA/commit/539b7f9d8642e386d14e3e8ed93d30e9f1234f77))
+- Unpiling, MAEditor and the letters toggle return the snapshot to the default they draw ([7ef59d6](https://github.com/GMOD/JBrowseMSA/commit/7ef59d6f6bb0ba1f70c42548927e87548cf7c76a))
+- Every in-repo producer writes the 12.0 spelling, with unknown: "" where 11.x drew the plain mark ([2c009b4](https://github.com/GMOD/JBrowseMSA/commit/2c009b48a10a63caabccab9ffc8ff77c5a1bcf20))
+- A mounted MSAViewer keeps the 11.x props it lifted, and a later change to one reaches its part ([72ba824](https://github.com/GMOD/JBrowseMSA/commit/72ba8240e47c2797e287715a841c7b2899e07973))
+- The lift and the menus write no residue field equal to its channel's default, and the letters alone ([edf2378](https://github.com/GMOD/JBrowseMSA/commit/edf2378ac087a37ed65e2184aa96fcd7229a5497))
+- Every in-repo producer loads the residues its 11.3 version lifts to, so a GFF keeps the scheme and its boxes ([dc549d3](https://github.com/GMOD/JBrowseMSA/commit/dc549d39c32d570d74d0c47b5fe905a31adb5b58))
+- Producers write no residue field equal to its channel's default ([6b74249](https://github.com/GMOD/JBrowseMSA/commit/6b742495742cfdc1c5c94cc0e366c58ef8199fd5))
+- A tracks key naming a built-in track is never named, and a view drawing no track lists none ([9437c2c](https://github.com/GMOD/JBrowseMSA/commit/9437c2c99f5d6c819e59dba8f5ab8fc0badbcd2f))
+- The Sub-row layout toggle acts on the readable marks and leaves the rest as written ([1548bc8](https://github.com/GMOD/JBrowseMSA/commit/1548bc8f5cf21c7844dfd5989f2f4ee057ae665c))
+- A part member of the wrong type is named and reads as its default ([e7d687b](https://github.com/GMOD/JBrowseMSA/commit/e7d687b5b367f966ac9edf25c86ee7b9bf0b9d83))
+- A snapshot writing its own snapshotInput is still lifted, and the written value replaced ([46bbd6c](https://github.com/GMOD/JBrowseMSA/commit/46bbd6c6b98b5154cfddca645fa719c98b883b3a))
+
+### Documentation
+
+- List the 12.0 API renames under Upgrading from 11, and keep only what is open in the grammar note ([65a0451](https://github.com/GMOD/JBrowseMSA/commit/65a0451eb3574200a6c17450d8e96f8d421e7edb))
+- Say that a track model's kind is its draw routine, a superset of a column track's mark ([f14d03a](https://github.com/GMOD/JBrowseMSA/commit/f14d03a1f9270504155968e9f9f892d23ea88927))
+- List the follow-up renames under Upgrading from 11, and what ggmsaview and the plugin still change ([43d1cae](https://github.com/GMOD/JBrowseMSA/commit/43d1caef87cf5726ca6dfa2573f0f04538b5fc7f))
+- List the 12.0 changes no lift covers, the scheme renames, and what ggmsaview and the plugins still owe ([15d4e78](https://github.com/GMOD/JBrowseMSA/commit/15d4e78c03731e82810374509bfd9f76b0910790))
+- Name the three ordinal cases that draw differently from jbrowse-components in place of claiming its semantics ([abac62a](https://github.com/GMOD/JBrowseMSA/commit/abac62ae04632298b9c1010866b484f597ad093e))
+- Park the column settings, showDomains, turnedOffFeatures and showOnly in the grammar note ([6ecdf9f](https://github.com/GMOD/JBrowseMSA/commit/6ecdf9f3c526561504c68fa3f3c1390cbd4572bc))
+- The agent references name the 11.x channels tipLabel and featureFill, and the JBrowse figure script reads rowSequences ([abf364d](https://github.com/GMOD/JBrowseMSA/commit/abf364d025d9a3d7912abf05ed4e91a4e34877fb))
+- Say that a row name's place among the rows.sort keys means nothing ([fff607c](https://github.com/GMOD/JBrowseMSA/commit/fff607c769072454ac01135592bece5d2a4b01e9))
+- The upgrade notes list five drawing changes and two new notices, and the grammar note lists what each consumer owes by name ([f72aabb](https://github.com/GMOD/JBrowseMSA/commit/f72aabb71b3e6df096c206efc6a1b47294c17b40))
+- SetResidueScale sets the scale alone, and a scheme picked in the menu also hands the cells back ([ad8e1c5](https://github.com/GMOD/JBrowseMSA/commit/ad8e1c50520c6570537042e40569f1d9598b34e2))
+- Each layers JSON block writes the snapshot its "Open this snapshot" link opens ([d8a368f](https://github.com/GMOD/JBrowseMSA/commit/d8a368f60ea93bb330e344b239c574a1a93c136a))
+- The residues section says what a feature fill draws, and that the scale always reaches the logo ([98650d8](https://github.com/GMOD/JBrowseMSA/commit/98650d893441baa6e0793ae83fc67a49a747990d))
+- The grammar note records residues.cells.show as the open alternative to fill.field ([aec6bc4](https://github.com/GMOD/JBrowseMSA/commit/aec6bc495072fa947d4be79bc87564730bc49da6))
+- The defaults comment says a residues writing no encoding draws the host's ([4e9e17b](https://github.com/GMOD/JBrowseMSA/commit/4e9e17b32bcd58b57fbb331dbcdef3780c984722))
+- The grammar note lists the residue spellings and the label side the consumers owe ([497e7a9](https://github.com/GMOD/JBrowseMSA/commit/497e7a958448cdceb33603c90a383fcbb42ae2d5))
+- The tutorials' R panels and the agent docs use ggmsaview's 12.0 arguments ([610aa6d](https://github.com/GMOD/JBrowseMSA/commit/610aa6de2c4682a291d80b04a72367e3aef1c2ec))
+- The R package page follows ggmsaview's 12.0 arguments, and its diff figures ([c972c74](https://github.com/GMOD/JBrowseMSA/commit/c972c74dcb5ec0017b0ed224c4783082bc2ee43e))
+
+### Features
+
+- **BREAKING** Key names live in scale.names, and a scale takes the host's unknown and invalid ([72cab33](https://github.com/GMOD/JBrowseMSA/commit/72cab33e999626a869a360f9476223b42cdfb7a0))
+- **BREAKING** A row panel, column track or alignment mark names its geometry as mark ([7e4eb49](https://github.com/GMOD/JBrowseMSA/commit/7e4eb49b52f75f96ddc3c3d70632f796c55ee6de))
+- **BREAKING** A features panel in each row's own coordinates is x: "residue" ([998854d](https://github.com/GMOD/JBrowseMSA/commit/998854d03ade467af5b15428301446771a5ed396))
+- **BREAKING** The tip label's color channel is rowLabelColor, beside rowLabel for its text ([e9d005f](https://github.com/GMOD/JBrowseMSA/commit/e9d005f9abba4560a468877e5501e967b135e41f))
+- **BREAKING** The alignment's sub-row layout is markPosition, and a panel's lanes are position: "pile" ([325d645](https://github.com/GMOD/JBrowseMSA/commit/325d6458a62213c0dae2c2267f90841f58bc6a64))
+- Name a member of an encodings, rowPanels, columnTracks or marks record the viewer does not read ([c7a429e](https://github.com/GMOD/JBrowseMSA/commit/c7a429e52335580b95990953b247b82df5252d08))
+- **BREAKING** A strip column track fills its cells through encoding.fill, as a strip row panel does ([c142aed](https://github.com/GMOD/JBrowseMSA/commit/c142aed2cb035805f6a034f70744e37cdd381f48))
+- **BREAKING** A row panel's title is name, the member a column track already uses ([b26ac28](https://github.com/GMOD/JBrowseMSA/commit/b26ac2844d07bfe746a8d0c864b33f30c538385a))
+- **BREAKING** A column track's bare color is link shorthand, read into the color object its mark paints through ([efa2944](https://github.com/GMOD/JBrowseMSA/commit/efa2944e5b2ec032304e60e8144478102c5aba42))
+- Name a top-level snapshot key no property of the view reads ([3e41b60](https://github.com/GMOD/JBrowseMSA/commit/3e41b60b4e07a4e6e6a9ec072640382342305251))
+- The categorical scheme tableau is tableau10, Vega's name ([d18d9e5](https://github.com/GMOD/JBrowseMSA/commit/d18d9e5987bcbafde0abcc7f528bb81dec335bfe))
+- Scale.names names a ramp's two ends, as the host's does ([8280365](https://github.com/GMOD/JBrowseMSA/commit/82803654e30451828f7fe301cc48eb2c65523ec3))
+- **BREAKING** An ordinal value its domain and range leave out takes the next palette color, and unknown: "" asks for the plain mark ([ab853bd](https://github.com/GMOD/JBrowseMSA/commit/ab853bdce1bcee4d2a489fdd52a52a510cff05a3))
+- **BREAKING** A single-paint mark colors through encoding.color, the host's one channel ([d752b87](https://github.com/GMOD/JBrowseMSA/commit/d752b8759a841bbb0dda23ef104eb10d2e6b3430))
+- The default categorical scheme is named hue, with 11.x's ggplot still read ([db7feac](https://github.com/GMOD/JBrowseMSA/commit/db7feace88281b707551ce49e8f8ef42990d375f))
+- **BREAKING** One tracks map holds each track's show choice and height ([26e67ac](https://github.com/GMOD/JBrowseMSA/commit/26e67ac7eb37f86e30fa7a9e4af0d0718961957c))
+- **BREAKING** A features panel names its coordinate system as coordinates: "alignment" or "sequence" ([b55290b](https://github.com/GMOD/JBrowseMSA/commit/b55290b6ebc4d9978f0e4f9879c2c510b0faa679))
+- **BREAKING** A text column track holds its characters in values, and a point panel's size is encoding.size ([af2b4e1](https://github.com/GMOD/JBrowseMSA/commit/af2b4e1a182f726fdd65c58896682b782d5491b8))
+- **BREAKING** A column track or row panel draws link and rect, and a clade's collapse, focus and rotate are its op ([7473b9c](https://github.com/GMOD/JBrowseMSA/commit/7473b9cdf0905e20da47c3472a17dcc2ea998356))
+- **BREAKING** An alignment mark piles through its own position, and subFeatureRows lifts onto the marks ([e871012](https://github.com/GMOD/JBrowseMSA/commit/e871012d9f7d710450813753a978c3d3cb490b12))
+- **BREAKING** The row axis is rows: { filter, sort, tree } beside a top-level facet ([f9e74d8](https://github.com/GMOD/JBrowseMSA/commit/f9e74d8d084be252bbf94fa56498f291df1119d7))
+- **BREAKING** The tree's labels, branches and nodes, the rows' color and the feature marks' defaults are parts ([15395af](https://github.com/GMOD/JBrowseMSA/commit/15395af9f02de9ded94352c94efcfa4a4c31a701))
+- **BREAKING** The residues are a part whose encoding holds a fill for the cells and a color for the letters ([d979e8a](https://github.com/GMOD/JBrowseMSA/commit/d979e8a11a7417c600106629b4192645f7e83e01))
+- A constant color names its legend row, as encoding.color: { value, name } ([49260cf](https://github.com/GMOD/JBrowseMSA/commit/49260cfe7ccb5274da034495dd59c7e0fd7362ea))
+- A filter writing equal beside oneOf applies both and names the pair as redundant or empty ([b8aa63d](https://github.com/GMOD/JBrowseMSA/commit/b8aa63d25768bfaa1dd535ac4e8715d7c38db572))
+- **BREAKING** A residue fill reading feature gives the cells to the marks and keeps its scale, and a host's scheme is the default ([520aa31](https://github.com/GMOD/JBrowseMSA/commit/520aa310cbc5069aa3567958ca4727e375691374))
+- **BREAKING** Tracks is keyed by the track id for show and height, and a key no track has, or a rows, rows.tree or facet member nothing reads, is named ([ab46593](https://github.com/GMOD/JBrowseMSA/commit/ab46593a47e60aac65bd5d1bdf738903f3c398b0))
+- **BREAKING** The tip labels' show and alignment are labels.show and labels.align ([f6d6db5](https://github.com/GMOD/JBrowseMSA/commit/f6d6db590530fe2e606b817e0904b3c7f933d4fd))
+- **BREAKING** The tree's edges show and lay out by length through branches.show and branches.lengths ([35f0225](https://github.com/GMOD/JBrowseMSA/commit/35f0225be97d7550192ea489098cabc37f734847))
+- **BREAKING** The tree overview is a part, overview: { show, height } ([5888eae](https://github.com/GMOD/JBrowseMSA/commit/5888eae1eba29b1a4a318b854309bd5f92c70a91))
+- **BREAKING** Leaving the residue letters out is residues.letters.show, and a residues writing no encoding takes the host's ([39ff6d3](https://github.com/GMOD/JBrowseMSA/commit/39ff6d36c1bc05abab42265e0d533757cf075e02))
+- **BREAKING** Legend.invalid names the row scale.invalid colors, and a value that is no number keeps its own row ([844ba7d](https://github.com/GMOD/JBrowseMSA/commit/844ba7d627293bab1015d9dfa56ece58699524ab))
+
+### Refactoring
+
+- Drop the cast and return type expandTrack carried, and read encodingFor through self ([5cbd5ca](https://github.com/GMOD/JBrowseMSA/commit/5cbd5ca67f79f518c596a7ebf46d6d81a380828f))
+- The record and part properties lift their own 11.x spellings, and the lift returns no key it read ([afea775](https://github.com/GMOD/JBrowseMSA/commit/afea7752ae9834dc7c39398cb46cba1051e64a48))
+- TreeOrder, treeRoot and rowColor read the row axis through self ([c58a476](https://github.com/GMOD/JBrowseMSA/commit/c58a476db46fc33df969af8f03c08073bb4bb373))
+
+### Tests
+
+- The unread-member examples misspell with words the spell check does not read as typos ([170eedc](https://github.com/GMOD/JBrowseMSA/commit/170eedc2bb33d11d4eaf3d6653ae4e521e0f3665))
+
 ## [11.3.0](https://github.com/GMOD/JBrowseMSA/compare/v11.2.0...v11.3.0) (2026-12-02)
 
 ### Other Changes
