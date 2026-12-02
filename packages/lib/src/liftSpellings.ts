@@ -105,17 +105,41 @@ function fillColor<T extends object>(record: T) {
     : record
 }
 
-/** a column track's bare `color` read into `encoding.color`, where the record writes none */
-export function colorShorthand<T extends object>(record: T) {
+/**
+ * a column track's bare `color` read into `encoding.color`, and left out
+ * where the record writes `encoding.color`, which 11.x read in its place
+ */
+function colorShorthand<T extends object>(record: T) {
   const color = memberOf(record, 'color')
   const encoding = memberOf(record, 'encoding')
   const written = isRecord(encoding) ? encoding : {}
-  return typeof color === 'string' && written.color === undefined
-    ? withoutMember(
-        withMember(record, 'encoding', { ...written, color: { value: color } }),
-        'color',
-      )
-    : record
+  return typeof color !== 'string'
+    ? record
+    : written.color === undefined
+      ? withoutMember(
+          withMember(record, 'encoding', {
+            ...written,
+            color: { value: color },
+          }),
+          'color',
+        )
+      : withoutMember(record, 'color')
+}
+
+/** a note on each column track whose bare `color` the lift leaves out */
+function colorShorthandNotes(tracks: unknown) {
+  const list: unknown[] = Array.isArray(tracks) ? tracks : []
+  return list.flatMap((given, i) => {
+    const track = isRecord(given) ? fillColor(given) : {}
+    const encoding = memberOf(track, 'encoding')
+    return typeof track.color === 'string' &&
+      isRecord(encoding) &&
+      encoding.color !== undefined
+      ? [
+          `columnTracks[${i}]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place`,
+        ]
+      : []
+  })
 }
 
 const recordLifts: (<T extends object>(record: T) => T)[] = [
@@ -125,7 +149,6 @@ const recordLifts: (<T extends object>(record: T) => T)[] = [
   record => renamed(record, 'header', 'name'),
   record => respelled(record, 'position', 'identity', 'pile'),
   fillColor,
-  colorShorthand,
   liftEncoding,
 ]
 
@@ -186,7 +209,9 @@ export function liftRowPanels<T extends object>(panels: readonly T[]) {
 
 /** column tracks in their 12.0 spelling */
 export function liftColumnTracks<T extends object>(tracks: readonly T[]) {
-  return liftList(liftRecords(tracks), textValues)
+  return liftList(liftRecords(tracks), track =>
+    textValues(colorShorthand(track)),
+  )
 }
 
 const cladeOps = new Set(['collapse', 'focus', 'rotate'])
@@ -612,7 +637,10 @@ function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
   const lifted = {
     ...snapshot,
     ...liftPartColors(snapshot),
-    snapshotInput: snapshotInput(snapshot, notes),
+    snapshotInput: snapshotInput(snapshot, [
+      ...notes,
+      ...colorShorthandNotes(snapshot.columnTracks),
+    ]),
     ...(snapshot.rowPanels
       ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
       : {}),

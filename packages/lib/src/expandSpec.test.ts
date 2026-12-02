@@ -1,3 +1,4 @@
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import { expandSpec, residueLabel } from './expandSpec.ts'
@@ -201,14 +202,19 @@ test('a residue highlight is labeled with the letter at that position', () => {
   expect(model.resolvedHighlights.map(h => h.label)).toEqual(['D3', 'C at 2'])
 })
 
-test("a column track's color is shorthand for the color object its mark paints through", () => {
-  const { columnTracks } = expandSpec({
+test("a column track's color is shorthand the model reads into the color object its mark paints through", () => {
+  const spec = {
+    msa: '>a\nMK\n>b\nMK',
     columnTracks: [
       { name: 'Bars', values: [1], color: 'red' },
-      { name: 'Cells', mark: 'rect', values: [1], color: 'blue' },
+      { name: 'Cells', mark: 'rect' as const, values: [1], color: 'blue' },
     ],
+  }
+  const model = stateModelFactory().create({
+    ...expandSpec(spec),
+    type: 'MsaView',
   })
-  expect(columnTracks).toEqual([
+  expect(getSnapshot(model).columnTracks).toEqual([
     {
       id: 'bars',
       name: 'Bars',

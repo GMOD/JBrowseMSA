@@ -357,7 +357,7 @@ test("a row panel's header lifts to name", () => {
   roundTrips(model)
 })
 
-test("a column track's bare color lifts into its color object, which wins where both are written", () => {
+test("a column track's bare color lifts into its color object, and is left out beside one", () => {
   const model = load({
     columnTracks: [
       { id: 'b', name: 'B', kind: 'bar', values: [1], color: 'red' },
@@ -375,6 +375,14 @@ test("a column track's bare color lifts into its color object, which wins where 
         values: [1],
         color: 'red',
         encoding: { color: { value: 'green' } },
+      },
+      {
+        id: 'd',
+        name: 'D',
+        kind: 'bar',
+        values: [1],
+        color: 'red',
+        encoding: { fill: { value: 'green' } },
       },
     ],
   })
@@ -398,15 +406,40 @@ test("a column track's bare color lifts into its color object, which wins where 
       name: 'C',
       mark: 'bar',
       values: [1],
-      color: 'red',
+      encoding: { color: { value: 'green' } },
+    },
+    {
+      id: 'd',
+      name: 'D',
+      mark: 'bar',
+      values: [1],
       encoding: { color: { value: 'green' } },
     },
   ])
   expect(model.columnTrackColors.get('c')?.columns).toEqual(['green'])
-  expect(model.dataWarnings).toContain(
-    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, which the viewer reads in its place',
-  )
+  expect(model.dataWarnings).toEqual([
+    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place',
+    'columnTracks[3]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place',
+  ])
+  const reopened = MSAModelF().create(getSnapshot(model))
+  expect(reopened.dataWarnings).toEqual([])
   roundTrips(model)
+})
+
+test('a bare color on an alignment mark or a row panel, which 11.x never read, paints nothing and is named', () => {
+  const model = load({
+    marks: [{ kind: 'features', color: '#ff0000' }],
+    rowPanels: [{ kind: 'features', color: '#ff0000' }],
+  })
+  const stored = getSnapshot(model)
+  expect(stored.marks).toEqual([{ mark: 'features', color: '#ff0000' }])
+  expect(stored.rowPanels).toEqual([{ mark: 'features', color: '#ff0000' }])
+  expect(model.markProblems.map(p => `${p.record}.${p.slot}`)).toEqual([
+    'marks[0].color',
+  ])
+  expect(model.dataWarnings).toContain(
+    'rowPanels[0]: color is not read here: the viewer reads mark, encoding, coordinates, width, name, filter, transform, position',
+  )
 })
 
 test('a top-level key no property reads is named, as is subFeatureRows beside a mark writing its own position', () => {
