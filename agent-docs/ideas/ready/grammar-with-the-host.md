@@ -1,74 +1,86 @@
 ---
 name: grammar-with-the-host
 description:
-  Spellings that still differ from jbrowse-components' color and filter grammar
-  across react-msaview, jbrowse-plugin-msaview and ggmsaview after 12.0, ranked.
+  What is still open after react-msaview 12.0 took jbrowse-components' grammar:
+  the spellings ggmsaview and jbrowse-plugin-msaview owe, and the gaps left.
 ---
 
 # Grammar with the host
 
-A survey on 2026-12-02 compared react-msaview, jbrowse-plugin-msaview and
-ggmsaview with jbrowse-components' mark display
+12.0 respelled the snapshot in jbrowse-components' grammar
 (`plugins/marks/src/LinearMarkDisplay/configSchema.ts`,
-`packages/core/src/util/colorScale.ts`). 12.0 took `scale.names`,
-`scale.unknown`, `scale.invalid`, `mark`, `coordinates`, `marks[].position`,
-`position: "pile"`, the parts `labels`, `rows.color`, `branches`, `nodes` and
-the top-level `encoding` in place of the `encodings` array, a strip track's
-`encoding.fill`, a row panel's `name`, a column track's `color` as link
-shorthand only, and notices for unread members and top-level keys (the
-"Upgrading from 11" tables in `docs/layers.md`). What is left, by value over
-cost:
+`packages/display-kit/src/rowsConfigSchema.ts`,
+`packages/core/src/util/colorScale.ts`): parts with their own `show` and
+`encoding` (`residues`, `labels`, `branches`, `nodes`, the top-level
+`encoding`), `rows` and `facet`, `tracks`, one `color` channel per single-paint
+mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
+`position`, and the host's ordinal and predicate semantics. The "Upgrading from
+11" tables in `docs/layers.md` list every 11.x spelling the model lifts. What is
+left, by value over cost:
 
-- **ggmsaview and the plugin take the 12.0 spellings.**
-  - ggmsaview's R arguments: `geom_msa_track(kind =)`, `labels =` on every color
-    argument, `geom_msa_features(x = "position", position = "identity")`,
-    `scale_row_color(channel = "tipLabel")` (now a member of `labels`, `rows`,
-    `branches`, `nodes` or `encoding`) and the channel check in `R/msaview.R`,
-    `header =` on `geom_msa_strip`, `geom_msa_bar` and `geom_msa_features`,
-    `color =` on `geom_msa_track`, which writes the track's bare `color`,
-    `geom_msa_track(kind = "arc" | "strip")` (now `mark = "link" | "rect"`),
-    `geom_msa_strip`'s `"strip"` panel (now `"rect"`), and
-    `geom_msa_clade(mark =)`, whose `"highlight"` is `"band"` and whose
-    `"collapse"`, `"focus"` and `"rotate"` move to `op =`.
-  - ggmsaview's `convert_column_tracks` requires `kind`, while this repo's R
-    snippets now write `mark =` and `encoding = list(color = list(value =))`.
-  - ggmsaview's `js/bridge.ts` reads `panel.kind` and `model.tipLabelColors`
-    (now `mark` and `labelColors`), compares `track.model.kind` and a row
-    panel's mark with `"arc"` and `"strip"` (now `"link"` and `"rect"`), imports
-    `ResolvedStripPanel` (now `ResolvedRectPanel`), and compares a resolved
-    clade's `mark` with `"highlight"` (now `"band"`; an op-only clade resolves
-    with no `mark`).
-  - The viewer lifts each old spelling on load, so the R package draws as before
-    until it changes.
-  - The plugin writes none of them outside `kind: 'bar'` in
-    `src/LaunchMsaViewExtensionPoint/index.test.ts`; it bumps `react-msaview`
-    to 12.
-- **A features track takes `filter`.** A `mark: "features"` row panel and an
-  alignment mark filter their features; a column track draws every span.
-  Additive.
-- **`scheme` names one thing.** It is a categorical palette here, a ramp in the
-  host (`core/util/colorSchemes.ts`), and a residue color scheme on
-  `residues.encoding`. Categorical names in the host's `scheme` would make this
-  viewer's use conform; protein3d's handoff parks the same host proposal
-  (`agent-docs/handoffs/2026-11-28-color-grammar-handoff.md` there).
+- **ggmsaview takes the 12.0 spellings.** The viewer lifts each 11.x spelling on
+  load, so the R package draws as before until it changes.
+  - `R/msaview.R`: the `encodings`, `residue_color`, `tree_order`, `tree_root`
+    and `row_transform` arguments and their `convert_*` functions write the
+    parts, `residues`, `rows` and `facet`; the channel check, the column-track
+    `kind` check (`convert_column_tracks` requires `kind`), the row-panel `x`
+    check and the clade `"highlight"` default follow;
+    `inst/msaviewer-props.json` lists the 12.0 props.
+  - `R/layers.R`: `geom_msa_track(kind = "arc" | "strip", color =, data)` writes
+    `mark = "link" | "rect"`, `encoding.color.value` and `values`;
+    `geom_msa_strip` writes `mark: "rect"` and `name`; `geom_msa_features`
+    writes `coordinates` and `position: "pile"`; `geom_msa_point(size =)` writes
+    `encoding.size`; `geom_msa_clade(mark =)` takes `"band"` and a new `op =`;
+    `scale_row_color(channel =)` writes the part members;
+    `scale_residue_color()` writes `residues.encoding.fill | color`;
+    `coord_tree`, `filter_msa_rows`, `arrange_msa_rows` and `facet_msa_rows`
+    write `rows.tree`, `rows.filter`, `rows.sort` and `facet`; `labels =` writes
+    `scale.names` and `missing_label =` writes `legend.invalid`.
+  - `R/figure.R` compares a clade's `mark` with `"band"`.
+  - `js/bridge.ts`: `panel.kind` → `panel.mark`; `"strip"`/`"arc"` →
+    `"rect"`/`"link"`; `ResolvedStripPanel` → `ResolvedRectPanel`; clade
+    `"highlight"` → `"band"`, skipping op-only clades; `tipLabelColors` →
+    `labelColors`, `rowTints` → `rowColors`, `nodePointColors` → `nodeColors`,
+    `rowLabelOf` → `labelOf`, `encodingFor('nodePoint')` → `nodeColorScale`,
+    `featureFillEncoding` → `featureColorScale`; `turnedOnTracks` →
+    `shownTracks`, `tracks` → `allTracks`; `resolvedResidueColor.channel` →
+    `resolvedResidues.fill`, `dynamicColorSchemeName` →
+    `resolvedResidues.fill?.dynamic`, `cellFill` → `cellsFilledBy`.
+  - Its tests compare prop names as sets (`test-layer-coverage.R`); they need to
+    compare part member paths, as `embedApiParity.test.ts` here now does.
+- **jbrowse-plugin-msaview takes 12.0.** It imports `Encoding` and
+  `ResidueColor`, which 12.0 drops (`src/LaunchMsaViewExtensionPoint/index.ts`),
+  reads `self.rows.length` (now `rowSequences`, `runLaunch.ts` and its tests),
+  writes `drawNodeBubbles` and a `colorSchemeName`/`residueColor` (now
+  `nodes.show` and `residues`), and one test writes a column track's
+  `kind: 'bar'`.
+- **jbrowse-plugin-tview and jbrowse-components' website specs** write
+  `defaults.turnedOffTracks`, `ResidueColorDefault` and `turnedOffTracks`; the
+  first two stop compiling against 12.0.
+- **The hand-pasted `#data=` links and R blocks in `docs/tutorials`** carry 11.x
+  spellings. They open through the lifts, and a figure regeneration repastes
+  them; the norovirus link writes the branch-only `markPosition` and opens with
+  its overlay unpiled until then.
+- **`drawLabels` and `labelsAlignRight`** are tree-label settings outside the
+  `labels` part; `labels.show` and a `labels` layout member would follow the
+  part lens.
+- **A features track takes `filter`.** A row panel and an alignment mark filter
+  their features; a column track draws every span. Additive.
+- **`rows.sort` by attribute** is this viewer's own: the host's `rows.sort` is
+  an explicit order of row names only.
+- **The host still has to settle** `equal` beside `oneOf` (it ORs them today,
+  this viewer ANDs and notes the pair), `legend.invalid` (the last commit of the
+  batch, droppable if the host keeps another name), the categorical `scheme`
+  names, and `{ value, name }` on a constant color.
 - **`connectedDomains` sends what the alignment draws** (jbrowse-plugin-msaview,
   `src/MsaViewPanel/connectedDomains.ts`). It sends one fill per accession, from
-  the first annotation, and checks `showDomains` alone. Once the plugin takes a
-  version with `marks`, it should read `resolvedMarks`: their bands on the query
-  row and their `colors`.
-- **The plugin names a launch key it does not read.** The view now lists a
-  top-level key no property reads; a launch key the plugin consumes before the
-  snapshot needs the plugin's own notice.
+  the first annotation, and checks `showDomains` alone; it should read
+  `resolvedMarks`. Its `ConnectedDomain.kind` (`domain` or `site`) is a
+  cross-plugin contract, not a snapshot member.
+- **The plugin names a launch key it does not read.** The view lists a top-level
+  key no property reads; a launch key the plugin consumes before the snapshot
+  needs the plugin's own notice.
 - **ggmsaview's arguments read one way.** `geom_msa_bar(fill=)` writes
   `encoding.color`, `geom_msa_point(color=)` names a field, and
   `geom_msa_mark(color=)` a constant (`R/layers.R`); `range = "red"` reads as a
-  scheme name, and `log = TRUE` sits beside `type`. `filter_msa_rows` can take
-  the predicate's bounds and `valid` once the bundle carries it. Breaking for R
-  callers.
-
-## Left as they are
-
-- **`x` on a features panel picks the x scale, and `encoding.x` on a bar or
-  point panel is a channel.** Left in 12.0 by decision.
-- **The plugin's `ConnectedDomain.kind`** (`domain` or `site`) is a cross-plugin
-  contract, not a snapshot member.
+  scheme name, and `log = TRUE` sits beside `type`. Breaking for R callers.

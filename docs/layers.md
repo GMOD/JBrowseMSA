@@ -1990,6 +1990,8 @@ name the 11.x member it also carries.
 | `domainFill: false`                             | `residues.encoding.fill`                                | the snapshot's top level, a link older than `residueColor`                                                                                |
 | `colorSchemeName`                               | `scale.scheme` of the residue channel                   | the snapshot's top level, a link older than `residueColor`                                                                                |
 | `customColorScheme: {letter: color}`            | `scale.domain` and `scale.range` of the residue channel | the snapshot's top level, a link older than `residueColor`                                                                                |
+| `scheme: "ggplot"`                              | `scheme: "hue"`                                         | every categorical color object; `"ggplot"` still reads                                                                                    |
+| `scheme: "tableau"`                             | `scheme: "tableau10"`                                   | every categorical color object; `"tableau"` and `"okabeIto"` still read                                                                   |
 
 An 11.x `residueColor` writing no `field` beside a `scale` drew that scale only
 while no mark drew a feature. A snapshot carrying no feature the marks draw
@@ -2019,6 +2021,22 @@ beside `nodes.labels.show` are read the same way. A member of `scale` or
 `legend` the viewer does not read, such as a stray one an 11.x link carried, is
 now a scale problem, so it shows as a note in the legend on screen and in an
 exported figure.
+
+Four changes draw an 11.x snapshot differently, and no lift covers them:
+
+- An ordinal value that `domain` and `range` leave out takes the next palette
+  color, as in jbrowse-components; 11.x left it the plain mark. Write
+  `scale.unknown: ""` for the plain mark. A snapshot carries no version, so a
+  lift could not tell an 11.x `{domain, range}` from a 12.0 one asking for the
+  palette.
+- An empty value is always no value: it draws the plain mark, or
+  `scale.invalid`, and lists under the no-value row. 11.x colored it as a value
+  of its own.
+- A predicate writing `equal` beside `oneOf` keeps a value passing both, and
+  `dataWarnings` or `markProblems` name the pair. 11.x kept a value passing
+  either.
+- A features track that names no color reads the top-level `encoding.color`, as
+  every feature mark does, and shares its legend. In 11.x it drew its own grey.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
