@@ -806,13 +806,13 @@ no tint. Each field lists its own legend.
 | `featureLabel`  | the text drawn inside a span                                  | the `gff`                 |
 
 A `scheme` is one of `ggplot` (the default), `set1`, `dark2`, `okabeito` and
-`tableau`, with `okabeIto` and `tableau10` read as aliases. The scale hands its
-colors to the field's distinct values: the values `domain` lists first, in that
-order, then the rest in natural order, numbers by value and digit runs by
-magnitude, so `2` sorts before `10` and `2.3.2.1a` before `2.3.4.4b`. A value
-keeps its color as rows are collapsed, filtered or re-ordered. Past the end of a
-named palette every value takes an evenly spaced hue instead, which keeps a
-forty-clade field readable.
+`tableau10`, Vega's names, with `okabeIto` and 11.x's `tableau` read as aliases.
+The scale hands its colors to the field's distinct values: the values `domain`
+lists first, in that order, then the rest in natural order, numbers by value and
+digit runs by magnitude, so `2` sorts before `10` and `2.3.2.1a` before
+`2.3.4.4b`. A value keeps its color as rows are collapsed, filtered or
+re-ordered. Past the end of a named palette every value takes an evenly spaced
+hue instead, which keeps a forty-clade field readable.
 
 A `range` colors as many values as it holds, so a `domain` and a `range` of one
 length color the values they name, and a value they leave out keeps the plain

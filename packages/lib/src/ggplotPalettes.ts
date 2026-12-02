@@ -58,7 +58,7 @@ export const namedPalettes: Record<string, readonly string[]> = {
     '#cc79a7',
     '#000000',
   ],
-  tableau: [
+  tableau10: [
     '#4e79a7',
     '#f28e2b',
     '#e15759',
@@ -72,10 +72,10 @@ export const namedPalettes: Record<string, readonly string[]> = {
   ],
 }
 
-// the spellings jbrowse-components' `paletteFromSpec` takes for two of them
+// earlier and mixed-case spellings of two of them, still read
 const aliases: Record<string, string> = {
   okabeIto: 'okabeito',
-  tableau10: 'tableau',
+  tableau: 'tableau10',
 }
 
 /**

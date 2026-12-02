@@ -31,12 +31,12 @@ test('a scheme colors the domain in its own order', () => {
   expect(colorOf('clade B')).toBe(set1[1])
 })
 
-test('okabeIto and tableau10 read as the palettes they alias', () => {
+test('okabeIto and tableau read as the palettes they alias', () => {
   expect(resolveScale({ scheme: 'okabeIto' }, ['a']).colorOf('a')).toBe(
     namedPalettes.okabeito![0],
   )
-  expect(resolveScale({ scheme: 'tableau10' }, ['a']).colorOf('a')).toBe(
-    namedPalettes.tableau![0],
+  expect(resolveScale({ scheme: 'tableau' }, ['a']).colorOf('a')).toBe(
+    namedPalettes.tableau10![0],
   )
 })
 

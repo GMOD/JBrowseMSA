@@ -31,7 +31,7 @@ export type ScaleType = 'ordinal' | 'linear' | 'log' | 'threshold' | 'identity'
  *   scale's legend lists
  * - `range`: a list of colors: one per value, the stops of a ramp, or one per
  *   threshold interval
- * - `scheme`: a palette (`ggplot`, `set1`, `dark2`, `okabeito`, `tableau`) for
+ * - `scheme`: a palette (`ggplot`, `set1`, `dark2`, `okabeito`, `tableau10`) for
  *   an ordinal scale, a ramp (`viridis`, the default, `magma`, `inferno`,
  *   `cividis`, `reds`, `blues`, `redblue`, `purpleorange`) for the others;
  *   read where `range` is unset
