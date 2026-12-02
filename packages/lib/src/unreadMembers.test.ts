@@ -25,9 +25,9 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
     'rowPanels[2]: mark is "pie", and a row panel is one of rect, features, bar, point, text',
   ])
   expect(
-    columnTrackWarnings([{ id: 'a', name: 'A', mark: 'bar', valeus: [1] }]),
+    columnTrackWarnings([{ id: 'a', name: 'A', mark: 'bar', vals: [1] }]),
   ).toEqual([
-    'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, arcs, features, encoding, position, row, height',
+    'columnTracks[0]: vals is not read here: the viewer reads id, name, mark, values, arcs, features, encoding, position, row, height',
   ])
   expect(
     partWarnings({
@@ -43,13 +43,13 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
     'encoding.text: size is not read here: the viewer reads field',
   ])
   expect(
-    markProblems([{ mark: 'features', kind: 'features', heigth: 3 }]).map(p => [
+    markProblems([{ mark: 'features', kind: 'features', tall: 3 }]).map(p => [
       p.rule,
       p.slot,
     ]),
   ).toEqual([
     ['mark-member', 'kind'],
-    ['mark-member', 'heigth'],
+    ['mark-member', 'tall'],
   ])
 })
 

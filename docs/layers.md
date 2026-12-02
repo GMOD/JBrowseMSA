@@ -1505,7 +1505,7 @@ prints each problem to stderr beside the scale problems.
 A member of the `labels`, `branches`, `nodes` or top-level `encoding` part, of
 `rows.color`, or of a `rowPanels` or `columnTracks` record or its `encoding`,
 that the viewer does not read is listed in `model.dataWarnings` as
-`rowPanels[0]: widht is not read here: the viewer reads mark, encoding, width, name`,
+`rowPanels[0]: wide is not read here: the viewer reads mark, encoding, width, name`,
 and an 11.x member under its 12.0 spelling. A top-level snapshot key no property
 of the view reads is listed the same way, as
 `colourScheme is no property of the view, so nothing reads it`. A `show`,
