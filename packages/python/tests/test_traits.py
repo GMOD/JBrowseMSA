@@ -41,7 +41,8 @@ def test_defaults_leave_every_prop_to_the_viewer():
         "row_data": {},
         "encodings": [],
         "row_panels": [],
-        "row_transform": None,
+        "rows": None,
+        "facet": None,
         "marks": None,
         "relative_to": None,
         "region": None,
@@ -50,8 +51,6 @@ def test_defaults_leave_every_prop_to_the_viewer():
         "draw_tree": True,
         "tree_area_width": None,
         "show_branch_len": True,
-        "tree_order": None,
-        "tree_root": None,
         "hide_header": False,
         "theme": "auto",
         "clicked": None,
@@ -105,12 +104,10 @@ def test_positional_msa_and_tree():
     assert (view.msa, view.tree) == (">a\nMK\n", "(a);")
 
 
-def test_tree_root_takes_the_midpoint_or_an_outgroup():
-    view = MSAView(tree_order="ladderize", tree_root="midpoint")
-    assert view.tree_root == "midpoint"
-    view.tree_root = ["A", "B"]
-    assert view.tree_root == ["A", "B"]
-    view.tree_root = "A"
-    assert view.tree_root == "A"
+def test_facet_takes_a_field_name_or_an_object():
+    view = MSAView(facet="host")
+    assert view.facet == "host"
+    view.facet = {"field": "host", "sort": ["duck"]}
+    assert view.facet == {"field": "host", "sort": ["duck"]}
     with pytest.raises(traitlets.TraitError):
-        view.tree_order = "sideways"
+        view.facet = 3

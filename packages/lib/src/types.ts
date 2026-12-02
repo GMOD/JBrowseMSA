@@ -667,10 +667,16 @@ export interface Clade {
 export type RowFilter = FieldPredicate
 
 /** a sort key over a `rowData` field, ascending unless `order` says not */
-export interface RowSort {
+export interface RowSortKey {
   field: string
   order?: 'ascending' | 'descending'
 }
+
+/**
+ * An entry of `rows.sort`: a row's name, and the named rows lead in the order
+ * listed, or a sort key over a `rowData` field, which orders the rest
+ */
+export type RowSort = string | RowSortKey
 
 /**
  * Bands of rows by a `rowData` field, each labelled with its value. `sort`
@@ -681,15 +687,24 @@ export interface RowFacet {
   sort?: string[]
 }
 
+/** `facet` as written, where a field name is shorthand for `{ field }` */
+export type FacetSpec = string | RowFacet
+
+/** the tree beside the rows: the order its children draw in, and its root */
+export interface RowTree {
+  order?: TreeOrder
+  root?: TreeRoot
+}
+
 /**
- * The row axis's transforms over `rowData`: `filter` keeps the rows passing
- * every test, `sort` orders the rows where no tree does, and `facet` bands
- * them. See docs/layers.md
+ * The row axis: `filter` keeps the rows passing every test, `sort` names the
+ * rows that lead and the `rowData` fields that order the rest, and `tree` sets
+ * the tree's child order and root. See docs/layers.md
  */
-export interface RowTransform {
+export interface Rows {
   filter?: RowFilter[]
   sort?: RowSort[]
-  facet?: RowFacet
+  tree?: RowTree
 }
 
 /**

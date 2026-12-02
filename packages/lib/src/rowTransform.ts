@@ -7,17 +7,47 @@ import { leafIndex, leaves, mrca } from './hierarchy.ts'
 import type { HierarchyNode } from './hierarchy.ts'
 import type {
   Clade,
+  FacetSpec,
   NodeWithIds,
   RowFacet,
   RowFilter,
+  Rows,
   RowSort,
-  RowTransform,
+  RowSortKey,
+  RowTree,
 } from './types.ts'
 
 type RowFields = (name: string) => Record<string, string> | undefined
 
 function fieldValue(fields: RowFields, name: string, field: string) {
   return fields(name)?.[field] ?? ''
+}
+
+/** `facet` as stored: a field name read as `{ field }` */
+export function facetOf(facet: FacetSpec | undefined) {
+  return typeof facet === 'string' ? { field: facet } : facet
+}
+
+/**
+ * `rows` with `change` written into `rows.tree`, where a member set to
+ * undefined leaves the tree, an empty tree leaves `rows`, and an empty `rows`
+ * is undefined
+ */
+export function withRowTree(rows: Rows = {}, change: RowTree) {
+  const { tree, ...rest } = rows
+  const { order, root } = { ...tree, ...change }
+  const next: Rows = {
+    ...rest,
+    ...(order === undefined && root === undefined
+      ? {}
+      : {
+          tree: {
+            ...(order === undefined ? {} : { order }),
+            ...(root === undefined ? {} : { root }),
+          },
+        }),
+  }
+  return Object.keys(next).length > 0 ? next : undefined
 }
 
 /** whether a row passes every test */
@@ -66,7 +96,29 @@ export function pruneTree(tree: NodeWithIds, keep: (name: string) => boolean) {
   return kept.get(tree)
 }
 
-function compareBySort(sort: RowSort[], fields: RowFields) {
+/** the row names `sort` lists, which lead in that order */
+export function leadRows(sort: readonly RowSort[] = []) {
+  return sort.filter(entry => typeof entry === 'string')
+}
+
+/** the field keys of `sort`, which order the rows it does not name */
+export function sortKeys(sort: readonly RowSort[] = []) {
+  return sort.filter(entry => typeof entry !== 'string')
+}
+
+/** a comparison putting the rows `lead` names first, in its order */
+function compareByLead(lead: readonly string[]) {
+  const rank = new Map(lead.map((name, i) => [name, i]))
+  return (a: string, b: string) =>
+    compareRanks(rank.get(a) ?? Infinity, rank.get(b) ?? Infinity)
+}
+
+/** a comparison of two ranks, where Infinity ranks after every number */
+export function compareRanks(a: number, b: number) {
+  return a === b ? 0 : a < b ? -1 : 1
+}
+
+function compareBySort(sort: RowSortKey[], fields: RowFields) {
   return (a: string, b: string) => {
     for (const { field, order } of sort) {
       const x = fieldValue(fields, a, field)
@@ -97,21 +149,24 @@ export function bandOrder(values: Iterable<string>, listed: string[] = []) {
 }
 
 /**
- * A tree with no branches, the rows as the root's children, put in the order
- * `sort` gives and then stacked into the facet's bands. Each band keeps the
- * sorted order, and a sort is stable, so rows that tie keep the file's order.
+ * A tree with no branches, the rows as the root's children: the rows `sort`
+ * names first, in its order, then the rest in the order its field keys give,
+ * all stacked into the facet's bands. Each band keeps that order, and a sort
+ * is stable, so rows that tie keep the file's order.
  */
 export function arrangeRows(
   tree: NodeWithIds,
   fields: RowFields,
-  transform: RowTransform | undefined,
+  sort: readonly RowSort[] = [],
+  facet?: RowFacet,
 ) {
-  const sort = transform?.sort ?? []
-  const facet = transform?.facet
-  const compare = compareBySort(sort, fields)
+  const byLead = compareByLead(leadRows(sort))
+  const byKeys = compareBySort(sortKeys(sort), fields)
   const sorted =
     sort.length > 0
-      ? tree.children.toSorted((a, b) => compare(a.name, b.name))
+      ? tree.children.toSorted(
+          (a, b) => byLead(a.name, b.name) || byKeys(a.name, b.name),
+        )
       : tree.children
   const children = facet
     ? bandRows(

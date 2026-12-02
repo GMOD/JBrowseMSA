@@ -677,10 +677,10 @@ screen.
 React: the `clades` prop on `MSAViewer`, or `model.setClades(list)`. R:
 `geom_msa_clade(c("Gs/TW/TNC1/2015", "Ck/TW/a174/2015"), tips = 47)`.
 
-## treeOrder and treeRoot
+## rows.tree
 
-`treeOrder` sets the order each node's children draw in, top to bottom, and the
-rows of the alignment follow the tips:
+`rows.tree.order` sets the order each node's children draw in, top to bottom,
+and the rows of the alignment follow the tips:
 
 - `branchLength`, the default, puts the child with the shorter branch first.
 - `input` keeps the order the tree file gives.
@@ -689,16 +689,23 @@ rows of the alignment follow the tips:
 - `ladderizeReverse` puts the child with more tips first, which is ggtree's
   default.
 
-A rotation from the branch menu or a `rotate` clade reverses one node's children
-after the order applies. "Undo rotations" in the tree settings clears them.
+The row names `rows.sort` lists then rotate the tree towards them, as
+[rows and facet](#rows-and-facet) describes. A rotation from the branch menu or
+a `rotate` clade reverses one node's children after that. "Undo rotations" in
+the tree settings clears them.
 
-`treeRoot` reroots the tree before the viewer draws it. `"midpoint"` puts the
-root halfway along the longest path between two tips, the usual root for the
+`rows.tree.root` reroots the tree before the viewer draws it. `"midpoint"` puts
+the root halfway along the longest path between two tips, the usual root for the
 unrooted trees FastTree, IQ-TREE and neighbor joining write. An outgroup puts it
 halfway along the branch above the tips' most recent common ancestor:
 
 ```json
-"treeRoot": { "outgroup": ["Dk/VN/1/2012", "Ck/VN/14/2012"] }
+"rows": {
+  "tree": {
+    "order": "ladderize",
+    "root": { "outgroup": ["Dk/VN/1/2012", "Ck/VN/14/2012"] }
+  }
+}
 ```
 
 Where that ancestor is the root of the file's tree, the outgroup straddles the
@@ -718,11 +725,14 @@ against the file and the link stays short. Rerooting renumbers the nodes, so it
 clears `collapsed`, `rotated` and `showOnly`, and the `collapse`, `focus` and
 `rotate` clades seed again on the new tree.
 
-React: the `treeOrder` and `treeRoot` props on `MSAViewer`, or
+The tree settings menu writes `rows.tree`, and leaves the default `branchLength`
+order out of it. A return to the import form keeps `rows.tree.order` and drops
+the root, which names tips of the file it leaves.
+
+React: `rows.tree` in the `rows` prop on `MSAViewer`, or
 `model.setTreeOrder(order)` and `model.setTreeRoot(root)`. R:
 `coord_tree(order = "ladderize", root = "midpoint")`, or `root` as a vector of
-outgroup tip names. Python: `tree_order` and `tree_root`, the latter
-`"midpoint"`, one tip name or a list of them.
+outgroup tip names. Python: `tree` in the `rows` trait.
 
 ## rowData
 
@@ -1024,7 +1034,7 @@ SVG export leaves it out of the legend and the figure.
   cell, a bar, point or text panel draws no bar, dot or text for a row its
   `encoding.color` reads the value in, a tip label and a branch draw in the
   default color, and a row takes no tint. The row stays in the tree and the
-  alignment; a `rowTransform` filter drops rows.
+  alignment; a `rows.filter` drops rows.
 - A hidden feature value takes the features carrying it out of the overlay, the
   `features` panels and the `features` tracks, and out of their tooltips.
 - A hidden `support` value leaves its node's bubble plain.
@@ -1260,13 +1270,13 @@ reads, and r4 reads a T at the second CpG and carries none there.
 }
 ```
 
-| Field      | Meaning                                                                                              |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `mark`     | `features`, the mark the alignment panel draws                                                       |
-| `filter`   | field predicates over fields of the features, every test passing, as `rowTransform`'s `filter` takes |
-| `encoding` | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes   |
-| `height`   | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                              |
-| `position` | `overlap`, the default, or `pile`                                                                    |
+| Field      | Meaning                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| `mark`     | `features`, the mark the alignment panel draws                                                     |
+| `filter`   | field predicates over fields of the features, every test passing, as `rows.filter` takes           |
+| `encoding` | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes |
+| `height`   | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                            |
+| `position` | `overlap`, the default, or `pile`                                                                  |
 
 A filter reads a field the way `featureColor` does: `type`, `name`, any GFF
 attribute, or any field of a `features` record. A feature with no value for the
@@ -1581,12 +1591,14 @@ color.
 `domainMin` at or below 0, a `domainQuantile` outside 0.5 to 1, and a `type`
 other than `linear` or `log`.
 
-## rowTransform
+## rows and facet
 
-What the row axis does with the `rowData` fields: `filter` keeps the rows that
-pass every test, `sort` orders them, and `facet` stacks them in bands, each
+What the row axis does with the `rowData` fields and the row names:
+`rows.filter` keeps the rows that pass every test, `rows.sort` names the rows
+that lead and orders the rest by fields, and `facet` stacks them in bands, each
 labelled with its field's value. Every panel reads the one row order, so the
-tree, the labels, the row panels and the alignment move together.
+tree, the labels, the row panels and the alignment move together. `rows.tree`
+sets the tree's order and root, as [rows.tree](#rowstree) describes.
 
 ```json
 {
@@ -1595,21 +1607,22 @@ tree, the labels, the row panels and the alignment move together.
     "msa": ">duck\nMKAANSE\n>chicken\nMKA-NSE\n>goose\nMKAANSE\n>swan\nMKAGNSE",
     "treeMetadata": "{\"duck\":{\"host\":\"wild\",\"year\":2021},\"chicken\":{\"host\":\"poultry\",\"year\":2015},\"goose\":{\"host\":\"poultry\",\"year\":2022},\"swan\":{\"host\":\"wild\",\"year\":2009}}"
   },
-  "rowTransform": {
+  "rows": {
     "filter": [{ "field": "year", "range": [2010, null] }],
-    "sort": [{ "field": "year", "order": "descending" }],
-    "facet": { "field": "host", "sort": ["wild"] }
-  }
+    "sort": [{ "field": "year", "order": "descending" }]
+  },
+  "facet": { "field": "host", "sort": ["wild"] }
 }
 ```
 
-[Open this snapshot in the app][live-layers-rowtransform].
+[Open this snapshot in the app][live-layers-rows].
 
-| Field    | Meaning                                                                                      |
-| -------- | -------------------------------------------------------------------------------------------- |
-| `filter` | field predicates such as `[{field, oneOf: [values]}]` or `[{field, gte}]`, every one passing |
-| `sort`   | `[{field, order}]`, `order` being `ascending` (the default) or `descending`                  |
-| `facet`  | `{field, sort}`, where `sort` lists the values whose bands come first, in that order         |
+| Field         | Meaning                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `rows.filter` | field predicates such as `[{field, oneOf: [values]}]` or `[{field, gte}]`, every one passing              |
+| `rows.sort`   | row names, which lead in the order listed, and `{field, order}` keys, `order` `ascending` or `descending` |
+| `rows.tree`   | `{order, root}`, the tree's child order and root; see [rows.tree](#rowstree)                              |
+| `facet`       | `{field, sort}`, where `sort` lists the values whose bands come first; a field name is `{field}`          |
 
 A predicate is jbrowse-components' field predicate: a `field` and any of
 `equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every one
@@ -1625,37 +1638,52 @@ that is not a test beside one that is, such as `label`, is named and the tests
 apply. A filter keeping no row is not applied, and the header warns that it
 keeps none.
 
-A sort compares values in the natural order a scale's `domain` uses: numbers by
+`rows.sort` holds two kinds of entry, told apart by type. A string names a row,
+and the named rows lead in the order listed, as jbrowse-components' `rows.sort`
+and Vega-Lite's explicit sort order put them. An object `{field, order}` is a
+sort key over a `rowData` field, and the keys order the rows the list does not
+name. Where an entry sits among the other kind does not matter, so
+`["swan", {"field": "year"}]` and `[{"field": "year"}, "swan"]` both put swan
+first and the rest by year. A name that is no row of the alignment is skipped,
+and the header names it.
+
+A key compares values in the natural order a scale's `domain` uses: numbers by
 value, and digit runs by magnitude, so `2.3.2.1a` sorts before `2.3.4.4b`. Each
 further key orders the rows the keys before it leave tied, and rows tied on
 every key keep the file's order. Rows with no value sort last in either order.
 
 A facet stacks the bands the values `sort` lists first, then the other values in
 natural order, and the rows with no value last, under no label. Each band keeps
-the order the sort gives its rows. A band's label draws in the gutter the
-`bracket` clade mark uses, beside a bar over the band's rows, and exports with
-the figure the same way.
+the order `rows.sort` gives its rows, so a named row leads its band. A band's
+label draws in the gutter the `bracket` clade mark uses, beside a bar over the
+band's rows, and exports with the figure the same way. `"facet": "host"` is
+shorthand for `{"field": "host"}`, and the snapshot stores the object.
 
 With a tree, the tree sets the row order:
 
-- `filter` prunes the tree to the tips it keeps, as "Show only this clade"
+- `rows.filter` prunes the tree to the tips it keeps, as "Show only this clade"
   narrows it. An internal node whose tips all fail drops with them. The `clades`
   marks resolve against the whole tree, so a band keeps the rows of its clade
   that remain.
-- `sort` is not applied, and the header warns that the tree sets the order. This
-  holds with `drawTree` off, since collapses, the focus and the `clades` marks
-  and ops all follow the tree.
+- The row names in `rows.sort` rotate the tree towards them: at each node, the
+  child holding the earliest-named row comes first, and the children holding
+  none keep the `rows.tree.order` order after them. jbrowse-components rotates a
+  supplied tree towards its `rows.sort` the same way. A named row leads the
+  whole list only where the tree's clades allow it.
+- The field keys in `rows.sort` are not applied, and the header warns that the
+  tree sets the order. This holds with `drawTree` off, since collapses, the
+  focus and the `clades` marks and ops all follow the tree.
 - `facet` labels each band whose rows are one clade of the pruned tree: the most
   recent common ancestor of the band's tips has no other tips under it. A band
   that is not a clade draws no label, and the header warns, naming it. The rows
   stay in the tree's order.
 
-A link carries `rowTransform` as written: field names and values. Rerooting the
-tree keeps it, and a new `rowData` table reapplies it.
+A link carries `rows` and `facet` as written: row names, field names and values.
+Rerooting the tree keeps them, and a new `rowData` table reapplies them.
 
-React: the `rowTransform` prop on `MSAViewer`, or
-`model.setRowTransform(transform)`. Python: the `row_transform` trait, a dict of
-the same shape.
+React: the `rows` and `facet` props on `MSAViewer`, or `model.setRows(rows)` and
+`model.setFacet(facet)`. Python: the `rows` and `facet` traits, of the same
+shape.
 
 ## residueMappings
 
@@ -1816,44 +1844,60 @@ name the 11.x member it also carries.
 | `mark: "collapse"`            | `op: "collapse"`               | each record of `clades`                                                                                 |
 | `mark: "focus"`               | `op: "focus"`                  | each record of `clades`                                                                                 |
 | `mark: "rotate"`              | `op: "rotate"`                 | each record of `clades`                                                                                 |
+| `rowTransform.filter`         | `rows.filter`                  | the snapshot's top level                                                                                |
+| `rowTransform.sort`           | `rows.sort`                    | the snapshot's top level; each 11.x `{field, order}` entry reads as a field key                         |
+| `rowTransform.facet`          | `facet`                        | the snapshot's top level                                                                                |
+| `treeOrder`                   | `rows.tree.order`              | the snapshot's top level                                                                                |
+| `treeRoot`                    | `rows.tree.root`               | the snapshot's top level                                                                                |
 
 `subFeatureRows: false` lifts to nothing. A mark that writes its own `position`
 beside `subFeatureRows: true` keeps it, and `dataWarnings` names
 `subFeatureRows`. A snapshot writing `tracks` beside `turnedOffTracks` or
-`trackHeights` reads `tracks`, and `dataWarnings` names the 11.x key. A clade
-writing `op` beside an 11.x `mark: "collapse"`, `"focus"` or `"rotate"` applies
-`op`, and `dataWarnings` names the mark. A member of `scale` or `legend` the
-viewer does not read, such as a stray one an 11.x link carried, is now a scale
-problem, so it shows as a note in the legend on screen and in an exported
-figure.
+`trackHeights` reads `tracks`, and `dataWarnings` names the 11.x key. A snapshot
+writing `rows` beside `rowTransform.filter`, `rowTransform.sort`, `treeOrder` or
+`treeRoot` reads `rows`, one writing `facet` beside `rowTransform.facet` reads
+`facet`, and `dataWarnings` names each 11.x member left unread. A clade writing
+`op` beside an 11.x `mark: "collapse"`, `"focus"` or `"rotate"` applies `op`,
+and `dataWarnings` names the mark. A member of `scale` or `legend` the viewer
+does not read, such as a stray one an 11.x link carried, is now a scale problem,
+so it shows as a note in the legend on screen and in an exported figure.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 
-| 11.x                                            | 12.0                                                                               |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `model.setSubFeatureRows(true)`                 | `model.setMarks([{ mark: "features", position: "pile" }])`                         |
-| `model.subFeatureRows`                          | `model.alignmentMarks[i].position`                                                 |
-| `model.tipLabelColors`                          | `model.rowLabelColors`                                                             |
-| `markProblems` rule `mark-kind`, slot `kind`    | rule `mark-type`, slot `mark`                                                      |
-| `scaleProblems` rule `labels-domain`            | rule `names-domain`, slot `scale.names`                                            |
-| `scaleProblems` rule `names-twice`              | rule `unread-member`, slot `legend.labels`                                         |
-| `ColorLegend.labels`                            | `ColorScale.names`                                                                 |
-| `ResolvedRowPanel.kind`                         | `ResolvedRowPanel.mark`                                                            |
-| `RowPanelSpec.header`                           | `RowPanelSpec.name`; the resolved panel keeps `header` for the text its band draws |
-| `RowFeaturesSpec.x`, `ResolvedFeaturePanel.x`   | `.coordinates`, `"alignment"` or `"sequence"`                                      |
-| `ColumnTrackSpec.color`                         | `encoding.color.value`; `ColumnTrackShorthand.color` stays                         |
-| `ColumnTrackSpec.data`                          | `ColumnTrackSpec.values`, a string on a text track                                 |
-| `RowPointSpec.size`                             | `RowPointSpec.encoding.size.value`                                                 |
-| `model.turnedOffTracks.get(id)`                 | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                       |
-| `model.trackHeights.get(key)`                   | `model.tracks.get(key)?.height`                                                    |
-| `model.tracks`, every track                     | `model.allTracks`                                                                  |
-| `model.turnedOnTracks`                          | `model.shownTracks`                                                                |
-| `model.seedCladeMarks()`                        | `model.seedCladeOps()`                                                             |
-| `RowStripSpec`                                  | `RowRectSpec`                                                                      |
-| `TrackKind` `"arc"` and `"strip"`               | `"link"` and `"rect"`                                                              |
-| `CladeMark` `"collapse"`, `"focus"`, `"rotate"` | `CladeOp`, read from `Clade.op` and `ResolvedClade.op`                             |
-| `CladeMark` `"highlight"`                       | `"band"`                                                                           |
-| `MSAModelF({defaults: {turnedOffTracks}})`      | `defaults.tracks: {id: {show}}`                                                    |
+| 11.x                                                      | 12.0                                                                               |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `model.setSubFeatureRows(true)`                           | `model.setMarks([{ mark: "features", position: "pile" }])`                         |
+| `model.subFeatureRows`                                    | `model.alignmentMarks[i].position`                                                 |
+| `model.tipLabelColors`                                    | `model.rowLabelColors`                                                             |
+| `markProblems` rule `mark-kind`, slot `kind`              | rule `mark-type`, slot `mark`                                                      |
+| `scaleProblems` rule `labels-domain`                      | rule `names-domain`, slot `scale.names`                                            |
+| `scaleProblems` rule `names-twice`                        | rule `unread-member`, slot `legend.labels`                                         |
+| `ColorLegend.labels`                                      | `ColorScale.names`                                                                 |
+| `ResolvedRowPanel.kind`                                   | `ResolvedRowPanel.mark`                                                            |
+| `RowPanelSpec.header`                                     | `RowPanelSpec.name`; the resolved panel keeps `header` for the text its band draws |
+| `RowFeaturesSpec.x`, `ResolvedFeaturePanel.x`             | `.coordinates`, `"alignment"` or `"sequence"`                                      |
+| `ColumnTrackSpec.color`                                   | `encoding.color.value`; `ColumnTrackShorthand.color` stays                         |
+| `ColumnTrackSpec.data`                                    | `ColumnTrackSpec.values`, a string on a text track                                 |
+| `RowPointSpec.size`                                       | `RowPointSpec.encoding.size.value`                                                 |
+| `model.turnedOffTracks.get(id)`                           | `model.tracks.get(id)?.show`, `false` where 11.x held `true`                       |
+| `model.trackHeights.get(key)`                             | `model.tracks.get(key)?.height`                                                    |
+| `model.tracks`, every track                               | `model.allTracks`                                                                  |
+| `model.turnedOnTracks`                                    | `model.shownTracks`                                                                |
+| `model.seedCladeMarks()`                                  | `model.seedCladeOps()`                                                             |
+| `RowStripSpec`                                            | `RowRectSpec`                                                                      |
+| `TrackKind` `"arc"` and `"strip"`                         | `"link"` and `"rect"`                                                              |
+| `CladeMark` `"collapse"`, `"focus"`, `"rotate"`           | `CladeOp`, read from `Clade.op` and `ResolvedClade.op`                             |
+| `CladeMark` `"highlight"`                                 | `"band"`                                                                           |
+| `MSAModelF({defaults: {turnedOffTracks}})`                | `defaults.tracks: {id: {show}}`                                                    |
+| `model.rowTransform`                                      | `model.rows` and `model.facet`                                                     |
+| `model.setRowTransform(transform)`                        | `model.setRows(rows)` and `model.setFacet(facet)`                                  |
+| `model.rowTransformWarnings`                              | `model.rowsWarnings`                                                               |
+| `model.treeOrder`, `model.treeRoot`                       | getters reading `model.rows.tree`; `setTreeOrder` and `setTreeRoot` write it       |
+| `model.rows`, each row as `[name, sequence]`              | `model.rowSequences`                                                               |
+| `RowTransform`                                            | `Rows`, with `FacetSpec` for `facet`                                               |
+| `RowSort`, a `{field, order}` key                         | `RowSortKey`; `RowSort` is a row name or a `RowSortKey`                            |
+| `MSAViewer` props `rowTransform`, `treeOrder`, `treeRoot` | props `rows` and `facet`                                                           |
+| Python traits `row_transform`, `tree_order`, `tree_root`  | traits `rows` and `facet`                                                          |
 
 <!-- live-demo links (generated by genGuideLinks.mjs) -->
 
@@ -1889,5 +1933,5 @@ The model's own API changed with the members, and nothing reads the 11.x names:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A240%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2FtrpB.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2Ftrp-neighborhoods.gff%22%7D%2C%22height%22%3A430%2C%22rowHeight%22%3A26%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22coordinates%22%3A%22sequence%22%2C%22width%22%3A1080%2C%22name%22%3A%22trp%20neighborhood%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22role%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22trp%22%2C%22regulator%22%2C%22pseudogene%22%2C%22other%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%23f28e2b%22%2C%22%23d9d9d9%22%5D%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%2C%22transform%22%3A%5B%7B%22type%22%3A%22align%22%2C%22on%22%3A%22trpB%22%7D%5D%7D%5D%7D%7D
 [live-layers-strandpile]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A240%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2FtrpB.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2Ftrp-neighborhoods.gff%22%7D%2C%22height%22%3A530%2C%22rowHeight%22%3A34%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22coordinates%22%3A%22sequence%22%2C%22width%22%3A1080%2C%22name%22%3A%22trp%20neighborhood%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22role%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22trp%22%2C%22regulator%22%2C%22pseudogene%22%2C%22other%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%23f28e2b%22%2C%22%23d9d9d9%22%5D%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%2C%22transform%22%3A%5B%7B%22type%22%3A%22align%22%2C%22on%22%3A%22trpB%22%7D%5D%2C%22position%22%3A%22strandpile%22%7D%5D%7D%7D
-[live-layers-rowtransform]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Educk%5CnMKAANSE%5Cn%3Echicken%5CnMKA-NSE%5Cn%3Egoose%5CnMKAANSE%5Cn%3Eswan%5CnMKAGNSE%22%2C%22treeMetadata%22%3A%22%7B%5C%22duck%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2021%7D%2C%5C%22chicken%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2015%7D%2C%5C%22goose%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2022%7D%2C%5C%22swan%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2009%7D%7D%22%7D%2C%22rowTransform%22%3A%7B%22filter%22%3A%5B%7B%22field%22%3A%22year%22%2C%22range%22%3A%5B2010%2Cnull%5D%7D%5D%2C%22sort%22%3A%5B%7B%22field%22%3A%22year%22%2C%22order%22%3A%22descending%22%7D%5D%2C%22facet%22%3A%7B%22field%22%3A%22host%22%2C%22sort%22%3A%5B%22wild%22%5D%7D%7D%7D%7D
+[live-layers-rows]:
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Educk%5CnMKAANSE%5Cn%3Echicken%5CnMKA-NSE%5Cn%3Egoose%5CnMKAANSE%5Cn%3Eswan%5CnMKAGNSE%22%2C%22treeMetadata%22%3A%22%7B%5C%22duck%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2021%7D%2C%5C%22chicken%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2015%7D%2C%5C%22goose%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2022%7D%2C%5C%22swan%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2009%7D%7D%22%7D%2C%22rows%22%3A%7B%22filter%22%3A%5B%7B%22field%22%3A%22year%22%2C%22range%22%3A%5B2010%2Cnull%5D%7D%5D%2C%22sort%22%3A%5B%7B%22field%22%3A%22year%22%2C%22order%22%3A%22descending%22%7D%5D%7D%2C%22facet%22%3A%7B%22field%22%3A%22host%22%2C%22sort%22%3A%5B%22wild%22%5D%7D%7D%7D

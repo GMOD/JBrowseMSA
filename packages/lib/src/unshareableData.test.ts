@@ -45,7 +45,7 @@ test('a large pasted alignment renders but leaves the snapshot, and says so', ()
     msaFormat: 'fasta',
     data: { msa: bigMsa },
   })
-  expect(model.rows.length).toBe(400)
+  expect(model.rowSequences.length).toBe(400)
   expect(snapshotOf(model).data?.msa).toBeUndefined()
   expect(model.unshareableData).toEqual([
     { what: 'alignment', bytes: bigMsa.length },
@@ -59,7 +59,7 @@ test('the same alignment behind a URL is shareable at any size', () => {
     msaFilehandle: { locationType: 'UriLocation', uri: 'http://x/aln.fa' },
   })
   model.data.setMSA(bigMsa)
-  expect(model.rows.length).toBe(400)
+  expect(model.rowSequences.length).toBe(400)
   // the text is dropped, but the filehandle that refetches it is not
   expect(snapshotOf(model).data?.msa).toBeUndefined()
   expect(model.unshareableData).toEqual([])

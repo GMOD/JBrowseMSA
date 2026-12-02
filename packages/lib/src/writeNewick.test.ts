@@ -15,8 +15,7 @@ function makeModel(
     type: 'MsaView',
     msaFormat: 'fasta',
     data: { msa: names.map(n => `>${n}\nMK`).join('\n'), tree },
-    treeOrder: treeOrder ?? 'input',
-    ...(treeRoot ? { treeRoot } : {}),
+    rows: { tree: { order: treeOrder ?? 'input', root: treeRoot } },
   })
 }
 

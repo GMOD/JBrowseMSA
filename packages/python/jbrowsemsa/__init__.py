@@ -111,9 +111,16 @@ class MSAView(anywidget.AnyWidget):
     # panels between the tree and the alignment: a colored cell per row, or
     # the GFF's spans as arrows
     row_panels = traitlets.List(traitlets.Dict()).tag(sync=True)
-    # the rows filtered, sorted and banded by row_data fields:
-    # {"filter": [...], "sort": [...], "facet": {"field": ...}}
-    row_transform = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # the row axis: {"filter": [...], "sort": [...], "tree": {"order", "root"}}.
+    # sort lists row names, which lead, and {"field", "order"} keys; tree.root
+    # is "midpoint" or {"outgroup": [tip names]}
+    rows = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # bands of rows by a row_data field: the field name, or {"field", "sort"}
+    facet = traitlets.Union(
+        [traitlets.Unicode(), traitlets.Dict()],
+        default_value=None,
+        allow_none=True,
+    ).tag(sync=True)
     # the feature marks drawn over the alignment's cells, each
     # {"mark": "features", "filter", "encoding", "height"}; None draws one
     # over every feature, and [] draws none
@@ -128,17 +135,6 @@ class MSAView(anywidget.AnyWidget):
     draw_tree = traitlets.Bool(True).tag(sync=True)
     tree_area_width = traitlets.Float(None, allow_none=True).tag(sync=True)
     show_branch_len = traitlets.Bool(True).tag(sync=True)
-    tree_order = traitlets.Enum(
-        ["branchLength", "input", "ladderize", "ladderizeReverse"],
-        default_value=None,
-        allow_none=True,
-    ).tag(sync=True)
-    # "midpoint", or the outgroup's tip names: a list, or one name
-    tree_root = traitlets.Union(
-        [traitlets.Unicode(), traitlets.List(traitlets.Unicode())],
-        default_value=None,
-        allow_none=True,
-    ).tag(sync=True)
     hide_header = traitlets.Bool(False).tag(sync=True)
     # "auto" follows the notebook's light or dark theme; a dict is MUI theme
     # options merged over the JBrowse theme

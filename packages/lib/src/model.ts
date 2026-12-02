@@ -116,6 +116,8 @@ import {
   settingsPanelWidth,
   siteFills,
   treeScaleBarHeight,
+  defaultTreeOrder,
+  treeOrders,
 } from './constants.ts'
 import { createPaletteMap } from './createPaletteMap.ts'
 import { exportFileName } from './exportFileName.ts'
@@ -173,9 +175,13 @@ import {
   arrangeRows,
   bandsNotClades,
   facetClades,
+  facetOf,
+  leadRows,
   passesFilters,
   pruneTree,
+  sortKeys,
   tipNames,
+  withRowTree,
 } from './rowTransform.ts'
 import { colorProblems, valueScaleProblems } from './scaleProblems.ts'
 import {
@@ -284,14 +290,17 @@ import type {
   ResolvedValuePanel,
   ResolvedHighlight,
   ResolvedSelection,
-  TreeRoot,
   ResolvedRowPanel,
   RowCoordinates,
   RowDataInput,
   RowPanelSpec,
+  FacetSpec,
+  RowFacet,
   RowResidue,
-  RowTransform,
+  Rows,
   StructureResidue,
+  TreeOrder,
+  TreeRoot,
   TrackKind,
   UnshareableData,
   Viewport,
@@ -400,9 +409,10 @@ function smallColumnTracks(
  *
  * reset() applies a default snapshot filtered to this list, so any property
  * left off it resets, including downstream composed ones (e.g. the jbrowse
- * plugin's). Node ids are path-derived (node-0-0-1), so a carried-over
- * `collapsed` or `showOnly` id would match a real node in the next tree and
- * fold it.
+ * plugin's). Of `rows` it carries `tree.order` alone, since the filter, the
+ * sort and the root name rows of the loaded file. Node ids are path-derived
+ * (node-0-0-1), so a carried-over `collapsed` or `showOnly` id would match a
+ * real node in the next tree and fold it.
  *
  * Exported for modelReset.test.ts.
  */
@@ -420,7 +430,6 @@ export const preservedOnReset = new Set([
   'treeAreaWidth',
   'treeWidth',
   'showBranchLen',
-  'treeOrder',
   'drawTree',
   'drawNodeBubbles',
   'drawNodeLabels',
@@ -811,14 +820,6 @@ function stateModelFactory({
 
         /**
          * #property
-         * where the tree is rooted: `midpoint` roots it halfway along the
-         * longest path between two tips, `{outgroup}` on the branch above
-         * the tips named, and undefined keeps the file's root
-         */
-        treeRoot: types.frozen<TreeRoot | undefined>(),
-
-        /**
-         * #property
          * focus on particular subtree
          */
         showOnly: types.maybe(types.string),
@@ -1006,14 +1007,24 @@ function stateModelFactory({
         rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), []),
         /**
          * #property
-         * the row axis's transforms over `rowData`: `filter` keeps the rows
-         * passing every field predicate (`equal`, `lt`, `lte`, `gt`, `gte`,
-         * `range`, `oneOf`, `valid`), `sort`
-         * orders the rows by `[{field, order}]` where no tree does, and
-         * `facet: {field, sort?}` bands them under a label per value. See
-         * docs/layers.md
+         * the row axis: `filter` keeps the rows passing every field
+         * predicate over `rowData` (`equal`, `lt`, `lte`, `gt`, `gte`,
+         * `range`, `oneOf`, `valid`); `sort` lists row names, which lead in
+         * that order, and `{field, order}` keys, which order the rest where
+         * no tree does; and `tree: {order, root}` sets the order each node's
+         * children draw in (`branchLength` by default, `input`, `ladderize`
+         * or `ladderizeReverse`) and reroots the tree at the `midpoint` or
+         * on the branch above an `{outgroup}`. Under a tree the named rows
+         * rotate each clade towards them. See docs/layers.md
          */
-        rowTransform: types.frozen<RowTransform | undefined>(),
+        rows: types.frozen<Rows | undefined>(),
+        /**
+         * #property
+         * bands of rows under a label per value of a `rowData` field,
+         * `{field, sort?}`, where `sort` lists the values whose bands lead.
+         * A field name is shorthand for `{field}`. See docs/layers.md
+         */
+        facet: types.frozen<RowFacet | undefined>(),
         /**
          * #property
          * the feature marks the alignment panel draws over its cells, in
@@ -1573,15 +1584,43 @@ function stateModelFactory({
 
       /**
        * #action
-       * reroot the tree, which clears the node state (`clearNodeState`)
+       * reroot the tree as `rows.tree.root` spells it, which clears the node
+       * state (`clearNodeState`)
        */
-      setTreeRoot(treeRoot?: TreeRoot) {
-        if (compareStructural(self.treeRoot, treeRoot)) {
-          return
+      setTreeRoot(root?: TreeRoot) {
+        if (!compareStructural(self.rows?.tree?.root, root)) {
+          transaction(() => {
+            self.rows = withRowTree(self.rows, { root })
+            this.clearNodeState()
+          })
         }
+      },
+
+      /**
+       * #action
+       * set the order each node's children draw in, `rows.tree.order`
+       */
+      setTreeOrder(order: TreeOrder) {
+        self.rows = withRowTree(self.rows, {
+          order: order === defaultTreeOrder ? undefined : order,
+        })
+      },
+
+      /**
+       * #action
+       * replace the row axis's filter, sort and tree, clearing the node state
+       * (`clearNodeState`) where the root changes
+       */
+      setRows(rows?: Rows) {
         transaction(() => {
-          self.treeRoot = treeRoot
-          this.clearNodeState()
+          const rerooted = !compareStructural(
+            self.rows?.tree?.root,
+            rows?.tree?.root,
+          )
+          self.rows = rows
+          if (rerooted) {
+            this.clearNodeState()
+          }
         })
       },
 
@@ -1682,6 +1721,22 @@ function stateModelFactory({
     }))
 
     .views(self => ({
+      /**
+       * #getter
+       * the order each node's children draw in, `rows.tree.order` or
+       * `branchLength` where it is unset
+       */
+      get treeOrder(): TreeOrder {
+        return self.rows?.tree?.order ?? defaultTreeOrder
+      },
+      /**
+       * #getter
+       * where the tree is rooted, `rows.tree.root`: undefined keeps the
+       * file's root
+       */
+      get treeRoot() {
+        return self.rows?.tree?.root
+      },
       /**
        * #getter
        * the `rowPanels` records whose `mark` a row panel draws, each with its
@@ -2116,7 +2171,7 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the tree the file or the alignment gives, before `treeRoot`
+       * the tree the file or the alignment gives, before `rows.tree.root`
        */
       get inputTree(): NodeWithIds {
         const text = self.data.tree
@@ -2133,7 +2188,7 @@ function stateModelFactory({
       /**
        * #getter
        * the tree as the file or the alignment gives it, rerooted where
-       * `treeRoot` asks. Every node id, and so `collapsed`, `rotated` and
+       * `rows.tree.root` asks. Every node id, and so `collapsed`, `rotated` and
        * `showOnly`, refers to this tree.
        */
       get tree(): NodeWithIds {
@@ -2145,11 +2200,11 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the tests of `rowTransform.filter` that do not read, each with its
-       * index and why, which `filteredTree` leaves out
+       * the tests of `rows.filter` that do not read, each with its index and
+       * why, which `filteredTree` leaves out
        */
       get unreadRowFilters() {
-        const filters: unknown[] = self.rowTransform?.filter ?? []
+        const filters: unknown[] = self.rows?.filter ?? []
         return filters.flatMap((filter, index) => {
           const problem = predicateProblem(filter)
           return problem === undefined ? [] : [{ index, problem }]
@@ -2158,13 +2213,13 @@ function stateModelFactory({
 
       /**
        * #getter
-       * `tree` pruned to the tips `rowTransform.filter` keeps, the whole tree
+       * `tree` pruned to the tips `rows.filter` keeps, the whole tree
        * where no filter is set, and undefined where the filter keeps no tip.
        * A test that does not read is left out.
        */
       get filteredTree(): NodeWithIds | undefined {
         const unread = new Set(this.unreadRowFilters.map(f => f.index))
-        const filters = (self.rowTransform?.filter ?? []).filter(
+        const filters = (self.rows?.filter ?? []).filter(
           (_, index) => !unread.has(index),
         )
         return filters.length > 0
@@ -2177,25 +2232,39 @@ function stateModelFactory({
       /**
        * #getter
        * the tree the rows follow: `filteredTree`, with the rows of a file
-       * with no tree put in `rowTransform`'s sort and facet order. A filter
-       * keeping no row is left unapplied, and `dataWarnings` names it.
+       * with no tree put in `rows.sort` and `facet` order. A filter keeping
+       * no row is left unapplied, and `dataWarnings` names it.
        */
       get arrangedTree(): NodeWithIds {
         const tree = this.filteredTree ?? this.tree
         return tree.noTree
-          ? arrangeRows(tree, name => this.rowDataOf(name), self.rowTransform)
+          ? arrangeRows(
+              tree,
+              name => this.rowDataOf(name),
+              self.rows?.sort,
+              self.facet,
+            )
           : tree
       },
 
       /**
        * #getter
-       * one `bracket` clade per band of `rowTransform.facet`. Under a tree a
+       * the row names `rows.sort` lists, which a tree rotates its clades
+       * towards. Without a tree `arrangedTree` already puts them first.
+       */
+      get treeLeadRows() {
+        return this.arrangedTree.noTree ? [] : leadRows(self.rows?.sort)
+      },
+
+      /**
+       * #getter
+       * one `bracket` clade per band of `facet`. Under a tree a
        * band names its tips, and draws only where they are one clade of the
        * filtered tree; without one, the rows stack by band, and a band names
        * its first and last row.
        */
       get facetClades(): Clade[] {
-        const facet = self.rowTransform?.facet
+        const { facet } = self
         const tree = this.arrangedTree
         return facet
           ? facetClades(
@@ -2426,6 +2495,7 @@ function stateModelFactory({
           collapsed: self.collapsed,
           rotated: self.rotated,
           order: self.treeOrder,
+          lead: this.treeLeadRows,
           showOnly: self.showOnly,
         })
       },
@@ -2441,6 +2511,7 @@ function stateModelFactory({
             collapsed: [],
             rotated: self.rotated,
             order: self.treeOrder,
+            lead: this.treeLeadRows,
           }),
         )
       },
@@ -2471,6 +2542,7 @@ function stateModelFactory({
             collapsed: self.collapsed,
             rotated: self.rotated,
             order: self.treeOrder,
+            lead: this.treeLeadRows,
           }),
           { rowHeight: 1, treeWidth: 1 },
         )
@@ -2657,13 +2729,13 @@ function stateModelFactory({
        * insertion.
        */
       get insertionPositions() {
-        const { gappyColumns, rows, trimSpan } = this
+        const { gappyColumns, rowSequences, trimSpan } = this
         const result = new Map<string, { pos: number; letters: string }[]>()
         const from = trimSpan ? trimSpan.start - 1 : 0
         const inside = trimSpan
           ? blanksWithin(gappyColumns, from, trimSpan.end)
           : gappyColumns
-        for (const [name, seq] of inside.length > 0 ? rows : []) {
+        for (const [name, seq] of inside.length > 0 ? rowSequences : []) {
           const insertions = computeRowInsertions(
             inside,
             seq.slice(from, trimSpan?.end),
@@ -2676,8 +2748,9 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * each displayed row with an MSA row, as `[name, sequence]`
        */
-      get rows() {
+      get rowSequences() {
         const MSA = this.MSA
         return this.leaves
           .map(leaf => [leaf.data.name, MSA?.getRow(leaf.data.name)] as const)
@@ -2686,7 +2759,7 @@ function stateModelFactory({
       /**
        * #getter
        * number of rows on screen: the leaf count, which includes tree leaves
-       * with no matching MSA row (drawn blank), unlike `rows.length`.
+       * with no matching MSA row (drawn blank), unlike `rowSequences.length`.
        */
       get numRows() {
         return this.leaves.length
@@ -2748,7 +2821,9 @@ function stateModelFactory({
       get columns() {
         const columns2d = this.columns2d
         return new Map(
-          this.rows.map((row, index) => [row[0], columns2d[index]!] as const),
+          this.rowSequences.map(
+            (row, index) => [row[0], columns2d[index]!] as const,
+          ),
         )
       },
       /**
@@ -2756,7 +2831,9 @@ function stateModelFactory({
        */
       get columns2d() {
         const { blanks } = this
-        return this.rows.map(([, str]) => skipBlanks(blanks, str).toUpperCase())
+        return this.rowSequences.map(([, str]) =>
+          skipBlanks(blanks, str).toUpperCase(),
+        )
       },
       /**
        * #getter
@@ -2777,7 +2854,7 @@ function stateModelFactory({
        * of the hidden columns leaves cached
        */
       get rowLetters() {
-        return lettersInRows(this.rows.map(([, seq]) => seq))
+        return lettersInRows(this.rowSequences.map(([, seq]) => seq))
       },
 
       /**
@@ -4168,10 +4245,7 @@ function stateModelFactory({
               ]
             : []),
           ...(dataInitialized
-            ? [
-                ...this.rowTransformWarnings,
-                ...panelFilterWarnings(self.rowPanels),
-              ]
+            ? [...this.rowsWarnings, ...panelFilterWarnings(self.rowPanels)]
             : []),
           ...this.unreadSnapshotKeys,
           ...(self.snapshotInput?.notes ?? []),
@@ -4183,31 +4257,45 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * what `rowTransform` asks for and the view does not draw: a filter
+       * what `rows` and `facet` ask for and the view does not draw: a filter
        * test that does not read or a member it leaves out, a filter keeping
-       * no row, a sort under a tree, and facet bands that are not clades of
-       * the tree
+       * no row, a row name in `rows.sort` that names no row, field keys in
+       * `rows.sort` under a tree, an unknown `rows.tree.order`, and facet
+       * bands that are not clades of the tree
        */
-      get rowTransformWarnings(): string[] {
-        const transform = self.rowTransform
+      get rowsWarnings(): string[] {
+        const { rows } = self
         const notClades = self.facetBandsNotClades
+        const tips = new Set(self.treeTips.names)
+        const unknownRows = leadRows(rows?.sort).filter(name => !tips.has(name))
+        const order = rows?.tree?.order
         return [
           ...self.unreadRowFilters.map(
             ({ index, problem }) =>
-              `rowTransform.filter[${index}] is left out: ${problem}`,
+              `rows.filter[${index}] is left out: ${problem}`,
           ),
-          ...(transform?.filter ?? []).flatMap((filter, index) => {
+          ...(rows?.filter ?? []).flatMap((filter, index) => {
             const ignored = ignoredMembers(filter)
-            return ignored ? [`rowTransform.filter[${index}]: ${ignored}`] : []
+            return ignored ? [`rows.filter[${index}]: ${ignored}`] : []
           }),
-          ...(transform?.filter?.length && !self.filteredTree
+          ...(rows?.filter?.length && !self.filteredTree
             ? [
-                `rowTransform.filter keeps none of the ${self.treeTips.names.length} rows, so every row is shown`,
+                `rows.filter keeps none of the ${tips.size} rows, so every row is shown`,
               ]
             : []),
-          ...(transform?.sort?.length && !self.noTree
+          ...(unknownRows.length > 0
             ? [
-                'The tree sets the row order, so rowTransform.sort is not applied',
+                `rows.sort names ${unknownRows.length} rows the alignment does not have: ${unknownRows.slice(0, 5).join(', ')}${unknownRows.length > 5 ? ', …' : ''}`,
+              ]
+            : []),
+          ...(sortKeys(rows?.sort).length > 0 && !self.noTree
+            ? [
+                'The tree sets the row order, so the field keys of rows.sort are not applied',
+              ]
+            : []),
+          ...(order !== undefined && !treeOrders.some(o => o === order)
+            ? [
+                `rows.tree.order "${order}" is not one of ${treeOrders.join(', ')}, so the tree keeps the file's order`,
               ]
             : []),
           ...(notClades.length > 0
@@ -4578,10 +4666,11 @@ function stateModelFactory({
       },
       /**
        * #action
-       * replace the row axis's filter, sort and facet
+       * band the rows by a `rowData` field, `{field, sort?}` or the field
+       * name alone, or unset the bands
        */
-      setRowTransform(transform?: RowTransform) {
-        self.rowTransform = transform
+      setFacet(facet?: FacetSpec) {
+        self.facet = facetOf(facet)
       },
       /**
        * #action
@@ -6000,21 +6089,23 @@ function stateModelFactory({
       /**
        * #action
        * Return to the import form: reset every property not in
-       * `preservedOnReset` to its default, then clear the file-derived
-       * volatiles applySnapshot does not touch.
+       * `preservedOnReset` to its default, keeping `rows.tree.order`, then
+       * clear the file-derived volatiles applySnapshot does not touch.
        */
       reset() {
+        const order = self.rows?.tree?.order
         self.resetCount++
         self.loadWarnings = []
         self.dismissedWarnings = []
         self.setStatus(undefined)
         applySnapshot(
           self,
-          Object.fromEntries(
-            Object.entries(getSnapshot(self) as Record<string, unknown>).filter(
-              ([key]) => preservedOnReset.has(key),
-            ),
-          ),
+          Object.fromEntries([
+            ...Object.entries(
+              getSnapshot(self) as Record<string, unknown>,
+            ).filter(([key]) => preservedOnReset.has(key)),
+            ...(order ? [['rows', { tree: { order } }] as const] : []),
+          ]),
         )
         self.setError(undefined)
         self.setAnnotations([])

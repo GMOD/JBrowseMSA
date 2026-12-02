@@ -388,7 +388,7 @@ test('a row-table change or a re-sort leaves the marks as they are', () => {
     drawn.push(model.resolvedMarks)
   })
   model.setRowData({ a: { order: '2' }, b: { order: '1' } })
-  model.setRowTransform({ sort: [{ field: 'order' }] })
+  model.setRows({ sort: [{ field: 'order' }] })
   expect(model.rowNames).toEqual(['b', 'a'])
   dispose()
   expect(drawn).toHaveLength(1)

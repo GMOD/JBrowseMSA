@@ -155,6 +155,7 @@ function overviewKeys({
     model.collapsed.join(','),
     model.rotated.join(','),
     model.treeOrder,
+    model.treeLeadRows.join(','),
     JSON.stringify(model.clades),
     model.showBranchLen,
     width,

@@ -95,19 +95,6 @@ to the labels and the tree; `effectiveTreeAreaWidth` reads the width either way
 treeAreaWidth: types.maybe(types.number)
 ```
 
-#### property: treeOrder
-
-the order each node's children draw in: `branchLength` (shortest first), `input`
-(as the file gives them), `ladderize` (fewest tips first) or `ladderizeReverse`
-(most tips first)
-
-```js
-treeOrder: stripDefault(
-  types.enumeration < TreeOrder > ('TreeOrder', [...treeOrders]),
-  'branchLength',
-)
-```
-
 #### property: treeWidth
 
 width of the tree within the tree area, px. Undefined gives the tree the area
@@ -168,12 +155,6 @@ The tree then fills the area less the labels
 
 ```js
 setTreeAreaWidth: (n: number | undefined) => void
-```
-
-#### action: setTreeOrder
-
-```js
-setTreeOrder: (order: TreeOrder) => void
 ```
 
 #### action: setTreeWidth

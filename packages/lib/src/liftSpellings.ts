@@ -215,13 +215,58 @@ const liftedKeys = new Set([
   'subFeatureRows',
   'turnedOffTracks',
   'trackHeights',
+  'rowTransform',
+  'treeOrder',
+  'treeRoot',
 ])
 
-/** each 11.x top-level key a lift reads only while its 12.0 spelling is unwritten */
-const retiredKeys: [string, string][] = [
-  ['turnedOffTracks', 'tracks'],
-  ['trackHeights', 'tracks'],
-]
+const noMembers: Record<string, unknown> = {}
+
+function rowTransformOf(snapshot: Record<string, unknown>) {
+  return isRecord(snapshot.rowTransform) ? snapshot.rowTransform : noMembers
+}
+
+/**
+ * Each 11.x spelling a lift reads, as the snapshot writes it, with its 12.0
+ * spelling and the top-level `key` holding that, which written stops the lift
+ */
+function retiredSpellings(snapshot: Record<string, unknown>) {
+  const { filter, sort, facet } = rowTransformOf(snapshot)
+  return [
+    {
+      from: 'turnedOffTracks',
+      to: 'tracks',
+      key: 'tracks',
+      value: snapshot.turnedOffTracks,
+    },
+    {
+      from: 'trackHeights',
+      to: 'tracks',
+      key: 'tracks',
+      value: snapshot.trackHeights,
+    },
+    {
+      from: 'rowTransform.filter',
+      to: 'rows.filter',
+      key: 'rows',
+      value: filter,
+    },
+    { from: 'rowTransform.sort', to: 'rows.sort', key: 'rows', value: sort },
+    { from: 'rowTransform.facet', to: 'facet', key: 'facet', value: facet },
+    {
+      from: 'treeOrder',
+      to: 'rows.tree.order',
+      key: 'rows',
+      value: snapshot.treeOrder,
+    },
+    {
+      from: 'treeRoot',
+      to: 'rows.tree.root',
+      key: 'rows',
+      value: snapshot.treeRoot,
+    },
+  ]
+}
 
 /**
  * What a snapshot wrote at its top level that a lift did not read: `keys`,
@@ -255,8 +300,8 @@ function snapshotInput(snapshot: Record<string, unknown>): SnapshotInput {
     ),
     notes: [
       ...subFeatureRowsNotes(snapshot),
-      ...retiredKeys.flatMap(([from, to]) =>
-        snapshot[from] !== undefined && snapshot[to] !== undefined
+      ...retiredSpellings(snapshot).flatMap(({ from, to, key, value }) =>
+        value !== undefined && snapshot[key] !== undefined
           ? [
               `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
             ]
@@ -290,6 +335,38 @@ function liftTracks(snapshot: Record<string, unknown>) {
   return snapshot.tracks === undefined && Object.keys(tracks).length > 0
     ? { tracks }
     : {}
+}
+
+/**
+ * 11.x `rowTransform.filter` and `.sort`, `treeOrder` and `treeRoot` read
+ * into one `rows`, where the snapshot writes none
+ */
+function liftRows(snapshot: Record<string, unknown>) {
+  const { filter, sort } = rowTransformOf(snapshot)
+  const { treeOrder, treeRoot } = snapshot
+  const tree = {
+    ...(treeOrder === undefined ? {} : { order: treeOrder }),
+    ...(treeRoot === undefined ? {} : { root: treeRoot }),
+  }
+  const rows = {
+    ...(filter === undefined ? {} : { filter }),
+    ...(sort === undefined ? {} : { sort }),
+    ...(Object.keys(tree).length > 0 ? { tree } : {}),
+  }
+  return snapshot.rows === undefined && Object.keys(rows).length > 0
+    ? { rows }
+    : {}
+}
+
+/**
+ * `facet` stored as `{ field, sort? }`: a field name read as `{ field }`, and
+ * 11.x `rowTransform.facet` read in where the snapshot writes no `facet`
+ */
+function liftFacet(snapshot: Record<string, unknown>) {
+  const facet = snapshot.facet ?? rowTransformOf(snapshot).facet
+  return facet === undefined
+    ? {}
+    : { facet: typeof facet === 'string' ? { field: facet } : facet }
 }
 
 /**
@@ -342,6 +419,8 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
         ...liftMarks(snapshot),
         ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
         ...liftTracks(snapshot),
+        ...liftRows(snapshot),
+        ...liftFacet(snapshot),
       }
     : snapshot
 }

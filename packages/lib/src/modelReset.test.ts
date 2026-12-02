@@ -85,6 +85,16 @@ describe('reset', () => {
     expect(model.tracks.get('conservation')?.show).toBe(false)
   })
 
+  test('the tree order survives, and the rest of rows does not', () => {
+    const model = makeModel()
+    model.setRows({ filter: [{ field: 'host', valid: true }], sort: ['a'] })
+    model.setTreeOrder('ladderize')
+    model.setTreeRoot('midpoint')
+
+    model.reset()
+    expect(model.rows).toEqual({ tree: { order: 'ladderize' } })
+  })
+
   test('every property off preservedOnReset matches a fresh model', () => {
     const model = makeModel()
     model.toggleCollapsed(internalNodeId(model))

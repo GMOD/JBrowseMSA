@@ -20,9 +20,9 @@ const TreeNodeInfoDialog = observer(function ({
   nodeName: string
   onClose: () => void
 }) {
-  const { rows } = model
+  const { rowSequences } = model
   const metadata = model.rowDataOf(nodeName)
-  const res = rows.find(f => f[0] === nodeName)
+  const res = rowSequences.find(f => f[0] === nodeName)
   return (
     <Dialog
       onClose={() => {

@@ -661,9 +661,9 @@ export const linkSpecs = [
     }),
   },
   {
-    name: 'layers-rowtransform',
-    // the rowTransform section's inline snapshot: four rows filtered by year,
-    // sorted by it and banded by host
+    name: 'layers-rows',
+    // the rows and facet section's inline snapshot: four rows filtered by
+    // year, sorted by it and banded by host
     url: fileSnap({
       data: {
         msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE\n>goose\nMKAANSE\n>swan\nMKAGNSE',
@@ -674,11 +674,11 @@ export const linkSpecs = [
           swan: { host: 'wild', year: 2009 },
         }),
       },
-      rowTransform: {
+      rows: {
         filter: [{ field: 'year', range: [2010, null] }],
         sort: [{ field: 'year', order: 'descending' }],
-        facet: { field: 'host', sort: ['wild'] },
       },
+      facet: { field: 'host', sort: ['wild'] },
     }),
   },
   {

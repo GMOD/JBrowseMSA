@@ -17,10 +17,9 @@ import type {
   ResidueMapping,
   RowCoordinates,
   RowDataInput,
+  FacetSpec,
   RowPanelSpec,
-  RowTransform,
-  TreeOrder,
-  TreeRoot,
+  Rows,
   Viewport,
   mount,
 } from 'react-msaview'
@@ -51,7 +50,8 @@ export interface Traits {
   row_data: RowDataInput
   encodings: Encoding[]
   row_panels: RowPanelSpec[]
-  row_transform: RowTransform | null
+  rows: Rows | null
+  facet: FacetSpec | null
   marks: AlignmentMarkSpec[] | null
   relative_to: string | null
   region: Region | null
@@ -60,8 +60,6 @@ export interface Traits {
   draw_tree: boolean
   tree_area_width: number | null
   show_branch_len: boolean
-  tree_order: TreeOrder | null
-  tree_root: string | string[] | null
   hide_header: boolean
   theme: 'auto' | 'light' | 'dark' | Exclude<MSAViewerProps['theme'], string>
   clicked: Cell | null
@@ -96,7 +94,8 @@ export const INPUT_TRAITS = [
   'row_data',
   'encodings',
   'row_panels',
-  'row_transform',
+  'rows',
+  'facet',
   'marks',
   'relative_to',
   'region',
@@ -105,21 +104,9 @@ export const INPUT_TRAITS = [
   'draw_tree',
   'tree_area_width',
   'show_branch_len',
-  'tree_order',
-  'tree_root',
   'hide_header',
   'theme',
 ] as const
-
-// "midpoint", or one tip name or a list of them as the outgroup, as R's
-// tree_root takes them
-function treeRoot(root: Traits['tree_root']): TreeRoot | undefined {
-  return root === null || root === ''
-    ? undefined
-    : root === 'midpoint'
-      ? root
-      : { outgroup: typeof root === 'string' ? [root] : root }
-}
 
 // the kernel sends traitlets' None as null, and MSAViewer reads an absent prop
 // as "keep the default"
@@ -154,7 +141,8 @@ export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
     rowData: model.get('row_data'),
     encodings: model.get('encodings'),
     rowPanels: model.get('row_panels'),
-    rowTransform: optional(model.get('row_transform')),
+    rows: optional(model.get('rows')),
+    facet: optional(model.get('facet')),
     marks: optional(model.get('marks')),
     relativeTo: optional(model.get('relative_to')),
     region: optional(model.get('region')),
@@ -163,8 +151,6 @@ export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
     drawTree: model.get('draw_tree'),
     treeAreaWidth: optional(model.get('tree_area_width')),
     showBranchLen: model.get('show_branch_len'),
-    treeOrder: optional(model.get('tree_order')),
-    treeRoot: treeRoot(model.get('tree_root')),
     hideHeader: model.get('hide_header'),
     theme: theme === 'auto' ? hostTheme(doc) : theme,
   }

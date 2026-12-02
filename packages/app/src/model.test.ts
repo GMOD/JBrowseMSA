@@ -40,7 +40,7 @@ test('?data= takes the app snapshot', async () => {
     JSON.stringify({ msaview: { type: 'MsaView', data: { msa } } }),
   )
   expect(app.msaview.error).toBeUndefined()
-  expect(app.msaview.rows.length).toBe(2)
+  expect(app.msaview.rowSequences.length).toBe(2)
 })
 
 test('?data= takes a bare MsaView snapshot, as docs/layers.md writes it', async () => {
@@ -52,7 +52,7 @@ test('?data= takes a bare MsaView snapshot, as docs/layers.md writes it', async 
     }),
   )
   expect(app.msaview.error).toBeUndefined()
-  expect(app.msaview.rows.length).toBe(2)
+  expect(app.msaview.rowSequences.length).toBe(2)
   expect(app.msaview.highlights.length).toBe(1)
 })
 
@@ -111,7 +111,7 @@ test('decodeParam passes plain JSON through', async () => {
 test('?data= takes a gzipped snapshot', async () => {
   const app = await open(await encodeParam({ type: 'MsaView', data: { msa } }))
   expect(app.msaview.error).toBeUndefined()
-  expect(app.msaview.rows.length).toBe(2)
+  expect(app.msaview.rowSequences.length).toBe(2)
 })
 
 test('shareLink round-trips the view through the gzipped #data=', async () => {
@@ -122,7 +122,7 @@ test('shareLink round-trips the view through the gzipped #data=', async () => {
   const url = new URL(link.url!)
   expect(url.hash).toMatch(/^#data=z\./)
   const reopened = await open(linkParam(url))
-  expect(reopened.msaview.rows.length).toBe(2)
+  expect(reopened.msaview.rowSequences.length).toBe(2)
   expect(reopened.msaview.data.msa).toBe(msa)
 })
 

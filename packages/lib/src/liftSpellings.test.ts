@@ -361,6 +361,76 @@ test('tracks written beside turnedOffTracks is read, and the 11.x key named', ()
   roundTrips(model)
 })
 
+test('rowTransform, treeOrder and treeRoot lift into rows and facet', () => {
+  const model = load({
+    data: {
+      msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE\n>goose\nMKAANSE',
+      tree: '((duck,chicken),goose);',
+      treeMetadata: JSON.stringify({
+        duck: { host: 'duck', year: '2015' },
+        chicken: { host: 'chicken', year: '2009' },
+        goose: { host: 'goose', year: '2012' },
+      }),
+    },
+    rowTransform: {
+      filter: [{ field: 'year', gte: 2010 }],
+      sort: [{ field: 'year', order: 'descending' }],
+      facet: { field: 'host', sort: ['goose'] },
+    },
+    treeOrder: 'ladderize',
+    treeRoot: { outgroup: ['goose'] },
+  })
+  const stored = getSnapshot(model)
+  expect(stored.rows).toEqual({
+    filter: [{ field: 'year', gte: 2010 }],
+    sort: [{ field: 'year', order: 'descending' }],
+    tree: { order: 'ladderize', root: { outgroup: ['goose'] } },
+  })
+  expect(stored.facet).toEqual({ field: 'host', sort: ['goose'] })
+  expect(stored).not.toHaveProperty('rowTransform')
+  expect(stored).not.toHaveProperty('treeOrder')
+  expect(stored).not.toHaveProperty('treeRoot')
+  expect(model.treeOrder).toBe('ladderize')
+  expect(model.rowNames).toEqual(['goose', 'duck'])
+  expect(model.dataWarnings).toEqual([
+    'The tree sets the row order, so the field keys of rows.sort are not applied',
+  ])
+  roundTrips(model)
+})
+
+test('treeOrder alone lifts into rows.tree.order', () => {
+  const model = load({ treeOrder: 'input' })
+  expect(getSnapshot(model).rows).toEqual({ tree: { order: 'input' } })
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('a facet field name is stored as { field }', () => {
+  const model = load({ facet: 'host' })
+  expect(getSnapshot(model).facet).toEqual({ field: 'host' })
+  roundTrips(model)
+})
+
+test('rows and facet written beside rowTransform, treeOrder and treeRoot are read, and the 11.x spellings named', () => {
+  const model = load({
+    rows: { sort: ['chicken'] },
+    facet: { field: 'host' },
+    rowTransform: { filter: [{ field: 'host', valid: true }], facet: 'year' },
+    treeOrder: 'input',
+    treeRoot: 'midpoint',
+  })
+  const stored = getSnapshot(model)
+  expect(stored.rows).toEqual({ sort: ['chicken'] })
+  expect(stored.facet).toEqual({ field: 'host' })
+  expect(model.dataWarnings).toEqual([
+    'rowTransform.filter is the 11.x spelling of rows.filter, which the viewer reads in its place',
+    'rowTransform.facet is the 11.x spelling of facet, which the viewer reads in its place',
+    'treeOrder is the 11.x spelling of rows.tree.order, which the viewer reads in its place',
+    'treeRoot is the 11.x spelling of rows.tree.root, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})
+
 test("a text track's data lifts to values", () => {
   const model = load({
     columnTracks: [{ id: 'f', name: 'Frame', kind: 'text', data: '1231231' }],

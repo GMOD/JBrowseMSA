@@ -35,13 +35,12 @@ def test_save_writes_every_prop_the_front_end_sends():
         row_height=12,
         allowed_gappyness=50,
         relative_to="Mouse",
-        row_transform={"sort": [{"field": "host"}]},
+        rows={"sort": ["a", {"field": "host"}], "tree": {"order": "input", "root": "midpoint"}},
+        facet="host",
         marks=[{"mark": "features", "height": {"band": 1}}],
         region={"start": 1, "end": 3},
         selection={"start": 1, "end": 2},
         tree_area_width=150,
-        tree_order="input",
-        tree_root="a",
         theme="dark",
     )
     assert set(props(view)) == front_end_props()
@@ -49,14 +48,11 @@ def test_save_writes_every_prop_the_front_end_sends():
 
 def test_props_convert_the_traits_the_way_render_ts_does():
     letters = {"field": "residue", "scale": {"domain": ["A"], "range": ["red"]}}
-    view = MSAView(msa=MSA, residue_color=letters, tree_root="Mouse", msa_url="https://x.org/a.fa")
+    view = MSAView(msa=MSA, residue_color=letters, facet="", msa_url="https://x.org/a.fa")
     p = props(view)
     assert p["residueColor"] == letters
-    assert p["treeRoot"] == {"outgroup": ["Mouse"]}
     assert p["msaUrl"] == "https://x.org/a.fa"
-    assert "theme" not in p and "height" not in p and "tree" not in p
-    assert props(MSAView(tree_root="midpoint"))["treeRoot"] == "midpoint"
-    assert props(MSAView(tree_root=["a", "b"]))["treeRoot"] == {"outgroup": ["a", "b"]}
+    assert "theme" not in p and "height" not in p and "tree" not in p and "facet" not in p
 
 
 def test_a_file_type_the_cli_cannot_write_is_refused_before_it_runs(tmp_path):

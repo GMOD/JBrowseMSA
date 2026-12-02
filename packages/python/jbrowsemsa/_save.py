@@ -18,12 +18,6 @@ def _optional(value: Any) -> Any:
     return None if value == "" else value
 
 
-def _tree_root(root: Any) -> Any:
-    if root is None or root == "" or root == "midpoint":
-        return _optional(root)
-    return {"outgroup": [root] if isinstance(root, str) else list(root)}
-
-
 def props(view: Any) -> dict[str, Any]:
     """The props `propsFromModel` in src/render.ts builds from the same traits.
     `theme="auto"` follows the notebook in the browser and is light here."""
@@ -53,7 +47,8 @@ def props(view: Any) -> dict[str, Any]:
         "rowData": view.row_data,
         "encodings": view.encodings,
         "rowPanels": view.row_panels,
-        "rowTransform": view.row_transform,
+        "rows": view.rows,
+        "facet": _optional(view.facet),
         "marks": view.marks,
         "relativeTo": _optional(view.relative_to),
         "region": view.region,
@@ -62,8 +57,6 @@ def props(view: Any) -> dict[str, Any]:
         "drawTree": view.draw_tree,
         "treeAreaWidth": view.tree_area_width,
         "showBranchLen": view.show_branch_len,
-        "treeOrder": view.tree_order,
-        "treeRoot": _tree_root(view.tree_root),
         "hideHeader": view.hide_header,
         "theme": None if theme == "auto" else theme,
     }

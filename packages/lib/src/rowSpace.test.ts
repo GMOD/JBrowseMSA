@@ -28,7 +28,7 @@ function makeModel() {
 test('row space counts tree leaves, not just rows with sequence', () => {
   const model = makeModel()
   expect(model.rowNames).toEqual(['a', 'b', 'ghost'])
-  expect(model.rows.map(r => r[0])).toEqual(['a', 'b'])
+  expect(model.rowSequences.map(r => r[0])).toEqual(['a', 'b'])
   expect(model.numRows).toBe(3)
   expect(model.totalHeight).toBe(3 * model.rowHeight)
 })

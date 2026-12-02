@@ -3,10 +3,10 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import MSAModelF from './model.ts'
-import { bandOrder, passesFilters, pruneTree } from './rowTransform.ts'
+import { bandOrder, facetOf, passesFilters, pruneTree } from './rowTransform.ts'
 import { viewerSnapshot } from './viewerSnapshot.ts'
 
-import type { NodeWithIds, RowTransform } from './types.ts'
+import type { FacetSpec, NodeWithIds, Rows } from './types.ts'
 
 const msa = `>A
 MKAA
@@ -27,7 +27,10 @@ const rowData = {
   E: { host: 'chicken' },
 }
 
-function makeModel(rowTransform?: RowTransform, tree?: string) {
+function makeModel(
+  { rows, facet }: { rows?: Rows; facet?: FacetSpec } = {},
+  tree?: string,
+) {
   const model = MSAModelF().create({
     id: 'row-transform-test',
     type: 'MsaView',
@@ -37,7 +40,8 @@ function makeModel(rowTransform?: RowTransform, tree?: string) {
       tree,
       treeMetadata: JSON.stringify(rowData),
     },
-    rowTransform,
+    rows,
+    facet: facetOf(facet),
   })
   model.setWidth(800)
   return model
@@ -105,7 +109,7 @@ test('bands stack in the listed order, then in natural order', () => {
 })
 
 test('without a tree, a sort orders the rows, with no-value rows last either way', () => {
-  expect(makeModel({ sort: [{ field: 'year' }] }).rowNames).toEqual([
+  expect(makeModel({ rows: { sort: [{ field: 'year' }] } }).rowNames).toEqual([
     'B',
     'D',
     'A',
@@ -113,22 +117,27 @@ test('without a tree, a sort orders the rows, with no-value rows last either way
     'E',
   ])
   expect(
-    makeModel({ sort: [{ field: 'year', order: 'descending' }] }).rowNames,
+    makeModel({ rows: { sort: [{ field: 'year', order: 'descending' }] } })
+      .rowNames,
   ).toEqual(['C', 'A', 'D', 'B', 'E'])
 })
 
 test('a second sort key breaks the ties of the first', () => {
   expect(
     makeModel({
-      sort: [{ field: 'host' }, { field: 'year', order: 'descending' }],
+      rows: {
+        sort: [{ field: 'host' }, { field: 'year', order: 'descending' }],
+      },
     }).rowNames,
   ).toEqual(['B', 'E', 'C', 'A', 'D'])
 })
 
 test('without a tree, a filter drops rows and a facet stacks the rest in labelled bands', () => {
   const model = makeModel({
-    filter: [{ field: 'host', oneOf: ['duck', 'chicken'] }],
-    sort: [{ field: 'year' }],
+    rows: {
+      filter: [{ field: 'host', oneOf: ['duck', 'chicken'] }],
+      sort: [{ field: 'year' }],
+    },
     facet: { field: 'host', sort: ['duck'] },
   })
   expect(model.rowNames).toEqual(['A', 'C', 'B', 'E'])
@@ -157,35 +166,40 @@ test('the rows with no value for the facet field sit last with no label', () => 
 
 test('a filter takes the host field predicate', () => {
   expect(
-    makeModel({ filter: [{ field: 'year', gte: 2012 }] }).rowNames,
+    makeModel({ rows: { filter: [{ field: 'year', gte: 2012 }] } }).rowNames,
   ).toEqual(['A', 'C', 'D'])
   expect(
-    makeModel({ filter: [{ field: 'year', valid: false }] }).rowNames,
+    makeModel({ rows: { filter: [{ field: 'year', valid: false }] } }).rowNames,
   ).toEqual(['E'])
   expect(
-    makeModel({ filter: [{ field: 'host', equal: 'chicken' }] }).rowNames,
+    makeModel({ rows: { filter: [{ field: 'host', equal: 'chicken' }] } })
+      .rowNames,
   ).toEqual(['B', 'E'])
 })
 
 test('a filter test that does not read is left out and named', () => {
   const model = makeModel({
-    filter: [
-      { field: 'host', oneOf: ['duck'] },
-      // @ts-expect-error a test the filter does not take, which is the warning
-      { field: 'year', above: 2010 },
-    ],
+    rows: {
+      filter: [
+        { field: 'host', oneOf: ['duck'] },
+        // @ts-expect-error a test the filter does not take, which is the warning
+        { field: 'year', above: 2010 },
+      ],
+    },
   })
   expect(model.rowNames).toEqual(['A', 'C'])
   expect(model.dataWarnings).toEqual([
-    'rowTransform.filter[1] is left out: above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'rows.filter[1] is left out: above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
   ])
 })
 
 test('a filter keeping no row is left unapplied and warned about', () => {
-  const model = makeModel({ filter: [{ field: 'host', oneOf: ['swan'] }] })
+  const model = makeModel({
+    rows: { filter: [{ field: 'host', oneOf: ['swan'] }] },
+  })
   expect(model.rowNames).toEqual(['A', 'B', 'C', 'D', 'E'])
   expect(model.dataWarnings).toEqual([
-    'rowTransform.filter keeps none of the 5 rows, so every row is shown',
+    'rows.filter keeps none of the 5 rows, so every row is shown',
   ])
 })
 
@@ -193,18 +207,67 @@ const tree = '(((A,C),(B,D)),E);'
 
 test('under a tree, a filter prunes the tree to the kept tips', () => {
   const model = makeModel(
-    { filter: [{ field: 'host', oneOf: ['duck', 'goose'] }] },
+    { rows: { filter: [{ field: 'host', oneOf: ['duck', 'goose'] }] } },
     tree,
   )
   expect(model.rowNames).toEqual(['A', 'C', 'D'])
   expect(model.treeTips.names).toHaveLength(5)
 })
 
-test('under a tree, a sort is not applied and a warning says why', () => {
-  const model = makeModel({ sort: [{ field: 'year' }] }, tree)
+test('under a tree, a field key is not applied and a warning says why', () => {
+  const model = makeModel({ rows: { sort: [{ field: 'year' }] } }, tree)
   expect(model.rowNames).toEqual(['A', 'C', 'B', 'D', 'E'])
   expect(model.dataWarnings).toEqual([
-    'The tree sets the row order, so rowTransform.sort is not applied',
+    'The tree sets the row order, so the field keys of rows.sort are not applied',
+  ])
+})
+
+test('without a tree, the named rows lead in the order listed', () => {
+  expect(makeModel({ rows: { sort: ['D', 'B'] } }).rowNames).toEqual([
+    'D',
+    'B',
+    'A',
+    'C',
+    'E',
+  ])
+})
+
+test('the named rows lead and the field keys order the rest, wherever each is listed', () => {
+  const expected = ['E', 'B', 'D', 'A', 'C']
+  expect(
+    makeModel({ rows: { sort: ['E', { field: 'year' }] } }).rowNames,
+  ).toEqual(expected)
+  expect(
+    makeModel({ rows: { sort: [{ field: 'year' }, 'E'] } }).rowNames,
+  ).toEqual(expected)
+})
+
+test('the named rows lead within their facet band', () => {
+  const model = makeModel({
+    rows: { sort: ['C', 'E'] },
+    facet: 'host',
+  })
+  expect(model.rowNames).toEqual(['E', 'B', 'C', 'A', 'D'])
+})
+
+test('under a tree, each clade rotates towards the named rows', () => {
+  const model = makeModel({ rows: { sort: ['B', 'E'] } }, tree)
+  expect(model.rowNames).toEqual(['B', 'D', 'A', 'C', 'E'])
+  expect(model.dataWarnings).toEqual([])
+  expect(makeModel({ rows: { sort: ['E'] } }, tree).rowNames).toEqual([
+    'E',
+    'A',
+    'C',
+    'B',
+    'D',
+  ])
+})
+
+test('a named row the alignment does not have is warned about', () => {
+  const model = makeModel({ rows: { sort: ['Z', 'B'] } })
+  expect(model.rowNames).toEqual(['B', 'A', 'C', 'D', 'E'])
+  expect(model.dataWarnings).toEqual([
+    'rows.sort names 1 rows the alignment does not have: Z',
   ])
 })
 
@@ -237,7 +300,7 @@ test('under a tree, a band that is not a clade draws nothing and is counted', ()
 test('a band that is a clade once the filter prunes the tree draws', () => {
   const model = makeModel(
     {
-      filter: [{ field: 'host', oneOf: ['duck', 'goose'] }],
+      rows: { filter: [{ field: 'host', oneOf: ['duck', 'goose'] }] },
       facet: { field: 'host' },
     },
     splitTree,
@@ -247,23 +310,41 @@ test('a band that is a clade once the filter prunes the tree draws', () => {
   expect(model.dataWarnings).toEqual([])
 })
 
-test('the snapshot carries rowTransform as written, and a reroot keeps it', () => {
-  const transform: RowTransform = { facet: { field: 'clade' } }
-  const model = makeModel(transform, tree)
+test('the snapshot stores a facet field name as { field }, and a reroot keeps it', () => {
+  const rows: Rows = { filter: [{ field: 'host', valid: true }] }
+  const model = makeModel({ rows, facet: 'clade' }, tree)
   model.setTreeRoot('midpoint')
-  expect(getSnapshot(model).rowTransform).toEqual(transform)
+  expect(getSnapshot(model).facet).toEqual({ field: 'clade' })
+  expect(getSnapshot(model).rows).toEqual({
+    ...rows,
+    tree: { root: 'midpoint' },
+  })
   expect(model.resolvedClades.map(c => c.label)).toEqual([
     '2.3.2.1c',
     '2.3.4.4b',
   ])
-  expect(JSON.stringify(getSnapshot(makeModel()))).not.toContain('rowTransform')
+  const plain = JSON.stringify(getSnapshot(makeModel()))
+  expect(plain).not.toContain('rows')
+  expect(plain).not.toContain('facet')
 })
 
-test('the MSAViewer prop reaches the snapshot the viewer creates', () => {
-  const rowTransform: RowTransform = { sort: [{ field: 'year' }] }
+test('setFacet reads a field name as { field }', () => {
+  const model = makeModel()
+  model.setFacet('host')
+  expect(model.facet).toEqual({ field: 'host' })
+  model.setFacet(undefined)
+  expect(model.facet).toBeUndefined()
+})
+
+test('the MSAViewer props reach the snapshot the viewer creates', () => {
   const model = MSAModelF().create({
-    ...viewerSnapshot({ msa, rowData, rowTransform }),
+    ...viewerSnapshot({
+      msa,
+      rowData,
+      rows: { sort: [{ field: 'year' }] },
+      facet: 'host',
+    }),
     msaFormat: 'fasta',
   })
-  expect(model.rowNames).toEqual(['B', 'D', 'A', 'C', 'E'])
+  expect(model.rowNames).toEqual(['B', 'E', 'A', 'C', 'D'])
 })

@@ -149,8 +149,8 @@ FastTree, IQ-TREE and neighbor joining write. Rerooting renumbers the nodes, so
 it expands collapsed clades, clears rotations and leaves the show-only view.
 **File → Export tree as Newick** saves the tree with the root, order and
 rotations on screen, collapsed clades included.
-[Data layers](https://gmod.org/JBrowseMSA/layers#treeorder-and-treeroot) covers
-`treeOrder` and `treeRoot`, the properties behind these menus.
+[Data layers](https://gmod.org/JBrowseMSA/layers#rowstree) covers
+`rows.tree.order` and `rows.tree.root`, the properties behind these menus.
 
 **Settings → Tree → Tree overview** puts the whole tree in a band above the tree
 panel, small enough that a few hundred tips fit in 120 pixels, with the focused

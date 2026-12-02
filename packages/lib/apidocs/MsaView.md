@@ -72,7 +72,6 @@ that declares it.
 [treeAreaWidth](./Tree.md#property-treeareawidth),
 [treeWidth](./Tree.md#property-treewidth),
 [showBranchLen](./Tree.md#property-showbranchlen),
-[treeOrder](./Tree.md#property-treeorder),
 [drawTree](./Tree.md#property-drawtree),
 [drawNodeBubbles](./Tree.md#property-drawnodebubbles),
 [drawNodeLabels](./Tree.md#property-drawnodelabels),
@@ -84,7 +83,6 @@ that declares it.
 [setLabelsAlignRight](./Tree.md#action-setlabelsalignright),
 [setDrawTree](./Tree.md#action-setdrawtree),
 [setShowBranchLen](./Tree.md#action-setshowbranchlen),
-[setTreeOrder](./Tree.md#action-settreeorder),
 [setDrawNodeBubbles](./Tree.md#action-setdrawnodebubbles),
 [setDrawNodeLabels](./Tree.md#action-setdrawnodelabels),
 [setShowTreeOverview](./Tree.md#action-setshowtreeoverview),
@@ -206,6 +204,16 @@ See docs/layers.md
 
 ```js
 encodings: stripDefault(types.array(types.frozen<Encoding>()), [])
+```
+
+#### property: facet
+
+bands of rows under a label per value of a `rowData` field, `{field, sort?}`,
+where `sort` lists the values whose bands lead. A field name is shorthand for
+`{field}`. See docs/layers.md
+
+```js
+facet: types.frozen<RowFacet | undefined>()
 ```
 
 #### property: features
@@ -398,15 +406,19 @@ docs/layers.md
 rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), [])
 ```
 
-#### property: rowTransform
+#### property: rows
 
-the row axis's transforms over `rowData`: `filter` keeps the rows passing every
-field predicate (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`, `valid`),
-`sort` orders the rows by `[{field, order}]` where no tree does, and
-`facet: {field, sort?}` bands them under a label per value. See docs/layers.md
+the row axis: `filter` keeps the rows passing every field predicate over
+`rowData` (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`, `valid`); `sort`
+lists row names, which lead in that order, and `{field, order}` keys, which
+order the rest where no tree does; and `tree: {order, root}` sets the order each
+node's children draw in (`branchLength` by default, `input`, `ladderize` or
+`ladderizeReverse`) and reroots the tree at the `midpoint` or on the branch
+above an `{outgroup}`. Under a tree the named rows rotate each clade towards
+them. See docs/layers.md
 
 ```js
-rowTransform: types.frozen<RowTransform | undefined>()
+rows: types.frozen<Rows | undefined>()
 ```
 
 #### property: scrollX
@@ -516,16 +528,6 @@ filehandle object for tree metadata
 
 ```js
 treeMetadataFilehandle: types.maybe(FileLocation)
-```
-
-#### property: treeRoot
-
-where the tree is rooted: `midpoint` roots it halfway along the longest path
-between two tips, `{outgroup}` on the branch above the tips named, and undefined
-keeps the file's root
-
-```js
-treeRoot: types.frozen<TreeRoot | undefined>()
 ```
 
 #### property: trimToSelection
@@ -890,8 +892,8 @@ arrangedHierarchy: HierarchyNode<NodeWithIds>
 #### getter: arrangedTree
 
 the tree the rows follow: `filteredTree`, with the rows of a file with no tree
-put in `rowTransform`'s sort and facet order. A filter keeping no row is left
-unapplied, and `dataWarnings` names it.
+put in `rows.sort` and `facet` order. A filter keeping no row is left unapplied,
+and `dataWarnings` names it.
 
 ```js
 arrangedTree: NodeWithIds
@@ -1263,9 +1265,9 @@ facetBandsNotClades: string[]
 
 #### getter: facetClades
 
-one `bracket` clade per band of `rowTransform.facet`. Under a tree a band names
-its tips, and draws only where they are one clade of the filtered tree; without
-one, the rows stack by band, and a band names its first and last row.
+one `bracket` clade per band of `facet`. Under a tree a band names its tips, and
+draws only where they are one clade of the filtered tree; without one, the rows
+stack by band, and a band names its first and last row.
 
 ```js
 facetClades: Clade[]
@@ -1343,9 +1345,9 @@ filteredAnnotations: Annotation[]
 
 #### getter: filteredTree
 
-`tree` pruned to the tips `rowTransform.filter` keeps, the whole tree where no
-filter is set, and undefined where the filter keeps no tip. A test that does not
-read is left out.
+`tree` pruned to the tips `rows.filter` keeps, the whole tree where no filter is
+set, and undefined where the filter keeps no tip. A test that does not read is
+left out.
 
 ```js
 filteredTree: NodeWithIds | undefined
@@ -1476,7 +1478,7 @@ hoveredRowIndices: number[]
 
 #### getter: inputTree
 
-the tree the file or the alignment gives, before `treeRoot`
+the tree the file or the alignment gives, before `rows.tree.root`
 
 ```js
 inputTree: NodeWithIds
@@ -1728,7 +1730,7 @@ numColumns: number
 #### getter: numRows
 
 number of rows on screen: the leaf count, which includes tree leaves with no
-matching MSA row (drawn blank), unlike `rows.length`.
+matching MSA row (drawn blank), unlike `rowSequences.length`.
 
 ```js
 numRows: number
@@ -2010,10 +2012,23 @@ sum of each record's width
 rowPanelsWidth: number
 ```
 
-#### getter: rows
+#### getter: rowSequences
+
+each displayed row with an MSA row, as `[name, sequence]`
 
 ```js
-rows: [string, string][]
+rowSequences: [string, string][]
+```
+
+#### getter: rowsWarnings
+
+what `rows` and `facet` ask for and the view does not draw: a filter test that
+does not read or a member it leaves out, a filter keeping no row, a row name in
+`rows.sort` that names no row, field keys in `rows.sort` under a tree, an
+unknown `rows.tree.order`, and facet bands that are not clades of the tree
+
+```js
+rowsWarnings: string[]
 ```
 
 #### getter: rowTableKeys
@@ -2032,16 +2047,6 @@ of the raster tile cache and its keys.
 
 ```js
 rowTints: (string | undefined)[] | undefined
-```
-
-#### getter: rowTransformWarnings
-
-what `rowTransform` asks for and the view does not draw: a filter test that does
-not read or a member it leaves out, a filter keeping no row, a sort under a
-tree, and facet bands that are not clades of the tree
-
-```js
-rowTransformWarnings: string[]
 ```
 
 #### getter: scaleProblemNotes
@@ -2214,9 +2219,9 @@ totalWidth: number
 
 #### getter: tree
 
-the tree as the file or the alignment gives it, rerooted where `treeRoot` asks.
-Every node id, and so `collapsed`, `rotated` and `showOnly`, refers to this
-tree.
+the tree as the file or the alignment gives it, rerooted where `rows.tree.root`
+asks. Every node id, and so `collapsed`, `rotated` and `showOnly`, refers to
+this tree.
 
 ```js
 tree: NodeWithIds
@@ -2260,6 +2265,15 @@ it scales by.
 treeLayout: { root: LaidOutNode<NodeWithIds>; leaves: LaidOutNode<NodeWithIds>[]; rootToTipLength: number; }
 ```
 
+#### getter: treeLeadRows
+
+the row names `rows.sort` lists, which a tree rotates its clades towards.
+Without a tree `arrangedTree` already puts them first.
+
+```js
+treeLeadRows: string[]
+```
+
 #### getter: treeNewick
 
 the tree as Newick in the order and with the root it is drawn, with every clade,
@@ -2267,6 +2281,15 @@ collapsed or out of focus
 
 ```js
 treeNewick: string
+```
+
+#### getter: treeOrder
+
+the order each node's children draw in, `rows.tree.order` or `branchLength`
+where it is unset
+
+```js
+treeOrder: TreeOrder
 ```
 
 #### getter: treeOverviewClades
@@ -2307,6 +2330,14 @@ one layout serves any band size.
 treeOverviewLayout: { root: LaidOutNode<NodeWithIds>; numTips: number; maxDepthToLeaf: number; showBranchLen: boolean; } | undefined
 ```
 
+#### getter: treeRoot
+
+where the tree is rooted, `rows.tree.root`: undefined keeps the file's root
+
+```js
+treeRoot: TreeRoot | undefined
+```
+
 #### getter: treeScaleBar
 
 the branch-length scale bar over the tree, the guide of its branch-length scale:
@@ -2345,8 +2376,8 @@ typeFilteredAnnotations: Annotation[]
 
 #### getter: unreadRowFilters
 
-the tests of `rowTransform.filter` that do not read, each with its index and
-why, which `filteredTree` leaves out
+the tests of `rows.filter` that do not read, each with its index and why, which
+`filteredTree` leaves out
 
 ```js
 unreadRowFilters: {
@@ -2884,7 +2915,8 @@ rerootAt: (nodeId: string) => void
 #### action: reset
 
 Return to the import form: reset every property not in `preservedOnReset` to its
-default, then clear the file-derived volatiles applySnapshot does not touch.
+default, keeping `rows.tree.order`, then clear the file-derived volatiles
+applySnapshot does not touch.
 
 ```js
 reset: () => void
@@ -3036,6 +3068,15 @@ set error state
 
 ```js
 setError: (error?: unknown) => void
+```
+
+#### action: setFacet
+
+band the rows by a `rowData` field, `{field, sort?}` or the field name alone, or
+unset the bands
+
+```js
+setFacet: (facet?: FacetSpec | undefined) => void
 ```
 
 #### action: setFeatures
@@ -3280,12 +3321,13 @@ replace the panels drawn between the tree and the alignment
 setRowPanels: (panels: RowPanelSpec[]) => void
 ```
 
-#### action: setRowTransform
+#### action: setRows
 
-replace the row axis's filter, sort and facet
+replace the row axis's filter, sort and tree, clearing the node state
+(`clearNodeState`) where the root changes
 
 ```js
-setRowTransform: (transform?: RowTransform | undefined) => void
+setRows: (rows?: Rows | undefined) => void
 ```
 
 #### action: setScrollX
@@ -3406,12 +3448,21 @@ setTreeMetadata: (result: string) => void
 setTreeMetadataFilehandle: (treeMetadataFilehandle?: FileLocation | undefined) => void
 ```
 
-#### action: setTreeRoot
+#### action: setTreeOrder
 
-reroot the tree, which clears the node state (`clearNodeState`)
+set the order each node's children draw in, `rows.tree.order`
 
 ```js
-setTreeRoot: (treeRoot?: TreeRoot | undefined) => void
+setTreeOrder: (order: TreeOrder) => void
+```
+
+#### action: setTreeRoot
+
+reroot the tree as `rows.tree.root` spells it, which clears the node state
+(`clearNodeState`)
+
+```js
+setTreeRoot: (root?: TreeRoot | undefined) => void
 ```
 
 #### action: setTrimToSelection

@@ -194,10 +194,9 @@ A hidden feature value drops the features from `filteredAnnotations` and from a
 tooltips all lose them. A hidden row value leaves the row's marks unpainted and
 keeps the row: the strip cell, the label color, the branch color and the tint
 go, and the tree and the alignment keep their rows. Dropping the row would
-reflow every panel from a click on one strip of eight, and a `rowTransform`
-filter already drops rows by field. The on-screen legend strikes a hidden row
-through, and `exportLegendEntries` leaves it out, since the figure draws none of
-it.
+reflow every panel from a click on one strip of eight, and `rows.filter` already
+drops rows by field. The on-screen legend strikes a hidden row through, and
+`exportLegendEntries` leaves it out, since the figure draws none of it.
 
 The accession key, the overlay's palette where no `featureColor` names a field,
 toggles `turnedOffFeatures` through `setFilter`, the state the filter dialog

@@ -145,22 +145,23 @@ The color object, its scales and their legends and axes are in
 
 ## The tree
 
-- Node ids are path-derived from `tree`, which is `inputTree` after `treeRoot`
-  reroots it (`rootTree` in `treeDisplay.ts`, over `@gmod/newick`'s `rerootTree`
-  and `midpointRoot`). `collapsed`, `rotated` and `showOnly` hold those ids, so
-  `setTreeRoot` clears them through `clearNodeState` and the seeding clade marks
-  apply again. `treeRoot` names tips, so it survives a reload of the same tree.
-  `buildTreeRoot` sorts each node's children by `treeOrder`, then reverses the
-  `rotated` ones.
+- Node ids are path-derived from `tree`, which is `inputTree` after
+  `rows.tree.root` reroots it (`rootTree` in `treeDisplay.ts`, over
+  `@gmod/newick`'s `rerootTree` and `midpointRoot`). `collapsed`, `rotated` and
+  `showOnly` hold those ids, so `setTreeRoot` clears them through
+  `clearNodeState` and the seeding clade marks apply again. `rows.tree.root`
+  names tips, so it survives a reload of the same tree. `buildTreeRoot` sorts
+  each node's children by `rows.tree.order`, rotates them towards the row names
+  `rows.sort` lists, then reverses the `rotated` ones.
 - `msa-parsers`' `parseTree` reads every tree format the viewer takes (Newick,
   EMF, NCBI ASN.1), and `writeNewick` hands `@gmod/newick`'s writer the drawn
   tree with generated ids dropped.
-- `rowTransform` (`rowTransform.ts`) sits between `tree` and `root`:
-  `filteredTree` prunes the tips the filter refuses, keeping every node id, and
-  `arrangedTree` sorts and bands the root's children where the file has no tree.
-  `buildTreeRoot` reads `arrangedTree`, so every row reader follows it. A facet
-  band is a `bracket` clade (`facetClades`), resolved with the `clades` records
-  in `resolvedClades`. The design is in
+- `rows` and `facet` (`rowTransform.ts`) sit between `tree` and `root`:
+  `filteredTree` prunes the tips `rows.filter` refuses, keeping every node id,
+  and `arrangedTree` sorts and bands the root's children where the file has no
+  tree. `buildTreeRoot` reads `arrangedTree`, so every row reader follows it. A
+  facet band is a `bracket` clade (`facetClades`), resolved with the `clades`
+  records in `resolvedClades`. The design is in
   `agent-docs/reference/row-transforms.md`.
 - The tree overview (`components/tree/TreeOverview.tsx`,
   `renderTreeOverview.ts`) is the brush on the row scale, behind

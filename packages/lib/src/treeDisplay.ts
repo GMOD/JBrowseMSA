@@ -4,6 +4,7 @@ import { generateNodeIds } from 'msa-parsers'
 import { cladeHighlightAlpha, cladeHighlightColor } from './constants.ts'
 import {
   collapse,
+  descendants,
   find,
   forEachDescendant,
   hierarchy,
@@ -13,6 +14,7 @@ import {
   sort,
   sum as hierarchySum,
 } from './hierarchy.ts'
+import { compareRanks } from './rowTransform.ts'
 import { withAlpha } from './util.ts'
 
 import type { HierarchyNode } from './hierarchy.ts'
@@ -153,10 +155,33 @@ const childOrders: Record<
 }
 
 /**
+ * Each node's children put first where they hold a tip `lead` names, by the
+ * earliest-named tip each holds. The children holding none keep their order
+ * after them, so the tree rotates towards `lead` as far as its clades allow.
+ */
+function rotateTowards(hier: HierarchyNode, lead: readonly string[]) {
+  const rank = new Map(lead.map((name, i) => [name, i]))
+  const first = new Map<HierarchyNode, number>()
+  for (const node of descendants(hier).toReversed()) {
+    first.set(
+      node,
+      node.children
+        ? node.children.reduce(
+            (min, child) => Math.min(min, first.get(child)!),
+            Infinity,
+          )
+        : (rank.get(node.data.name) ?? Infinity),
+    )
+  }
+  sort(hier, (a, b) => compareRanks(first.get(a)!, first.get(b)!))
+}
+
+/**
  * The tree with the display transforms applied: leaf counts summed, children
- * put in `order` and each `rotated` node's reversed, `showOnly` taken as the
- * new root, and each `collapsed` clade folded. The overview builds the same
- * tree without the focus, so it shows the focused subtree inside the whole.
+ * put in `order`, then rotated towards the tips `lead` names, and each
+ * `rotated` node's reversed, `showOnly` taken as the new root, and each
+ * `collapsed` clade folded. The overview builds the same tree without the
+ * focus, so it shows the focused subtree inside the whole.
  */
 export function buildTreeRoot(
   tree: NodeWithIds,
@@ -164,11 +189,13 @@ export function buildTreeRoot(
     collapsed,
     rotated,
     order,
+    lead = [],
     showOnly,
   }: {
     collapsed: readonly string[]
     rotated: readonly string[]
     order: TreeOrder
+    lead?: readonly string[]
     showOnly?: string
   },
 ) {
@@ -177,6 +204,9 @@ export function buildTreeRoot(
   const compare = childOrders[order]
   if (compare) {
     sort(hier, compare)
+  }
+  if (lead.length > 0) {
+    rotateTowards(hier, lead)
   }
   if (rotated.length > 0) {
     const flip = new Set(rotated)
@@ -231,11 +261,11 @@ export function outgroupNode(root: HierarchyNode, outgroup: string[]) {
 }
 
 /**
- * `tree` rerooted as `treeRoot` asks, with fresh path ids. The ids of the tree
+ * `tree` rerooted as `rows.tree.root` asks, with fresh path ids. The ids of the tree
  * as written become names on unnamed nodes, and a rerooting would carry them
  * along as labels, so they come off first.
  */
-export function rootTree(tree: NodeWithIds, treeRoot: TreeRoot) {
+export function rootTree(tree: NodeWithIds, root: TreeRoot) {
   const plain = new Map<NodeWithIds, NewickNode>()
   for (const node of preorder(tree).toReversed()) {
     plain.set(node, {
@@ -245,12 +275,12 @@ export function rootTree(tree: NodeWithIds, treeRoot: TreeRoot) {
     })
   }
   const input = plain.get(tree)!
-  if (treeRoot === 'midpoint') {
+  if (root === 'midpoint') {
     return generateNodeIds(midpointRoot(input))
   }
   const target = outgroupNode(
     hierarchy(tree, d => d.children),
-    treeRoot.outgroup,
+    root.outgroup,
   )
   return target
     ? generateNodeIds(rerootTree(input, plain.get(target.data)!))

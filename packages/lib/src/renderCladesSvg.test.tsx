@@ -174,7 +174,7 @@ test('a facet without a tree exports a label per band beside its rows', async ()
         D: { group: 'alpha' },
       }),
     },
-    rowTransform: { facet: { field: 'group' } },
+    facet: { field: 'group' },
   })
   const svg = await renderToSvg(model, {
     theme: createJBrowseTheme(),

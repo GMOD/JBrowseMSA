@@ -63,7 +63,7 @@ const MetadataDialog = observer(function ({
           </>
         )}
         <Typography variant="h6">Sequences</Typography>
-        <SequenceTextArea str={model.rows} />
+        <SequenceTextArea str={model.rowSequences} />
       </DialogContent>
     </Dialog>
   )

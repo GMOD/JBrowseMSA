@@ -40,50 +40,49 @@ The install line pins the majors the viewer shares with `@jbrowse/core`;
 
 Props:
 
-| Prop                | Type                     | Description                                                                                                        |
-| ------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `msa`               | `string`                 | Alignment text (FASTA, Stockholm, Clustal, A3M, EMF)                                                               |
-| `tree`              | `string`                 | Newick tree text                                                                                                   |
-| `gff`               | `string`                 | Annotations to overlay (GFF3 text)                                                                                 |
-| `features`          | `Feature[]`              | Annotations as JSON: `{row, start, end, name, ...}`, drawn with the GFF's                                          |
-| `msaFilehandle`     | `FileLocation`           | Remote file location for alignment                                                                                 |
-| `treeFilehandle`    | `FileLocation`           | Remote file location for tree                                                                                      |
-| `gffFilehandle`     | `FileLocation`           | Remote file location for domain GFF                                                                                |
-| `msaUrl`            | `string`                 | URL of the alignment; `msaFilehandle` wins when both are set                                                       |
-| `treeUrl`           | `string`                 | URL of the Newick tree; `treeFilehandle` wins when both are set                                                    |
-| `gffUrl`            | `string`                 | URL of the GFF; `gffFilehandle` wins when both are set                                                             |
-| `residueColor`      | `ResidueColor`           | `{channel, field, scale}`: what the residue colors paint, and the scheme or the letter colors (see below)          |
-| `height`            | `number`                 | Widget height in pixels                                                                                            |
-| `colWidth`          | `number`                 | Per-column width in pixels (horizontal zoom)                                                                       |
-| `rowHeight`         | `number`                 | Per-row height in pixels (vertical zoom)                                                                           |
-| `allowedGappyness`  | `number`                 | Hide columns at least this percent gaps (default 100, hide nothing)                                                |
-| `relativeTo`        | `string`                 | Row name to diff every other row against; matches draw as `.`                                                      |
-| `drawTree`          | `boolean`                | Draw the phylogeny (default true); false leaves a label gutter                                                     |
-| `treeAreaWidth`     | `number`                 | Fixed width of the tree/label gutter; unset fits it to the labels and the tree                                     |
-| `columnTracks`      | `ColumnTrackSpec[]`      | Tracks supplied as data (see below)                                                                                |
-| `highlights`        | `Highlight[]`            | Labeled highlights (see below)                                                                                     |
-| `highlightColumns`  | `number[]`               | Columns (1-based, like `highlights`), one band per run of adjacent columns                                         |
-| `clades`            | `Clade[]`                | Tree clades with a mark over them or an op on their node                                                           |
-| `residueMappings`   | `ResidueMapping[]`       | Structure residue for each residue of a row                                                                        |
-| `rowCoordinates`    | `RowCoordinates[]`       | `{row, start, name?}`: the coordinates the ruler and tooltips number a row's residues in                           |
-| `rowData`           | `Record<string, ...>`    | Extra fields per row name, such as a lineage or a host                                                             |
-| `encodings`         | `Encoding[]`             | What the marks read: `rowLabelColor`, `rowTint`, `branch`, `nodePoint`, `featureColor`, `featureLabel`, `rowLabel` |
-| `rowPanels`         | `RowPanelSpec[]`         | Panels between the tree and the alignment, one cell per row                                                        |
-| `rowTransform`      | `RowTransform`           | Filter, sort and facet the rows by `rowData` fields                                                                |
-| `marks`             | `AlignmentMarkSpec[]`    | The feature marks drawn over the alignment's cells; unset draws one over every feature                             |
-| `showBranchLen`     | `boolean`                | Draw branch lengths (default true); false draws a cladogram                                                        |
-| `treeOrder`         | `TreeOrder`              | Child order: `branchLength` (default), `input`, `ladderize`, `ladderizeReverse`                                    |
-| `treeRoot`          | `TreeRoot`               | Reroot: `'midpoint'`, or `{outgroup: [tip names]}`                                                                 |
-| `region`            | `Region`                 | Zoom to `{row, start, end}` residues, or `{start, end}` columns                                                    |
-| `selection`         | `MsaSelection`           | The selected block: `{start, end}` columns and optional `rows` names                                               |
-| `trimToSelection`   | `boolean`                | Hide every column outside `selection` (default false)                                                              |
-| `hideHeader`        | `boolean`                | Leave out the toolbar, for a page drawing its own controls                                                         |
-| `theme`             | `string \| ThemeOptions` | `'light'` (default), `'dark'`, or MUI theme options merged over JBrowse's                                          |
-| `onCellHover`       | `(cell) => void`         | The cell under the pointer (see below)                                                                             |
-| `onCellClick`       | `(cell) => void`         | The cell a click pinned, or `undefined` when a click clears it                                                     |
-| `onViewportChange`  | `(viewport) => void`     | The alignment columns on screen                                                                                    |
-| `onSelectionChange` | `(selection) => void`    | The selected block after each change, or `undefined` when it clears                                                |
-| `onModel`           | `(model) => void`        | The model the viewer built, for the model API below                                                                |
+| Prop                | Type                     | Description                                                                                                                                                                                                           |
+| ------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `msa`               | `string`                 | Alignment text (FASTA, Stockholm, Clustal, A3M, EMF)                                                                                                                                                                  |
+| `tree`              | `string`                 | Newick tree text                                                                                                                                                                                                      |
+| `gff`               | `string`                 | Annotations to overlay (GFF3 text)                                                                                                                                                                                    |
+| `features`          | `Feature[]`              | Annotations as JSON: `{row, start, end, name, ...}`, drawn with the GFF's                                                                                                                                             |
+| `msaFilehandle`     | `FileLocation`           | Remote file location for alignment                                                                                                                                                                                    |
+| `treeFilehandle`    | `FileLocation`           | Remote file location for tree                                                                                                                                                                                         |
+| `gffFilehandle`     | `FileLocation`           | Remote file location for domain GFF                                                                                                                                                                                   |
+| `msaUrl`            | `string`                 | URL of the alignment; `msaFilehandle` wins when both are set                                                                                                                                                          |
+| `treeUrl`           | `string`                 | URL of the Newick tree; `treeFilehandle` wins when both are set                                                                                                                                                       |
+| `gffUrl`            | `string`                 | URL of the GFF; `gffFilehandle` wins when both are set                                                                                                                                                                |
+| `residueColor`      | `ResidueColor`           | `{channel, field, scale}`: what the residue colors paint, and the scheme or the letter colors (see below)                                                                                                             |
+| `height`            | `number`                 | Widget height in pixels                                                                                                                                                                                               |
+| `colWidth`          | `number`                 | Per-column width in pixels (horizontal zoom)                                                                                                                                                                          |
+| `rowHeight`         | `number`                 | Per-row height in pixels (vertical zoom)                                                                                                                                                                              |
+| `allowedGappyness`  | `number`                 | Hide columns at least this percent gaps (default 100, hide nothing)                                                                                                                                                   |
+| `relativeTo`        | `string`                 | Row name to diff every other row against; matches draw as `.`                                                                                                                                                         |
+| `drawTree`          | `boolean`                | Draw the phylogeny (default true); false leaves a label gutter                                                                                                                                                        |
+| `treeAreaWidth`     | `number`                 | Fixed width of the tree/label gutter; unset fits it to the labels and the tree                                                                                                                                        |
+| `columnTracks`      | `ColumnTrackSpec[]`      | Tracks supplied as data (see below)                                                                                                                                                                                   |
+| `highlights`        | `Highlight[]`            | Labeled highlights (see below)                                                                                                                                                                                        |
+| `highlightColumns`  | `number[]`               | Columns (1-based, like `highlights`), one band per run of adjacent columns                                                                                                                                            |
+| `clades`            | `Clade[]`                | Tree clades with a mark over them or an op on their node                                                                                                                                                              |
+| `residueMappings`   | `ResidueMapping[]`       | Structure residue for each residue of a row                                                                                                                                                                           |
+| `rowCoordinates`    | `RowCoordinates[]`       | `{row, start, name?}`: the coordinates the ruler and tooltips number a row's residues in                                                                                                                              |
+| `rowData`           | `Record<string, ...>`    | Extra fields per row name, such as a lineage or a host                                                                                                                                                                |
+| `encodings`         | `Encoding[]`             | What the marks read: `rowLabelColor`, `rowTint`, `branch`, `nodePoint`, `featureColor`, `featureLabel`, `rowLabel`                                                                                                    |
+| `rowPanels`         | `RowPanelSpec[]`         | Panels between the tree and the alignment, one cell per row                                                                                                                                                           |
+| `rows`              | `Rows`                   | The row axis: `filter` by `rowData` fields, `sort` by row names and fields, and `tree: {order, root}` (`branchLength` (default), `input`, `ladderize`, `ladderizeReverse`; `'midpoint'` or `{outgroup: [tip names]}`) |
+| `facet`             | `FacetSpec`              | Band the rows by a `rowData` field: `{field, sort?}`, or the field name                                                                                                                                               |
+| `marks`             | `AlignmentMarkSpec[]`    | The feature marks drawn over the alignment's cells; unset draws one over every feature                                                                                                                                |
+| `showBranchLen`     | `boolean`                | Draw branch lengths (default true); false draws a cladogram                                                                                                                                                           |
+| `region`            | `Region`                 | Zoom to `{row, start, end}` residues, or `{start, end}` columns                                                                                                                                                       |
+| `selection`         | `MsaSelection`           | The selected block: `{start, end}` columns and optional `rows` names                                                                                                                                                  |
+| `trimToSelection`   | `boolean`                | Hide every column outside `selection` (default false)                                                                                                                                                                 |
+| `hideHeader`        | `boolean`                | Leave out the toolbar, for a page drawing its own controls                                                                                                                                                            |
+| `theme`             | `string \| ThemeOptions` | `'light'` (default), `'dark'`, or MUI theme options merged over JBrowse's                                                                                                                                             |
+| `onCellHover`       | `(cell) => void`         | The cell under the pointer (see below)                                                                                                                                                                                |
+| `onCellClick`       | `(cell) => void`         | The cell a click pinned, or `undefined` when a click clears it                                                                                                                                                        |
+| `onViewportChange`  | `(viewport) => void`     | The alignment columns on screen                                                                                                                                                                                       |
+| `onSelectionChange` | `(selection) => void`    | The selected block after each change, or `undefined` when it clears                                                                                                                                                   |
+| `onModel`           | `(model) => void`        | The model the viewer built, for the model API below                                                                                                                                                                   |
 
 The viewer applies a changed prop to the mounted model, so a host can put a
 control on one without re-fetching the alignment. Each prop updates only its own
@@ -91,12 +90,12 @@ setting, so the host's next render keeps a change made inside the viewer, such
 as a scheme picked from the menu or a row dragged taller. The viewer compares
 the data layers (`highlights`, `features`, `clades`, `columnTracks`,
 `residueMappings`, `rowCoordinates`, `rowData`, `encodings`, `rowPanels`,
-`rowTransform`, `marks`, `highlightColumns`), `selection`, `treeRoot` and the
-filehandles by content, so passing a freshly computed array or location object
-on every render costs nothing. A new `msa` or `tree` string, or an `msaUrl`,
-`treeUrl`, `msaFilehandle` or `treeFilehandle` pointing somewhere else, builds a
-new model and resets the view. A new `gff`, `gffUrl` or `gffFilehandle` replaces
-the annotations and keeps the view.
+`rows`, `facet`, `marks`, `highlightColumns`), `selection` and the filehandles
+by content, so passing a freshly computed array or location object on every
+render costs nothing. A new `msa` or `tree` string, or an `msaUrl`, `treeUrl`,
+`msaFilehandle` or `treeFilehandle` pointing somewhere else, builds a new model
+and resets the view. A new `gff`, `gffUrl` or `gffFilehandle` replaces the
+annotations and keeps the view.
 
 ### Events
 
@@ -173,11 +172,11 @@ focuses or rotates it. `rowData` is a field table keyed by row name. `encodings`
 colors the tip labels, rows and branches by a `rowData` field, and the
 annotation spans by a field of the GFF. `rowPanels` draws per-row panels between
 the tree and the alignment: colored strips, or the GFF's spans as gene arrows.
-`rowTransform` filters the rows by a `rowData` field, and without a tree sorts
-them and stacks them in labelled bands. `marks` lists the feature marks the
-alignment draws over its cells, each over the features its `filter` passes, so
-modification calls can fill the cells over the residue colors while exons draw
-as bars under the row.
+`rows` filters the rows by a `rowData` field, puts the rows it names first, and
+without a tree sorts the rest by fields; `facet` stacks them in labelled bands.
+`marks` lists the feature marks the alignment draws over its cells, each over
+the features its `filter` passes, so modification calls can fill the cells over
+the residue colors while exons draw as bars under the row.
 
 The [layers reference](https://gmod.org/JBrowseMSA/layers) lists every field of
 every layer, with examples, and the coordinate rules they share. At runtime

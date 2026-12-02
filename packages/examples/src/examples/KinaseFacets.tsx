@@ -73,9 +73,7 @@ const KinaseFacets = observer(function KinaseFacets() {
       height: 400,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       data: { msa: kinases.msa },
-      rowTransform: {
-        facet: { field: 'group', sort: Object.keys(groupColors) },
-      },
+      facet: { field: 'group', sort: Object.keys(groupColors) },
       highlights: marks.map(({ name, color }) => ({
         start: landmarks[name].column,
         end: landmarks[name].column,

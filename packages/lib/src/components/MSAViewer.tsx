@@ -35,10 +35,9 @@ import type {
   ResidueMapping,
   RowCoordinates,
   RowDataInput,
+  FacetSpec,
   RowPanelSpec,
-  RowTransform,
-  TreeOrder,
-  TreeRoot,
+  Rows,
   Viewport,
 } from '../types.ts'
 import type { FileLocation as FileLocationType } from '@jbrowse/core/util/types'
@@ -140,13 +139,22 @@ export interface MSAViewerProps {
    */
   rowPanels?: RowPanelSpec[]
   /**
-   * the row axis's transforms over `rowData`: `filter` keeps the rows passing
-   * every field predicate (`equal`, `lt`, `lte`, `gt`, `gte`, `range`,
-   * `oneOf`, `valid`), `sort` orders them by
-   * `[{field, order}]` where there is no tree, and `facet: {field, sort?}`
-   * bands them under a label per value (see docs/layers.md)
+   * the row axis: `filter` keeps the rows passing every field predicate over
+   * `rowData` (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`,
+   * `valid`), `sort` lists row names, which lead in that order, and
+   * `{field, order}` keys, which order the rest where there is no tree, and
+   * `tree: {order, root}` sets the order each node's children draw in
+   * (`branchLength` by default, `input`, `ladderize` or `ladderizeReverse`)
+   * and reroots the tree at the `midpoint` or above an `{outgroup}` of tip
+   * names (see docs/layers.md)
    */
-  rowTransform?: RowTransform
+  rows?: Rows
+  /**
+   * bands of rows under a label per value of a `rowData` field:
+   * `{field, sort?}`, where `sort` lists the values whose bands lead, or the
+   * field name alone (see docs/layers.md)
+   */
+  facet?: FacetSpec
   /**
    * the feature marks the alignment panel draws over its cells, in drawing
    * order: `{mark: 'features', filter?, encoding?: {color?, text?}, height?,
@@ -162,17 +170,6 @@ export interface MSAViewerProps {
   treeAreaWidth?: number
   /** draw branch lengths (default true); false draws a cladogram */
   showBranchLen?: boolean
-  /**
-   * the order each node's children draw in: `branchLength` (default,
-   * shortest first), `input` (as the file gives them), `ladderize` (fewest
-   * tips first) or `ladderizeReverse` (most tips first)
-   */
-  treeOrder?: TreeOrder
-  /**
-   * reroot the tree: `midpoint`, or `{outgroup: [tip names]}` on the branch
-   * above those tips' common ancestor
-   */
-  treeRoot?: TreeRoot
   /**
    * a span to zoom and scroll to once the alignment loads, and again whenever
    * it changes: `{row, start, end}` in residues of that row, or `{start, end}`
@@ -381,12 +378,6 @@ const syncedProps = [
     }),
   ),
   synced(
-    p => p.treeOrder,
-    ifSet((m, v) => {
-      m.setTreeOrder(v)
-    }),
-  ),
-  synced(
     p => !!p.hideHeader,
     (m, v) => {
       m.setHideHeader(v)
@@ -446,12 +437,6 @@ const syncedProps = [
     }),
   ),
   synced(
-    p => p.treeRoot,
-    (m, v) => {
-      m.setTreeRoot(v)
-    },
-  ),
-  synced(
     p => p.clades ?? [],
     (m, v) => {
       m.setClades(v)
@@ -496,9 +481,15 @@ const syncedProps = [
     },
   ),
   synced(
-    p => p.rowTransform,
+    p => p.rows,
     (m, v) => {
-      m.setRowTransform(v)
+      m.setRows(v)
+    },
+  ),
+  synced(
+    p => p.facet,
+    (m, v) => {
+      m.setFacet(v)
     },
   ),
   synced(

@@ -260,7 +260,7 @@ differently. `marks` is the alignment's list of span-mark records, the shape
   so a view without the property draws as before and a row-table change
   re-resolves nothing. `[]` draws no feature in the alignment.
 - **`filter`** keeps the features passing every field predicate, the shape of a
-  `rowTransform` filter (`fieldPredicate.ts`), read off the feature table as
+  `rows.filter` (`fieldPredicate.ts`), read off the feature table as
   `featureColor` reads it. A feature may pass several marks and draws in each.
   The filter dialog and legend-click hides apply first.
 - **`encoding`** resolves as a `features` panel's does, falling back to

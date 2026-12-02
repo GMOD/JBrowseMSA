@@ -1,6 +1,7 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 
 import { normalizedResidueColor } from './residueColor.ts'
+import { facetOf } from './rowTransform.ts'
 
 import type { MSAViewerProps } from './components/MSAViewer.tsx'
 import type { Highlight } from './types.ts'
@@ -88,13 +89,12 @@ export function viewerSnapshot(props: MSAViewerProps) {
     rowCoordinates,
     encodings,
     rowPanels,
-    rowTransform,
+    rows,
+    facet,
     marks,
     drawTree,
     treeAreaWidth,
     showBranchLen,
-    treeOrder,
-    treeRoot,
     region,
   } = props
   const { msaFilehandle, treeFilehandle, gffFilehandle } = fileLocations(props)
@@ -135,13 +135,12 @@ export function viewerSnapshot(props: MSAViewerProps) {
     ...(rowCoordinates ? { rowCoordinates } : {}),
     ...(encodings ? { encodings } : {}),
     ...(rowPanels ? { rowPanels } : {}),
-    ...(rowTransform ? { rowTransform } : {}),
+    ...(rows ? { rows } : {}),
+    ...(facet ? { facet: facetOf(facet) } : {}),
     ...(marks ? { marks } : {}),
     ...(drawTree !== undefined ? { drawTree } : {}),
     ...(treeAreaWidth ? { treeAreaWidth } : {}),
     ...(showBranchLen !== undefined ? { showBranchLen } : {}),
-    ...(treeOrder ? { treeOrder } : {}),
-    ...(treeRoot ? { treeRoot } : {}),
     ...(region ? { region } : {}),
   }
 }

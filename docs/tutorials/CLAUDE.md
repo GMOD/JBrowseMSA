@@ -4,8 +4,8 @@ Each of these produces a wrong figure with no warning:
 
 - **A callout anchor counts from 0**, where `highlights` and GFF count from 1.
 - **Read a row index off `window.MSAVIEW_MODEL`, not the Newick file.** The
-  default `treeOrder` is `branchLength`, which puts each node's shortest branch
-  first, so a `scrollY` computed from the tree file lands elsewhere.
+  default `rows.tree.order` is `branchLength`, which puts each node's shortest
+  branch first, so a `scrollY` computed from the tree file lands elsewhere.
 - **Look at every figure you ship.** An anchor that resolves can still draw
   off-canvas, usually via a collapsed clade outside the captured window.
 - **Run `pnpm --filter app build` after changing `packages/app/public/data/`.**

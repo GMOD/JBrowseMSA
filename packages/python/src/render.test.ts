@@ -49,7 +49,8 @@ const defaults: Traits = {
   row_data: {},
   encodings: [],
   row_panels: [],
-  row_transform: null,
+  rows: null,
+  facet: null,
   marks: null,
   relative_to: null,
   region: null,
@@ -58,8 +59,6 @@ const defaults: Traits = {
   draw_tree: true,
   tree_area_width: null,
   show_branch_len: true,
-  tree_order: null,
-  tree_root: null,
   hide_header: false,
   theme: 'auto',
   clicked: null,
@@ -169,19 +168,24 @@ test('traits become MSAViewer props, with empty values left unset', () => {
   })
 })
 
-test('tree_root takes the midpoint, or a list of names as an outgroup', () => {
-  const model = fakeModel({ tree_order: 'ladderize', tree_root: 'midpoint' })
+test('rows and facet reach the viewer, and None unsets them', () => {
+  const model = fakeModel({
+    rows: { sort: ['A'], tree: { order: 'ladderize', root: 'midpoint' } },
+    facet: 'host',
+  })
   renderWidget(model)
   expect(mounted.props[0]).toMatchObject({
-    treeOrder: 'ladderize',
-    treeRoot: 'midpoint',
+    rows: { sort: ['A'], tree: { order: 'ladderize', root: 'midpoint' } },
+    facet: 'host',
   })
-  model.change('tree_root', ['A', 'B'])
-  expect(mounted.props.at(-1)?.treeRoot).toEqual({ outgroup: ['A', 'B'] })
-  model.change('tree_root', 'A')
-  expect(mounted.props.at(-1)?.treeRoot).toEqual({ outgroup: ['A'] })
-  model.change('tree_root', null)
-  expect(mounted.props.at(-1)?.treeRoot).toBeUndefined()
+  model.change('rows', { tree: { root: { outgroup: ['A', 'B'] } } })
+  expect(mounted.props.at(-1)?.rows).toEqual({
+    tree: { root: { outgroup: ['A', 'B'] } },
+  })
+  model.change('rows', null)
+  model.change('facet', null)
+  expect(mounted.props.at(-1)?.rows).toBeUndefined()
+  expect(mounted.props.at(-1)?.facet).toBeUndefined()
 })
 
 test('residue_color reaches the viewer as the color object, and None unsets it', () => {
