@@ -160,8 +160,9 @@ export interface MSAViewerProps {
   /**
    * the row axis: `filter` keeps the rows passing every field predicate over
    * `rowData` (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`,
-   * `valid`), `sort` lists row names, which lead in that order, and
-   * `{field, order}` keys, which order the rest where there is no tree, and
+   * `valid`), `sort` lists row names, which lead in that order wherever
+   * they sit among the keys, and `{field, order}` keys, which order the rest
+   * where there is no tree, and
    * `color` washes each row from a `rowData` field through a color object
    * or in one `{value}`, and `tree: {order, root}` sets the order each
    * node's children draw in (`branchLength` by default, `input`,

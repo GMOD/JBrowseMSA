@@ -1785,13 +1785,13 @@ sets the tree's order and root, as [rows.tree](#rowstree) describes, and
 
 [Open this snapshot in the app][live-layers-rows].
 
-| Field         | Meaning                                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------------------- |
-| `rows.filter` | field predicates such as `[{field, oneOf: [values]}]` or `[{field, gte}]`, every one passing              |
-| `rows.sort`   | row names, which lead in the order listed, and `{field, order}` keys, `order` `ascending` or `descending` |
-| `rows.color`  | a color object over a `rowData` field, or `{value}`, washing each row; see [rows.color](#rowscolor)       |
-| `rows.tree`   | `{order, root}`, the tree's child order and root; see [rows.tree](#rowstree)                              |
-| `facet`       | `{field, sort}`, where `sort` lists the values whose bands come first; a field name is `{field}`          |
+| Field         | Meaning                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `rows.filter` | field predicates such as `[{field, oneOf: [values]}]` or `[{field, gte}]`, every one passing                                               |
+| `rows.sort`   | row names, which lead in the order listed wherever they sit among the keys, and `{field, order}` keys, `order` `ascending` or `descending` |
+| `rows.color`  | a color object over a `rowData` field, or `{value}`, washing each row; see [rows.color](#rowscolor)                                        |
+| `rows.tree`   | `{order, root}`, the tree's child order and root; see [rows.tree](#rowstree)                                                               |
+| `facet`       | `{field, sort}`, where `sort` lists the values whose bands come first; a field name is `{field}`                                           |
 
 A predicate is jbrowse-components' field predicate: a `field` and any of
 `equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every one
@@ -1813,10 +1813,11 @@ header warns that it keeps none.
 and the named rows lead in the order listed, as jbrowse-components' `rows.sort`
 and Vega-Lite's explicit sort order put them. An object `{field, order}` is a
 sort key over a `rowData` field, and the keys order the rows the list does not
-name. Where an entry sits among the other kind does not matter, so
-`["swan", {"field": "year"}]` and `[{"field": "year"}, "swan"]` both put swan
-first and the rest by year. A name that is no row of the alignment is skipped,
-and the header names it.
+name. A row name's place among the keys means nothing, since the named rows
+always lead: `["swan", {"field": "year"}]` and `[{"field": "year"}, "swan"]`
+both put swan first and the rest by year. Only the order of the names among
+themselves, and of the keys among themselves, is read. A name that is no row of
+the alignment is skipped, and the header names it.
 
 A key compares values in the natural order a scale's `domain` uses: numbers by
 value, and digit runs by magnitude, so `2.3.2.1a` sorts before `2.3.4.4b`. Each
