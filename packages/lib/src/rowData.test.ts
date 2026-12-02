@@ -87,12 +87,12 @@ test('a number or a boolean in the row table reads as its string', () => {
         seq2: { year: 2019 },
       }),
     },
-    encodings: [{ channel: 'rowLabelColor', field: 'year' }],
+    labels: { encoding: { color: { field: 'year' } } },
     rowPanels: [{ mark: 'rect', encoding: { color: { field: 'year' } } }],
   })
 
   expect(model.rowDataOf('seq1')).toEqual({ year: '2015', vaccinated: 'true' })
-  expect(model.rowLabelColors?.get('seq2')).toBe('#00BFC4')
+  expect(model.labelColors?.get('seq2')).toBe('#00BFC4')
   expect(model.legends.map(l => l.items.map(e => e.label))).toEqual([
     ['2015', '2019'],
   ])
@@ -101,48 +101,47 @@ test('a number or a boolean in the row table reads as its string', () => {
   expect(model.rowDataOf('seq2')).toEqual({ year: '2004' })
 })
 
-test('resolvedEncodings resolves each scale over the values in the table', () => {
+test('each part resolves its scale over the values in the table', () => {
   const model = MsaView.create({ type: 'MsaView', data: { msa } })
   model.setRowData({
     seq1: { clade: '19B' },
     seq2: { clade: '20A' },
   })
-  model.setEncodings([
-    { channel: 'rowLabelColor', field: 'clade' },
-    {
-      channel: 'rowTint',
+  model.setLabels({ encoding: { color: { field: 'clade' } } })
+  model.setRows({
+    color: {
       field: 'clade',
       scale: { domain: ['19B'], range: ['#e41a1c'], unknown: '' },
     },
-  ])
+  })
 
-  const [labels, tints] = model.resolvedEncodings
+  const labels = model.labelColorScale
   expect(labels!.colorOf('19B')).toBe('#F8766D')
   expect(labels!.items.map(e => e.label)).toEqual(['19B', '20A'])
-  expect(tints!.colorOf('20A')).toBeUndefined()
+  expect(model.rowColorScale!.colorOf('20A')).toBeUndefined()
 })
 
 test('a scale resolves once per change of its inputs, not per read', () => {
   const model = MsaView.create({ type: 'MsaView', data: { msa } })
   model.setRowData({ seq1: { clade: '19B' }, seq2: { clade: '20A' } })
-  model.setEncodings([{ channel: 'rowLabelColor', field: 'clade' }])
+  model.setLabels({ encoding: { color: { field: 'clade' } } })
 
   const resolved: unknown[] = []
   const stop = autorun(() => {
-    resolved.push(model.resolvedEncodings[0])
+    resolved.push(model.labelColorScale)
   })
-  // each block of each frame reads this; while the table and the encodings
-  // stand still the scale is the one already built
-  expect(model.resolvedEncodings[0]).toBe(resolved[0])
-  expect(model.resolvedEncodings[0]).toBe(resolved[0])
+  // each block of each frame reads this; while the table and the part stand
+  // still the scale is the one already built
+  expect(model.labelColorScale).toBe(resolved[0])
+  expect(model.labelColorScale).toBe(resolved[0])
 
   model.setRowData({ seq1: { clade: '21K' } })
   expect(resolved).toHaveLength(2)
-  expect(model.resolvedEncodings[0]!.colorOf('21K')).toBe('#F8766D')
+  expect(model.labelColorScale!.colorOf('21K')).toBe('#F8766D')
   stop()
 })
 
-test('tip label colors and row tints follow the encodings', () => {
+test('tip label colors and row washes follow labels and rows.color', () => {
   const model = MsaView.create({
     type: 'MsaView',
     data: { msa, tree: '(seq1:0.1,seq2:0.2);' },
@@ -150,43 +149,61 @@ test('tip label colors and row tints follow the encodings', () => {
   model.setWidth(800)
   model.setRowData({ seq1: { clade: '19B' }, seq2: { clade: '20A' } })
 
-  expect(model.rowLabelColors).toBeUndefined()
-  expect(model.rowTints).toBeUndefined()
+  expect(model.labelColors).toBeUndefined()
+  expect(model.rowColors).toBeUndefined()
 
-  model.setEncodings([
-    { channel: 'rowLabelColor', field: 'clade' },
-    {
-      channel: 'rowTint',
+  model.setLabels({ encoding: { color: { field: 'clade' } } })
+  model.setRows({
+    color: {
       field: 'clade',
       scale: { domain: ['19B'], range: ['#ff0000'], unknown: '' },
     },
-  ])
+  })
 
-  expect(model.rowLabelColors?.get('seq1')).toBe('#F8766D')
+  expect(model.labelColors?.get('seq1')).toBe('#F8766D')
   expect(model.rowNames).toEqual(['seq1', 'seq2'])
-  // the scale's color washed to the tint alpha, and nothing for the row the
+  // the scale's color washed to the wash alpha, and nothing for the row the
   // map leaves out
-  expect(model.rowTints).toEqual(['rgba(255, 0, 0, 0.25)', undefined])
+  expect(model.rowColors).toEqual(['rgba(255, 0, 0, 0.25)', undefined])
 })
 
-test('a tint color that carries its own alpha keeps it', () => {
+test('a {value} paints every tip label, row, branch and node in one color', () => {
+  const model = MsaView.create({
+    type: 'MsaView',
+    data: { msa, tree: '((seq1:0.1,seq2:0.2)90:0.1,seq1b:0.3);' },
+    labels: { encoding: { color: { value: '#112233' } } },
+    rows: { color: { value: '#ff0000' } },
+    branches: { encoding: { color: { value: '#445566' } } },
+    nodes: { encoding: { color: { value: '#778899' } } },
+  })
+  model.setWidth(800)
+
+  const { tree } = model
+  const inner = tree.children[0]!
+  expect(model.labelColors?.get('seq2')).toBe('#112233')
+  expect(model.rowColors?.[0]).toBe('rgba(255, 0, 0, 0.25)')
+  expect(model.branchColors?.get(inner.id)).toBe('#445566')
+  expect(model.nodeColors?.get(inner.id)).toBe('#778899')
+  expect(model.legends).toEqual([])
+})
+
+test('a row color that carries its own alpha keeps it', () => {
   const model = MsaView.create({
     type: 'MsaView',
     data: { msa, tree: '(seq1:0.1,seq2:0.2);' },
   })
   model.setWidth(800)
   model.setRowData({ seq1: { clade: '19B' } })
-  model.setEncodings([
-    {
-      channel: 'rowTint',
+  model.setRows({
+    color: {
       field: 'clade',
       scale: { domain: ['19B'], range: ['rgba(0,0,255,0.6)'], unknown: '' },
     },
-  ])
-  expect(model.rowTints?.[0]).toBe('rgba(0,0,255,0.6)')
+  })
+  expect(model.rowColors?.[0]).toBe('rgba(0,0,255,0.6)')
 })
 
-test('the branch channel colors each clade whose tips agree', () => {
+test('branches.encoding.color colors each clade whose tips agree', () => {
   const model = MsaView.create({
     type: 'MsaView',
     data: {
@@ -204,17 +221,18 @@ test('the branch channel colors each clade whose tips agree', () => {
 
   expect(model.branchColors).toBeUndefined()
 
-  model.setEncodings([
-    {
-      channel: 'branch',
-      field: 'clade',
-      scale: {
-        domain: ['left', 'right'],
-        range: ['#ff0000', '#0000ff'],
-        unknown: '',
+  model.setBranches({
+    encoding: {
+      color: {
+        field: 'clade',
+        scale: {
+          domain: ['left', 'right'],
+          range: ['#ff0000', '#0000ff'],
+          unknown: '',
+        },
       },
     },
-  ])
+  })
 
   const { tree, branchColors } = model
   const [left, right] = tree.children
@@ -232,26 +250,33 @@ test('a branch value the scale gives no color takes none', () => {
   })
   model.setWidth(800)
   model.setRowData({ seq1: { clade: '19B' }, seq2: { clade: '20A' } })
-  model.setEncodings([
-    {
-      channel: 'branch',
-      field: 'clade',
-      scale: { domain: ['19B'], range: ['#ff0000'], unknown: '' },
+  model.setBranches({
+    encoding: {
+      color: {
+        field: 'clade',
+        scale: { domain: ['19B'], range: ['#ff0000'], unknown: '' },
+      },
     },
-  ])
+  })
 
   const { tree, branchColors } = model
   expect(branchColors?.get(tree.children[0]!.id)).toBe('#ff0000')
   expect(branchColors?.get(tree.children[1]!.id)).toBeUndefined()
 })
 
-test('reset drops the row table and the encodings', () => {
+test('reset drops the row table and the parts reading it', () => {
   const model = MsaView.create({ type: 'MsaView', data: { msa } })
   model.setRowData({ seq1: { clade: '19B' } })
-  model.setEncodings([{ channel: 'rowLabelColor', field: 'clade' }])
+  model.setLabels({ encoding: { color: { field: 'clade' } } })
+  model.setRows({ color: { field: 'clade' } })
+  model.setBranches({ encoding: { color: { field: 'clade' } } })
+  model.setEncoding({ text: { field: 'Name' } })
   model.reset()
 
-  // an encoding naming a field of the file that just closed would color nothing
+  // a part naming a field of the file that just closed would color nothing
   expect(model.rowData).toEqual({})
-  expect(model.encodings).toEqual([])
+  expect(model.labels).toBeUndefined()
+  expect(model.rows).toBeUndefined()
+  expect(model.branches).toBeUndefined()
+  expect(model.encoding).toBeUndefined()
 })

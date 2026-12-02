@@ -87,7 +87,7 @@ const rbd = {
 }
 const genes = {
   gffFilehandle: { uri: 'data/recombinant/recombinant-genes.gff' },
-  encodings: [{ channel: 'featureLabel', field: 'Name' }],
+  encoding: { text: { field: 'Name' } },
   showDomainLegend: false,
 }
 

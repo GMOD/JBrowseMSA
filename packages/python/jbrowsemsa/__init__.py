@@ -104,16 +104,27 @@ class MSAView(anywidget.AnyWidget):
     # the coordinates each row's residues are numbered in, {"row", "start",
     # "name"}: residue 1 of the row is position "start" of "name"
     row_coordinates = traitlets.List(traitlets.Dict()).tag(sync=True)
-    # extra fields per row name, and what the viewer's marks read from that
-    # table or from the features the GFF carries
+    # extra fields per row name, which labels, branches, rows["color"] and
+    # the row panels read
     row_data = traitlets.Dict(traitlets.Dict()).tag(sync=True)
-    encodings = traitlets.List(traitlets.Dict()).tag(sync=True)
+    # the tip labels: {"encoding": {"color", "text"}}, where color is a color
+    # object over a row_data field or {"value"}, and text is {"field"}
+    labels = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # the tree's edges: {"encoding": {"color"}} over a row_data field
+    branches = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # the tree's internal nodes: {"show", "labels": {"show"}, "encoding":
+    # {"color"}}, where color reads the nodes' "support"
+    nodes = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
+    # what every feature mark, features panel and features track reads where
+    # it names none: {"color", "text"} over the features' fields
+    encoding = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     # panels between the tree and the alignment: a colored cell per row, or
     # the GFF's spans as arrows
     row_panels = traitlets.List(traitlets.Dict()).tag(sync=True)
-    # the row axis: {"filter": [...], "sort": [...], "tree": {"order", "root"}}.
-    # sort lists row names, which lead, and {"field", "order"} keys; tree.root
-    # is "midpoint" or {"outgroup": [tip names]}
+    # the row axis: {"filter": [...], "sort": [...], "color", "tree": {"order",
+    # "root"}}. sort lists row names, which lead, and {"field", "order"} keys;
+    # color washes each row; tree.root is "midpoint" or {"outgroup": [tip
+    # names]}
     rows = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     # bands of rows by a row_data field: the field name, or {"field", "sort"}
     facet = traitlets.Union(

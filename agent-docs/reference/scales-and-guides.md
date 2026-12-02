@@ -2,13 +2,13 @@
 
 `resolveScale` in `packages/lib/src/scales.ts` reads the color object,
 `ColorSpec`, through an ordinal, linear, log, threshold or identity scale, and
-`encodings`, the row panels and every column track read it, so a dN/dS bar takes
-its color from its value. The cell fill reads `residueColor`, the residue mark's
-color object. The viewer adopts the color object jbrowse-components' displays
-declare, with the continuous and threshold scales it names, a guide for every
-scale, a legend or an axis, and the marks those unlock.
-[panels-and-marks](panels-and-marks.md) holds the vocabulary of panels, marks
-and channels this builds on.
+the part colors (`labels`, `rows.color`, `branches`, `nodes`, `encoding`), the
+row panels and every column track read it, so a dN/dS bar takes its color from
+its value. The cell fill reads `residueColor`, the residue mark's color object.
+The viewer adopts the color object jbrowse-components' displays declare, with
+the continuous and threshold scales it names, a guide for every scale, a legend
+or an axis, and the marks those unlock. [panels-and-marks](panels-and-marks.md)
+holds the vocabulary of panels, marks and channels this builds on.
 
 ## Vocabulary
 
@@ -73,10 +73,12 @@ table jbrowse-components bakes: `viridis`, `magma`, `inferno`, `cividis`,
 
 ### One color object on every channel
 
-The object above is the type of every color channel: an `encodings` entry and
-the `encoding.color` of every row panel, column track and alignment mark, the
-host's one paint of a mark. A channel nests its `scale` and its `legend`, as
-jbrowse-components' ADR-238 and ADR-240 do, so `encoding.color` is
+The object above is the type of every color channel: the `color` of a part
+(`labels.encoding.color`, `rows.color`, `branches.encoding.color`,
+`nodes.encoding.color`, the top-level `encoding.color`) and the `encoding.color`
+of every row panel, column track and alignment mark, the host's one paint of a
+mark. A channel nests its `scale` and its `legend`, as jbrowse-components'
+ADR-238 and ADR-240 do, so `encoding.color` is
 `{field, scale: {scheme: "set1"}}`.
 
 `scale.type` left unset is `ordinal`, which is what every record written so far
@@ -198,11 +200,11 @@ reflow every panel from a click on one strip of eight, and `rows.filter` already
 drops rows by field. The on-screen legend strikes a hidden row through, and
 `exportLegendEntries` leaves it out, since the figure draws none of it.
 
-The accession key, the overlay's palette where no `featureColor` names a field,
-toggles `turnedOffFeatures` through `setFilter`, the state the filter dialog
-writes, so a feature type has one switch. Its legend keeps a type the user
-turned off, struck through, and leaves out a type that starts hidden, such as a
-Stockholm `#=GR` line, which the dialog turns on.
+The accession key, the overlay's palette where no top-level `encoding.color`
+names a field, toggles `turnedOffFeatures` through `setFilter`, the state the
+filter dialog writes, so a feature type has one switch. Its legend keeps a type
+the user turned off, struck through, and leaves out a type that starts hidden,
+such as a Stockholm `#=GR` line, which the dialog turns on.
 
 ### An axis is the guide of a value scale
 
@@ -241,14 +243,14 @@ channels.
   shares its legend machinery.
 - **`encoding.color` on a `bar` column track** over `values`, so a threshold
   scale at 1 colors dN/dS.
-- **`nodePoint` in `encodings`**, reading each internal node's support value
-  through a color object and filling the node bubble. ggtree's
+- **`nodes.encoding.color`**, reading each internal node's support value through
+  a color object and filling the node bubble. ggtree's
   `geom_nodepoint(aes(color = support))`. The `nodes` table's one field,
   `support`, is the Newick label msa-parsers keeps as an internal node's name
   (`nodeField` in `treeDisplay.ts`).
-- **`rowLabel` in `encodings`**, naming the `rowData` field drawn as the tip
-  label, with `genome` the field read where no encoding names one.
-  jbrowse-components spells the same thing as a `rows.labels` map.
+- **`labels.encoding.text`**, naming the `rowData` field drawn as the tip label,
+  with `genome` the field read where none is named. jbrowse-components spells
+  the same thing as a `rows.labels` map.
 
 ### Copy the shapes, import nothing new
 
@@ -309,13 +311,13 @@ the scale samples. `dynamicColorSchemeName` is the test for one, and is
 undefined while a `domain` wins.
 
 The marks own the fill as `field: "feature"`, and the color of a span stays with
-the mark: a GFF `color=`, the mark's own `encoding.color`, `featureColor` and
-the accession palette, which color it under every layout: a filled box, a bar
-under the row, a sub-row, a panel. A feature field named on the residue channel,
-such as `field: "type"` through its own scale, was declined, because it would
-give one span two colors, one in the cell and another in its bar. A feature set
-filled over the residue colors is a mark with `height: {band: 1}` under
-`field: "residue"`, which keeps one color per span.
+the mark: a GFF `color=`, the mark's own `encoding.color`, the top-level
+`encoding.color` and the accession palette, which color it under every layout: a
+filled box, a bar under the row, a sub-row, a panel. A feature field named on
+the residue channel, such as `field: "type"` through its own scale, was
+declined, because it would give one span two colors, one in the cell and another
+in its bar. A feature set filled over the residue colors is a mark with
+`height: {band: 1}` under `field: "residue"`, which keeps one color per span.
 
 The prop replaces `colorScheme` and `residueEncoding`. `preProcessSnapshot`
 reads the four keys a snapshot held before into `residueColor`
@@ -338,9 +340,9 @@ two cases the GFF path does not cover decided it here. A `rowData` field of
 colors an agent computed had no way to paint a strip or a tip label, and a GFF's
 own colors had no legend, since the legend lists a scale's rows and `color=`
 declared none. `scale: {type: "identity"}` paints each value as the color it
-names, and its `domain` and `scale.names` list and name the colors, so
-`featureColor` over `color` keys a GFF's own colors. Without a `domain` the
-legend lists nothing, ADR-243 as its ADR-265 amends it.
+names, and its `domain` and `scale.names` list and name the colors, so the
+top-level `encoding.color` over `color` keys a GFF's own colors. Without a
+`domain` the legend lists nothing, ADR-243 as its ADR-265 amends it.
 
 ## Open edges
 

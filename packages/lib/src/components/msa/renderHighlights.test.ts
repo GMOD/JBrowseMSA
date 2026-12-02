@@ -99,9 +99,9 @@ test('a row highlight draws only in the blocks holding that row', () => {
   ])
 })
 
-test('a row tint washes each row of the block and no others', () => {
+test('rows.color washes each row of the block and no others', () => {
   const model = modelWith({
-    encodings: [{ channel: 'rowTint', field: 'clade' }],
+    rows: { color: { field: 'clade' } },
   })
   model.setRowData(
     Object.fromEntries(
@@ -115,7 +115,9 @@ test('a row tint washes each row of the block and no others', () => {
   const drawn = drawBlock(model, { offsetY: 0, height: 200 })
   // 200px of 20px rows
   expect(drawn).toHaveLength(10)
-  expect(new Set(drawn.map(r => r.fill))).toEqual(new Set([model.rowTints![0]]))
+  expect(new Set(drawn.map(r => r.fill))).toEqual(
+    new Set([model.rowColors![0]]),
+  )
   expect(drawn.map(r => r.y)).toEqual(
     Array.from({ length: 10 }, (_, i) => i * 20),
   )
@@ -124,9 +126,9 @@ test('a row tint washes each row of the block and no others', () => {
   expect(new Set(across.map(r => r.fill)).size).toBe(2)
 })
 
-test('a tint stops at the last row', () => {
+test('a row wash stops at the last row', () => {
   const model = modelWith({
-    encodings: [{ channel: 'rowTint', field: 'clade' }],
+    rows: { color: { field: 'clade' } },
   })
   model.setRowData({ seq39: { clade: 'last' } })
 

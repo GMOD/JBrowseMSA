@@ -41,10 +41,11 @@ test('legend.labels lifts into scale.names on every color object', () => {
       },
     ],
   })
-  expect(model.encodings[0]).toEqual({
-    channel: 'rowTint',
-    field: 'clade',
-    scale: { domain: ['a'], range: ['#e41a1c'], names: ['clade A'] },
+  expect(getSnapshot(model).rows).toEqual({
+    color: {
+      field: 'clade',
+      scale: { domain: ['a'], range: ['#e41a1c'], names: ['clade A'] },
+    },
   })
   expect(getSnapshot(model).rowPanels[0]).toMatchObject({
     encoding: {
@@ -72,7 +73,7 @@ test('a color object writing both spellings reads scale.names and names legend.l
   })
   expect(model.scaleProblems).toEqual([
     {
-      record: 'encodings[0]',
+      record: 'rows.color',
       rule: 'unread-member',
       slot: 'legend.labels',
       message:
@@ -132,18 +133,117 @@ test('a features panel writing x beside coordinates draws coordinates and names 
   )
 })
 
-test('the tipLabel channel lifts to rowLabelColor', () => {
+test('every 11.x encodings channel lifts into its part', () => {
   const model = load({
     data: {
       msa: '>duck\nMKAANSE\n>chicken\nMKA-NSE',
-      treeMetadata: JSON.stringify({ duck: { clade: 'a' } }),
+      tree: '((duck:0.1,chicken:0.1)90:0.1);',
+      treeMetadata: JSON.stringify({
+        duck: { clade: 'a', strain: 'Anas' },
+        chicken: { clade: 'b' },
+      }),
     },
-    encodings: [{ channel: 'tipLabel', field: 'clade' }],
+    encodings: [
+      { channel: 'tipLabel', field: 'clade' },
+      { channel: 'rowLabel', field: 'strain' },
+      {
+        channel: 'rowTint',
+        field: 'clade',
+        scale: { domain: ['a'], range: ['#ff0000'] },
+      },
+      { channel: 'branch', field: 'clade' },
+      { channel: 'nodePoint', field: 'support' },
+      { channel: 'featureFill', field: 'type' },
+      { channel: 'featureLabel', field: 'Name' },
+    ],
   })
-  expect(getSnapshot(model).encodings).toEqual([
-    { channel: 'rowLabelColor', field: 'clade' },
+  const stored = getSnapshot(model)
+  expect(stored).toMatchObject({
+    labels: {
+      encoding: { color: { field: 'clade' }, text: { field: 'strain' } },
+    },
+    rows: {
+      color: { field: 'clade', scale: { domain: ['a'], range: ['#ff0000'] } },
+    },
+    branches: { encoding: { color: { field: 'clade' } } },
+    nodes: { encoding: { color: { field: 'support' } } },
+    encoding: { color: { field: 'type' }, text: { field: 'Name' } },
+  })
+  expect(JSON.stringify(stored)).not.toContain('channel')
+  expect(model.labelColors?.has('duck')).toBe(true)
+  expect(model.labelOf('duck')).toBe('Anas')
+  expect(model.rowColors?.[0]).toBe('rgba(255, 0, 0, 0.25)')
+  expect(model.branchColors?.size).toBeGreaterThan(0)
+  expect(model.nodeColors?.size).toBe(1)
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('rowTint lifts into rows.color beside the rows rowTransform lifts into', () => {
+  const model = load({
+    encodings: [{ channel: 'rowTint', field: 'clade' }],
+    rowTransform: { sort: [{ field: 'clade' }] },
+    treeOrder: 'ladderize',
+  })
+  expect(getSnapshot(model).rows).toEqual({
+    sort: [{ field: 'clade' }],
+    color: { field: 'clade' },
+    tree: { order: 'ladderize' },
+  })
+  roundTrips(model)
+})
+
+test('a repeated 11.x channel keeps the first entry, and a notice names the repeat', () => {
+  const model = load({
+    encodings: [
+      { channel: 'featureLabel', field: 'Name' },
+      { channel: 'rowTint', field: 'clade' },
+      { channel: 'branch', field: 'clade' },
+      { channel: 'rowTint', field: 'host' },
+      { channel: 'rowLabelColor', field: 'clade' },
+    ],
+  })
+  expect(getSnapshot(model).rows).toEqual({ color: { field: 'clade' } })
+  expect(model.dataWarnings).toEqual([
+    'encodings[3] repeats rowTint, and the viewer reads encodings[1]',
+    'encodings[4]: channel "rowLabelColor" is not one of the 11.x channels tipLabel, rowLabel, rowTint, branch, nodePoint, featureFill, featureLabel, so nothing reads it',
   ])
-  expect(model.rowLabelColors?.has('duck')).toBe(true)
+  roundTrips(model)
+})
+
+test('a part written beside encodings wins per member, and a notice names the 11.x entry', () => {
+  const model = load({
+    labels: { encoding: { color: { value: '#123456' } } },
+    encodings: [
+      { channel: 'tipLabel', field: 'clade' },
+      { channel: 'rowLabel', field: 'strain' },
+    ],
+    nodes: { show: false },
+    drawNodeBubbles: true,
+    drawNodeLabels: true,
+  })
+  expect(getSnapshot(model)).toMatchObject({
+    labels: {
+      encoding: { color: { value: '#123456' }, text: { field: 'strain' } },
+    },
+    nodes: { show: false, labels: { show: true } },
+  })
+  expect(model.dataWarnings).toEqual([
+    'encodings[0] is the 11.x spelling of labels.encoding.color, which the viewer reads in its place',
+    'drawNodeBubbles is the 11.x spelling of nodes.show, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})
+
+test('drawNodeBubbles and drawNodeLabels lift into nodes', () => {
+  const model = load({ drawNodeBubbles: false, drawNodeLabels: true })
+  expect(getSnapshot(model).nodes).toEqual({
+    show: false,
+    labels: { show: true },
+  })
+  expect(model.nodesShown).toBe(false)
+  expect(model.nodeLabelsShown).toBe(true)
+  expect(model.dataWarnings).toEqual([])
   roundTrips(model)
 })
 
@@ -213,7 +313,7 @@ test('a record writing both spellings draws the 12.0 one and names the 11.x one'
   expect(model.markProblems.map(p => p.slot)).toEqual(['kind'])
 })
 
-test('encoding.fill lifts to encoding.color, and the featureFill channel to featureColor', () => {
+test('encoding.fill lifts to encoding.color, and the featureFill channel to the top-level encoding.color', () => {
   const model = load({
     encodings: [{ channel: 'featureFill', field: 'type' }],
     rowPanels: [{ mark: 'rect', encoding: { fill: { field: 'HA' } } }],
@@ -229,7 +329,7 @@ test('encoding.fill lifts to encoding.color, and the featureFill channel to feat
     marks: [{ mark: 'features', encoding: { fill: { value: '#333333' } } }],
   })
   const stored = getSnapshot(model)
-  expect(stored.encodings).toEqual([{ channel: 'featureColor', field: 'type' }])
+  expect(stored.encoding).toEqual({ color: { field: 'type' } })
   expect(stored.rowPanels).toEqual([
     { mark: 'rect', encoding: { color: { field: 'HA' } } },
   ])

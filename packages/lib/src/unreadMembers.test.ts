@@ -4,7 +4,7 @@ import { markProblems } from './alignmentMarks.ts'
 import {
   cladeWarnings,
   columnTrackWarnings,
-  encodingWarnings,
+  partWarnings,
   rowPanelWarnings,
 } from './unreadMembers.ts'
 
@@ -30,9 +30,17 @@ test('a member no record reads is named, an 11.x one under its 12.0 spelling', (
     'columnTracks[0]: valeus is not read here: the viewer reads id, name, mark, values, arcs, features, encoding, position, row, height',
   ])
   expect(
-    encodingWarnings([{ channel: 'rowTint', field: 'a', scheme: 'set1' }]),
+    partWarnings({
+      labels: { encoding: { color: { field: 'a' }, colour: {} } },
+      rows: { color: { field: 'a', scheme: 'set1' } },
+      nodes: { show: false, labels: { shown: true } },
+      encoding: { text: { field: 'Name', size: 9 } },
+    }),
   ).toEqual([
-    'encodings[0]: scheme is not read here: the viewer reads channel, field, value, scale, legend',
+    'labels.encoding: colour is not read here: the viewer reads color, text',
+    'rows.color: scheme is not read here: the viewer reads field, value, scale, legend',
+    'nodes.labels: shown is not read here: the viewer reads show',
+    'encoding.text: size is not read here: the viewer reads field',
   ])
   expect(
     markProblems([{ mark: 'features', kind: 'features', heigth: 3 }]).map(p => [

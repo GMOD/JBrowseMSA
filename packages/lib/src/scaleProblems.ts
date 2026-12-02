@@ -40,13 +40,13 @@ export interface ScaleProblem {
 
 /**
  * A problem with one record's color object. `record` is where the record sits
- * in the snapshot, such as `encodings[0]` or `rowPanels[2].encoding.color`.
+ * in the snapshot, such as `rows.color` or `rowPanels[2].encoding.color`.
  */
 export interface RecordScaleProblem extends ScaleProblem {
   record: string
 }
 
-/** a problem as one line, `encodings[0].scale.domainMax: ...` */
+/** a problem as one line, `rows.color.scale.domainMax: ...` */
 export function problemLine({
   record,
   slot,

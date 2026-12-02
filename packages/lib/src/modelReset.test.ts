@@ -76,12 +76,16 @@ describe('reset', () => {
   test('display preferences survive', () => {
     const model = makeModel()
     model.setResidueColor({ scale: { scheme: 'clustalx' } })
-    model.setDrawNodeBubbles(false)
+    model.setNodes({
+      show: false,
+      labels: { show: true },
+      encoding: { color: { field: 'support' } },
+    })
     model.toggleTrack('conservation')
 
     model.reset()
     expect(model.resolvedResidueColor.scheme).toBe('clustalx')
-    expect(model.drawNodeBubbles).toBe(false)
+    expect(model.nodes).toEqual({ show: false, labels: { show: true } })
     expect(model.tracks.get('conservation')?.show).toBe(false)
   })
 

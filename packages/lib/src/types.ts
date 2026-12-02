@@ -205,9 +205,10 @@ export interface RowRectSpec {
 }
 
 /**
- * The channels a `features` panel reads off the feature table: the `color` of
- * each span, one color as `{value}` or a field through a scale, and the
- * `text` drawn inside it
+ * The channels a `features` panel, a features track or an alignment mark
+ * reads off the feature table: the `color` of each span, one color as
+ * `{value}` or a field through a scale, and the `text` drawn inside it. The
+ * top-level `encoding` holds what each of them reads where it names none.
  */
 export interface FeatureEncodingSpec {
   color?: ColorChannel | ColorValue
@@ -246,7 +247,7 @@ export interface RowFeaturesSpec {
   position?: FeaturePosition
 }
 
-/** A test a feature's field passes, read as `featureColor` reads it */
+/** A test a feature's field passes, read as `encoding.color` reads it */
 export type FeatureFilter = RowFilter
 
 /**
@@ -603,7 +604,7 @@ export interface Highlight {
  * are residues of `row`, 1-based and inclusive. `name` is the key the legend,
  * the palette and the filter dialog group features by, `color` overrides the
  * palette and any scale, and a `strand` draws the span as an arrow. Every other
- * field is a column the `featureColor` and `featureLabel` encodings can read.
+ * field is a column the top-level `encoding.color` and `encoding.text` can read.
  */
 export interface Feature extends SpanSpec {
   row: string
@@ -698,12 +699,14 @@ export interface RowTree {
 
 /**
  * The row axis: `filter` keeps the rows passing every test, `sort` names the
- * rows that lead and the `rowData` fields that order the rest, and `tree` sets
- * the tree's child order and root. See docs/layers.md
+ * rows that lead and the `rowData` fields that order the rest, `color` washes
+ * each row across the tree gutter and the alignment, and `tree` sets the
+ * tree's child order and root. See docs/layers.md
  */
 export interface Rows {
   filter?: RowFilter[]
   sort?: RowSort[]
+  color?: PartColor
   tree?: RowTree
 }
 
@@ -786,39 +789,42 @@ export type RowDataInput = Record<
 >
 
 /**
- * A color channel of a mark the viewer always draws. `rowLabelColor` colors each tip
- * label in the tree, `rowTint` washes the row across the tree gutter and the
- * alignment, and `branch` colors a tree edge whose tips all share one value;
- * all three read a field of `rowData`. `featureColor` colors each span of the
- * annotation overlay from a field of the feature table. `nodePoint` fills the
- * bubble on each internal node of the tree from its `support` field, the label
- * the Newick file gives the node.
+ * The color of a part the viewer always draws: a field read through a color
+ * object, or one color as `{value}`. See docs/layers.md
  */
-export type ColorEncodingChannel =
-  | 'rowLabelColor'
-  | 'rowTint'
-  | 'branch'
-  | 'featureColor'
-  | 'nodePoint'
+export type PartColor = ColorChannel | ColorValue
 
 /**
- * A channel of a mark the viewer always draws: a color channel,
- * `featureLabel`, the field of the feature table drawn inside each span, or
- * `rowLabel`, the field of `rowData` drawn as each tip's label
+ * The tip labels of the tree: `encoding.color` paints each label from a
+ * `rowData` field, and `encoding.text` names the `rowData` field each label
+ * draws in place of the `genome` field
  */
-export type EncodingChannel = ColorEncodingChannel | LabelEncoding['channel']
-
-/**
- * A color channel, the field feeding it, and the color object's members it
- * reads that field through. See docs/layers.md
- */
-export interface ColorEncoding extends ColorChannel {
-  channel: ColorEncodingChannel
+export interface Labels {
+  encoding?: { color?: PartColor; text?: FieldChannel }
 }
 
-/** a text channel and the field it draws */
-export interface LabelEncoding extends FieldChannel {
-  channel: 'featureLabel' | 'rowLabel'
+/**
+ * The edges of the tree: `encoding.color` paints an edge whose tips all share
+ * one value of a `rowData` field
+ */
+export interface Branches {
+  encoding?: { color?: PartColor }
+}
+
+/** the label a Newick file gives an internal node, drawn while `show` is on */
+export interface NodeLabels {
+  show?: boolean
+}
+
+/**
+ * The internal nodes of the tree: `show` draws the bubble on each node,
+ * `labels` the label the Newick file gives it, and `encoding.color` fills the
+ * bubble from the node's `support` field
+ */
+export interface Nodes {
+  show?: boolean
+  labels?: NodeLabels
+  encoding?: { color?: PartColor }
 }
 
 /**
@@ -832,11 +838,8 @@ export interface HiddenCategory {
   value: string
 }
 
-export type Encoding = ColorEncoding | LabelEncoding
-
-/** a ColorEncoding with its scale resolved against the values in the table */
-export type ResolvedEncoding = Pick<ColorEncoding, 'channel' | 'field'> &
-  SharedScale
+/** a part's field color with its scale resolved against the values in its table */
+export type ResolvedPartColor = { field: string } & SharedScale
 
 /** a Highlight resolved to visible column indices and row indices */
 export interface ResolvedHighlight {

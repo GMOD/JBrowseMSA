@@ -207,9 +207,9 @@ test('a position other than overlap or pile is reported and the mark draws over 
   expect(model.alignmentMarks).toEqual([{ index: 0, position: 'pile' }])
 })
 
-test('a mark resolves its own fill and text, else the top-level encodings', () => {
+test('a mark resolves its own fill and text, else the top-level encoding', () => {
   const model = makeModel([probability, { mark: 'features' }])
-  model.setEncodings([{ channel: 'featureLabel', field: 'name' }])
+  model.setEncoding({ text: { field: 'name' } })
   const [calls, all] = model.resolvedMarks
   const call = calls!.bands.get('a')![0]!.annotation
   expect(calls!.colors.get(call)!.fill).toBe('#e60019')
@@ -382,7 +382,7 @@ test('the domain fill needs some mark to draw a feature', () => {
 
 test('a row-table change or a re-sort leaves the marks as they are', () => {
   const model = makeModel([probability, genes])
-  model.setEncodings([{ channel: 'rowLabelColor', field: 'order' }])
+  model.setLabels({ encoding: { color: { field: 'order' } } })
   const drawn: unknown[] = []
   const dispose = autorun(() => {
     drawn.push(model.resolvedMarks)

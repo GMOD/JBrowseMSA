@@ -254,7 +254,7 @@ internal = [n for n in all_nodes if n["children"]]
 print(f"pruned tree: {len(all_nodes) - len(internal)} tips, {len(all_nodes) - 1} edges")
 
 
-# 7. The branch channel gives a node the field value its tips agree on and
+# 7. `branches.encoding.color` gives a node the field value its tips agree on and
 # draws the edge above it in that value's color.
 def shared_values(field):
     value = {}

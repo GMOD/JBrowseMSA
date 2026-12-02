@@ -68,9 +68,8 @@ test('a GFF color= reads through an identity scale into a legend that names it',
   const model = createTestModel({
     id: 'identity-gff-test',
     data: { msa: '>seq1\nACDEFGHIKL\n>seq2\nACDEFGHIKL' },
-    encodings: [
-      {
-        channel: 'featureColor',
+    encoding: {
+      color: {
         field: 'color',
         scale: {
           type: 'identity',
@@ -78,7 +77,7 @@ test('a GFF color= reads through an identity scale into a legend that names it',
           names: ['pathogenic', 'benign'],
         },
       },
-    ],
+    },
   })
   model.applyGFFText(
     [
@@ -123,16 +122,15 @@ test('a hidden color hides the values that write it as r,g,b', () => {
         b: { tint: 'blue' },
       }),
     },
-    encodings: [
-      {
-        channel: 'rowTint',
+    rows: {
+      color: {
         field: 'tint',
         scale: { type: 'identity', domain: ['255,0,0', 'blue'] },
       },
-    ],
+    },
     hiddenCategories: [{ field: 'tint', value: 'rgb(255,0,0)' }],
   })
-  const tint = model.resolvedEncodings.find(e => e.channel === 'rowTint')!
+  const tint = model.rowColorScale!
   expect(tint.colorOf('255,0,0')).toBeUndefined()
   expect(tint.colorOf('blue')).toBe('blue')
 })

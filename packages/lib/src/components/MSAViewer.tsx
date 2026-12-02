@@ -24,12 +24,15 @@ import type { MsaViewModel } from '../model.ts'
 import type { ResidueColor } from '../residueColor.ts'
 import type {
   AlignmentMarkSpec,
+  Branches,
   Cell,
   Clade,
   ColumnTrackSpec,
-  Encoding,
   Feature,
+  FeatureEncodingSpec,
   Highlight,
+  Labels,
+  Nodes,
   MsaSelection,
   Region,
   ResidueMapping,
@@ -120,13 +123,28 @@ export interface MSAViewerProps {
   /** extra fields per row name, such as a lineage or a host (see docs/layers.md) */
   rowData?: RowDataInput
   /**
-   * what the viewer's marks read from a table:
-   * `{channel, field, scale?, legend?}`, where `channel` is
-   * `rowLabelColor`, `rowTint` or `branch` over `rowData`, `featureColor` over
-   * the annotations, or `nodePoint` over the tree's support values, and
-   * `{channel: 'featureLabel' | 'rowLabel', field}` (see docs/layers.md)
+   * the tip labels: `encoding.color`, a color object over a `rowData` field
+   * or `{value}`, paints each label, and `encoding.text: {field}` names the
+   * `rowData` field each label draws (see docs/layers.md)
    */
-  encodings?: Encoding[]
+  labels?: Labels
+  /**
+   * the tree's edges: `encoding.color` paints an edge whose tips all share
+   * one value of a `rowData` field (see docs/layers.md)
+   */
+  branches?: Branches
+  /**
+   * the tree's internal nodes: `show` draws their bubbles, `labels.show`
+   * the labels the Newick file gives them, and `encoding.color` fills the
+   * bubbles from the nodes' `support` (see docs/layers.md)
+   */
+  nodes?: Nodes
+  /**
+   * what every feature mark, features panel and features track reads where
+   * it names none: `color`, a color object over a field of the feature
+   * table or `{value}`, and `text: {field}` (see docs/layers.md)
+   */
+  encoding?: FeatureEncodingSpec
   /**
    * panels between the tree and the alignment:
    * `{mark: 'rect', encoding: {color: {field, scale?, legend?}}}`
@@ -143,10 +161,11 @@ export interface MSAViewerProps {
    * `rowData` (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`,
    * `valid`), `sort` lists row names, which lead in that order, and
    * `{field, order}` keys, which order the rest where there is no tree, and
-   * `tree: {order, root}` sets the order each node's children draw in
-   * (`branchLength` by default, `input`, `ladderize` or `ladderizeReverse`)
-   * and reroots the tree at the `midpoint` or above an `{outgroup}` of tip
-   * names (see docs/layers.md)
+   * `color` washes each row from a `rowData` field through a color object
+   * or in one `{value}`, and `tree: {order, root}` sets the order each
+   * node's children draw in (`branchLength` by default, `input`,
+   * `ladderize` or `ladderizeReverse`) and reroots the tree at the
+   * `midpoint` or above an `{outgroup}` of tip names (see docs/layers.md)
    */
   rows?: Rows
   /**
@@ -469,9 +488,27 @@ const syncedProps = [
     },
   ),
   synced(
-    p => p.encodings ?? [],
+    p => p.labels,
     (m, v) => {
-      m.setEncodings(v)
+      m.setLabels(v)
+    },
+  ),
+  synced(
+    p => p.branches,
+    (m, v) => {
+      m.setBranches(v)
+    },
+  ),
+  synced(
+    p => p.nodes,
+    (m, v) => {
+      m.setNodes(v)
+    },
+  ),
+  synced(
+    p => p.encoding,
+    (m, v) => {
+      m.setEncoding(v)
     },
   ),
   synced(

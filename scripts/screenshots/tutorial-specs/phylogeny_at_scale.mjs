@@ -76,7 +76,7 @@ const WHOLE = {
 // 23 clades and 28 countries both run past the end of every named palette, so
 // each field's values take evenly spaced hues. Leaving `scale` out asks for
 // that default.
-const byClade = channel => ({ channel, field: 'clade' })
+const byClade = { field: 'clade' }
 
 // The largest clade whose tips are exactly the tips under one node. The two
 // names sit under different children of that node, so their common ancestor is
@@ -198,7 +198,7 @@ export const specs = [
   },
   {
     name: 'phylogeny_metadata-row-table',
-    // the table loaded and no channel reading it: every tip label draws in the
+    // the table loaded and nothing reading it: every tip label draws in the
     // theme's text color, and the callout names the four fields the table
     // gives the row it points at
     viewportWidth: 1300,
@@ -218,13 +218,13 @@ export const specs = [
   },
   {
     name: 'phylogeny_metadata-tip-labels',
-    // rowLabelColor by clade over the same window, so the label color changes where
-    // A.D gives way to A.D.3 on row 80 and back on row 93
+    // labels.encoding.color by clade over the same window, so the label color
+    // changes where A.D gives way to A.D.3 on row 80 and back on row 93
     viewportWidth: 1300,
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [byClade('rowLabelColor')],
+      labels: { encoding: { color: byClade } },
       ...TABLED,
     }),
     settle: 2500,
@@ -232,13 +232,13 @@ export const specs = [
   },
   {
     name: 'phylogeny_metadata-branch-clade',
-    // branch by clade over all 184 rows: 293 of the 363 edges take a color,
+    // branches.encoding.color by clade over all 184 rows: 293 of the 363 edges take a color,
     // 109 of them above an internal node
     viewportWidth: 1450,
     viewportHeight: 1550,
     url: fileSnap({
       ...WHOLE,
-      encodings: [byClade('branch')],
+      branches: { encoding: { color: byClade } },
       ...TABLED,
     }),
     settle: 3000,
@@ -252,7 +252,7 @@ export const specs = [
     viewportHeight: 1550,
     url: fileSnap({
       ...WHOLE,
-      encodings: [{ channel: 'branch', field: 'country' }],
+      branches: { encoding: { color: { field: 'country' } } },
       ...TABLED,
     }),
     settle: 3000,
@@ -260,14 +260,14 @@ export const specs = [
   },
   {
     name: 'phylogeny_metadata-row-tint',
-    // rowTint by clade over all 184 rows. The alignment is the whole genome at
+    // rows.color by clade over all 184 rows. The alignment is the whole genome at
     // a small colWidth, wider than the viewport, so the minimap draws on top
     viewportWidth: 1450,
     viewportHeight: 1550,
     url: fileSnap({
       ...WHOLE,
       treeAreaWidth: 130,
-      encodings: [byClade('rowTint')],
+      rows: { color: byClade },
       ...TABLED,
     }),
     settle: 3000,
@@ -281,7 +281,7 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [byClade('rowLabelColor')],
+      labels: { encoding: { color: byClade } },
       clades: [AD3],
       ...TABLED,
     }),
@@ -296,7 +296,7 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [{ channel: 'rowLabelColor', ...YEAR }],
+      labels: { encoding: { color: YEAR } },
       rowPanels: [{ mark: 'rect', encoding: { color: YEAR }, width: 14 }],
       ...TABLED,
     }),
@@ -312,10 +312,8 @@ export const specs = [
     viewportHeight: 760,
     url: fileSnap({
       ...READABLE,
-      encodings: [
-        byClade('rowLabelColor'),
-        { channel: 'rowTint', field: 'region' },
-      ],
+      labels: { encoding: { color: byClade } },
+      rows: { color: { field: 'region' } },
       clades: [AD3],
       ...TABLED,
     }),

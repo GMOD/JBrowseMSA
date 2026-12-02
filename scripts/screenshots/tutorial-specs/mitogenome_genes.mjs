@@ -17,7 +17,6 @@ const files = {
 // One color per respiratory complex, the colors the tutorial's #data= links carry.
 // Key order is legend order, and a value the features never take draws nothing.
 const complexFill = {
-  channel: 'featureColor',
   field: 'complex',
   ...domainRange({
     I: '#4e79a7',
@@ -28,7 +27,7 @@ const complexFill = {
     tRNA: '#bab0ac',
   }),
 }
-const nameLabel = { channel: 'featureLabel', field: 'Name' }
+const nameLabel = { field: 'Name' }
 
 // Columns the build script prints. 1-based as the viewer's header shows them;
 // the anchors below are 0-based, the arithmetic MSACanvasBlock uses.
@@ -111,7 +110,7 @@ export const specs = [
   },
   {
     name: 'mitogenome_genes-4',
-    // featureColor over complex, with the whole genome in the frame: six colors,
+    // the top-level encoding.color over complex, with the whole genome in the frame: six colors,
     // a legend titled by the field, and the control region in its own color=.
     viewportWidth: 1600,
     url: fileSnap({
@@ -119,7 +118,7 @@ export const specs = [
       treeAreaWidth: 190,
       rowHeight: 18,
       colWidth: WHOLE,
-      encodings: [complexFill, nameLabel],
+      encoding: { color: complexFill, text: nameLabel },
       ...files,
     }),
     settle: 2500,
@@ -157,7 +156,7 @@ export const specs = [
   },
   {
     name: 'mitogenome_genes-5',
-    // COX1 to ATP6 at a column width where featureLabel fits inside the longer
+    // COX1 to ATP6 at a column width where encoding.text fits inside the longer
     // arrows. scrollX is a negative pixel offset: the column at the left edge.
     viewportWidth: 1600,
     viewportHeight: 560,
@@ -167,7 +166,7 @@ export const specs = [
       rowHeight: 26,
       colWidth: GENE_ZOOM,
       scrollX: Math.round(-(COX1_START - 34) * GENE_ZOOM),
-      encodings: [complexFill, nameLabel],
+      encoding: { color: complexFill, text: nameLabel },
       ...files,
     }),
     settle: 2500,
@@ -216,7 +215,7 @@ export const specs = [
       colWidth: END_ZOOM,
       scrollX: Math.round(-(ND6_START - 150) * END_ZOOM),
       showDomainLegend: false,
-      encodings: [complexFill, nameLabel],
+      encoding: { color: complexFill, text: nameLabel },
       ...files,
     }),
     settle: 2500,
@@ -249,14 +248,15 @@ export const specs = [
   {
     name: 'mitogenome_genes-7',
     // What the #data= link at the end of the page opens: the three hosted
-    // files, the two encodings, and a labeled band over the COX1 columns.
+    // files, the color and text encodings, and a labeled band over the COX1
+    // columns.
     viewportWidth: 1600,
     url: fileSnap({
       height: 300,
       treeAreaWidth: 190,
       rowHeight: 18,
       colWidth: WHOLE,
-      encodings: [complexFill, nameLabel],
+      encoding: { color: complexFill, text: nameLabel },
       highlights: [{ start: COX1_START + 1, end: COX1_END + 1, label: 'COX1' }],
       ...files,
     }),

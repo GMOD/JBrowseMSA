@@ -133,8 +133,8 @@ export const treeOrders = [
 ] as const satisfies readonly TreeOrder[]
 export const defaultTreeOrder: TreeOrder = 'branchLength'
 export const defaultDrawTree = true
-export const defaultDrawNodeBubbles = true
-export const defaultDrawNodeLabels = false
+export const defaultNodesShown = true
+export const defaultNodeLabelsShown = false
 export const defaultShowTreeOverview = false
 export const defaultOverviewHeight = 120
 
@@ -144,10 +144,10 @@ export const defaultOverviewHeight = 120
 // seventy. See agent-docs/reference/neighbor-joining-scaling.md.
 export const maxNeighborJoiningRows = 500
 
-// The opacity a `rowTint` encoding draws its scale's color at, so the residues
+// The opacity `rows.color` draws its color at, so the residues
 // under the wash stay readable. A color the producer already gave an alpha
 // keeps it.
-export const rowTintAlpha = 0.25
+export const rowColorAlpha = 0.25
 
 // The fill a `clades` record with the `band` mark draws behind its rows,
 // and the opacity a producer's own color takes when it carries none.

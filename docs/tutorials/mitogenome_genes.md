@@ -185,21 +185,20 @@ region at the right is gold from its color=255,205,0.
 
 ## 4. Fill the arrows by respiratory complex
 
-`featureColor` names the field the overlay colors each span by, and the scale's
-`domain` and `range` give each value of that field a color:
+The top-level `encoding.color` names the field the overlay colors each span by,
+and the scale's `domain` and `range` give each value of that field a color:
 
 ```json
-"encodings": [
-  {
-    "channel": "featureColor",
+"encoding": {
+  "color": {
     "field": "complex",
     "scale": {
       "domain": ["I", "III", "IV", "V", "rRNA", "tRNA"],
       "range": ["#4e79a7", "#59a14f", "#e15759", "#b07aa1", "#f28e2b", "#bab0ac"]
     }
   },
-  { "channel": "featureLabel", "field": "Name" }
-]
+  "text": { "field": "Name" }
+}
 ```
 
 [![](../media/mitogenome_genes-4.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A300%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A18%2C%22colWidth%22%3A0.065%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22featureFill%22%2C%22field%22%3A%22complex%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22I%22%2C%22III%22%2C%22IV%22%2C%22V%22%2C%22rRNA%22%2C%22tRNA%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%2359a14f%22%2C%22%23e15759%22%2C%22%23b07aa1%22%2C%22%23f28e2b%22%2C%22%23bab0ac%22%5D%7D%7D%2C%7B%22channel%22%3A%22featureLabel%22%2C%22field%22%3A%22Name%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%7D%7D)
@@ -213,7 +212,7 @@ subunits and no line in the file has `complex=II`.
 
 ## 5. Label the arrows by gene name
 
-`featureLabel` names the field the viewer draws inside each arrow wherever the
+`encoding.text` names the field the viewer draws inside each arrow wherever the
 text fits, so the column width decides how many labels appear.
 
 [![](../media/mitogenome_genes-5.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A26%2C%22colWidth%22%3A0.38%2C%22scrollX%22%3A-2318%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22featureFill%22%2C%22field%22%3A%22complex%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22I%22%2C%22III%22%2C%22IV%22%2C%22V%22%2C%22rRNA%22%2C%22tRNA%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%2359a14f%22%2C%22%23e15759%22%2C%22%23b07aa1%22%2C%22%23f28e2b%22%2C%22%23bab0ac%22%5D%7D%7D%2C%7B%22channel%22%3A%22featureLabel%22%2C%22field%22%3A%22Name%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%7D%7D)
@@ -282,7 +281,7 @@ rows and the gold control regions end on eight different columns.
 `mito.afa`, `mito.nwk` and `mito-genes.gff` go in the alignment, tree and
 annotation slots of the [import form](https://gmod.org/JBrowseMSA/demo/), as
 local files or as URLs. To put the whole view in a link, name the URLs and add
-the encodings to the snapshot:
+the color and text encodings to the snapshot:
 
 ```json
 {
@@ -292,9 +291,8 @@ the encodings to the snapshot:
     "msaFilehandle": { "uri": "https://example.org/mito.afa" },
     "treeFilehandle": { "uri": "https://example.org/mito.nwk" },
     "gffFilehandle": { "uri": "https://example.org/mito-genes.gff" },
-    "encodings": [
-      {
-        "channel": "featureColor",
+    "encoding": {
+      "color": {
         "field": "complex",
         "scale": {
           "domain": ["I", "III", "IV", "V", "rRNA", "tRNA"],
@@ -308,8 +306,8 @@ the encodings to the snapshot:
           ]
         }
       },
-      { "channel": "featureLabel", "field": "Name" }
-    ],
+      "text": { "field": "Name" }
+    },
     "highlights": [{ "start": 6134, "end": 7679, "label": "COX1" }]
   }
 }

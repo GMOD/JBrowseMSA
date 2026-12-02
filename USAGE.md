@@ -67,7 +67,10 @@ Props:
 | `residueMappings`   | `ResidueMapping[]`       | Structure residue for each residue of a row                                                                                                                                                                           |
 | `rowCoordinates`    | `RowCoordinates[]`       | `{row, start, name?}`: the coordinates the ruler and tooltips number a row's residues in                                                                                                                              |
 | `rowData`           | `Record<string, ...>`    | Extra fields per row name, such as a lineage or a host                                                                                                                                                                |
-| `encodings`         | `Encoding[]`             | What the marks read: `rowLabelColor`, `rowTint`, `branch`, `nodePoint`, `featureColor`, `featureLabel`, `rowLabel`                                                                                                    |
+| `labels`            | `Labels`                 | The tip labels: `encoding.color` paints them from a `rowData` field, `encoding.text` names the field they draw                                                                                                        |
+| `branches`          | `Branches`               | The tree edges: `encoding.color` colors a clade's edges from a `rowData` field                                                                                                                                        |
+| `nodes`             | `Nodes`                  | The internal nodes: `show` the bubbles, `labels.show` their labels, `encoding.color` fills the bubbles from the support value                                                                                         |
+| `encoding`          | `FeatureEncodingSpec`    | What every feature mark, features panel and features track reads where it names none: `color` and `text` over a field of the feature table                                                                            |
 | `rowPanels`         | `RowPanelSpec[]`         | Panels between the tree and the alignment, one cell per row                                                                                                                                                           |
 | `rows`              | `Rows`                   | The row axis: `filter` by `rowData` fields, `sort` by row names and fields, and `tree: {order, root}` (`branchLength` (default), `input`, `ladderize`, `ladderizeReverse`; `'midpoint'` or `{outgroup: [tip names]}`) |
 | `facet`             | `FacetSpec`              | Band the rows by a `rowData` field: `{field, sort?}`, or the field name                                                                                                                                               |
@@ -89,13 +92,13 @@ control on one without re-fetching the alignment. Each prop updates only its own
 setting, so the host's next render keeps a change made inside the viewer, such
 as a scheme picked from the menu or a row dragged taller. The viewer compares
 the data layers (`highlights`, `features`, `clades`, `columnTracks`,
-`residueMappings`, `rowCoordinates`, `rowData`, `encodings`, `rowPanels`,
-`rows`, `facet`, `marks`, `highlightColumns`), `selection` and the filehandles
-by content, so passing a freshly computed array or location object on every
-render costs nothing. A new `msa` or `tree` string, or an `msaUrl`, `treeUrl`,
-`msaFilehandle` or `treeFilehandle` pointing somewhere else, builds a new model
-and resets the view. A new `gff`, `gffUrl` or `gffFilehandle` replaces the
-annotations and keeps the view.
+`residueMappings`, `rowCoordinates`, `rowData`, `labels`, `branches`, `nodes`,
+`encoding`, `rowPanels`, `rows`, `facet`, `marks`, `highlightColumns`),
+`selection` and the filehandles by content, so passing a freshly computed array
+or location object on every render costs nothing. A new `msa` or `tree` string,
+or an `msaUrl`, `treeUrl`, `msaFilehandle` or `treeFilehandle` pointing
+somewhere else, builds a new model and resets the view. A new `gff`, `gffUrl` or
+`gffFilehandle` replaces the annotations and keeps the view.
 
 ### Events
 
@@ -168,15 +171,17 @@ shared URL and the SVG export draws it.
 ```
 
 `clades` marks a clade of the tree with a band or a bracket, and collapses,
-focuses or rotates it. `rowData` is a field table keyed by row name. `encodings`
-colors the tip labels, rows and branches by a `rowData` field, and the
-annotation spans by a field of the GFF. `rowPanels` draws per-row panels between
-the tree and the alignment: colored strips, or the GFF's spans as gene arrows.
-`rows` filters the rows by a `rowData` field, puts the rows it names first, and
-without a tree sorts the rest by fields; `facet` stacks them in labelled bands.
-`marks` lists the feature marks the alignment draws over its cells, each over
-the features its `filter` passes, so modification calls can fill the cells over
-the residue colors while exons draw as bars under the row.
+focuses or rotates it. `rowData` is a field table keyed by row name. `labels`
+and `branches` color the tip labels and branches by a `rowData` field,
+`rows.color` washes the rows by one, `nodes` colors the node bubbles by their
+support values, and `encoding` colors the annotation spans by a field of the
+GFF. `rowPanels` draws per-row panels between the tree and the alignment:
+colored strips, or the GFF's spans as gene arrows. `rows` filters the rows by a
+`rowData` field, puts the rows it names first, and without a tree sorts the rest
+by fields; `facet` stacks them in labelled bands. `marks` lists the feature
+marks the alignment draws over its cells, each over the features its `filter`
+passes, so modification calls can fill the cells over the residue colors while
+exons draw as bars under the row.
 
 The [layers reference](https://gmod.org/JBrowseMSA/layers) lists every field of
 every layer, with examples, and the coordinate rules they share. At runtime

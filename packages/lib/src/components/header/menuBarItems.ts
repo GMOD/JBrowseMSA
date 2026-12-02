@@ -158,7 +158,7 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
     drawTree,
     showBranchLen,
     labelsAlignRight,
-    drawNodeLabels,
+    nodeLabelsShown,
     drawLabels,
     treeAreaWidth,
     showTreeOverview,
@@ -233,8 +233,8 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
       toggle('Tip labels', drawLabels, arg => {
         model.setDrawLabels(arg)
       }),
-      toggle('Internal node labels', drawNodeLabels, arg => {
-        model.setDrawNodeLabels(arg)
+      toggle('Internal node labels', nodeLabelsShown, arg => {
+        model.setNodeLabelsShown(arg)
       }),
       toggle('Align right', labelsAlignRight, arg => {
         model.setLabelsAlignRight(arg)

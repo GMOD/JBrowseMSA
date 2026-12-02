@@ -49,9 +49,9 @@ function treeSwitches(model: MsaViewModel) {
     },
     {
       label: 'Node bubbles',
-      checked: model.drawNodeBubbles,
+      checked: model.nodesShown,
       set: (on: boolean) => {
-        model.setDrawNodeBubbles(on)
+        model.setNodesShown(on)
       },
     },
     {

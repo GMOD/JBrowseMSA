@@ -1,6 +1,6 @@
 // Figures for docs/tutorials/influenza_surveillance_figure.md: 204 tips of
 // Nextstrain's H5N1 cattle-outbreak genome build, with the row table, the
-// encodings, the strip matrix, the clade marks and the tree overview composed
+// state colors, the strip matrix, the clade marks and the tree overview composed
 // into one publication figure.
 //
 // The files are data/h5n1/*, written by
@@ -95,7 +95,7 @@ const MATRIX = [hostStrip, ...segmentStrips]
 // between California rows, so the state colors change inside the frame.
 const MIXED = { ...READABLE, scrollY: -105 * ROW_H }
 
-const byState = channel => ({ channel, field: 'state' })
+const byState = { field: 'state' }
 
 // The 138-tip clade carrying NP 119V, M1 82N and NS1 67G, display rows 41-178.
 const SUBLINEAGE_MRCA = [
@@ -165,7 +165,8 @@ const FINAL = {
   treeAreaWidth: 620,
   drawLabels: true,
   showTreeOverview: true,
-  encodings: [byState('rowLabelColor'), byState('branch')],
+  labels: { encoding: { color: byState } },
+  branches: { encoding: { color: byState } },
   rowPanels: MATRIX,
   clades: [CALIFORNIA_HL, CALIFORNIA_BR, IDAHO, COLLAPSE, FOCUS],
   ...FILES,
@@ -177,7 +178,7 @@ const CHECK_TIP = 'A/California/227/2024'
 export const specs = [
   {
     name: 'influenza_surveillance_figure-rows',
-    // the three files open with no channel reading the table: every tip label
+    // the three files open with nothing reading the table: every tip label
     // draws in the theme's text color, and the callout names the fields the
     // table gives the row it points at
     viewportWidth: 1400,
@@ -197,12 +198,13 @@ export const specs = [
   },
   {
     name: 'influenza_surveillance_figure-lineage',
-    // rowLabelColor and branch over the state field, in the readable window
+    // labels.encoding.color and branches.encoding.color over the state field, in the readable window
     viewportWidth: 1400,
     viewportHeight: 760,
     url: fileSnap({
       ...MIXED,
-      encodings: [byState('rowLabelColor'), byState('branch')],
+      labels: { encoding: { color: byState } },
+      branches: { encoding: { color: byState } },
       ...FILES,
     }),
     settle: 3000,
@@ -216,7 +218,7 @@ export const specs = [
     viewportHeight: 1780,
     url: fileSnap({
       ...WHOLE,
-      encodings: [byState('branch')],
+      branches: { encoding: { color: byState } },
       rowPanels: MATRIX,
       ...FILES,
     }),
@@ -251,7 +253,7 @@ export const specs = [
     viewportHeight: 1780,
     url: fileSnap({
       ...WHOLE,
-      encodings: [byState('branch')],
+      branches: { encoding: { color: byState } },
       rowPanels: MATRIX,
       clades: [SUBLINEAGE_HL, SUBLINEAGE_BR, CALIFORNIA_BR, IDAHO],
       ...FILES,
@@ -266,7 +268,7 @@ export const specs = [
     viewportHeight: 1780,
     url: fileSnap({
       ...WHOLE,
-      encodings: [byState('branch')],
+      branches: { encoding: { color: byState } },
       rowPanels: MATRIX,
       clades: [SUBLINEAGE_HL, SUBLINEAGE_BR, CALIFORNIA_BR, IDAHO, COLLAPSE],
       ...FILES,

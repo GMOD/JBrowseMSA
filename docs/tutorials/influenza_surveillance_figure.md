@@ -118,22 +118,20 @@ files and the viewer fetches them at startup:
 
 [![](../media/influenza_surveillance_figure-rows.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A700%2C%22treeAreaWidth%22%3A560%2C%22colWidth%22%3A0.35%2C%22rowHeight%22%3A18%2C%22drawLabels%22%3Atrue%2C%22scrollY%22%3A-738%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22nucleotide%22%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1-ha.fa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1-rowdata.json%22%7D%7D%7D)
 
-Thirty-eight rows from display row 41, with the table loaded and no channel
-reading it, so every tip label is in the theme's text color. The callout lists
-five of the row's thirteen fields.
+Thirty-eight rows from display row 41, with the table loaded and nothing reading
+it, so every tip label is in the theme's text color. The callout lists five of
+the row's thirteen fields.
 
 ## 3. Color labels and branches by state
 
-Two encodings point the `rowLabelColor` and `branch` channels at the state
-field, as the
+`labels.encoding.color` and `branches.encoding.color` take the state field, as
+the
 [RSV tutorial](https://gmod.org/JBrowseMSA/tutorials/phylogeny_at_scale#9-color-the-tip-labels-by-clade)
 does with its clade field:
 
 ```json
-"encodings": [
-  { "channel": "rowLabelColor", "field": "state" },
-  { "channel": "branch", "field": "state" }
-]
+"labels": { "encoding": { "color": { "field": "state" } } },
+"branches": { "encoding": { "color": { "field": "state" } } }
 ```
 
 [![](../media/influenza_surveillance_figure-lineage.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A700%2C%22treeAreaWidth%22%3A560%2C%22colWidth%22%3A0.35%2C%22rowHeight%22%3A18%2C%22drawLabels%22%3Atrue%2C%22scrollY%22%3A-1890%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22nucleotide%22%7D%7D%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22tipLabel%22%2C%22field%22%3A%22state%22%7D%2C%7B%22channel%22%3A%22branch%22%2C%22field%22%3A%22state%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1-ha.fa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Fh5n1%2Fh5n1-rowdata.json%22%7D%7D%7D)
@@ -291,8 +289,8 @@ bottom of the amber rectangle, which shortens the NP 119V bar by 31 rows.
 ## 8. Focus a subtree under the overview band
 
 `showTreeOverview` draws the whole tree in a band above the tree panel and boxes
-the rows in view. A `focus` op seeds the view with one subtree, so the
-alignment shows 138 of the 204 rows:
+the rows in view. A `focus` op seeds the view with one subtree, so the alignment
+shows 138 of the 204 rows:
 
 ```json
 {

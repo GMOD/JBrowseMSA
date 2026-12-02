@@ -2,8 +2,6 @@ import { types } from '@jbrowse/mobx-state-tree'
 
 import {
   defaultDrawLabels,
-  defaultDrawNodeBubbles,
-  defaultDrawNodeLabels,
   defaultDrawTree,
   defaultLabelsAlignRight,
   defaultOverviewHeight,
@@ -63,19 +61,6 @@ export function TreeModelF(defaults: { labelsAlignRight?: boolean } = {}) {
 
       /**
        * #property
-       * draw node bubbles on the tree; the branches stay clickable either way
-       */
-      drawNodeBubbles: stripDefault(types.boolean, defaultDrawNodeBubbles),
-
-      /**
-       * #property
-       * draw the label a newick file gives an internal node, which is where a
-       * bootstrap or posterior support value lands
-       */
-      drawNodeLabels: stripDefault(types.boolean, defaultDrawNodeLabels),
-
-      /**
-       * #property
        * draw the whole tree small above the tree panel, with the focused
        * subtree boxed. A click on it focuses the subtree under the pointer
        */
@@ -126,18 +111,6 @@ export function TreeModelF(defaults: { labelsAlignRight?: boolean } = {}) {
         self.showBranchLen = arg
       },
 
-      /**
-       * #action
-       */
-      setDrawNodeBubbles(arg: boolean) {
-        self.drawNodeBubbles = arg
-      },
-      /**
-       * #action
-       */
-      setDrawNodeLabels(arg: boolean) {
-        self.drawNodeLabels = arg
-      },
       /**
        * #action
        */

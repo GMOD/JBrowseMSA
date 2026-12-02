@@ -178,14 +178,14 @@ export const specs = [
   },
   {
     name: 'tem_alleles-tip-labels',
-    // the row table loaded and the rowLabelColor channel reading its phenotype
+    // the row table loaded and labels.encoding.color reading its phenotype
     // field, which colors each allele name by what the catalog records
     viewportWidth: 1600,
     viewportHeight: 1060,
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
     }),
     settle: 2500,
     clip: 'viewer',
@@ -240,7 +240,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
       rowPanels: MATRIX,
     }),
     settle: 3000,
@@ -263,7 +263,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       showDomainLegend: false,
@@ -279,7 +279,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(238),
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       showDomainLegend: false,
@@ -315,7 +315,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(CONTROL),
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       showDomainLegend: false,
@@ -351,7 +351,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      encodings: [{ channel: 'rowLabelColor', field: 'phenotype' }],
+      labels: { encoding: { color: { field: 'phenotype' } } },
       rowPanels: MATRIX,
       highlights: HIGHLIGHTS,
     }),

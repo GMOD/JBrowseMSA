@@ -109,7 +109,9 @@ import {
   pxPerTreeDepth,
   resizeHandleWidth,
   rowPanelHeaderHeight,
-  rowTintAlpha,
+  rowColorAlpha,
+  defaultNodesShown,
+  defaultNodeLabelsShown,
   scrollZoomAxes,
   segmentFeatureTypes,
   segmentShades,
@@ -152,7 +154,6 @@ import {
 } from './hierarchy.ts'
 import {
   liftClades,
-  liftEncodings,
   liftColumnTracks,
   liftRecords,
   liftRowPanels,
@@ -164,6 +165,7 @@ import { DialogQueueSessionMixin } from './model/DialogQueue.ts'
 import { MSAModelF } from './model/msaModel.ts'
 import { TreeModelF } from './model/treeModel.ts'
 import { calculateNeighborJoiningTree } from './neighborJoining.ts'
+import { constantByKey, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
   liftResidueColor,
@@ -211,7 +213,7 @@ import {
 import {
   cladeWarnings,
   columnTrackWarnings,
-  encodingWarnings,
+  partWarnings,
   rowPanelWarnings,
 } from './unreadMembers.ts'
 import {
@@ -269,21 +271,23 @@ import type {
   ResidueMappingProblem,
   ColumnSpan,
   ColumnTrackSpec,
-  ColorEncoding,
-  ColorEncodingChannel,
+  Branches,
   DomainBand,
-  Encoding,
   Feature,
+  FeatureEncodingSpec,
   FeatureFilter,
   HiddenCategory,
   Highlight,
+  Labels,
+  Nodes,
+  PartColor,
   MsaSelection,
   NodeWithIds,
   Region,
   ResidueMapping,
   ResidueSegment,
   ResolvedClade,
-  ResolvedEncoding,
+  ResolvedPartColor,
   ResolvedFeaturePanel,
   ResolvedRectPanel,
   ResolvedTextPanel,
@@ -410,7 +414,8 @@ function smallColumnTracks(
  * reset() applies a default snapshot filtered to this list, so any property
  * left off it resets, including downstream composed ones (e.g. the jbrowse
  * plugin's). Of `rows` it carries `tree.order` alone, since the filter, the
- * sort and the root name rows of the loaded file. Node ids are path-derived
+ * sort, the color and the root name rows or fields of the loaded file, and
+ * of `nodes` it carries `show` and `labels`. Node ids are path-derived
  * (node-0-0-1), so a carried-over `collapsed` or `showOnly` id would match a
  * real node in the next tree and fold it.
  *
@@ -431,8 +436,6 @@ export const preservedOnReset = new Set([
   'treeWidth',
   'showBranchLen',
   'drawTree',
-  'drawNodeBubbles',
-  'drawNodeLabels',
   'showTreeOverview',
   'overviewHeight',
   'tracks',
@@ -447,20 +450,6 @@ export const preservedOnReset = new Set([
 // shared empty results, so observers don't see a fresh [] as a change
 const noDomains: Annotation[] = []
 const noClades: ResolvedClade[] = []
-
-// `featureColor` reads the feature table, `nodePoint` the tree's internal
-// nodes, and every other color channel rowData
-function encodingTable({ channel }: ColorEncoding) {
-  return channel === 'featureColor'
-    ? 'features'
-    : channel === 'nodePoint'
-      ? 'nodes'
-      : 'rows'
-}
-
-function isColorEncoding(encoding: Encoding): encoding is ColorEncoding {
-  return encoding.channel !== 'featureLabel' && encoding.channel !== 'rowLabel'
-}
 
 // a scale's colorOf with the values the reader hid painting nothing
 function unhiddenColorOf(
@@ -971,12 +960,35 @@ function stateModelFactory({
         clades: stripDefault(types.array(types.frozen<Clade>()), []),
         /**
          * #property
-         * what the viewer's own marks read from `rowData`, the feature table
-         * or the tree's support values: `{channel, field, scale?, legend?}`
-         * per color channel, and `{channel: "featureLabel", field}` or
-         * `{channel: "rowLabel", field}` for text. See docs/layers.md
+         * the tip labels: `encoding.color` paints each label from a
+         * `rowData` field through a color object, or in one color as
+         * `{value}`, and `encoding.text: {field}` names the `rowData` field
+         * each label draws in place of `genome`. See docs/layers.md
          */
-        encodings: stripDefault(types.array(types.frozen<Encoding>()), []),
+        labels: types.frozen<Labels | undefined>(),
+        /**
+         * #property
+         * the tree's edges: `encoding.color` paints an edge whose tips all
+         * share one value of a `rowData` field. See docs/layers.md
+         */
+        branches: types.frozen<Branches | undefined>(),
+        /**
+         * #property
+         * the tree's internal nodes: `show` draws the bubble on each node,
+         * true by default, `labels.show` the label the Newick file gives it,
+         * false by default, and `encoding.color` fills the bubble from the
+         * node's `support` field. The nodes stay clickable either way. See
+         * docs/layers.md
+         */
+        nodes: types.frozen<Nodes | undefined>(),
+        /**
+         * #property
+         * what every feature mark, features panel and features track reads
+         * where it names none: `color`, a field of the feature table through
+         * a color object or one color as `{value}`, and `text: {field}`, the
+         * field drawn inside each span. See docs/layers.md
+         */
+        encoding: types.frozen<FeatureEncodingSpec | undefined>(),
         /**
          * #property
          * the `{field, value}` pairs the reader turned off by clicking a
@@ -1739,6 +1751,30 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * `rows.color`, read apart from the rest of `rows`, so a change of the
+       * filter, the sort or the tree leaves what reads the color as it is
+       */
+      get rowColor() {
+        return self.rows?.color
+      },
+      /**
+       * #getter
+       * whether the bubble on each internal node draws, `nodes.show`, true
+       * where it is unset
+       */
+      get nodesShown() {
+        return self.nodes?.show ?? defaultNodesShown
+      },
+      /**
+       * #getter
+       * whether the label the Newick file gives each internal node draws,
+       * `nodes.labels.show`, false where it is unset
+       */
+      get nodeLabelsShown() {
+        return self.nodes?.labels?.show ?? defaultNodeLabelsShown
+      },
+      /**
+       * #getter
        * the `rowPanels` records whose `mark` a row panel draws, each with its
        * place in the list; a record of another mark draws nothing, and
        * `dataWarnings` names it
@@ -1790,26 +1826,29 @@ function stateModelFactory({
 
       /**
        * #getter
-       * every record that reads a field through a color object: each color
-       * encoding, each rect panel's `color`, each features panel's, features
-       * track's or alignment mark's `color` naming a field, each bar, point or
-       * text panel's `color`, and each other column track's `encoding.color`
-       * reading the track's own values, with where it sits in the snapshot and
-       * the table its field is read from
+       * every record that reads a field through a color object: the
+       * `labels`, `rows`, `branches` and `nodes` colors and the top-level
+       * `encoding.color`, each rect panel's `color`, each features panel's,
+       * features track's or alignment mark's `color` naming a field, each
+       * bar, point or text panel's `color`, and each other column track's
+       * `encoding.color` reading the track's own values, with where it sits
+       * in the snapshot and the table its field is read from. A features
+       * track naming no color reads its spans through the top-level
+       * `encoding.color`, under that record.
        */
       get colorRecords(): ColorRecord[] {
+        const parts = [
+          ['labels.encoding.color', self.labels?.encoding?.color, 'rows'],
+          ['rows.color', self.rowColor, 'rows'],
+          ['branches.encoding.color', self.branches?.encoding?.color, 'rows'],
+          ['nodes.encoding.color', self.nodes?.encoding?.color, 'nodes'],
+          ['encoding.color', self.encoding?.color, 'features'],
+        ] as const
         return [
-          ...self.encodings.flatMap((encoding, i): ColorRecord[] =>
-            isColorEncoding(encoding)
-              ? [
-                  {
-                    record: `encodings[${i}]`,
-                    channel: encoding,
-                    table: encodingTable(encoding),
-                  },
-                ]
-              : [],
-          ),
+          ...parts.flatMap(([record, color, table]): ColorRecord[] => {
+            const channel = fieldChannel(color)
+            return channel ? [{ record, channel, table }] : []
+          }),
           ...self.drawnRowPanels.flatMap(
             ({ panel, index: i }): ColorRecord[] => {
               const record = `rowPanels[${i}].encoding.color`
@@ -1846,13 +1885,16 @@ function stateModelFactory({
             },
           ),
           ...self.columnTracks.flatMap((track, i): ColorRecord[] => {
-            const fill = fieldChannel(track.encoding?.color)
+            const written = track.encoding?.color
+            const fill = fieldChannel(written ?? self.encoding?.color)
             const color = trackColorChannel(track)
             return track.mark === 'features'
               ? fill
                 ? [
                     {
-                      record: `columnTracks[${i}].encoding.color`,
+                      record: written
+                        ? `columnTracks[${i}].encoding.color`
+                        : 'encoding.color',
                       channel: fill,
                       table: 'features',
                       annotations: trackAnnotations(track),
@@ -2043,7 +2085,7 @@ function stateModelFactory({
       /**
        * #getter
        * the row table: extra fields per row, keyed by row name, which the
-       * `encodings` channels read. It is stored as the JSON string
+       * `labels`, `rows`, `branches` and row panels read. It is stored as the JSON string
        * `data.treeMetadata`, the name that travels in existing links, so the
        * inline size limit and `treeMetadataFilehandle` cover it. The tree area
        * fit reads it on every layout, so a malformed user-supplied file
@@ -2079,21 +2121,19 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * the `rowData` field drawn as each tip's label: the one a `rowLabel`
-       * encoding names, else `genome`
+       * the `rowData` field drawn as each tip's label: the one
+       * `labels.encoding.text` names, else `genome`
        */
-      get rowLabelField() {
-        return (
-          self.encodings.find(e => e.channel === 'rowLabel')?.field ?? 'genome'
-        )
+      get labelField() {
+        return self.labels?.encoding?.text?.field ?? 'genome'
       },
       /**
        * #method
-       * the text a row's tip label draws: its `rowLabelField` value, else the
+       * the text a row's tip label draws: its `labelField` value, else the
        * row name
        */
-      rowLabelOf(name: string) {
-        return nonEmpty(this.rowDataOf(name)?.[this.rowLabelField]) ?? name
+      labelOf(name: string) {
+        return nonEmpty(this.rowDataOf(name)?.[this.labelField]) ?? name
       },
       /**
        * #getter
@@ -2122,7 +2162,7 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * the annotations the overlay, the legend and the encodings draw: the
+       * the annotations the overlay, the legend and the feature marks draw: the
        * GFF's, the `features` layer's, then the file's own per-row lines
        */
       get allAnnotations(): Annotation[] {
@@ -2374,7 +2414,7 @@ function stateModelFactory({
        */
       get maxTipLabelWidth() {
         return widestLabel(
-          this.treeTips.names.map(name => this.rowLabelOf(name)),
+          this.treeTips.names.map(name => this.labelOf(name)),
           labelFitFontSize,
         )
       },
@@ -4227,9 +4267,10 @@ function stateModelFactory({
        * warnings that follow from the loaded data and clear when it changes. A
        * GFF whose first column names rows of some other alignment parses
        * without error and draws nothing. A top-level snapshot key no property
-       * reads, and a member of an `encodings`, `rowPanels`, `columnTracks` or
-       * `clades` record the viewer does not read, are listed too, an 11.x one
-       * under its 12.0 spelling
+       * reads, and a member of the `labels`, `branches`, `nodes` or top-level
+       * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
+       * or `clades` record the viewer does not read, are listed too, an 11.x
+       * one under its 12.0 spelling
        */
       get dataWarnings(): string[] {
         const { annotations, dataInitialized } = self
@@ -4249,7 +4290,13 @@ function stateModelFactory({
             : []),
           ...this.unreadSnapshotKeys,
           ...(self.snapshotInput?.notes ?? []),
-          ...encodingWarnings(self.encodings),
+          ...partWarnings({
+            labels: self.labels,
+            rows: self.rows,
+            branches: self.branches,
+            nodes: self.nodes,
+            encoding: self.encoding,
+          }),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
           ...cladeWarnings(self.clades),
@@ -4652,10 +4699,47 @@ function stateModelFactory({
       },
       /**
        * #action
-       * replace what the viewer's marks read from the row table
+       * replace the tip labels' `encoding`
        */
-      setEncodings(encodings: Encoding[]) {
-        self.encodings.replace(liftEncodings(encodings))
+      setLabels(labels?: Labels) {
+        self.labels = labels
+      },
+      /**
+       * #action
+       * replace the tree edges' `encoding`
+       */
+      setBranches(branches?: Branches) {
+        self.branches = branches
+      },
+      /**
+       * #action
+       * replace the internal nodes' `show`, `labels` and `encoding`
+       */
+      setNodes(nodes?: Nodes) {
+        self.nodes = nodes
+      },
+      /**
+       * #action
+       * draw or hide the bubble on each internal node, `nodes.show`
+       */
+      setNodesShown(show: boolean) {
+        self.nodes = nodesWith(self.nodes, show, self.nodeLabelsShown)
+      },
+      /**
+       * #action
+       * draw or hide the label the Newick file gives each internal node,
+       * `nodes.labels.show`
+       */
+      setNodeLabelsShown(show: boolean) {
+        self.nodes = nodesWith(self.nodes, self.nodesShown, show)
+      },
+      /**
+       * #action
+       * replace what every feature mark, features panel and features track
+       * reads where it names none
+       */
+      setEncoding(encoding?: FeatureEncodingSpec) {
+        self.encoding = encoding
       },
       /**
        * #action
@@ -4884,40 +4968,40 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * the encoding coloring the overlay's spans, undefined when none does,
-       * which leaves each span the color its accession takes in `fillPalette`
+       * the scale the top-level `encoding.color` reads the feature table
+       * through, undefined where it names no field, which leaves each span
+       * its `{value}` or the color its accession takes in `fillPalette`
        */
-      get featureColorEncoding() {
-        const encoding = this.colorEncodings.find(
-          e => e.channel === 'featureColor',
-        )
-        return encoding ? this.resolveEncoding(encoding) : undefined
+      get featureColorScale() {
+        return this.partColorScale(self.encoding?.color, 'features')
       },
 
       /**
        * #getter
        * the fill and outline of every feature's span: its own GFF `color=`
-       * first, then the `featureColor` scale, then the accession palette.
-       * Computed once per change of the features, the encodings or the palette
+       * first, then the top-level `encoding.color`, then the accession
+       * palette. Computed once per change of the features, the encoding or
+       * the palette
        */
       get featureColors(): Map<Annotation, { fill: string; stroke: string }> {
+        const constant = constantColor(self.encoding?.color)
         return featureColorMap(
           self.filteredAnnotations,
-          this.featureColorEncoding,
-          annotation => this.fillPalette[annotation.accession]!,
+          this.featureColorScale,
+          annotation => constant ?? this.fillPalette[annotation.accession]!,
         )
       },
 
       /**
        * #getter
-       * the text the `featureLabel` channel draws inside each span, undefined
-       * when no encoding names the channel. A data channel, so it draws
-       * whether or not the residue letters do
+       * the text the top-level `encoding.text` draws inside each span,
+       * undefined where it is unset. A data channel, so it draws whether or
+       * not the residue letters do
        */
       get featureLabels(): Map<Annotation, string> | undefined {
-        const encoding = self.encodings.find(e => e.channel === 'featureLabel')
-        return encoding
-          ? featureLabelMap(self.filteredAnnotations, encoding.field)
+        const text = self.encoding?.text
+        return text
+          ? featureLabelMap(self.filteredAnnotations, text.field)
           : undefined
       },
 
@@ -4952,18 +5036,20 @@ function stateModelFactory({
        * #getter
        * the color keys drawn for this view, one section per scale, shared by
        * the on-screen legend overlay and the SVG export's reserved column. The
-       * domain overlay produces the first, listing the `featureColor` scale
-       * where an encoding names one, else the domain key over every accession
-       * a mark or a features panel naming no fill draws. Every scale a
-       * row-table encoding, a row panel or a shown column track reads
-       * produces one more, keyed by its declaration, so two channels or two
+       * domain overlay produces the first, listing the top-level
+       * `encoding.color` scale where it names a field, else the domain key
+       * over every accession a mark or a features panel naming no fill draws.
+       * Every scale the `labels`, `rows`, `branches` or `nodes` color, a row
+       * panel or a shown column track reads produces one more, keyed by its
+       * declaration, so two parts or two
        * rect panels declaring one scale list it once, and rect panels
        * over eight fields naming one `legend.title` list one legend between
        * them. A section's note is the first of its records' `scaleProblems`,
        * else the scale's own note.
        */
       get legends(): LegendSection[] {
-        const { featureColorEncoding, scaleProblemNotes, categoryFields } = this
+        const { featureColorScale, scaleProblemNotes, categoryFields } = this
+        const inheritedConstant = constantColor(self.encoding?.color)
         const { hiddenCategories } = self
         const byKey = new Map<string, LegendSection>()
         const ids = new Set<string>()
@@ -5032,22 +5118,30 @@ function stateModelFactory({
             if (fill) {
               const scale = this.scaleOf(fill, 'features')
               add(scale.key, scale.title, scale.items, scale.note)
-            } else if (written === undefined) {
+            } else if (
+              written === undefined &&
+              inheritedConstant === undefined
+            ) {
               add(
-                featureColorEncoding?.key,
-                featureColorEncoding?.title,
-                featureColorEncoding
-                  ? featureColorEncoding.items
+                featureColorScale?.key,
+                featureColorScale?.title,
+                featureColorScale
+                  ? featureColorScale.items
                   : this.markDomainLegendItems,
-                featureColorEncoding?.note,
+                featureColorScale?.note,
                 true,
               )
             }
           }
         }
-        for (const encoding of this.resolvedEncodings) {
-          if (encoding.channel !== 'featureColor') {
-            add(encoding.key, encoding.title, encoding.items, encoding.note)
+        for (const scale of [
+          this.labelColorScale,
+          this.rowColorScale,
+          this.branchColorScale,
+          this.nodeColorScale,
+        ]) {
+          if (scale) {
+            add(scale.key, scale.title, scale.items, scale.note)
           }
         }
         for (const panel of this.rowPanelScales) {
@@ -5152,11 +5246,16 @@ function stateModelFactory({
        * object has, checked once for `scaleProblems` and the legend notes both
        */
       get colorRecordProblems() {
-        return self.colorRecords.map(({ record, channel, table }) => ({
-          record,
-          key: declarationKey({ spec: channel, field: channel.field, table }),
-          problems: colorProblems(channel),
-        }))
+        return self.colorRecords
+          .filter(
+            (record, i, all) =>
+              all.findIndex(other => other.record === record.record) === i,
+          )
+          .map(({ record, channel, table }) => ({
+            record,
+            key: declarationKey({ spec: channel, field: channel.field, table }),
+            problems: colorProblems(channel),
+          }))
       },
 
       /**
@@ -5284,10 +5383,10 @@ function stateModelFactory({
        * #getter
        * each alignment mark's fill per feature and its label channel,
        * resolved as a features panel resolves its own: the mark's
-       * `encoding.color`, else the `featureColor` encoding, else the accession
-       * palette, with a feature's own `color` first, and its `encoding.text`,
-       * else the `featureLabel` encoding. A mark that names neither reuses
-       * `featureColors` and `featureLabels`.
+       * `encoding.color`, else the top-level `encoding.color`, else the
+       * accession palette, with a feature's own `color` first, and its
+       * `encoding.text`, else the top-level `encoding.text`. A mark that
+       * names neither reuses `featureColors` and `featureLabels`.
        */
       get markStyles() {
         return self.alignmentMarks.map((mark, i) => {
@@ -5495,57 +5594,67 @@ function stateModelFactory({
       },
 
       /**
-       * #getter
-       * each encoding with its scale resolved against the values its field
-       * takes: a feature channel reads them across every feature loaded, every
-       * other channel across the row table. Resolved once per change of that
-       * table or the encodings, never per row per frame.
-       */
-      get resolvedEncodings(): ResolvedEncoding[] {
-        return this.colorEncodings.map(encoding =>
-          this.resolveEncoding(encoding),
-        )
-      },
-
-      /**
        * #method
-       * one color encoding with its scale resolved, less the values a legend
-       * click hid
+       * a part's color with its scale resolved against the values its field
+       * takes in `table`, less the values a legend click hid, or undefined
+       * where it names no field
        */
-      resolveEncoding(encoding: ColorEncoding): ResolvedEncoding {
-        const table = encodingTable(encoding)
-        const scale = this.scaleOf(encoding, table)
-        return {
-          channel: encoding.channel,
-          field: encoding.field,
-          ...scale,
-          colorOf: unhiddenColorOf(
-            scale.colorOf,
-            self.activeHiddenCategories.get(table)?.get(encoding.field),
-          ),
-        }
+      partColorScale(
+        color: PartColor | undefined,
+        table: ScaleTable,
+      ): ResolvedPartColor | undefined {
+        const channel = fieldChannel(color)
+        const scale = channel ? this.scaleOf(channel, table) : undefined
+        return channel && scale
+          ? {
+              field: channel.field,
+              ...scale,
+              colorOf: unhiddenColorOf(
+                scale.colorOf,
+                self.activeHiddenCategories.get(table)?.get(channel.field),
+              ),
+            }
+          : undefined
       },
 
       /**
        * #getter
-       * the encodings feeding a color channel, each read through a scale
+       * the scale `labels.encoding.color` reads `rowData` through. Resolved
+       * once per change of the row table or the part, never per row per
+       * frame, as are the other parts' scales.
        */
-      get colorEncodings() {
-        return self.encodings.filter(isColorEncoding)
-      },
-
-      /**
-       * #method
-       * the encoding feeding a channel, undefined when none does
-       */
-      encodingFor(channel: ColorEncodingChannel) {
-        return this.resolvedEncodings.find(e => e.channel === channel)
+      get labelColorScale() {
+        return this.partColorScale(self.labels?.encoding?.color, 'rows')
       },
 
       /**
        * #getter
-       * every color object the encodings, the row panels and the column
-       * tracks declare, keyed by declaration (`declarationKey`) and resolved
+       * the scale `rows.color` reads `rowData` through
+       */
+      get rowColorScale() {
+        return this.partColorScale(self.rowColor, 'rows')
+      },
+
+      /**
+       * #getter
+       * the scale `branches.encoding.color` reads `rowData` through
+       */
+      get branchColorScale() {
+        return this.partColorScale(self.branches?.encoding?.color, 'rows')
+      },
+
+      /**
+       * #getter
+       * the scale `nodes.encoding.color` reads the nodes' `support` through
+       */
+      get nodeColorScale() {
+        return this.partColorScale(self.nodes?.encoding?.color, 'nodes')
+      },
+
+      /**
+       * #getter
+       * every color object the parts, the row panels and the column tracks
+       * declare, keyed by declaration (`declarationKey`) and resolved
        * once over the union of the values its records' fields take, so a
        * value two rect panels share takes one color in both. A feature field reads
        * every feature loaded, so hiding a type in the filter dialog leaves the
@@ -5646,7 +5755,8 @@ function stateModelFactory({
        */
       get rowPanelScales(): RowPanelScale[] {
         const { rowData } = self
-        const { fillPalette, featureColorEncoding, featureLabels } = this
+        const { fillPalette, featureColorScale, featureLabels } = this
+        const inheritedConstant = constantColor(self.encoding?.color)
         const annotations = self.filteredAnnotations
         const hiddenRows = self.activeHiddenCategories.get('rows')
         const hiddenOf = (field: string) => hiddenRows?.get(field)
@@ -5710,7 +5820,7 @@ function stateModelFactory({
             const encoding = fill
               ? { field: fill.field, ...this.scaleOf(fill, 'features') }
               : constant === undefined
-                ? featureColorEncoding
+                ? featureColorScale
                 : undefined
             const label = panel.encoding?.text?.field
             return {
@@ -5732,7 +5842,7 @@ function stateModelFactory({
               labels: label ? featureLabelMap(passing, label) : featureLabels,
               legend:
                 encoding?.items ??
-                (constant === undefined
+                (constant === undefined && inheritedConstant === undefined
                   ? this.domainLegendItemsPassing([filter])
                   : []),
               legendNote: encoding?.note,
@@ -5764,9 +5874,9 @@ function stateModelFactory({
       /**
        * #getter
        * each features track's fill and label per span, keyed by track id: a
-       * span's own `color` first, then the `encoding.color` scale over one of
-       * its fields, then `encoding.color.value`, or the track's `color` while that is
-       * unset. Reads no cell size or hidden column, so a zoom or a gap toggle
+       * span's own `color` first, then the track's `encoding.color`, else the
+       * top-level one: a scale over one of its fields, or its `{value}`. The
+       * label is the track's `encoding.text`, else the top-level one. Reads no cell size or hidden column, so a zoom or a gap toggle
        * reuses it.
        */
       get featureTrackScales() {
@@ -5775,11 +5885,11 @@ function stateModelFactory({
             .filter(track => track.mark === 'features')
             .map(track => {
               const annotations = trackAnnotations(track)
-              const written = track.encoding?.color
+              const written = track.encoding?.color ?? self.encoding?.color
               const fill = fieldChannel(written)
               const scale = fill ? this.scaleOf(fill, 'features') : undefined
               const unscaled = constantColor(written) ?? UNSCALED_FEATURE
-              const label = track.encoding?.text?.field
+              const label = (track.encoding?.text ?? self.encoding?.text)?.field
               return [
                 track.id,
                 {
@@ -5953,56 +6063,65 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
-       * the color the `rowLabelColor` channel gives each row, by row name.
-       * Undefined when no encoding names the channel, which leaves the labels
-       * the theme's text color.
+       * the color `labels.encoding.color` gives each tip label, by row name.
+       * Undefined where it is unset, which leaves the labels the theme's text
+       * color.
        */
-      get rowLabelColors() {
-        const encoding = self.encodingFor('rowLabelColor')
-        return encoding
-          ? colorByRow(self.rowData, encoding.field, encoding.colorOf)
+      get labelColors() {
+        const scale = self.labelColorScale
+        return scale
+          ? colorByRow(self.rowData, scale.field, scale.colorOf)
+          : constantByKey(self.labels?.encoding?.color, self.rowNames)
+      },
+
+      /**
+       * #getter
+       * the wash `rows.color` draws over each row, indexed by row, or
+       * undefined where it is unset. The overlay draws these, so a wash stays
+       * out of the raster tile cache and its keys.
+       */
+      get rowColors(): (string | undefined)[] | undefined {
+        const scale = self.rowColorScale
+        const colors = scale
+          ? colorByRow(self.rowData, scale.field, scale.colorOf)
+          : constantByKey(self.rowColor, self.rowNames)
+        return colors
+          ? self.rowNames.map(name => {
+              const color = colors.get(name)
+              return color && withAlpha(color, rowColorAlpha)
+            })
           : undefined
       },
 
       /**
        * #getter
-       * the wash the `rowTint` channel draws over each row, indexed by row, or
-       * undefined when no encoding names the channel. The overlay draws these,
-       * so a tint stays out of the raster tile cache and its keys.
-       */
-      get rowTints(): (string | undefined)[] | undefined {
-        const encoding = self.encodingFor('rowTint')
-        if (!encoding) {
-          return undefined
-        }
-        const colors = colorByRow(
-          self.rowData,
-          encoding.field,
-          encoding.colorOf,
-        )
-        return self.rowNames.map(name => {
-          const color = colors.get(name)
-          return color && withAlpha(color, rowTintAlpha)
-        })
-      },
-
-      /**
-       * #getter
-       * the color the `branch` channel gives each tree edge, by the node id at
-       * the edge's far end, or undefined when no encoding names the channel. A
-       * node takes the field value its tips agree on, so a clade of one value
-       * colors down from where it splits off, and a node whose tips disagree or
-       * whose value has no color is absent and draws in the default color.
+       * the color `branches.encoding.color` gives each tree edge, by the node
+       * id at the edge's far end, or undefined where it is unset. A node
+       * takes the field value its tips agree on, so a clade of one value
+       * colors down from where it splits off, and a node whose tips disagree
+       * or whose value has no color is absent and draws in the default color.
+       * A `{value}` paints every edge.
        *
        * The pass runs over the whole tree, never `root`, so a collapsed or
        * focused clade keeps the color the full tree gives it.
        */
       get branchColors(): Map<string, string> | undefined {
-        const encoding = self.encodingFor('branch')
-        if (!encoding) {
-          return undefined
-        }
+        const encoding = self.branchColorScale
         const order = preorder(self.tree)
+        return encoding
+          ? this.fieldBranchColors(encoding, order)
+          : constantByKey(
+              self.branches?.encoding?.color,
+              order.map(node => node.id),
+            )
+      },
+
+      /**
+       * #method
+       * the branch colors a field gives, each node taking the value its tips
+       * agree on
+       */
+      fieldBranchColors(encoding: ResolvedPartColor, order: NodeWithIds[]) {
         const values = new Map<NodeWithIds, string | undefined>()
         const colors = new Map<string, string>()
         for (let i = order.length - 1; i >= 0; i--) {
@@ -6023,22 +6142,26 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the fill the `nodePoint` channel gives each internal node's bubble, by
-       * node id, or undefined when no encoding names the channel. A node with
-       * no label, or one whose value the scale gives no color, keeps the
-       * plain bubble. The pass runs over the whole tree, so a collapsed or
-       * focused clade keeps its colors.
+       * the fill `nodes.encoding.color` gives each internal node's bubble, by
+       * node id, or undefined where it is unset. A node with no label, or one
+       * whose value the scale gives no color, keeps the plain bubble, and a
+       * `{value}` fills every bubble. The pass runs over the whole tree, so a
+       * collapsed or focused clade keeps its colors.
        */
-      get nodePointColors(): Map<string, string> | undefined {
-        const encoding = self.encodingFor('nodePoint')
+      get nodeColors(): Map<string, string> | undefined {
+        const encoding = self.nodeColorScale
+        const order = preorder(self.tree)
         return encoding
           ? new Map(
-              preorder(self.tree).flatMap(node => {
+              order.flatMap(node => {
                 const color = encoding.colorOf(nodeField(node, encoding.field))
                 return color ? [[node.id, color] as const] : []
               }),
             )
-          : undefined
+          : constantByKey(
+              self.nodes?.encoding?.color,
+              order.map(node => node.id),
+            )
       },
     }))
     .actions(self => ({
@@ -6089,11 +6212,17 @@ function stateModelFactory({
       /**
        * #action
        * Return to the import form: reset every property not in
-       * `preservedOnReset` to its default, keeping `rows.tree.order`, then
+       * `preservedOnReset` to its default, keeping `rows.tree.order`,
+       * `nodes.show` and `nodes.labels`, then
        * clear the file-derived volatiles applySnapshot does not touch.
        */
       reset() {
         const order = self.rows?.tree?.order
+        const nodes = nodesWith(
+          undefined,
+          self.nodesShown,
+          self.nodeLabelsShown,
+        )
         self.resetCount++
         self.loadWarnings = []
         self.dismissedWarnings = []
@@ -6105,6 +6234,7 @@ function stateModelFactory({
               getSnapshot(self) as Record<string, unknown>,
             ).filter(([key]) => preservedOnReset.has(key)),
             ...(order ? [['rows', { tree: { order } }] as const] : []),
+            ...(nodes ? [['nodes', nodes] as const] : []),
           ]),
         )
         self.setError(undefined)

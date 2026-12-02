@@ -12,25 +12,28 @@ ggmsaview with jbrowse-components' mark display
 (`plugins/marks/src/LinearMarkDisplay/configSchema.ts`,
 `packages/core/src/util/colorScale.ts`). 12.0 took `scale.names`,
 `scale.unknown`, `scale.invalid`, `mark`, `coordinates`, `marks[].position`,
-`position: "pile"`, `rowLabelColor`, a strip track's `encoding.fill`, a row
-panel's `name`, a column track's `color` as link shorthand only, and notices for
-unread members and top-level keys (the "Upgrading from 11" tables in
-`docs/layers.md`). What is left, by value over cost:
+`position: "pile"`, the parts `labels`, `rows.color`, `branches`, `nodes` and
+the top-level `encoding` in place of the `encodings` array, a strip track's
+`encoding.fill`, a row panel's `name`, a column track's `color` as link
+shorthand only, and notices for unread members and top-level keys (the
+"Upgrading from 11" tables in `docs/layers.md`). What is left, by value over
+cost:
 
 - **ggmsaview and the plugin take the 12.0 spellings.**
   - ggmsaview's R arguments: `geom_msa_track(kind =)`, `labels =` on every color
     argument, `geom_msa_features(x = "position", position = "identity")`,
-    `scale_row_color(channel = "tipLabel")` and the channel check in
-    `R/msaview.R`, `header =` on `geom_msa_strip`, `geom_msa_bar` and
-    `geom_msa_features`, `color =` on `geom_msa_track`, which writes the track's
-    bare `color`, `geom_msa_track(kind = "arc" | "strip")` (now
-    `mark = "link" | "rect"`), `geom_msa_strip`'s `"strip"` panel (now
-    `"rect"`), and `geom_msa_clade(mark =)`, whose `"highlight"` is `"band"` and
-    whose `"collapse"`, `"focus"` and `"rotate"` move to `op =`.
+    `scale_row_color(channel = "tipLabel")` (now a member of `labels`, `rows`,
+    `branches`, `nodes` or `encoding`) and the channel check in `R/msaview.R`,
+    `header =` on `geom_msa_strip`, `geom_msa_bar` and `geom_msa_features`,
+    `color =` on `geom_msa_track`, which writes the track's bare `color`,
+    `geom_msa_track(kind = "arc" | "strip")` (now `mark = "link" | "rect"`),
+    `geom_msa_strip`'s `"strip"` panel (now `"rect"`), and
+    `geom_msa_clade(mark =)`, whose `"highlight"` is `"band"` and whose
+    `"collapse"`, `"focus"` and `"rotate"` move to `op =`.
   - ggmsaview's `convert_column_tracks` requires `kind`, while this repo's R
     snippets now write `mark =` and `encoding = list(color = list(value =))`.
   - ggmsaview's `js/bridge.ts` reads `panel.kind` and `model.tipLabelColors`
-    (now `mark` and `rowLabelColors`), compares `track.model.kind` and a row
+    (now `mark` and `labelColors`), compares `track.model.kind` and a row
     panel's mark with `"arc"` and `"strip"` (now `"link"` and `"rect"`), imports
     `ResolvedStripPanel` (now `ResolvedRectPanel`), and compares a resolved
     clade's `mark` with `"highlight"` (now `"band"`; an op-only clade resolves
@@ -67,7 +70,5 @@ unread members and top-level keys (the "Upgrading from 11" tables in
 
 - **`x` on a features panel picks the x scale, and `encoding.x` on a bar or
   point panel is a channel.** Left in 12.0 by decision.
-- **The text inside a span is `encoding.text` on a record and `featureLabel` in
-  `encodings`.** The two sit at different levels.
 - **The plugin's `ConnectedDomain.kind`** (`domain` or `site`) is a cross-plugin
   contract, not a snapshot member.

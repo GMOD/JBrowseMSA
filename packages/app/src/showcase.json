@@ -227,12 +227,9 @@
       "rowHeight": 8,
       "drawLabels": false,
       "residueColor": { "scale": { "scheme": "nucleotide" } },
-      "encodings": [
-        {
-          "channel": "branch",
-          "field": "clade"
-        }
-      ],
+      "branches": {
+        "encoding": { "color": { "field": "clade" } }
+      },
       "msaFilehandle": {
         "uri": "data/scale/rsv-sample.aln"
       },

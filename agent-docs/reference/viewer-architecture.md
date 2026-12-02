@@ -35,15 +35,15 @@ background.
   `featureColors` can key on them outside a reaction. `allAnnotations` puts them
   after the GFF's, and every overlay reader takes that list.
 - A span takes its color from its own GFF `color=` attribute first, then from a
-  `featureColor` encoding's scale over a field of the feature table, then from
-  `fillPalette` where no encoding is set and grey where one is.
+  top-level `encoding.color` scale over a field of the feature table, then from
+  `fillPalette` where no `encoding.color` is set and grey where one is.
   `model.featureColors` resolves that once per change of the features, the
-  encodings or the palette. A declaration no row-table or node-table record
-  shares resolves in `rowIndependentScales`, and `annotationsByRow` keys on the
-  tips of `tree`, so a `rowData` change or a re-sort leaves `featureColors` and
-  `domainBands` as they are; at 200,000 features each rebuild costs about 200ms.
-  A `featureLabel` encoding names the field `renderBoxFeatureCanvasBlock` draws
-  inside each span wherever the text fits.
+  top-level `encoding` or the palette. A declaration no row-table or node-table
+  record shares resolves in `rowIndependentScales`, and `annotationsByRow` keys
+  on the tips of `tree`, so a `rowData` change or a re-sort leaves
+  `featureColors` and `domainBands` as they are; at 200,000 features each
+  rebuild costs about 200ms. The top-level `encoding.text` names the field
+  `renderBoxFeatureCanvasBlock` draws inside each span wherever the text fits.
 
 ## Color
 
@@ -137,8 +137,8 @@ The color object, its scales and their legends and axes are in
   lane assignment and nothing else; no mode of it reaches `drawFeatureSpans`.
   The `align` transform's per-row shift comes from `featureAlignShifts`.
 - A record's own `encoding` resolves through `resolveScale` and
-  `featureFields.ts` the way the top-level `featureColor` and `featureLabel` do,
-  and falls back to them.
+  `featureFields.ts` the way the top-level `encoding.color` and `encoding.text`
+  do, and falls back to them.
 - A tree, a `gff` and a `features` panel make a figure with no alignment at all:
   `dataInitialized` is `msa || tree`, `numColumns` is 0, and the alignment panel
   is zero columns wide on screen and in the export.
@@ -179,11 +179,11 @@ The color object, its scales and their legends and axes are in
   the bracket takes out of the right of the tree area. The canvas draws the bar
   and the label is DOM text (`CladeLabels.tsx`) on screen and a `<text>` in the
   export, since the canvas layer has no rotation.
-- The `nodePoint` encoding reads a third table, the tree's internal nodes, whose
+- `nodes.encoding.color` reads a third table, the tree's internal nodes, whose
   one field `support` is the Newick label msa-parsers keeps as the node's name;
-  `nodePointColors` fills the bubbles. The `rowLabel` encoding names the
-  `rowData` field `rowLabelOf` returns for the tip labels and the label fit,
-  `genome` where none is named.
+  `nodeColors` fills the bubbles. `labels.encoding.text` names the `rowData`
+  field `labelOf` returns for the tip labels and the label fit, `genome` where
+  none is named.
 - `treeAreaWidth` and `treeWidth` are undefined until a snapshot, a prop or the
   divider sets them, and undefined fits the tree area to the labels and the
   tree. The fit measures the labels and the clade gutter at `labelFitFontSize`
@@ -200,10 +200,10 @@ The color object, its scales and their legends and axes are in
   or a ramp `{label, gradient}`. `legendEntries` flattens the sections into
   title, note, swatch and gradient rows, giving each section a title row once
   there is more than one and capping a section at 20 rows plus a `+N more` line.
-  The domain overlay, the row-table encodings, the row panels and the shown
-  column tracks are its producers, each keyed by its scale's declaration
-  (`resolvedScales`), so a matrix of strips naming one `legend.title` lists one
-  legend.
+  The domain overlay, the part colors (`labels`, `rows.color`, `branches`), the
+  row panels and the shown column tracks are its producers, each keyed by its
+  scale's declaration (`resolvedScales`), so a matrix of strips naming one
+  `legend.title` lists one legend.
 - A gradient row is a CSS `linear-gradient` on screen and a `<linearGradient>`
   in `<defs>` in the export, which the React half of `renderToSvg.tsx` emits, so
   `packages/svgcanvas` draws no gradient.
@@ -249,7 +249,7 @@ The color object, its scales and their legends and axes are in
   does on a row panel. `trackAnnotations` in `featuresLayer.ts` converts its
   spans to annotations once per record, and `featureTrackScales` colors them
   through `featureColorMap` and the `color` scale `resolvedScales` shares with
-  the encodings and the row panels, so a scale the track and a panel both
+  the part colors and the row panels, so a scale the track and a panel both
   declare lists one legend.
 - A bar, rect, text or link track's `encoding.color` reads the track's own
   values, so its `ColorRecord` carries them under the `columns` table with the

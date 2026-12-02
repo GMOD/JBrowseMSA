@@ -92,7 +92,7 @@ const trackMembers = [
 
 const trackChannels = ['color', 'y', 'text']
 
-const encodingMembers = ['channel', 'field', 'value', 'scale', 'legend']
+const colorMembers = ['field', 'value', 'scale', 'legend']
 
 /** each unread member of an alignment mark and of its `encoding` */
 export function unreadMarkMembers(mark: unknown) {
@@ -169,13 +169,40 @@ export function columnTrackWarnings(tracks: readonly unknown[]) {
   )
 }
 
-/** the members of each `encodings` record no channel reads */
-export function encodingWarnings(encodings: readonly unknown[]) {
-  return encodings.flatMap((encoding, i) =>
-    unreadMembers(encoding, encodingMembers).map(
-      ({ message }) => `encodings[${i}]: ${message}`,
-    ),
-  )
+/** each member of a part's object, by its path, that the part reads */
+const partMembers: Readonly<Record<string, readonly string[]>> = {
+  labels: ['encoding'],
+  'labels.encoding': ['color', 'text'],
+  'labels.encoding.color': colorMembers,
+  'labels.encoding.text': ['field'],
+  'rows.color': colorMembers,
+  branches: ['encoding'],
+  'branches.encoding': ['color'],
+  'branches.encoding.color': colorMembers,
+  nodes: ['show', 'labels', 'encoding'],
+  'nodes.labels': ['show'],
+  'nodes.encoding': ['color'],
+  'nodes.encoding.color': colorMembers,
+  encoding: ['color', 'text'],
+  'encoding.color': colorMembers,
+  'encoding.text': ['field'],
+}
+
+/**
+ * The members of the `labels`, `branches`, `nodes` and top-level `encoding`
+ * parts, and of `rows.color`, that no part reads
+ */
+export function partWarnings(parts: Readonly<Record<string, unknown>>) {
+  return Object.entries(partMembers).flatMap(([path, known]) => {
+    const [part = '', ...rest] = path.split('.')
+    const record = rest.reduce<unknown>(
+      (value, key) => (isRecord(value) ? value[key] : undefined),
+      parts[part],
+    )
+    return unreadMembers(record, known).map(
+      ({ message }) => `${path}: ${message}`,
+    )
+  })
 }
 
 const cladeMembers = ['mrca', 'range', 'tips', 'mark', 'op', 'color', 'label']

@@ -101,7 +101,7 @@ export function renderReferenceRow(area: RowBandArea, model: MsaViewModel) {
 }
 
 /**
- * The washes across whole rows of a panel: the `rowTint` encoding, the
+ * The washes across whole rows of a panel: `rows.color`, the
  * reference row and the row sets of `highlights`. The alignment and the tree
  * area each pass their own extent, and only the rows the area shows are drawn.
  * The alignment draws its reference row first, under the column bands, so it
@@ -113,15 +113,15 @@ export function renderRowWashes(
   { reference = true } = {},
 ) {
   const { ctx } = area
-  const { rowTints, resolvedHighlights } = model
-  if (rowTints) {
+  const { rowColors, resolvedHighlights } = model
+  if (rowColors) {
     const [first, last] = visibleRowRange(area)
     for (
       let index = first;
-      index <= Math.min(last, rowTints.length - 1);
+      index <= Math.min(last, rowColors.length - 1);
       index++
     ) {
-      const color = rowTints[index]
+      const color = rowColors[index]
       if (color) {
         ctx.fillStyle = color
         fillRowRuns(area, [[index, index]])

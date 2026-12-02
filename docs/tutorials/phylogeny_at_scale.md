@@ -164,7 +164,7 @@ Over each whole gene, _G_ is more than twice as variable as _L_.
 
 ## 8. Write the row table
 
-A channel reads its field from a row table keyed by row name. Four entries of
+An encoding reads its field from a row table keyed by row name. Four entries of
 each tip's `node_attrs` in the auspice JSON hold the fields the rest of this
 page draws with:
 
@@ -209,18 +209,17 @@ snapshot names the file and the viewer fetches it at startup:
 
 [![](../media/phylogeny_metadata-row-table.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A700%2C%22treeAreaWidth%22%3A560%2C%22colWidth%22%3A0.3%2C%22rowHeight%22%3A18%2C%22drawLabels%22%3Atrue%2C%22scrollY%22%3A-1188%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22nucleotide%22%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample.nh%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample-rowdata.json%22%7D%7D%7D)
 
-Thirty-eight of the 184 rows with the table loaded and no channel reading it, so
+Thirty-eight of the 184 rows with the table loaded and nothing reading it, so
 every tip label is in the theme's text color. The callout lists the four fields
 of the row it points at.
 
 ## 9. Color the tip labels by clade
 
-An `encodings` record names the channel to paint, the field feeding it and the
-scale between them. The `rowLabelColor` channel colors the label beside each
-tip:
+A color encoding names the field feeding it and the scale between them.
+`labels.encoding.color` colors the label beside each tip:
 
 ```json
-"encodings": [{ "channel": "rowLabelColor", "field": "clade" }]
+"labels": { "encoding": { "color": { "field": "clade" } } }
 ```
 
 The 23 clade calls run past the end of every named palette, so leaving out
@@ -241,12 +240,12 @@ back to green on row 93.
 
 ## 10. Color the branches by clade
 
-The `branch` channel colors the edge above an internal node with the field value
-its tips agree on. Clade calls nest, so the tips under a node agree wherever one
-named clade covers them:
+`branches.encoding.color` colors the edge above an internal node with the field
+value its tips agree on. Clade calls nest, so the tips under a node agree
+wherever one named clade covers them:
 
 ```json
-"encodings": [{ "channel": "branch", "field": "clade" }]
+"branches": { "encoding": { "color": { "field": "clade" } } }
 ```
 
 The script counts the same thing off the pruned tree:
@@ -268,11 +267,11 @@ deep nodes have more than one clade call.
 
 ## 11. Color the branches by country
 
-The `branch` channel over the `country` field tests whether the 28 countries
-fall on the tree the way the 23 clades do:
+`branches.encoding.color` over the `country` field tests whether the 28
+countries fall on the tree the way the 23 clades do:
 
 ```json
-"encodings": [{ "channel": "branch", "field": "country" }]
+"branches": { "encoding": { "color": { "field": "country" } } }
 ```
 
 ```
@@ -289,11 +288,11 @@ one country cluster big enough to see at this scale.
 
 ## 12. Tint the rows by clade
 
-The `rowTint` channel washes a color across the whole row, tree gutter and
-alignment together, one band per clade:
+`rows.color` washes a color across the whole row, tree gutter and alignment
+together, one band per clade:
 
 ```json
-"encodings": [{ "channel": "rowTint", "field": "clade" }]
+"rows": { "color": { "field": "clade" } }
 ```
 
 ```
@@ -348,17 +347,18 @@ labels.
 ## 14. Add a strip of collection years
 
 The `year` field holds numbers, from 1977 to 2024, so a `linear` scale draws it
-on a ramp. A `rect` row panel puts one cell per row beside the tree, and the
-`rowLabelColor` channel colors the labels through the same scale:
+on a ramp. A `rect` row panel puts one cell per row beside the tree, and
+`labels.encoding.color` colors the labels through the same scale:
 
 ```json
-"encodings": [
-  {
-    "channel": "rowLabelColor",
-    "field": "year",
-    "scale": { "type": "linear", "scheme": "viridis", "domainMin": 1977, "domainMax": 2024 }
+"labels": {
+  "encoding": {
+    "color": {
+      "field": "year",
+      "scale": { "type": "linear", "scheme": "viridis", "domainMin": 1977, "domainMax": 2024 }
+    }
   }
-],
+},
 "rowPanels": [
   {
     "mark": "rect",
@@ -393,10 +393,8 @@ The whole figure travels in one link, and the final view moves the tint to the
 `region` field:
 
 ```json
-"encodings": [
-  { "channel": "rowLabelColor", "field": "clade" },
-  { "channel": "rowTint", "field": "region" }
-]
+"labels": { "encoding": { "color": { "field": "clade" } } },
+"rows": { "color": { "field": "region" } }
 ```
 
 [![](../media/phylogeny_metadata-shared-link.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A700%2C%22treeAreaWidth%22%3A560%2C%22colWidth%22%3A0.3%2C%22rowHeight%22%3A18%2C%22drawLabels%22%3Atrue%2C%22scrollY%22%3A-1188%2C%22residueColor%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22nucleotide%22%7D%7D%2C%22encodings%22%3A%5B%7B%22channel%22%3A%22tipLabel%22%2C%22field%22%3A%22clade%22%7D%2C%7B%22channel%22%3A%22rowTint%22%2C%22field%22%3A%22region%22%7D%5D%2C%22clades%22%3A%5B%7B%22mrca%22%3A%5B%22330103036%7CA.D.3%7CFrance%7C2019%22%2C%22MZ151852%7CA.D.3%7CRussia%7C2020%22%5D%2C%22tips%22%3A13%2C%22mark%22%3A%22highlight%22%2C%22color%22%3A%22%23ffd54f%22%7D%5D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample.aln%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample.nh%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Fscale%2Frsv-sample-rowdata.json%22%7D%7D%7D)

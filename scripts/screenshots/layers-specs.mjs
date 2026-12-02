@@ -146,7 +146,7 @@ const p53Highlights = [
   { rows: NON_MAMMALS, label: 'non-mammals', color: 'rgba(78,121,167,0.22)' },
 ]
 
-// ------------------------------------------- clades, encodings and row panels
+// ------------------------------------------- clades, colors and row panels
 
 // Leaf names per subtree. The tem tree carries no quoted labels, no comments
 // and no internal-node names, so a scanner over `(,);` reads it.
@@ -303,7 +303,7 @@ const temBase = {
   ...TEM_FILES,
 }
 
-// ------------------------------------------------------- the feature channels
+// ------------------------------------------------------- the feature encoding
 
 const KINASE_FILES = {
   msaFilehandle: { uri: 'data/kinase.aln' },
@@ -459,22 +459,25 @@ export const specs = [
   },
   {
     name: 'layers-encodings',
-    // rowLabelColor and branch over the phenotype field, rowTint over subclass with
-    // a map naming one of its two values
+    // labels.encoding.color and branches.encoding.color over the phenotype
+    // field, rows.color over subclass with a map naming one of its two values
     viewportWidth: 1400,
     viewportHeight: 850,
     url: fileSnap({
       ...temBase,
       height: 760,
-      encodings: [
-        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
-        { channel: 'branch', field: 'phenotype', ...PHENOTYPE_COLORS },
-        {
-          channel: 'rowTint',
+      labels: {
+        encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+      },
+      branches: {
+        encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+      },
+      rows: {
+        color: {
           field: 'subclass',
           scale: { domain: ['CEPHALOSPORIN'], range: ['#e15759'], unknown: '' },
         },
-      ],
+      },
     }),
     settle: 3000,
     clip: 'viewer',
@@ -489,9 +492,9 @@ export const specs = [
       ...temBase,
       // six rows fewer than the other tem figures, since one clade is folded
       height: 700,
-      encodings: [
-        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
-      ],
+      labels: {
+        encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+      },
       clades: [
         cladeRecord(markedClade, { mark: 'band', color: '#fff3c4' }),
         cladeRecord(markedClade, {
@@ -515,9 +518,9 @@ export const specs = [
       ...temBase,
       // the rotated strip headers take a band the other tem figures do not
       height: 830,
-      encodings: [
-        { channel: 'rowLabelColor', field: 'phenotype', ...PHENOTYPE_COLORS },
-      ],
+      labels: {
+        encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+      },
       rowPanels: temMatrix,
     }),
     settle: 3000,
@@ -542,8 +545,8 @@ export const specs = [
   },
   {
     name: 'layers-featurechannels',
-    // featureColor and featureLabel over the description attribute of the
-    // domain GFF, so each box takes its color and its text from the same field
+    // the top-level encoding.color and encoding.text over the description
+    // attribute of the domain GFF, so each box takes its color and its text from the same field
     viewportWidth: 1400,
     viewportHeight: 440,
     url: fileSnap({
@@ -553,14 +556,10 @@ export const specs = [
       rowHeight: 24,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       tracks: { 'property-conservation': { show: false } },
-      encodings: [
-        {
-          channel: 'featureColor',
-          field: 'description',
-          scale: { scheme: 'set1' },
-        },
-        { channel: 'featureLabel', field: 'description' },
-      ],
+      encoding: {
+        color: { field: 'description', scale: { scheme: 'set1' } },
+        text: { field: 'description' },
+      },
       ...KINASE_FILES,
     }),
     settle: 2500,
@@ -703,7 +702,7 @@ export const linkSpecs = [
         { row: 'human', start: 2, end: 7, name: 'SH3', source: 'pfam' },
         { row: 'mouse', start: 3, end: 9, name: 'SH2', source: 'smart' },
       ],
-      encodings: [{ channel: 'featureColor', field: 'source' }],
+      encoding: { color: { field: 'source' } },
     }),
   },
   {

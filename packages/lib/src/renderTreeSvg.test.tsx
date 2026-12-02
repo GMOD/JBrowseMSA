@@ -18,9 +18,9 @@ function texts(svg: string) {
   return [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m => m[1]!)
 }
 
-async function exportTree(newick: string, drawNodeLabels: boolean) {
+async function exportTree(newick: string, nodeLabelsShown: boolean) {
   const model = createTestModel({ data: { msa, tree: newick } })
-  model.setDrawNodeLabels(drawNodeLabels)
+  model.setNodeLabelsShown(nodeLabelsShown)
   return texts(
     await renderToSvg(model, {
       theme: createJBrowseTheme(),

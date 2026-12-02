@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The first readers of a continuous scale: a strip over a numeric rowData
-// field and featureColor over a numeric GFF attribute, each listing a gradient
+// field and encoding.color over a numeric GFF attribute, each listing a gradient
 // legend, and the scale problems the model reports and the legend notes.
 import React from 'react'
 
@@ -14,7 +14,7 @@ import { renderToSvg } from './renderToSvg.tsx'
 import { createTestModel, installSvgTestEnv } from './svgTestUtil.ts'
 
 import type { MsaViewModel } from './model.ts'
-import type { Encoding, RowPanelSpec } from './types.ts'
+import type { Labels, RowPanelSpec } from './types.ts'
 
 beforeAll(() => {
   installSvgTestEnv()
@@ -27,12 +27,12 @@ const rowData = {
   goose: { year: '2021', collected: '2003' },
 }
 
-function stripModel(rowPanels: RowPanelSpec[], encodings: Encoding[] = []) {
+function stripModel(rowPanels: RowPanelSpec[], labels?: Labels) {
   return createTestModel({
     id: 'ramp-legend-test',
     data: { msa, treeMetadata: JSON.stringify(rowData) },
     rowPanels,
-    encodings,
+    labels,
   })
 }
 
@@ -98,7 +98,7 @@ test('a rect over numbers on the default scale notes the ramp member', () => {
   expect(model.legends[0]!.note).toContain('scale: {type: "linear"}')
 })
 
-test('featureColor reads a numeric attribute through a threshold scale', () => {
+test('encoding.color reads a numeric attribute through a threshold scale', () => {
   const model = createTestModel({
     id: 'ramp-feature-test',
     data: {
@@ -112,9 +112,8 @@ test('featureColor reads a numeric attribute through a threshold scale', () => {
       'seq2\tsrc\tregion\t1\t10\t.\t.\t.\tName=b;plddt=40',
     ].join('\n'),
   )
-  model.setEncodings([
-    {
-      channel: 'featureColor',
+  model.setEncoding({
+    color: {
       field: 'plddt',
       scale: {
         type: 'threshold',
@@ -122,7 +121,7 @@ test('featureColor reads a numeric attribute through a threshold scale', () => {
         range: ['#ff7d45', '#ffdb13', '#65cbf3', '#0053d6'],
       },
     },
-  ])
+  })
   const fills = model.filteredAnnotations.map(
     a => model.featureColors.get(a)!.fill,
   )
@@ -179,18 +178,19 @@ test('scaleProblems lists each record, and the legend notes the first', async ()
         },
       },
     ],
-    [
-      {
-        channel: 'rowLabelColor',
-        field: 'year',
-        scale: { type: 'threshold', domain: [2020], range: ['red'] },
+    {
+      encoding: {
+        color: {
+          field: 'year',
+          scale: { type: 'threshold', domain: [2020], range: ['red'] },
+        },
       },
-    ],
+    },
   )
   expect(
     model.scaleProblems.map(({ record, slot, rule }) => [record, slot, rule]),
   ).toEqual([
-    ['encodings[0]', 'scale.range', 'threshold-range'],
+    ['labels.encoding.color', 'scale.range', 'threshold-range'],
     ['rowPanels[0].encoding.color', 'scale.domainMax', 'domain-ends'],
   ])
   const notes = model.legends.map(l => l.note)

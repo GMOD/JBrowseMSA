@@ -543,7 +543,7 @@ export interface ScaleUse {
 
 /**
  * A record that reads a field through a color object, with where it sits in
- * the snapshot (`encodings[0]`, `rowPanels[2].encoding.color`). A features
+ * the snapshot (`labels.encoding.color`, `rowPanels[2].encoding.color`). A features
  * column track carries its spans in place of the feature table, an alignment
  * mark the `filter` its features pass, and a bar,
  * rect, text or link track carries the values its color reads, with its name

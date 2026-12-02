@@ -5,13 +5,16 @@ import type {
   AlignmentMarkSpec,
   Cell,
   Clade,
+  Branches,
   ColumnTrackSpec,
-  Encoding,
   Feature,
+  FeatureEncodingSpec,
   Highlight,
+  Labels,
   MSAViewerProps,
   MountedViewer,
   MsaSelection,
+  Nodes,
   Region,
   ResidueColor,
   ResidueMapping,
@@ -48,7 +51,10 @@ export interface Traits {
   residue_mappings: ResidueMapping[]
   row_coordinates: RowCoordinates[]
   row_data: RowDataInput
-  encodings: Encoding[]
+  labels: Labels | null
+  branches: Branches | null
+  nodes: Nodes | null
+  encoding: FeatureEncodingSpec | null
   row_panels: RowPanelSpec[]
   rows: Rows | null
   facet: FacetSpec | null
@@ -92,7 +98,10 @@ export const INPUT_TRAITS = [
   'residue_mappings',
   'row_coordinates',
   'row_data',
-  'encodings',
+  'labels',
+  'branches',
+  'nodes',
+  'encoding',
   'row_panels',
   'rows',
   'facet',
@@ -139,7 +148,10 @@ export function propsFromModel(model: Model, doc?: Document): MSAViewerProps {
     residueMappings: model.get('residue_mappings'),
     rowCoordinates: model.get('row_coordinates'),
     rowData: model.get('row_data'),
-    encodings: model.get('encodings'),
+    labels: optional(model.get('labels')),
+    branches: optional(model.get('branches')),
+    nodes: optional(model.get('nodes')),
+    encoding: optional(model.get('encoding')),
     rowPanels: model.get('row_panels'),
     rows: optional(model.get('rows')),
     facet: optional(model.get('facet')),

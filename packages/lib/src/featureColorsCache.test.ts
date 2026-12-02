@@ -21,9 +21,8 @@ const call = (id: string, start: number, probability: number): Annotation => ({
 function makeModel() {
   const model = stateModelFactory().create({ type: 'MsaView', data: { msa } })
   model.setAnnotations([call('a', 2, 10), call('b', 3, 90), call('c', 5, 50)])
-  model.setEncodings([
-    {
-      channel: 'featureColor',
+  model.setEncoding({
+    color: {
       field: 'probability',
       scale: {
         type: 'linear',
@@ -32,8 +31,8 @@ function makeModel() {
         range: ['#0000ff', '#ff0000'],
       },
     },
-    { channel: 'rowLabelColor', field: 'order' },
-  ])
+  })
+  model.setLabels({ encoding: { color: { field: 'order' } } })
   return model
 }
 
@@ -52,14 +51,12 @@ test('a change of the row table or the row order keeps the feature colors and ba
   expect(drawn).toHaveLength(1)
 })
 
-test('a row-table encoding still follows the row table', () => {
+test('a part reading the row table still follows the row table', () => {
   const model = makeModel()
   model.setRowData({ a: { order: '1' }, b: { order: '2' } })
-  const before = model.resolvedEncodings.find(
-    e => e.channel === 'rowLabelColor',
-  )
+  const before = model.labelColorScale
   model.setRowData({ a: { order: '1' }, b: { order: '5' } })
-  const after = model.resolvedEncodings.find(e => e.channel === 'rowLabelColor')
+  const after = model.labelColorScale
   expect(after?.items.map(i => i.value)).not.toEqual(
     before?.items.map(i => i.value),
   )

@@ -47,7 +47,10 @@ const defaults: Traits = {
   residue_mappings: [],
   row_coordinates: [],
   row_data: {},
-  encodings: [],
+  labels: null,
+  branches: null,
+  nodes: null,
+  encoding: null,
   row_panels: [],
   rows: null,
   facet: null,
@@ -186,6 +189,28 @@ test('rows and facet reach the viewer, and None unsets them', () => {
   model.change('facet', null)
   expect(mounted.props.at(-1)?.rows).toBeUndefined()
   expect(mounted.props.at(-1)?.facet).toBeUndefined()
+})
+
+test('the labels, branches, nodes and encoding parts reach the viewer whole, and None unsets them', () => {
+  const parts = {
+    labels: {
+      encoding: { color: { field: 'host' }, text: { field: 'strain' } },
+    },
+    branches: { encoding: { color: { value: '#333333' } } },
+    nodes: {
+      show: false,
+      labels: { show: true },
+      encoding: { color: { field: 'support' } },
+    },
+    encoding: { color: { field: 'type' }, text: { field: 'Name' } },
+  }
+  const model = fakeModel(parts)
+  renderWidget(model)
+  expect(mounted.props[0]).toMatchObject(parts)
+  for (const part of ['labels', 'branches', 'nodes', 'encoding'] as const) {
+    model.change(part, null)
+    expect(mounted.props.at(-1)?.[part]).toBeUndefined()
+  }
 })
 
 test('residue_color reaches the viewer as the color object, and None unsets it', () => {

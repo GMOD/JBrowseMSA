@@ -23,23 +23,6 @@ objects in our source code.
 drawLabels: stripDefault(types.boolean, true)
 ```
 
-#### property: drawNodeBubbles
-
-draw node bubbles on the tree; the branches stay clickable either way
-
-```js
-drawNodeBubbles: stripDefault(types.boolean, true)
-```
-
-#### property: drawNodeLabels
-
-draw the label a newick file gives an internal node, which is where a bootstrap
-or posterior support value lands
-
-```js
-drawNodeLabels: stripDefault(types.boolean, false)
-```
-
 #### property: drawTree
 
 draw tree, boolean
@@ -110,18 +93,6 @@ treeWidth: types.maybe(types.number)
 
 ```js
 setDrawLabels: (arg: boolean) => void
-```
-
-#### action: setDrawNodeBubbles
-
-```js
-setDrawNodeBubbles: (arg: boolean) => void
-```
-
-#### action: setDrawNodeLabels
-
-```js
-setDrawNodeLabels: (arg: boolean) => void
 ```
 
 #### action: setDrawTree

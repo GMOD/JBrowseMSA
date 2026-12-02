@@ -18,7 +18,12 @@ import { createTestModel, installSvgTestEnv } from './svgTestUtil.ts'
 
 import type { LegendSection } from './legendSpec.ts'
 import type { MsaViewModel } from './model.ts'
-import type { ColumnTrackSpec, Encoding, RowPanelSpec } from './types.ts'
+import type {
+  ColumnTrackSpec,
+  FeatureEncodingSpec,
+  Labels,
+  RowPanelSpec,
+} from './types.ts'
 
 beforeAll(() => {
   installSvgTestEnv()
@@ -40,18 +45,21 @@ const gff = [
 ].join('\n')
 
 function makeModel({
-  encodings = [],
+  labels,
+  encoding,
   rowPanels = [],
   columnTracks = [],
 }: {
-  encodings?: Encoding[]
+  labels?: Labels
+  encoding?: FeatureEncodingSpec
   rowPanels?: RowPanelSpec[]
   columnTracks?: ColumnTrackSpec[]
 }) {
   const model = createTestModel({
     id: 'hidden-categories-test',
     data: { msa, treeMetadata: JSON.stringify(rowData) },
-    encodings,
+    labels,
+    encoding,
     rowPanels,
     columnTracks,
   })
@@ -74,7 +82,7 @@ const strip: RowPanelSpec = {
 
 test('a hidden row value leaves its rect cell and tip label unpainted', () => {
   const model = makeModel({
-    encodings: [{ channel: 'rowLabelColor', field: 'clade' }],
+    labels: { encoding: { color: { field: 'clade' } } },
     rowPanels: [strip],
   })
   click(model, 'clade', 'bird')
@@ -84,8 +92,8 @@ test('a hidden row value leaves its rect cell and tip label unpainted', () => {
     'human',
     'mouse',
   ])
-  expect(model.rowLabelColors?.has('chicken')).toBe(false)
-  expect(model.rowLabelColors?.has('human')).toBe(true)
+  expect(model.labelColors?.has('chicken')).toBe(false)
+  expect(model.labelColors?.has('human')).toBe(true)
   expect(sectionTitled(model, 'clade').items).toEqual([
     { value: 'bird', label: 'bird', color: '#F8766D', hidden: true },
     { value: 'mammal', label: 'mammal', color: '#00BFC4' },
@@ -138,20 +146,18 @@ test('a hide waits while no categorical scale reads its field', () => {
 
 test('a ramp lists no row a click hides', () => {
   const model = makeModel({
-    encodings: [
-      {
-        channel: 'rowLabelColor',
-        field: 'clade',
-        scale: { type: 'threshold', domain: [1] },
+    labels: {
+      encoding: {
+        color: { field: 'clade', scale: { type: 'threshold', domain: [1] } },
       },
-    ],
+    },
   })
   expect(sectionTitled(model, 'clade').hides).toBeUndefined()
 })
 
 test('a hidden feature value leaves the overlay and stays in the legend', () => {
   const model = makeModel({
-    encodings: [{ channel: 'featureColor', field: 'group' }],
+    encoding: { color: { field: 'group' } },
   })
   click(model, 'group', 'enzyme')
 

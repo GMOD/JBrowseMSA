@@ -294,7 +294,7 @@ export function tipRange(node: HierarchyNode): [number, number] {
 }
 
 /**
- * The value an internal node gives a `nodePoint` field. Its one field is
+ * The value an internal node gives a `nodes.encoding.color` field. Its one field is
  * `support`, the label a Newick file writes after the node's closing paren,
  * `95` in `((A,B)95,C);`, which msa-parsers reads as the node's name.
  * `generateNodeIds` names an unlabelled node by its id, so that node has none.

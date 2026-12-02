@@ -112,7 +112,7 @@ function drawnTree(newick: string) {
   model.setWidth(1000)
   // labels would need a canvas to measure; the branch geometry is the subject
   model.setDrawLabels(false)
-  model.setDrawNodeBubbles(false)
+  model.setNodesShown(false)
 
   const xs: number[] = []
   const ctx = {
@@ -169,17 +169,14 @@ describe('node bubble click targets', () => {
 
   // "draw clickable bubbles" only controls the painting; the branches have to
   // stay clickable with it off
-  function renderWithBubbles(
-    drawNodeBubbles: boolean,
-    tree = '((a,b),(c,d));',
-  ) {
+  function renderWithBubbles(nodesShown: boolean, tree = '((a,b),(c,d));') {
     const model = stateModelFactory().create({
       type: 'MsaView',
       data: { msa: '>a\nA\n>b\nA\n>c\nA\n>d\nA', tree },
     })
     model.setWidth(1000)
     model.setDrawLabels(false)
-    model.setDrawNodeBubbles(drawNodeBubbles)
+    model.setNodesShown(nodesShown)
 
     let arcs = 0
     const ctx = {
@@ -312,7 +309,7 @@ describe('leaf label truncation', () => {
     })
     model.setWidth(1000)
     model.setLabelsAlignRight(labelsAlignRight)
-    model.setDrawNodeBubbles(false)
+    model.setNodesShown(false)
 
     const drawn: string[] = []
     const ctx = {
@@ -430,7 +427,7 @@ describe('block culling', () => {
     model.setWidth(1000)
     model.setRowHeight(30)
     model.setDrawLabels(false)
-    model.setDrawNodeBubbles(false)
+    model.setNodesShown(false)
 
     let moves = 0
     const ctx = {
@@ -483,14 +480,14 @@ describe('block culling', () => {
 })
 
 describe('internal node labels', () => {
-  function drawnLabels(newick: string, drawNodeLabels: boolean) {
+  function drawnLabels(newick: string, nodeLabelsShown: boolean) {
     const model = stateModelFactory().create({
       type: 'MsaView',
       data: { msa: '>a\nA\n>b\nA\n>c\nA\n>d\nA', tree: newick },
     })
     model.setWidth(1000)
     model.setDrawLabels(false)
-    model.setDrawNodeLabels(drawNodeLabels)
+    model.setNodeLabelsShown(nodeLabelsShown)
 
     const drawn: string[] = []
     const ctx = {

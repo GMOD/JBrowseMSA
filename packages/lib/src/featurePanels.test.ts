@@ -185,9 +185,7 @@ test('the panel falls back to the top-level encoding, sharing its legend', () =>
       msa,
     },
   )
-  model.setEncodings([
-    { channel: 'featureColor', field: 'class', scale: { scheme: 'set1' } },
-  ])
+  model.setEncoding({ color: { field: 'class', scale: { scheme: 'set1' } } })
   const resolved = model.resolvedRowPanels[0] as ResolvedFeaturePanel
   expect(resolved.field).toBe('class')
   // the overlay and the panel read one scale over one field, so the figure

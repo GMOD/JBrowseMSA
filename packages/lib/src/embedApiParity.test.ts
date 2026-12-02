@@ -5,6 +5,10 @@
 //
 // The invariant is per prop, not per argument name: Python declares `msa` and
 // `msa_url` separately, and the check asks only that every prop arrives.
+// A prop such as `labels` or `nodes` is a part, an object of named members
+// (`labels.encoding.color`, `nodes.show`), so a check of names alone would
+// pass a wrapper that rebuilds the object and drops a member. The widget
+// passes each such prop as its trait holds it, which carries every member.
 //
 // A failure lists the props that did not arrive, each with the edit that lands
 // it, so the diff is the instruction.
@@ -38,6 +42,11 @@ const notExposed: Record<string, string> = {
   onModel: 'hands back a live MST model, which no notebook trait can carry',
 }
 
+/** props propsFromModel builds from a trait in place of passing it, each with why */
+const builtProps: Record<string, string> = {
+  theme: "'auto' reads the notebook's light or dark theme in the browser",
+}
+
 /** callbacks the widget turns into traits rather than props */
 const asEvents: Record<string, string> = {
   onCellClick: 'clicked',
@@ -66,6 +75,23 @@ function pythonProps() {
   return new Set([...body[0].matchAll(/^ {4}(\w+):/gm)].map(m => m[1]!))
 }
 
+/**
+ * the props propsFromModel passes as one trait holds them, `model.get(trait)`
+ * or `optional(model.get(trait))`
+ */
+function passedWhole() {
+  const body = /export function propsFromModel[\s\S]*?\n\}/.exec(
+    read(PY_RENDER),
+  )
+  return new Set(
+    [
+      ...(body?.[0] ?? '').matchAll(
+        /^ {4}(\w+): (?:optional\()?model\.get\('\w+'\)\)?,$/gm,
+      ),
+    ].map(m => m[1]!),
+  )
+}
+
 const props = msaViewerProps()
 
 test('MSAViewerProps is readable, and this test is looking at all of it', () => {
@@ -88,6 +114,14 @@ test('every MSAViewer prop reaches the Python widget', () => {
 test('the widget passes no prop MSAViewer does not have', () => {
   const known = new Set(props)
   expect([...pythonProps()].filter(p => !known.has(p))).toEqual([])
+})
+
+test('every prop reaches the widget whole, so each member of a part arrives', () => {
+  const whole = passedWhole()
+  expect(whole.has('labels')).toBe(true)
+  expect(
+    [...pythonProps()].filter(p => !whole.has(p) && !(p in builtProps)),
+  ).toEqual([])
 })
 
 test('the callbacks the widget turns into traits are wired', () => {

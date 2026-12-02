@@ -79,7 +79,7 @@ one.
 `treeMetadata` holds the data, but no code draws it. A strip is a named metadata
 key drawn as a colored column between the tree and the alignment, with a legend.
 [panels-and-marks](panels-and-marks.md) carries the current design: the strip is
-a `rowPanels` record of `mark: "rect"`, and the tint is a `rowTint` encoding.
+a `rowPanels` record of `mark: "rect"`, and the tint is `rows.color`.
 
 ```json
 "rowStrips": [
@@ -156,11 +156,12 @@ agent produces one that does not.
    indices for jbrowse-plugin-msaview, and the `MSAViewer` prop of that name
    takes 1-based columns and draws them as `highlights`.
 3. GFF `color`, then JSON features. `color=` shipped 2026-09-16 with the
-   `featureColor` encoding, and the JSON `features` layer on 2026-09-25. A
-   features record persists in the snapshot as JSON, so a host that computes its
-   spans never writes GFF text; GFF stays the format for files.
+   `featureColor` encoding (12.0: the top-level `encoding.color`), and the JSON
+   `features` layer on 2026-09-25. A features record persists in the snapshot as
+   JSON, so a host that computes its spans never writes GFF text; GFF stays the
+   format for files.
 4. Row strips and tint. Shipped 2026-09-16 as the `strip` row panel and the
-   `rowTint` encoding.
+   `rowTint` encoding (12.0: `rows.color`).
 5. `export-svg` from a snapshot, so an agent can render what it wrote. Shipped
    2026-09-24 as `export-svg --spec`.
 6. Letter color map. Shipped 2026-09-24, and held as the `domain` and `range` of
@@ -169,7 +170,7 @@ agent produces one that does not.
 ## What it changes in the backlog
 
 - The row-group-coloring idea becomes the `tint` field of layer 3, which shipped
-  as `rowTint`.
+  as `rowTint` (12.0: `rows.color`).
 - Motif search and the codon view are things an agent computes and pushes as
   highlights and tracks. The `CodonView` example computes its codons in the host
   page and hands the viewer column tracks and a GFF.

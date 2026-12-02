@@ -285,7 +285,7 @@ print(
 )
 
 
-# 6. how far each field follows the tree, counted the way the branch channel
+# 6. how far each field follows the tree, counted the way `branches.encoding.color`
 # colors an edge: a node takes the field value its tips agree on, and the edge
 # above it draws in that value's color. The clade count is the number of
 # maximal such nodes, so a field that follows the tree perfectly has one clade

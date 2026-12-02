@@ -88,11 +88,11 @@ test('the panels come out of the width the alignment gets', () => {
   expect(striped.msaCanvasWidth).toBe(bare.msaCanvasWidth - 24)
 })
 
-test('a rect and an encoding over one field share one legend', () => {
+test('a rect and the tip labels over one field share one legend', () => {
   const model = makeModel([
     { mark: 'rect', encoding: { color: { field: 'HA' } } },
   ])
-  model.setEncodings([{ channel: 'rowLabelColor', field: 'HA' }])
+  model.setLabels({ encoding: { color: { field: 'HA' } } })
   expect(model.legends).toHaveLength(1)
   expect(model.legends[0]!.title).toBe('HA')
   expect(model.legends[0]!.items.map(e => e.value)).toEqual(['H5', 'H7'])

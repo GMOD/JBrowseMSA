@@ -18,7 +18,7 @@ import { createTestModel, installSvgTestEnv } from './svgTestUtil.ts'
 
 import type { LegendSection } from './legendSpec.ts'
 import type { MsaViewModel } from './model.ts'
-import type { Encoding } from './types.ts'
+import type { Labels, Rows } from './types.ts'
 
 beforeAll(() => {
   installSvgTestEnv()
@@ -136,7 +136,7 @@ test('the overlay draws nothing for an empty list', () => {
   ).toBe('')
 })
 
-const encodingModel = (encodings: Encoding[]) =>
+const partModel = (parts: { labels?: Labels; rows?: Rows }) =>
   createTestModel({
     id: 'legend-encoding-test',
     data: {
@@ -147,13 +147,15 @@ const encodingModel = (encodings: Encoding[]) =>
         chicken: { clade: '2.3.2.1c' },
       }),
     },
-    encodings,
+    ...parts,
   })
 
-test('an encoding legend draws in both renderings', async () => {
-  const model = encodingModel([
-    { channel: 'rowLabelColor', field: 'clade', scale: { scheme: 'set1' } },
-  ])
+test("a part's legend draws in both renderings", async () => {
+  const model = partModel({
+    labels: {
+      encoding: { color: { field: 'clade', scale: { scheme: 'set1' } } },
+    },
+  })
   expect(model.legends).toEqual([
     {
       id: 'rowData-clade',
@@ -174,11 +176,11 @@ test('an encoding legend draws in both renderings', async () => {
   expect(html).toContain('>2.3.2.1c</span>')
 })
 
-test('two channels over one field produce one legend', () => {
-  const model = encodingModel([
-    { channel: 'rowLabelColor', field: 'clade' },
-    { channel: 'rowTint', field: 'clade' },
-  ])
+test('two parts over one field produce one legend', () => {
+  const model = partModel({
+    labels: { encoding: { color: { field: 'clade' } } },
+    rows: { color: { field: 'clade' } },
+  })
 
   expect(model.legends.map(l => l.title)).toEqual(['clade'])
 })

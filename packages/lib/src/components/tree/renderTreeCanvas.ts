@@ -237,7 +237,7 @@ function renderCollapsedTriangles({
 
 // the bubbles are click targets whether or not they are painted, so this pass
 // always runs and `draw` only decides whether it also strokes the circles. The
-// `nodePoint` channel fills a bubble its scale colors.
+// `nodes.encoding.color` fills a bubble its scale colors.
 function renderNodeBubbles({
   ctx,
   theme,
@@ -266,7 +266,7 @@ function renderNodeBubbles({
     showBranchLenEffective: showBranchLen,
     blockSize,
     marginLeft: ml,
-    nodePointColors,
+    nodeColors,
   } = model
   const by = blockSizeYOverride ?? blockSize
   forEachNodeInBlock(hierarchy, offsetY, by, blockPad(model), node => {
@@ -283,7 +283,7 @@ function renderNodeBubbles({
         ctx.strokeStyle = theme.palette.text.primary
         ctx.fillStyle = isCollapsed
           ? theme.palette.text.primary
-          : (nodePointColors?.get(id) ?? theme.palette.background.default)
+          : (nodeColors?.get(id) ?? theme.palette.background.default)
         ctx.beginPath()
         ctx.arc(x, y, radius, 0, 2 * Math.PI)
         ctx.fill()
@@ -378,7 +378,7 @@ function renderTreeLabels({
   const {
     fontSize,
     showBranchLenEffective: showBranchLen,
-    rowLabelColors,
+    labelColors,
     blockSize,
     labelsAlignRight,
     drawTree,
@@ -406,7 +406,7 @@ function renderTreeLabels({
     } = node
     const y = node.x!
 
-    const displayName = model.rowLabelOf(name)
+    const displayName = model.labelOf(name)
     // a collapsed clade is drawn as a triangle + tip count; suppress its leaf
     // label when the "name" is just the auto-generated internal-node id
     const isAnonymousCollapsed = collapsedSet.has(id) && name === id
@@ -422,7 +422,7 @@ function renderTreeLabels({
       // a label cut to nothing still gets a click box the font size wide
       const boxWidth = (width: number) => Math.max(width, fontSize)
 
-      ctx.fillStyle = rowLabelColors?.get(name) ?? theme.palette.text.primary
+      ctx.fillStyle = labelColors?.get(name) ?? theme.palette.text.primary
       if (labelsAlignRight) {
         const smallPadding = 2
         const offset = treeAreaWidthMinusMargin - smallPadding
@@ -655,8 +655,8 @@ export function renderTreeCanvas({
   const {
     noTree,
     drawTree,
-    drawNodeBubbles,
-    drawNodeLabels,
+    nodesShown,
+    nodeLabelsShown,
     highResScaleFactor,
     fontSize,
     showTreeText,
@@ -724,10 +724,10 @@ export function renderTreeCanvas({
       maxDepthToLeaf,
       blockSizeYOverride,
       collapsedSet,
-      draw: drawNodeBubbles,
+      draw: nodesShown,
     })
 
-    if (drawNodeLabels) {
+    if (nodeLabelsShown) {
       renderNodeLabels({
         ctx,
         theme,

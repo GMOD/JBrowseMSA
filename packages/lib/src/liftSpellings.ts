@@ -175,20 +175,6 @@ export function liftColumnTracks<T extends object>(tracks: readonly T[]) {
   return liftList(liftRecords(tracks), textValues)
 }
 
-/** encodings in their 12.0 spelling */
-export function liftEncodings<T extends object>(encodings: readonly T[]) {
-  return liftList(encodings, encoding =>
-    liftColor(
-      respelled(
-        respelled(encoding, 'channel', 'tipLabel', 'rowLabelColor'),
-        'channel',
-        'featureFill',
-        'featureColor',
-      ),
-    ),
-  )
-}
-
 const cladeOps = new Set(['collapse', 'focus', 'rotate'])
 
 /** an 11.x clade `mark` that sets tree state read into `op`, where the record writes none */
@@ -218,6 +204,9 @@ const liftedKeys = new Set([
   'rowTransform',
   'treeOrder',
   'treeRoot',
+  'encodings',
+  'drawNodeBubbles',
+  'drawNodeLabels',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -293,13 +282,17 @@ function subFeatureRowsNotes(snapshot: Record<string, unknown>) {
   )
 }
 
-function snapshotInput(snapshot: Record<string, unknown>): SnapshotInput {
+function snapshotInput(
+  snapshot: Record<string, unknown>,
+  partNotes: string[],
+): SnapshotInput {
   return {
     keys: Object.keys(snapshot).filter(
       key => !liftedKeys.has(key) && key !== 'snapshotInput',
     ),
     notes: [
       ...subFeatureRowsNotes(snapshot),
+      ...partNotes,
       ...retiredSpellings(snapshot).flatMap(({ from, to, key, value }) =>
         value !== undefined && snapshot[key] !== undefined
           ? [
@@ -369,6 +362,115 @@ function liftFacet(snapshot: Record<string, unknown>) {
     : { facet: typeof facet === 'string' ? { field: facet } : facet }
 }
 
+/** the 12.0 path each 11.x `encodings` channel lifts to */
+const channelPaths = new Map([
+  ['tipLabel', 'labels.encoding.color'],
+  ['rowLabel', 'labels.encoding.text'],
+  ['rowTint', 'rows.color'],
+  ['branch', 'branches.encoding.color'],
+  ['nodePoint', 'nodes.encoding.color'],
+  ['featureFill', 'encoding.color'],
+  ['featureLabel', 'encoding.text'],
+])
+
+/** the 12.0 path each 11.x top-level tree toggle lifts to */
+const togglePaths = new Map([
+  ['drawNodeBubbles', 'nodes.show'],
+  ['drawNodeLabels', 'nodes.labels.show'],
+])
+
+/** an 11.x spelling, the 12.0 path it lifts to, and its value there */
+interface PartLift {
+  from: string
+  to: string
+  value: unknown
+}
+
+function valueAt(record: unknown, path: string) {
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (value, key) => (isRecord(value) ? value[key] : undefined),
+      record,
+    )
+}
+
+function withValueAt(
+  record: unknown,
+  [key, ...rest]: readonly string[],
+  value: unknown,
+): unknown {
+  const base = isRecord(record) ? record : {}
+  return key === undefined
+    ? value
+    : { ...base, [key]: withValueAt(base[key], rest, value) }
+}
+
+/**
+ * Each 11.x `encodings` entry and tree toggle as the part member it lifts
+ * to, with a note on an entry naming no 11.x channel and on one repeating
+ * the channel of an earlier entry, which the viewer reads in its place
+ */
+function partLifts(snapshot: Record<string, unknown>) {
+  const entries: unknown[] = Array.isArray(snapshot.encodings)
+    ? snapshot.encodings
+    : []
+  const first = new Map<string, number>()
+  const lifts: PartLift[] = []
+  const notes: string[] = []
+  entries.forEach((entry, i) => {
+    const channel = isRecord(entry) ? entry.channel : undefined
+    const to =
+      typeof channel === 'string' ? channelPaths.get(channel) : undefined
+    const seen = typeof channel === 'string' ? first.get(channel) : undefined
+    if (!isRecord(entry) || typeof channel !== 'string' || to === undefined) {
+      notes.push(
+        `encodings[${i}]: channel ${JSON.stringify(channel)} is not one of the 11.x channels ${[...channelPaths.keys()].join(', ')}, so nothing reads it`,
+      )
+    } else if (seen !== undefined) {
+      notes.push(
+        `encodings[${i}] repeats ${channel}, and the viewer reads encodings[${seen}]`,
+      )
+    } else {
+      first.set(channel, i)
+      const member = withoutMember(entry, 'channel')
+      lifts.push({
+        from: `encodings[${i}]`,
+        to,
+        value: to.endsWith('.color') ? liftColor(member) : member,
+      })
+    }
+  })
+  for (const [from, to] of togglePaths) {
+    const value = snapshot[from]
+    if (typeof value === 'boolean') {
+      lifts.push({ from, to, value })
+    }
+  }
+  return {
+    lifts: lifts.filter(({ to }) => valueAt(snapshot, to) === undefined),
+    notes: [
+      ...notes,
+      ...lifts
+        .filter(({ to }) => valueAt(snapshot, to) !== undefined)
+        .map(
+          ({ from, to }) =>
+            `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
+        ),
+    ],
+  }
+}
+
+/** the top-level parts `lifts` write into, each over what `snapshot` holds */
+function liftParts(snapshot: Record<string, unknown>, lifts: PartLift[]) {
+  const parts: Record<string, unknown> = {}
+  for (const { to, value } of lifts) {
+    const [key = '', ...rest] = to.split('.')
+    parts[key] = withValueAt(parts[key] ?? snapshot[key], rest, value)
+  }
+  return parts
+}
+
 /**
  * Alignment marks in their 12.0 spelling, with 11.x `subFeatureRows: true`
  * read into `position: "pile"` on each mark that writes no position, and the
@@ -391,7 +493,6 @@ function liftMarks(snapshot: SpelledSnapshot) {
 
 export interface SpelledSnapshot {
   subFeatureRows?: boolean
-  encodings?: readonly object[]
   rowPanels?: readonly object[]
   columnTracks?: readonly object[]
   marks?: readonly object[]
@@ -403,24 +504,27 @@ export interface SpelledSnapshot {
  * the "Upgrading from 11" table in docs/layers.md
  */
 export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
-  return isRecord(snapshot)
-    ? {
-        ...snapshot,
-        snapshotInput: snapshotInput(snapshot),
-        ...(snapshot.encodings
-          ? { encodings: liftEncodings(snapshot.encodings) }
-          : {}),
-        ...(snapshot.rowPanels
-          ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
-          : {}),
-        ...(snapshot.columnTracks
-          ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
-          : {}),
-        ...liftMarks(snapshot),
-        ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
-        ...liftTracks(snapshot),
-        ...liftRows(snapshot),
-        ...liftFacet(snapshot),
-      }
-    : snapshot
+  return isRecord(snapshot) ? liftRecord(snapshot) : snapshot
+}
+
+function liftRecord<S extends SpelledSnapshot & Record<string, unknown>>(
+  snapshot: S,
+) {
+  const { lifts, notes } = partLifts(snapshot)
+  const lifted = {
+    ...snapshot,
+    snapshotInput: snapshotInput(snapshot, notes),
+    ...(snapshot.rowPanels
+      ? { rowPanels: liftRowPanels(snapshot.rowPanels) }
+      : {}),
+    ...(snapshot.columnTracks
+      ? { columnTracks: liftColumnTracks(snapshot.columnTracks) }
+      : {}),
+    ...liftMarks(snapshot),
+    ...(snapshot.clades ? { clades: liftClades(snapshot.clades) } : {}),
+    ...liftTracks(snapshot),
+    ...liftRows(snapshot),
+    ...liftFacet(snapshot),
+  }
+  return { ...lifted, ...liftParts(lifted, lifts) }
 }

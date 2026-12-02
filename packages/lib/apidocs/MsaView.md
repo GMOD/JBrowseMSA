@@ -73,8 +73,6 @@ that declares it.
 [treeWidth](./Tree.md#property-treewidth),
 [showBranchLen](./Tree.md#property-showbranchlen),
 [drawTree](./Tree.md#property-drawtree),
-[drawNodeBubbles](./Tree.md#property-drawnodebubbles),
-[drawNodeLabels](./Tree.md#property-drawnodelabels),
 [showTreeOverview](./Tree.md#property-showtreeoverview),
 [overviewHeight](./Tree.md#property-overviewheight)
 
@@ -83,8 +81,6 @@ that declares it.
 [setLabelsAlignRight](./Tree.md#action-setlabelsalignright),
 [setDrawTree](./Tree.md#action-setdrawtree),
 [setShowBranchLen](./Tree.md#action-setshowbranchlen),
-[setDrawNodeBubbles](./Tree.md#action-setdrawnodebubbles),
-[setDrawNodeLabels](./Tree.md#action-setdrawnodelabels),
 [setShowTreeOverview](./Tree.md#action-setshowtreeoverview),
 [setDrawLabels](./Tree.md#action-setdrawlabels)
 
@@ -104,6 +100,15 @@ that declares it.
 
 ```js
 allowedGappyness: stripDefault(types.number, 100)
+```
+
+#### property: branches
+
+the tree's edges: `encoding.color` paints an edge whose tips all share one value
+of a `rowData` field. See docs/layers.md
+
+```js
+branches: types.frozen<Branches | undefined>()
 ```
 
 #### property: clades
@@ -195,15 +200,15 @@ little room, such as a JBrowse view
 embeddedMode: stripDefault(types.boolean, false)
 ```
 
-#### property: encodings
+#### property: encoding
 
-what the viewer's own marks read from `rowData`, the feature table or the tree's
-support values: `{channel, field, scale?, legend?}` per color channel, and
-`{channel: "featureLabel", field}` or `{channel: "rowLabel", field}` for text.
-See docs/layers.md
+what every feature mark, features panel and features track reads where it names
+none: `color`, a field of the feature table through a color object or one color
+as `{value}`, and `text: {field}`, the field drawn inside each span. See
+docs/layers.md
 
 ```js
-encodings: stripDefault(types.array(types.frozen<Encoding>()), [])
+encoding: types.frozen<FeatureEncodingSpec | undefined>()
 ```
 
 #### property: facet
@@ -307,6 +312,17 @@ keepReferenceColumns: stripDefault(
 )
 ```
 
+#### property: labels
+
+the tip labels: `encoding.color` paints each label from a `rowData` field
+through a color object, or in one color as `{value}`, and
+`encoding.text: {field}` names the `rowData` field each label draws in place of
+`genome`. See docs/layers.md
+
+```js
+labels: types.frozen<Labels | undefined>()
+```
+
 #### property: marks
 
 the feature marks the alignment panel draws over its cells, in drawing order:
@@ -326,6 +342,17 @@ files)
 
 ```js
 msaFilehandle: types.maybe(FileLocation)
+```
+
+#### property: nodes
+
+the tree's internal nodes: `show` draws the bubble on each node, true by
+default, `labels.show` the label the Newick file gives it, false by default, and
+`encoding.color` fills the bubble from the node's `support` field. The nodes
+stay clickable either way. See docs/layers.md
+
+```js
+nodes: types.frozen<Nodes | undefined>()
 ```
 
 #### property: region
@@ -849,8 +876,8 @@ alignmentNames: string[]
 
 #### getter: allAnnotations
 
-the annotations the overlay, the legend and the encodings draw: the GFF's, the
-`features` layer's, then the file's own per-row lines
+the annotations the overlay, the legend and the feature marks draw: the GFF's,
+the `features` layer's, then the file's own per-row lines
 
 ```js
 allAnnotations: Annotation[]
@@ -938,17 +965,25 @@ blocksY: number[]
 
 #### getter: branchColors
 
-the color the `branch` channel gives each tree edge, by the node id at the
-edge's far end, or undefined when no encoding names the channel. A node takes
-the field value its tips agree on, so a clade of one value colors down from
-where it splits off, and a node whose tips disagree or whose value has no color
-is absent and draws in the default color.
+the color `branches.encoding.color` gives each tree edge, by the node id at the
+edge's far end, or undefined where it is unset. A node takes the field value its
+tips agree on, so a clade of one value colors down from where it splits off, and
+a node whose tips disagree or whose value has no color is absent and draws in
+the default color. A `{value}` paints every edge.
 
 The pass runs over the whole tree, never `root`, so a collapsed or focused clade
 keeps the color the full tree gives it.
 
 ```js
 branchColors: Map<string, string> | undefined
+```
+
+#### getter: branchColorScale
+
+the scale `branches.encoding.color` reads `rowData` through
+
+```js
+branchColorScale: ResolvedPartColor | undefined
 ```
 
 #### getter: categoricalDomainTypes
@@ -1021,14 +1056,6 @@ colConsensus: {
 ;[]
 ```
 
-#### getter: colorEncodings
-
-the encodings feeding a color channel, each read through a scale
-
-```js
-colorEncodings: ColorEncoding[]
-```
-
 #### getter: colorRecordProblems
 
 each color record with its declaration key and the problems its color object
@@ -1040,11 +1067,14 @@ colorRecordProblems: { record: string; key: string; problems: ScaleProblem[]; }[
 
 #### getter: colorRecords
 
-every record that reads a field through a color object: each color encoding,
-each rect panel's `color`, each features panel's, features track's or alignment
-mark's `color` naming a field, each bar, point or text panel's `color`, and each
-other column track's `encoding.color` reading the track's own values, with where
-it sits in the snapshot and the table its field is read from
+every record that reads a field through a color object: the `labels`, `rows`,
+`branches` and `nodes` colors and the top-level `encoding.color`, each rect
+panel's `color`, each features panel's, features track's or alignment mark's
+`color` naming a field, each bar, point or text panel's `color`, and each other
+column track's `encoding.color` reading the track's own values, with where it
+sits in the snapshot and the table its field is read from. A features track
+naming no color reads its spans through the top-level `encoding.color`, under
+that record.
 
 ```js
 colorRecords: ColorRecord[]
@@ -1158,9 +1188,10 @@ dataInitialized: boolean
 
 warnings that follow from the loaded data and clear when it changes. A GFF whose
 first column names rows of some other alignment parses without error and draws
-nothing. A top-level snapshot key no property reads, and a member of an
-`encodings`, `rowPanels`, `columnTracks` or `clades` record the viewer does not
-read, are listed too, an 11.x one under its 12.0 spelling
+nothing. A top-level snapshot key no property reads, and a member of the
+`labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
+of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
+are listed too, an 11.x one under its 12.0 spelling
 
 ```js
 dataWarnings: string[]
@@ -1284,30 +1315,30 @@ and keeps its own origin.
 featureAlignShifts: Map<string, Map<string, number>>
 ```
 
-#### getter: featureColorEncoding
-
-the encoding coloring the overlay's spans, undefined when none does, which
-leaves each span the color its accession takes in `fillPalette`
-
-```js
-featureColorEncoding: ResolvedEncoding | undefined
-```
-
 #### getter: featureColors
 
 the fill and outline of every feature's span: its own GFF `color=` first, then
-the `featureColor` scale, then the accession palette. Computed once per change
-of the features, the encodings or the palette
+the top-level `encoding.color`, then the accession palette. Computed once per
+change of the features, the encoding or the palette
 
 ```js
 featureColors: Map<Annotation, { fill: string; stroke: string; }>
 ```
 
+#### getter: featureColorScale
+
+the scale the top-level `encoding.color` reads the feature table through,
+undefined where it names no field, which leaves each span its `{value}` or the
+color its accession takes in `fillPalette`
+
+```js
+featureColorScale: ResolvedPartColor | undefined
+```
+
 #### getter: featureLabels
 
-the text the `featureLabel` channel draws inside each span, undefined when no
-encoding names the channel. A data channel, so it draws whether or not the
-residue letters do
+the text the top-level `encoding.text` draws inside each span, undefined where
+it is unset. A data channel, so it draws whether or not the residue letters do
 
 ```js
 featureLabels: Map<Annotation, string> | undefined
@@ -1316,9 +1347,10 @@ featureLabels: Map<Annotation, string> | undefined
 #### getter: featureTrackScales
 
 each features track's fill and label per span, keyed by track id: a span's own
-`color` first, then the `encoding.color` scale over one of its fields, then
-`encoding.color.value`, or the track's `color` while that is unset. Reads no
-cell size or hidden column, so a zoom or a gap toggle reuses it.
+`color` first, then the track's `encoding.color`, else the top-level one: a
+scale over one of its fields, or its `{value}`. The label is the track's
+`encoding.text`, else the top-level one. Reads no cell size or hidden column, so
+a zoom or a gap toggle reuses it.
 
 ```js
 featureTrackScales: Map<string, { readonly colors: Map<Annotation, { fill: string; stroke: string; }>; readonly labels: Map<Annotation, string> | undefined; readonly scale: SharedScale | undefined; }>
@@ -1499,6 +1531,25 @@ insertionPositions: Map<string, { pos: number; letters: string; }[]>
 isLoading: boolean
 ```
 
+#### getter: labelColors
+
+the color `labels.encoding.color` gives each tip label, by row name. Undefined
+where it is unset, which leaves the labels the theme's text color.
+
+```js
+labelColors: Map<string, string> | undefined
+```
+
+#### getter: labelColorScale
+
+the scale `labels.encoding.color` reads `rowData` through. Resolved once per
+change of the row table or the part, never per row per frame, as are the other
+parts' scales.
+
+```js
+labelColorScale: ResolvedPartColor | undefined
+```
+
 #### getter: labelColumnWidth
 
 the px the tip labels take across the tree area: the widest label at
@@ -1506,6 +1557,15 @@ labelFitFontSize and the gaps either side of it, or 0 with drawLabels off
 
 ```js
 labelColumnWidth: number
+```
+
+#### getter: labelField
+
+the `rowData` field drawn as each tip's label: the one `labels.encoding.text`
+names, else `genome`
+
+```js
+labelField: string
 ```
 
 #### getter: leaves
@@ -1518,13 +1578,14 @@ leaves: HierarchyNode < NodeWithIds > []
 
 the color keys drawn for this view, one section per scale, shared by the
 on-screen legend overlay and the SVG export's reserved column. The domain
-overlay produces the first, listing the `featureColor` scale where an encoding
-names one, else the domain key over every accession a mark or a features panel
-naming no fill draws. Every scale a row-table encoding, a row panel or a shown
-column track reads produces one more, keyed by its declaration, so two channels
-or two rect panels declaring one scale list it once, and rect panels over eight
-fields naming one `legend.title` list one legend between them. A section's note
-is the first of its records' `scaleProblems`, else the scale's own note.
+overlay produces the first, listing the top-level `encoding.color` scale where
+it names a field, else the domain key over every accession a mark or a features
+panel naming no fill draws. Every scale the `labels`, `rows`, `branches` or
+`nodes` color, a row panel or a shown column track reads produces one more,
+keyed by its declaration, so two parts or two rect panels declaring one scale
+list it once, and rect panels over eight fields naming one `legend.title` list
+one legend between them. A section's note is the first of its records'
+`scaleProblems`, else the scale's own note.
 
 ```js
 legends: LegendSection[]
@@ -1604,10 +1665,10 @@ markProblems: MarkProblem[]
 #### getter: markStyles
 
 each alignment mark's fill per feature and its label channel, resolved as a
-features panel resolves its own: the mark's `encoding.color`, else the
-`featureColor` encoding, else the accession palette, with a feature's own
-`color` first, and its `encoding.text`, else the `featureLabel` encoding. A mark
-that names neither reuses `featureColors` and `featureLabels`.
+features panel resolves its own: the mark's `encoding.color`, else the top-level
+`encoding.color`, else the accession palette, with a feature's own `color`
+first, and its `encoding.text`, else the top-level `encoding.text`. A mark that
+names neither reuses `featureColors` and `featureLabels`.
 
 ```js
 markStyles: { colors: Map<Annotation, { fill: string; stroke: string; }>; labels: Map<Annotation, string> | undefined; }[]
@@ -1704,15 +1765,42 @@ showVerticalScrollbar and would form a cycle
 msaCanvasWidth: number
 ```
 
-#### getter: nodePointColors
+#### getter: nodeColors
 
-the fill the `nodePoint` channel gives each internal node's bubble, by node id,
-or undefined when no encoding names the channel. A node with no label, or one
-whose value the scale gives no color, keeps the plain bubble. The pass runs over
-the whole tree, so a collapsed or focused clade keeps its colors.
+the fill `nodes.encoding.color` gives each internal node's bubble, by node id,
+or undefined where it is unset. A node with no label, or one whose value the
+scale gives no color, keeps the plain bubble, and a `{value}` fills every
+bubble. The pass runs over the whole tree, so a collapsed or focused clade keeps
+its colors.
 
 ```js
-nodePointColors: Map<string, string> | undefined
+nodeColors: Map<string, string> | undefined
+```
+
+#### getter: nodeColorScale
+
+the scale `nodes.encoding.color` reads the nodes' `support` through
+
+```js
+nodeColorScale: ResolvedPartColor | undefined
+```
+
+#### getter: nodeLabelsShown
+
+whether the label the Newick file gives each internal node draws,
+`nodes.labels.show`, false where it is unset
+
+```js
+nodeLabelsShown: boolean
+```
+
+#### getter: nodesShown
+
+whether the bubble on each internal node draws, `nodes.show`, true where it is
+unset
+
+```js
+nodesShown: boolean
 ```
 
 #### getter: noTree
@@ -1803,17 +1891,6 @@ follow, resolved against `arrangedTree`.
 resolvedClades: ResolvedClade[]
 ```
 
-#### getter: resolvedEncodings
-
-each encoding with its scale resolved against the values its field takes: a
-feature channel reads them across every feature loaded, every other channel
-across the row table. Resolved once per change of that table or the encodings,
-never per row per frame.
-
-```js
-resolvedEncodings: ResolvedEncoding[]
-```
-
 #### getter: resolvedHighlights
 
 `highlights` projected onto what is on screen: residue spans go through the
@@ -1856,7 +1933,7 @@ resolvedRowPanels: ResolvedRowPanel[]
 
 #### getter: resolvedScales
 
-every color object the encodings, the row panels and the column tracks declare,
+every color object the parts, the row panels and the column tracks declare,
 keyed by declaration (`declarationKey`) and resolved once over the union of the
 values its records' fields take, so a value two rect panels share takes one
 color in both. A feature field reads every feature loaded, so hiding a type in
@@ -1892,6 +1969,33 @@ own units
 rootToTipLength: number
 ```
 
+#### getter: rowColor
+
+`rows.color`, read apart from the rest of `rows`, so a change of the filter, the
+sort or the tree leaves what reads the color as it is
+
+```js
+rowColor: PartColor | undefined
+```
+
+#### getter: rowColors
+
+the wash `rows.color` draws over each row, indexed by row, or undefined where it
+is unset. The overlay draws these, so a wash stays out of the raster tile cache
+and its keys.
+
+```js
+rowColors: (string | undefined)[] | undefined
+```
+
+#### getter: rowColorScale
+
+the scale `rows.color` reads `rowData` through
+
+```js
+rowColorScale: ResolvedPartColor | undefined
+```
+
 #### getter: rowCoordinatesByRow
 
 `rowCoordinates` keyed by row, the last record naming a row winning
@@ -1902,11 +2006,11 @@ rowCoordinatesByRow: Map<string, RowCoordinates>
 
 #### getter: rowData
 
-the row table: extra fields per row, keyed by row name, which the `encodings`
-channels read. It is stored as the JSON string `data.treeMetadata`, the name
-that travels in existing links, so the inline size limit and
-`treeMetadataFilehandle` cover it. The tree area fit reads it on every layout,
-so a malformed user-supplied file returns {} instead of throwing out of
+the row table: extra fields per row, keyed by row name, which the `labels`,
+`rows`, `branches` and row panels read. It is stored as the JSON string
+`data.treeMetadata`, the name that travels in existing links, so the inline size
+limit and `treeMetadataFilehandle` cover it. The tree area fit reads it on every
+layout, so a malformed user-supplied file returns {} instead of throwing out of
 rendering, and every field is a string by the time a scale sorts it.
 
 ```js
@@ -1930,25 +2034,6 @@ colors read through them as they are
 
 ```js
 rowIndependentScales: Map<string, SharedScale>
-```
-
-#### getter: rowLabelColors
-
-the color the `rowLabelColor` channel gives each row, by row name. Undefined
-when no encoding names the channel, which leaves the labels the theme's text
-color.
-
-```js
-rowLabelColors: Map<string, string> | undefined
-```
-
-#### getter: rowLabelField
-
-the `rowData` field drawn as each tip's label: the one a `rowLabel` encoding
-names, else `genome`
-
-```js
-rowLabelField: string
 ```
 
 #### getter: rowLetters
@@ -2037,16 +2122,6 @@ the declaration keys a row-table or node-table record reads through
 
 ```js
 rowTableKeys: Set<string>
-```
-
-#### getter: rowTints
-
-the wash the `rowTint` channel draws over each row, indexed by row, or undefined
-when no encoding names the channel. The overlay draws these, so a tint stays out
-of the raster tile cache and its keys.
-
-```js
-rowTints: (string | undefined)[] | undefined
 ```
 
 #### getter: scaleProblemNotes
@@ -2523,18 +2598,18 @@ the rows of `domainLegendItems` for the accessions a feature passing one of
 domainLegendItemsPassing: (filters: (FieldPredicate[] | undefined)[]) => LegendItem[]
 ```
 
-#### method: encodingFor
-
-the encoding feeding a channel, undefined when none does
-
-```js
-encodingFor: (channel: ColorEncodingChannel) => ResolvedEncoding | undefined
-```
-
 #### method: featureOff
 
 ```js
 featureOff: (accession: string) => boolean
+```
+
+#### method: fieldBranchColors
+
+the branch colors a field gives, each node taking the value its tips agree on
+
+```js
+fieldBranchColors: (encoding: ResolvedPartColor, order: NodeWithIds[]) => Map<string, string>
 ```
 
 #### method: fillHighlightLabel
@@ -2561,6 +2636,24 @@ the column is hidden (in blanks). This is the inverse of visibleColToGlobalCol.
 globalColToVisibleCol: (globalCol: number) => number | undefined
 ```
 
+#### method: labelOf
+
+the text a row's tip label draws: its `labelField` value, else the row name
+
+```js
+labelOf: (name: string) => string
+```
+
+#### method: partColorScale
+
+a part's color with its scale resolved against the values its field takes in
+`table`, less the values a legend click hid, or undefined where it names no
+field
+
+```js
+partColorScale: (color: PartColor | undefined, table: ScaleTable) => ResolvedPartColor | undefined
+```
+
 #### method: residueAtPosition
 
 the 1-based residue of a row at a position in its coordinates, which is the
@@ -2570,28 +2663,12 @@ position itself for a row without them
 residueAtPosition: (rowName: string, position: number) => number
 ```
 
-#### method: resolveEncoding
-
-one color encoding with its scale resolved, less the values a legend click hid
-
-```js
-resolveEncoding: (encoding: ColorEncoding) => ResolvedEncoding
-```
-
 #### method: rowDataOf
 
 one row's fields, the single reader of the row table
 
 ```js
 rowDataOf: (name: string) => Record<string, string> | undefined
-```
-
-#### method: rowLabelOf
-
-the text a row's tip label draws: its `rowLabelField` value, else the row name
-
-```js
-rowLabelOf: (name: string) => string
 ```
 
 #### method: rowPositionLabel
@@ -2915,8 +2992,8 @@ rerootAt: (nodeId: string) => void
 #### action: reset
 
 Return to the import form: reset every property not in `preservedOnReset` to its
-default, keeping `rows.tree.order`, then clear the file-derived volatiles
-applySnapshot does not touch.
+default, keeping `rows.tree.order`, `nodes.show` and `nodes.labels`, then clear
+the file-derived volatiles applySnapshot does not touch.
 
 ```js
 reset: () => void
@@ -2984,6 +3061,14 @@ setAnnotations: (annotations: Annotation[]) => void
 
 ```js
 setAvailableHeight: (height?: number | undefined) => void
+```
+
+#### action: setBranches
+
+replace the tree edges' `encoding`
+
+```js
+setBranches: (branches?: Branches | undefined) => void
 ```
 
 #### action: setCellFill
@@ -3054,12 +3139,13 @@ setDrawMsaLetters: (arg: boolean) => void
 setEmbeddedMode: (arg: boolean) => void
 ```
 
-#### action: setEncodings
+#### action: setEncoding
 
-replace what the viewer's marks read from the row table
+replace what every feature mark, features panel and features track reads where
+it names none
 
 ```js
-setEncodings: (encodings: Encoding[]) => void
+setEncoding: (encoding?: FeatureEncodingSpec | undefined) => void
 ```
 
 #### action: setError
@@ -3219,6 +3305,14 @@ setImportForm: (arg: boolean) => void
 setKeepReferenceColumns: (arg: boolean) => void
 ```
 
+#### action: setLabels
+
+replace the tip labels' `encoding`
+
+```js
+setLabels: (labels?: Labels | undefined) => void
+```
+
 #### action: setLoadingMSA
 
 ```js
@@ -3272,6 +3366,31 @@ setMSA: (result: string) => void
 
 ```js
 setMSAFilehandle: (msaFilehandle?: FileLocation | undefined) => void
+```
+
+#### action: setNodeLabelsShown
+
+draw or hide the label the Newick file gives each internal node,
+`nodes.labels.show`
+
+```js
+setNodeLabelsShown: (show: boolean) => void
+```
+
+#### action: setNodes
+
+replace the internal nodes' `show`, `labels` and `encoding`
+
+```js
+setNodes: (nodes?: Nodes | undefined) => void
+```
+
+#### action: setNodesShown
+
+draw or hide the bubble on each internal node, `nodes.show`
+
+```js
+setNodesShown: (show: boolean) => void
 ```
 
 #### action: setRegion

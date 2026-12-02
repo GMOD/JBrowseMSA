@@ -94,23 +94,23 @@ What the layout gives the API:
 
 ## What the figures need
 
-| Mark                             | ggtree / gggenes                 | react-msaview today                                             |
-| -------------------------------- | -------------------------------- | --------------------------------------------------------------- |
-| Phylogram, scale bar             | `ggtree`                         | `renderTree`, `TreeRuler`                                       |
-| Collapsed clade + tip count      | `collapse`                       | `renderCollapsedTriangles`, seeded by `clades` `op: "collapse"` |
-| Tip labels                       | `geom_tiplab`                    | `renderTreeLabels` (`renderTreeCanvas.ts:287`)                  |
-| Tip labels colored by a field    | `aes(color=)`                    | missing; `treeMetadata` holds the data and no channel reads it  |
-| Support values on internal nodes | `geom_nodelab`                   | missing; parsed and never drawn                                 |
-| Clade highlight rectangle        | `geom_hilight`                   | `clades` with `mark: "band"` (`renderTreeCanvas.ts`)            |
-| Clade bracket + label            | `geom_cladelab`                  | `clades` with `mark: "bracket"` (`cladeBrackets.ts`)            |
-| Bracket over a run of tips       | `geom_strip`                     | a `bracket` record over `range`                                 |
-| Branches colored by a group      | `groupClade`, `aes(color=group)` | missing                                                         |
-| Tree overview inset              | `viewClade`, `geom_zoom_clade`   | `showTreeOverview` (`renderTreeOverview.ts`)                    |
-| Tip-aligned categorical matrix   | `gheatmap`                       | missing                                                         |
-| Legend for a categorical scale   | `scale_*_manual`                 | `AnnotationLegend`, keyed to domain accessions only             |
-| Strand arrow spans per row       | `geom_gene_arrow`                | `drawFeatureSpans.ts`, over columns or over residue positions   |
-| Arrow filled by a field, labeled | `aes(fill=)`                     | `featureColor` and `featureLabel`, or a record's own `encoding` |
-| Rows aligned on one gene         | `make_alignment_dummies`         | the `align` transform on a `features` panel                     |
+| Mark                             | ggtree / gggenes                 | react-msaview today                                               |
+| -------------------------------- | -------------------------------- | ----------------------------------------------------------------- |
+| Phylogram, scale bar             | `ggtree`                         | `renderTree`, `TreeRuler`                                         |
+| Collapsed clade + tip count      | `collapse`                       | `renderCollapsedTriangles`, seeded by `clades` `op: "collapse"`   |
+| Tip labels                       | `geom_tiplab`                    | `renderTreeLabels` (`renderTreeCanvas.ts:287`)                    |
+| Tip labels colored by a field    | `aes(color=)`                    | missing; `treeMetadata` holds the data and no channel reads it    |
+| Support values on internal nodes | `geom_nodelab`                   | missing; parsed and never drawn                                   |
+| Clade highlight rectangle        | `geom_hilight`                   | `clades` with `mark: "band"` (`renderTreeCanvas.ts`)              |
+| Clade bracket + label            | `geom_cladelab`                  | `clades` with `mark: "bracket"` (`cladeBrackets.ts`)              |
+| Bracket over a run of tips       | `geom_strip`                     | a `bracket` record over `range`                                   |
+| Branches colored by a group      | `groupClade`, `aes(color=group)` | missing                                                           |
+| Tree overview inset              | `viewClade`, `geom_zoom_clade`   | `showTreeOverview` (`renderTreeOverview.ts`)                      |
+| Tip-aligned categorical matrix   | `gheatmap`                       | missing                                                           |
+| Legend for a categorical scale   | `scale_*_manual`                 | `AnnotationLegend`, keyed to domain accessions only               |
+| Strand arrow spans per row       | `geom_gene_arrow`                | `drawFeatureSpans.ts`, over columns or over residue positions     |
+| Arrow filled by a field, labeled | `aes(fill=)`                     | top-level `encoding.color` and `encoding.text`, or a record's own |
+| Rows aligned on one gene         | `make_alignment_dummies`         | the `align` transform on a `features` panel                       |
 
 ## Decisions
 
@@ -157,37 +157,51 @@ covering `gheatmap`'s `width` and `custom_column_labels`. A strip over a field
 every row shares one scale, so eight strips of segment lineages share one legend
 when they declare the same scale and `legend.title`.
 
-The top-level `encodings` array covers channels on the marks the viewer always
-draws:
+The marks the viewer always draws are parts, each a noun with its own `show`
+where it has one and its channels under `encoding`, the host's form
+(`indels: { show, encoding: { opacity } }`):
 
 ```json
-"encodings": [
-  { "channel": "rowLabelColor", "field": "lineage", "scale": { "scheme": "hue" } },
-  {
-    "channel": "rowTint",
-    "field": "clade",
-    "scale": { "domain": ["19B"], "range": ["#e41a1c"] }
-  },
-  { "channel": "branch", "field": "clade" },
-  { "channel": "featureColor", "field": "Name" }
-]
+"labels": {
+  "encoding": {
+    "color": { "field": "lineage", "scale": { "scheme": "hue" } },
+    "text": { "field": "strain" }
+  }
+},
+"rows": {
+  "color": { "field": "clade", "scale": { "domain": ["19B"], "range": ["#e41a1c"] } }
+},
+"branches": { "encoding": { "color": { "field": "clade" } } },
+"nodes": { "show": true, "labels": { "show": false } },
+"encoding": { "color": { "field": "Name" } }
 ```
 
-`rowLabelColor`, `rowTint` and `branch` read `rowData`. `branch` colors an edge
-by a field value when every tip below it shares the value, and leaves the edge
-in the default color otherwise, which is `groupClade` followed by
-`aes(color = group)` in ggtree, with the group read from the table.
-`featureColor` reads the feature table and replaces the accession palette for
-the domain overlay in the alignment panel, so a producer can color pathogenic
-features red.
+`labels.encoding.color`, `rows.color` and `branches.encoding.color` read
+`rowData`. `branches.encoding.color` colors an edge by a field value when every
+tip below it shares the value, and leaves the edge in the default color
+otherwise, which is `groupClade` followed by `aes(color = group)` in ggtree,
+with the group read from the table. The top-level `encoding.color` reads the
+feature table and replaces the accession palette for the domain overlay in the
+alignment panel, so a producer can color pathogenic features red; every feature
+mark, features panel and features track reads it where it names no color of its
+own.
 
-Both properties are arrays of frozen records with a discriminator, the shape
-`columnTracks`, `highlights` and `residueMappings` take. All four wrappers pass
-such a property through without enumerating its values, and R reaches every kind
-through one function per property. An object keyed by channel or by kind was
-declined: `embedApiParity.test.ts` and `test-layer-coverage.R` compare property
-names as sets, so a per-key object counts as one name and lets a wrapper expose
-`rect`, omit `features`, and keep both tests green.
+A part is a keyed object, so a snapshot writes each channel in one place. A
+channel list let two entries name one channel, and every reader took the first.
+ADR-238 in jbrowse-components rejects a part-qualified channel name such as
+`rowLabelColor`, so the label's color is `labels.encoding.color`. Node labels
+sit under `nodes` as `nodes.labels.show`, a sub-part with its own `show`: the
+host spells a feature's labels as parts (`labels: { name, description }`), and a
+tree with support values printed and the bubbles hidden is a common figure, so
+`nodes.show` turns off the bubbles alone.
+
+`rowPanels` and `columnTracks` stay arrays of frozen records with a
+discriminator, the shape `highlights` and `residueMappings` take. The parity
+checks compare more than names. `embedApiParity.test.ts` asks that the Python
+widget pass every prop as its trait holds it, so each member of a part arrives.
+ggmsaview's `test-layer-coverage.R` compares the prop names its arguments and
+its layers build, and a part needs its member paths (`labels.encoding.color`,
+`nodes.labels.show`) compared the same way.
 
 `data-layers.md` sketches `rowStrips: [{key, colors}]`. `rowPanels` with
 `mark: "rect"` is that property under the name the other kinds share.
@@ -249,24 +263,24 @@ reasons `data-layers.md` gives.
 The alignment panel draws two marks: the residue mark, a cell and its letter,
 and the span mark. A row panel and a column track each had a record for the span
 mark with its own `encoding`, and the alignment had none: its channels sat in
-top-level `featureColor` and `featureLabel`, and its geometry followed
-`residueColor.field`. A host could not fill one feature set over the residue
-colors, which base modifications over DNA reads need, or draw two feature sets
-differently. `marks` is the alignment's list of span-mark records, the shape
-`columnTracks` and `rowPanels` take.
+top-level `featureColor` and `featureLabel` (12.0: `encoding.color` and
+`encoding.text`), and its geometry followed `residueColor.field`. A host could
+not fill one feature set over the residue colors, which base modifications over
+DNA reads need, or draw two feature sets differently. `marks` is the alignment's
+list of span-mark records, the shape `columnTracks` and `rowPanels` take.
 
 - **Unset is the overlay.** `marks` left out resolves to `[{mark: "features"}]`,
   which reuses `domainBands`, `featureColors` and `featureLabels` by reference,
   so a view without the property draws as before and a row-table change
   re-resolves nothing. `[]` draws no feature in the alignment.
 - **`filter`** keeps the features passing every field predicate, the shape of a
-  `rows.filter` (`fieldPredicate.ts`), read off the feature table as
-  `featureColor` reads it. A feature may pass several marks and draws in each.
-  The filter dialog and legend-click hides apply first.
-- **`encoding`** resolves as a `features` panel's does, falling back to
-  `featureColor`, `featureLabel` and the accession palette. A field color is a
-  color record, `marks[i].encoding.color`, whose values are the features its
-  filter passes, so its legend lists only those.
+  `rows.filter` (`fieldPredicate.ts`), read off the feature table as the
+  top-level `encoding.color` reads it. A feature may pass several marks and
+  draws in each. The filter dialog and legend-click hides apply first.
+- **`encoding`** resolves as a `features` panel's does, falling back to the
+  top-level `encoding.color` and `encoding.text` and the accession palette. A
+  field color is a color record, `marks[i].encoding.color`, whose values are the
+  features its filter passes, so its legend lists only those.
 - **`height`** is pixels or `{band}` of the row, the `height: {band: 0.8}`
   Vega-Lite and jbrowse-components give a rect mark. A row-tall span is a box
   over its cells and sets the ink of the letters on it; a shorter one is a bar
@@ -462,17 +476,22 @@ reads 95 as a label, and `generateNodeIds` keeps it. The value sits in
 (`renderTreeCanvas.ts:265`); nothing draws it.
 
 Add `renderNodeLabels` over `forEachNodeInBlock` (`renderTreeCanvas.ts:42`) and
-a `drawNodeLabels` property on the tree model. Gate on
-`node.height >= 1 && name !== id`: `withId` sets `name: node.name || id`
+a `drawNodeLabels` property on the tree model (12.0: `nodes.labels.show`). Gate
+on `node.height >= 1 && name !== id`: `withId` sets `name: node.name || id`
 (`msa-parsers/src/util.ts:21`), so an unlabelled internal node reports its id as
 its name and an ungated pass prints `node-0-1-1` across the tree.
 `renderCollapsedTriangles` already carries this guard.
 
 About 60 lines, and the SVG export comes with it because `renderTreeCanvas` is
 the shared path (`renderToSvg.tsx:299`). Half a day. Shipped 2026-09-16 as
-`drawNodeLabels`, a tree toggle beside `drawNodeBubbles` with no parity surface.
+`drawNodeLabels`, a tree toggle beside `drawNodeBubbles` with no parity surface
+(12.0: `nodes.labels.show` and `nodes.show`).
 
 ### 3. Scales, `rowData`, `rowLabelColor` and `rowTint`
+
+In 12.0 the channels are `labels.encoding.color`, `rows.color`,
+`branches.encoding.color`, `nodes.encoding.color` and the top-level `encoding`;
+the steps below record the 2026-09 names.
 
 The gate for steps 5 through 11.
 
@@ -482,9 +501,10 @@ The gate for steps 5 through 11.
   that `createPaletteMap.ts:3` consumes. Give `createPaletteMap` an optional
   palette argument so the domain palette and a named palette share one
   implementation.
-- `model.ts`: the `rowData` property and the `encodings` array,
-  `rowDataOf(name)`, `rowFields`, and `resolvedEncodings`, which resolves each
-  scale once per change of inputs.
+- `model.ts`: the `rowData` property and the `encodings` array (12.0: the part
+  members), `rowDataOf(name)`, `rowFields`, and `resolvedEncodings`, which
+  resolves each scale once per change of inputs (12.0: `labelColorScale`,
+  `rowColorScale`, `branchColorScale` and `nodeColorScale`).
 - `renderTreeLabels` (`renderTreeCanvas.ts:358`): color from the `rowLabelColor`
   channel.
 - `rowTint`: the alpha wash over the culled overlay, across the tree gutter and
@@ -507,7 +527,8 @@ encoding naming a field of the previous file would color nothing.
 Roughly 450 lines plus 250 of test. Three days. Shipped 2026-09-16: `scales.ts`,
 `rowData` over `data.treeMetadata`, `encodings`, `resolvedEncodings`,
 `rowLabelColors`, `rowTints`, both overlay fixes, and all four wrapper surfaces.
-The `treeMetadata` getter is gone; `rowDataOf` replaces it.
+The `treeMetadata` getter is gone; `rowDataOf` replaces it. In 12.0
+`rowLabelColors` is `labelColors` and `rowTints` is `rowColors`.
 
 ### 4. One legend for every scale
 
@@ -531,6 +552,8 @@ titled by the field.
 
 ### 5. The `branch` channel
 
+In 12.0 this is `branches.encoding.color`.
+
 One post-order pass over `get tree()` per change of `rowData` and the encoding,
 storing on each internal node the shared value of its tips or nothing.
 `renderTree` (`renderTreeCanvas.ts`) reads it when it strokes the edge from a
@@ -542,6 +565,8 @@ colors labels and branches by lineage lists lineage once. Half a day. Shipped
 `renderTree` and `renderCollapsedTriangles` read.
 
 ### 6. `featureColor`, `featureLabel` and GFF `color=`
+
+In 12.0 these are the top-level `encoding.color` and `encoding.text`.
 
 The `featureColor` encoding resolves a scale over a field of the feature table,
 and `fillPalette` becomes the fallback when no encoding names one. A GFF
@@ -622,9 +647,9 @@ the panel each give it an x mapping, the colors, the labels and a row geometry.
 `resolvedRowPanels` resolves a panel's spans to panel pixels,
 `coordinates: "sequence"` mapping the extent every row covers, after the shift
 `featureAlignShifts` gives it, onto the panel width. A record's own `encoding`
-resolves the way `featureColor` and `featureLabel` do and falls back to them,
-and its legend merges by field. The domain key lists nothing at zero columns, so
-a tree, a GFF and a `features` panel draw the gene figure with one legend and no
+resolves the way the top-level `encoding` does and falls back to it, and its
+legend merges by field. The domain key lists nothing at zero columns, so a tree,
+a GFF and a `features` panel draw the gene figure with one legend and no
 alignment.
 
 A panel's `filter` is a mark's: `readFilters` in `alignmentMarks.ts` keeps the

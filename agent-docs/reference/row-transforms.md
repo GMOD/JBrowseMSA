@@ -69,8 +69,8 @@ unlabelled.
   no row out of its clade.
 - **Field keys** have no effect, and a data warning says the tree sets the
   order. A hidden tree (`drawTree: false`) still sets it, because collapses,
-  focus, clade marks and the `branch` channel all resolve against the tree, and
-  a key would put a clade's rows apart.
+  focus, clade marks and `branches.encoding.color` all resolve against the tree,
+  and a key would put a clade's rows apart.
 - **Facet** labels each band whose rows are one clade of the filtered tree, the
   test ADR-169 applies: the common ancestor of the band's tips has no other
   tips. A band that is not a clade draws nothing, and a data warning counts

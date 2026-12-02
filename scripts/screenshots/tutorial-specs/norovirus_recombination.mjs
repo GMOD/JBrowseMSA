@@ -34,12 +34,10 @@ const parents = { gffFilehandle: { uri: 'data/norovirus/noro-parents.gff' } }
 
 // one color per ORF and one per parent, the colors the page's links carry
 const orfFill = {
-  channel: 'featureColor',
   field: 'Name',
   ...domainRange({ ORF1: '#4e79a7', ORF2: '#e15759', ORF3: '#8c8c8c' }),
 }
 const parentFill = {
-  channel: 'featureColor',
   field: 'Name',
   ...domainRange({
     'GII.P16': '#4e79a7',
@@ -111,7 +109,7 @@ export const specs = [
       scrollX: -(overlapFrom - 1) * OVERLAP,
       ...files,
       ...orfs,
-      encodings: [orfFill],
+      encoding: { color: orfFill },
       marks: [{ mark: 'features', position: 'pile' }],
       showDomainLegend: false,
     }),
@@ -160,7 +158,7 @@ export const specs = [
     name: 'norovirus_recombination-2',
     // the three ORFs of every genome, in that genome's own coordinates
     viewportWidth: 1600,
-    url: fileSnap({ ...whole, ...orfs, encodings: [orfFill] }),
+    url: fileSnap({ ...whole, ...orfs, encoding: { color: orfFill } }),
     settle: 2500,
     clip: 'viewer',
     annotations: [
@@ -187,7 +185,7 @@ export const specs = [
       ...whole,
       treeFilehandle: { uri: 'data/norovirus/noro-orf1.nwk' },
       ...orfs,
-      encodings: [orfFill],
+      encoding: { color: orfFill },
       showDomainLegend: false,
     }),
     settle: 2500,
@@ -201,7 +199,7 @@ export const specs = [
     url: fileSnap({
       ...whole,
       ...parents,
-      encodings: [parentFill],
+      encoding: { color: parentFill },
       highlights: [
         { start: crossColumn, end: crossColumn, label: 'breakpoint' },
       ],
@@ -312,7 +310,7 @@ export const specs = [
     url: fileSnap({
       ...whole,
       ...parents,
-      encodings: [parentFill],
+      encoding: { color: parentFill },
       highlights: [
         {
           start: columns.orf2[0],
