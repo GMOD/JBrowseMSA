@@ -29,12 +29,16 @@ the tree, the labels, the strips, the features panels and the alignment. A
 panel's own `transform`, such as `align`, moves marks inside that panel. The
 spelling follows jbrowse-components' ADR-257, where the row axis holds `sort`
 and `filter`, and ADR-247, where a facet on a row attribute bands the rows.
-`filter` predicates are Vega-Lite's `oneOf` and `range`, all of which a row must
-pass, and a row with no value fails every one. `sort` is Vega-Lite's list of
-`{field, order}`, in natural order (`compareGroupKeys`, the order a scale's
-domain takes), rows with no value last. A facet's `sort` lists band values first
-and the rest follow in natural order, with the no-value rows last and
-unlabelled.
+`filter` predicates are the host's Vega-Lite field predicates
+(`src/fieldPredicate.ts`, after jbrowse-components'
+`packages/core/src/util/fieldPredicateType.ts`), all of which a row must pass:
+`equal`, `oneOf`, the bounds, `range` with open `null` ends, and `valid`. A row
+with no value fails every one but `valid: false`. A test that does not read is
+left out with a header warning, since a hand-written link reaches it. `sort` is
+Vega-Lite's list of `{field, order}`, in natural order (`compareGroupKeys`, the
+order a scale's domain takes), rows with no value last. A facet's `sort` lists
+band values first and the rest follow in natural order, with the no-value rows
+last and unlabelled.
 
 The property is not named `rows`, because the model's `rows` getter is public
 API that downstream plugins read.

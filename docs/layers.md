@@ -1177,7 +1177,7 @@ reads, and r4 reads a T at the second CpG and carries none there.
 | Field      | Meaning                                                                                              |
 | ---------- | ---------------------------------------------------------------------------------------------------- |
 | `kind`     | `features`, the kind the alignment panel draws                                                       |
-| `filter`   | `[{field, oneOf}]` or `[{field, range: [min, max]}]` over fields of the features, every test passing |
+| `filter`   | field predicates over fields of the features, every test passing, as `rowTransform`'s `filter` takes |
 | `encoding` | `{fill: {field, scale, legend}, text: {field}}`, or `fill: {value}`, as a `features` panel takes     |
 | `height`   | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                              |
 
@@ -1481,16 +1481,21 @@ tree, the labels, the row panels and the alignment move together.
 
 [Open this snapshot in the app][live-layers-rowtransform].
 
-| Field    | Meaning                                                                              |
-| -------- | ------------------------------------------------------------------------------------ |
-| `filter` | `[{field, oneOf: [values]}]` or `[{field, range: [min, max]}]`, every test passing   |
-| `sort`   | `[{field, order}]`, `order` being `ascending` (the default) or `descending`          |
-| `facet`  | `{field, sort}`, where `sort` lists the values whose bands come first, in that order |
+| Field    | Meaning                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------- |
+| `filter` | field predicates such as `[{field, oneOf: [values]}]` or `[{field, gte}]`, every one passing |
+| `sort`   | `[{field, order}]`, `order` being `ascending` (the default) or `descending`                  |
+| `facet`  | `{field, sort}`, where `sort` lists the values whose bands come first, in that order         |
 
-A `oneOf` test compares the value as a string, so `2015` matches `"2015"`. A
-`range` is inclusive, and `null` leaves an end open. A row with no value for the
-field fails every test. A filter keeping no row is not applied, and the header
-warns that it keeps none.
+A predicate is the one jbrowse-components' displays read: a `field` and any of
+`equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every one
+passing. `equal` and `oneOf` compare the value as a string, so `2015` matches
+`"2015"`. The bounds compare it as a number; a `range` is inclusive, and `null`
+leaves an end open. A row with no value for the field fails every test but
+`valid: false`, which keeps exactly those rows, and `valid: true` keeps the
+rest. A test that does not read, such as `{field: "year", above: 2010}`, is left
+out and the header names it. A filter keeping no row is not applied, and the
+header warns that it keeps none.
 
 A sort compares values in the natural order a scale's `domain` uses: numbers by
 value, and digit runs by magnitude, so `2.3.2.1a` sorts before `2.3.4.4b`. Each

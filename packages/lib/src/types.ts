@@ -1,4 +1,5 @@
 import type { TickFormat, ValueScale } from './components/axis.ts'
+import type { FieldPredicate } from './fieldPredicate.ts'
 import type { LegendItem } from './legendSpec.ts'
 import type {
   ColorChannel,
@@ -239,11 +240,7 @@ export interface RowFeaturesSpec {
   position?: FeaturePosition
 }
 
-/**
- * A test a feature's field passes, read as `featureFill` reads it: `oneOf`
- * lists the values kept, and `range` the inclusive numeric bounds, either end
- * `null` for open. A feature with no value for the field fails both.
- */
+/** A test a feature's field passes, read as `featureFill` reads it */
 export type FeatureFilter = RowFilter
 
 /**
@@ -642,14 +639,8 @@ export interface Clade {
   label?: string
 }
 
-/**
- * A test a row's `rowData` field passes: `oneOf` lists the values kept, and
- * `range` the inclusive numeric bounds, either end `null` for open. A row with
- * no value for the field fails both.
- */
-export type RowFilter =
-  | { field: string; oneOf: (string | number | boolean)[] }
-  | { field: string; range: [number | null, number | null] }
+/** A test a row's `rowData` field passes; see `FieldPredicate` */
+export type RowFilter = FieldPredicate
 
 /** a sort key over a `rowData` field, ascending unless `order` says not */
 export interface RowSort {

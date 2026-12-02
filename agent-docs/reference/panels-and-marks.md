@@ -255,10 +255,10 @@ differently. `marks` is the alignment's list of span-mark records, the shape
   which reuses `domainBands`, `featureColors` and `featureLabels` by reference,
   so a view without the property draws as before and a row-table change
   re-resolves nothing. `[]` draws no feature in the alignment.
-- **`filter`** keeps the features passing every `{field, oneOf}` or
-  `{field, range}` test, the shape of a `rowTransform` filter, read off the
-  feature table as `featureFill` reads it. A feature may pass several marks and
-  draws in each. The filter dialog and legend-click hides apply first.
+- **`filter`** keeps the features passing every field predicate, the shape of a
+  `rowTransform` filter (`fieldPredicate.ts`), read off the feature table as
+  `featureFill` reads it. A feature may pass several marks and draws in each.
+  The filter dialog and legend-click hides apply first.
 - **`encoding`** resolves as a `features` panel's does, falling back to
   `featureFill`, `featureLabel` and the accession palette. A field fill is a
   color record, `marks[i].encoding.fill`, whose values are the features its

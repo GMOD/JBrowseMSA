@@ -1,5 +1,6 @@
 import { preorder } from '@gmod/newick'
 
+import { passesPredicate } from './fieldPredicate.ts'
 import { compareGroupKeys } from './groupKeys.ts'
 import { leafIndex, leaves, mrca } from './hierarchy.ts'
 
@@ -19,15 +20,7 @@ function fieldValue(fields: RowFields, name: string, field: string) {
   return fields(name)?.[field] ?? ''
 }
 
-function inRange(value: number, [min, max]: [number | null, number | null]) {
-  return (
-    Number.isFinite(value) &&
-    (min === null || value >= min) &&
-    (max === null || value <= max)
-  )
-}
-
-/** whether a row passes every test, a row with no value failing each */
+/** whether a row passes every test */
 export function passesFilters(
   fields: Record<string, string> | undefined,
   filters: RowFilter[],
@@ -35,20 +28,12 @@ export function passesFilters(
   return valuesPassFilters(field => fields?.[field], filters)
 }
 
-/** whether the values `valueOf` reads pass every test, a missing one failing */
+/** whether the values `valueOf` reads pass every test */
 export function valuesPassFilters(
   valueOf: (field: string) => string | undefined,
   filters: RowFilter[],
 ) {
-  return filters.every(filter => {
-    const value = valueOf(filter.field) ?? ''
-    return (
-      value !== '' &&
-      ('oneOf' in filter
-        ? filter.oneOf.some(kept => String(kept) === value)
-        : inRange(Number(value), filter.range))
-    )
-  })
+  return filters.every(filter => passesPredicate(valueOf(filter.field), filter))
 }
 
 /**

@@ -399,9 +399,9 @@ rowPanels: stripDefault(types.array(types.frozen<RowPanelSpec>()), [])
 #### property: rowTransform
 
 the row axis's transforms over `rowData`: `filter` keeps the rows passing every
-`{field, oneOf}` or `{field, range}` test, `sort` orders the rows by
-`[{field, order}]` where no tree does, and `facet: {field, sort?}` bands them
-under a label per value. See docs/layers.md
+field predicate (`equal`, `lt`, `lte`, `gt`, `gte`, `range`, `oneOf`, `valid`),
+`sort` orders the rows by `[{field, order}]` where no tree does, and
+`facet: {field, sort?}` bands them under a label per value. See docs/layers.md
 
 ```js
 rowTransform: types.frozen<RowTransform | undefined>()
@@ -1328,7 +1328,8 @@ filteredAnnotations: Annotation[]
 #### getter: filteredTree
 
 `tree` pruned to the tips `rowTransform.filter` keeps, the whole tree where no
-filter is set, and undefined where the filter keeps no tip
+filter is set, and undefined where the filter keeps no tip. A test that does not
+read is left out.
 
 ```js
 filteredTree: NodeWithIds | undefined
@@ -2306,6 +2307,19 @@ the annotations the filter dialog leaves on
 
 ```js
 typeFilteredAnnotations: Annotation[]
+```
+
+#### getter: unreadRowFilters
+
+the tests of `rowTransform.filter` that do not read, each with its index and
+why, which `filteredTree` leaves out
+
+```js
+unreadRowFilters: {
+  index: number
+  problem: string
+}
+;[]
 ```
 
 #### getter: unshareableData

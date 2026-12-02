@@ -128,6 +128,7 @@ import {
   stringFields,
 } from './featurePanels.ts'
 import { featuresToAnnotations, trackAnnotations } from './featuresLayer.ts'
+import { predicateProblem } from './fieldPredicate.ts'
 import { installFilehandleLoader } from './filehandleLoader.ts'
 import {
   activeHiddenValues,
@@ -975,7 +976,8 @@ function stateModelFactory({
         /**
          * #property
          * the row axis's transforms over `rowData`: `filter` keeps the rows
-         * passing every `{field, oneOf}` or `{field, range}` test, `sort`
+         * passing every field predicate (`equal`, `lt`, `lte`, `gt`, `gte`,
+         * `range`, `oneOf`, `valid`), `sort`
          * orders the rows by `[{field, order}]` where no tree does, and
          * `facet: {field, sort?}` bands them under a label per value. See
          * docs/layers.md
@@ -2081,11 +2083,28 @@ function stateModelFactory({
 
       /**
        * #getter
+       * the tests of `rowTransform.filter` that do not read, each with its
+       * index and why, which `filteredTree` leaves out
+       */
+      get unreadRowFilters() {
+        const filters: unknown[] = self.rowTransform?.filter ?? []
+        return filters.flatMap((filter, index) => {
+          const problem = predicateProblem(filter)
+          return problem === undefined ? [] : [{ index, problem }]
+        })
+      },
+
+      /**
+       * #getter
        * `tree` pruned to the tips `rowTransform.filter` keeps, the whole tree
-       * where no filter is set, and undefined where the filter keeps no tip
+       * where no filter is set, and undefined where the filter keeps no tip.
+       * A test that does not read is left out.
        */
       get filteredTree(): NodeWithIds | undefined {
-        const filters = self.rowTransform?.filter ?? []
+        const unread = new Set(this.unreadRowFilters.map(f => f.index))
+        const filters = (self.rowTransform?.filter ?? []).filter(
+          (_, index) => !unread.has(index),
+        )
         return filters.length > 0
           ? pruneTree(this.tree, name =>
               passesFilters(this.rowDataOf(name), filters),
@@ -4076,6 +4095,10 @@ function stateModelFactory({
         const transform = self.rowTransform
         const notClades = self.facetBandsNotClades
         return [
+          ...self.unreadRowFilters.map(
+            ({ index, problem }) =>
+              `rowTransform.filter[${index}] is left out: ${problem}`,
+          ),
           ...(transform?.filter?.length && !self.filteredTree
             ? [
                 `rowTransform.filter keeps none of the ${self.treeTips.names.length} rows, so every row is shown`,

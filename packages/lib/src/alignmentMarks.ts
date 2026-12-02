@@ -1,6 +1,7 @@
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
 import { domainUnderlineHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
+import { predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
 
 import type {
@@ -62,14 +63,10 @@ function heightProblem(height: unknown) {
 }
 
 function filterProblem(filter: unknown) {
-  return !isRecord(filter) ||
-    typeof filter.field !== 'string' ||
-    filter.field === ''
-    ? 'a filter names the field it tests, and this one names none, so the mark draws as if it were left out'
-    : Array.isArray(filter.oneOf) ||
-        (Array.isArray(filter.range) && filter.range.length === 2)
-      ? undefined
-      : 'a filter lists the values kept as oneOf or the bounds as a two-number range, and this one lists neither, so the mark draws as if it were left out'
+  const problem = predicateProblem(filter)
+  return problem === undefined
+    ? undefined
+    : `${problem}, so the mark draws as if the filter were left out`
 }
 
 /**

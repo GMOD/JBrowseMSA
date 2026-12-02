@@ -155,6 +155,32 @@ test('the rows with no value for the facet field sit last with no label', () => 
   ])
 })
 
+test('a filter takes the host field predicate', () => {
+  expect(
+    makeModel({ filter: [{ field: 'year', gte: 2012 }] }).rowNames,
+  ).toEqual(['A', 'C', 'D'])
+  expect(
+    makeModel({ filter: [{ field: 'year', valid: false }] }).rowNames,
+  ).toEqual(['E'])
+  expect(
+    makeModel({ filter: [{ field: 'host', equal: 'chicken' }] }).rowNames,
+  ).toEqual(['B', 'E'])
+})
+
+test('a filter test that does not read is left out and named', () => {
+  const model = makeModel({
+    filter: [
+      { field: 'host', oneOf: ['duck'] },
+      // @ts-expect-error a test the filter does not take, which is the warning
+      { field: 'year', above: 2010 },
+    ],
+  })
+  expect(model.rowNames).toEqual(['A', 'C'])
+  expect(model.dataWarnings).toEqual([
+    'rowTransform.filter[1] is left out: above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+  ])
+})
+
 test('a filter keeping no row is left unapplied and warned about', () => {
   const model = makeModel({ filter: [{ field: 'host', oneOf: ['swan'] }] })
   expect(model.rowNames).toEqual(['A', 'B', 'C', 'D', 'E'])

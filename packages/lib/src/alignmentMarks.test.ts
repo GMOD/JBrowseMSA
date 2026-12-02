@@ -107,6 +107,21 @@ test('a filter keeps the features passing every test, read off the feature table
     },
   ])
   expect(accessionsOf(model.resolvedMarks[0]!.bands.get('a'))).toEqual([3])
+
+  model.setMarks([
+    {
+      kind: 'features',
+      filter: [
+        { field: 'type', equal: 'modified_base' },
+        { field: 'probability', lt: 50 },
+      ],
+    },
+  ])
+  expect(accessionsOf(model.resolvedMarks[0]!.bands.get('a'))).toEqual([5])
+  model.setMarks([
+    { kind: 'features', filter: [{ field: 'probability', valid: false }] },
+  ])
+  expect(accessionsOf(model.resolvedMarks[0]!.bands.get('a'))).toEqual([1])
 })
 
 test('a feature passing two marks draws in each, and one passing none in neither', () => {
