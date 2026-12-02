@@ -6901,7 +6901,7 @@ function stateModelFactory({
       },
     }))
     .preProcessSnapshot((snapshot: unknown) =>
-      liftSpellings(snapshot, defaults.residues),
+      liftSpellings(snapshot, defaults),
     )
     .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents

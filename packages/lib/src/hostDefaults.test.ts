@@ -93,9 +93,7 @@ test('a host residues default colors an unset view', () => {
 test("handing the cells to the marks under a host's default keeps the host's scheme, and travels", () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
   model.setCellsFilledBy('marks')
-  expect(getSnapshot(model).residues).toEqual({
-    encoding: { fill: { field: 'feature' } },
-  })
+  expect(getSnapshot(model).residues).toEqual({ encoding: { fill: {} } })
 
   const reopened = DnaHost.create({
     type: 'TView',
@@ -110,9 +108,7 @@ test("handing the cells to the marks under a host's default keeps the host's sch
 test('handing the cells back to the residues under a host default writes the default fill', () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
   model.setCellsFilledBy('none')
-  expect(model.residues).toEqual({
-    encoding: { color: { field: 'letter' } },
-  })
+  expect(model.residues).toEqual({ encoding: { color: {} } })
   expect(model.resolvedResidues.color?.scheme).toBe('jbrowse_dna')
   model.setCellsFilledBy('residues')
   expect(getSnapshot(model).residues).toBeUndefined()

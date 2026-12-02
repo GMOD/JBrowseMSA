@@ -812,18 +812,12 @@ const residueLifts = [
   {
     name: 'field: "feature"',
     old: { residueColor: { field: 'feature', scale: { scheme: 'clustal' } } },
-    residues: {
-      encoding: {
-        fill: { field: 'feature', scale: { scheme: 'clustal' } },
-      },
-    },
+    residues: { encoding: { fill: { scale: { scheme: 'clustal' } } } },
   },
   {
     name: 'channel: "color"',
     old: { residueColor: { channel: 'color', scale: { scheme: 'clustal' } } },
-    residues: {
-      encoding: { color: { field: 'letter', scale: { scheme: 'clustal' } } },
-    },
+    residues: { encoding: { color: { scale: { scheme: 'clustal' } } } },
   },
   {
     name: 'field: "residue"',
@@ -834,12 +828,7 @@ const residueLifts = [
     name: 'a scheme',
     old: { residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } } },
     residues: {
-      encoding: {
-        fill: {
-          field: 'feature',
-          scale: { scheme: 'clustalx_protein_dynamic' },
-        },
-      },
+      encoding: { fill: { scale: { scheme: 'clustalx_protein_dynamic' } } },
     },
   },
   {
@@ -848,9 +837,7 @@ const residueLifts = [
       data: { msa: '>duck\nMKAANSE', gff: residueGff },
       residueColor: { scale: { scheme: 'clustal' } },
     },
-    residues: {
-      encoding: { fill: { field: 'feature', scale: { scheme: 'clustal' } } },
-    },
+    residues: { encoding: { fill: { scale: { scheme: 'clustal' } } } },
   },
   {
     name: 'the default scheme',
@@ -885,7 +872,6 @@ const residueLifts = [
     residues: {
       encoding: {
         color: {
-          field: 'letter',
           scale: { scheme: 'lesk', domain: ['K'], range: ['#1f77b4'] },
         },
       },
@@ -903,9 +889,7 @@ const residueLifts = [
       colorSchemeName: 'lesk',
       residueColor: { channel: 'fill', scale: { scheme: 'flower' } },
     },
-    residues: {
-      encoding: { fill: { field: 'feature', scale: { scheme: 'flower' } } },
-    },
+    residues: { encoding: { fill: { scale: { scheme: 'flower' } } } },
   },
 ]
 
@@ -1190,6 +1174,18 @@ test('drawLabels and labelsAlignRight lift into labels, which reset keeps', () =
   expect(getSnapshot(model).labels).toBeUndefined()
 })
 
+test('labelsAlignRight lifts only a side other than the host default', () => {
+  expect(getSnapshot(load({ labelsAlignRight: false })).labels).toBeUndefined()
+  const rightHost = MSAModelF({ defaults: { labels: { align: 'right' } } })
+  const right = (labelsAlignRight: boolean) =>
+    rightHost.create(
+      jsonSnapshot({ data: { msa: '>a\nACGT' }, labelsAlignRight }),
+    )
+  expect(getSnapshot(right(true)).labels).toBeUndefined()
+  expect(getSnapshot(right(false)).labels).toEqual({ align: 'left' })
+  expect(right(false).labelsAlign).toBe('left')
+})
+
 test('drawTree and showBranchLen lift into branches from a snapshot or a prop, and reset keeps them', () => {
   const model = MSAModelF().create({
     ...viewerSnapshot({
@@ -1230,6 +1226,7 @@ test('drawMsaLetters lifts into residues.letters.show beside the host default en
   const dna = dnaHost.create(
     jsonSnapshot({ data: { msa: '>a\nACGT' }, drawMsaLetters: false }),
   )
+  expect(getSnapshot(dna).residues).toEqual({ letters: { show: false } })
   expect(dna.resolvedResidues.fill).toMatchObject({
     field: 'letter',
     scheme: 'jbrowse_dna',

@@ -2,9 +2,17 @@
 // model loads it. A record writing both spellings keeps the old one, which
 // the unread-member notices then name.
 
+import { defaultLabelsAlign } from './constants.ts'
 import { normalResidues } from './residues.ts'
 
 import type { ResidueScale, Residues } from './residues.ts'
+import type { LabelAlign } from './types.ts'
+
+/** the host defaults a lift reads: the residues and the label side a view writing none draws */
+export interface LiftHost {
+  residues?: Residues
+  labels?: { align?: LabelAlign }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -580,11 +588,24 @@ function unlike(fallback: boolean) {
     typeof value === 'boolean' && value !== fallback ? value : undefined
 }
 
+/** an 11.x `labelsAlignRight` as the side it names, where that is not the host's */
+function labelsSide(value: unknown, host: LiftHost) {
+  const side = value ? 'right' : 'left'
+  return typeof value === 'boolean' &&
+    side !== (host.labels?.align ?? defaultLabelsAlign)
+    ? side
+    : undefined
+}
+
 /**
  * Each 11.x top-level setting, the 12.0 path it lifts to, and its value
  * there, undefined for a value 11.x did not read or one at the part's default
  */
-const settingPaths: [string, string, (value: unknown) => unknown][] = [
+const settingPaths: [
+  string,
+  string,
+  (value: unknown, host: LiftHost) => unknown,
+][] = [
   ['drawNodeBubbles', 'nodes.show', unlike(true)],
   ['drawNodeLabels', 'nodes.labels.show', unlike(false)],
   ['drawLabels', 'labels.show', unlike(true)],
@@ -597,12 +618,7 @@ const settingPaths: [string, string, (value: unknown) => unknown][] = [
     'overview.height',
     value => (typeof value === 'number' ? value : undefined),
   ],
-  [
-    'labelsAlignRight',
-    'labels.align',
-    value =>
-      typeof value === 'boolean' ? (value ? 'right' : 'left') : undefined,
-  ],
+  ['labelsAlignRight', 'labels.align', labelsSide],
 ]
 
 /** an 11.x spelling, the 12.0 path it lifts to, and its value there */
@@ -637,7 +653,7 @@ function withValueAt(
  * to, with a note on an entry naming no 11.x channel and on one repeating
  * the channel of an earlier entry, which the viewer reads in its place
  */
-function partLifts(snapshot: Record<string, unknown>) {
+function partLifts(snapshot: Record<string, unknown>, host: LiftHost) {
   const entries: unknown[] = Array.isArray(snapshot.encodings)
     ? snapshot.encodings
     : []
@@ -668,7 +684,7 @@ function partLifts(snapshot: Record<string, unknown>) {
     }
   })
   for (const [from, to, read] of settingPaths) {
-    const value = read(snapshot[from])
+    const value = read(snapshot[from], host)
     if (value !== undefined) {
       lifts.push({ from, to, value })
     }
@@ -723,21 +739,19 @@ function pileMarks(snapshot: Spelled) {
  * types lift each record and part. See the "Upgrading from 11" table in
  * docs/layers.md
  */
-export function liftSpellings(snapshot: unknown, hostResidues: Residues = {}) {
+export function liftSpellings(snapshot: unknown, host: LiftHost = {}) {
   return isRecord(snapshot) && snapshot.snapshotInput === undefined
-    ? liftSnapshot(snapshot, hostResidues)
+    ? liftSnapshot(snapshot, host)
     : snapshot
 }
 
 /** a snapshot record with each 11.x top-level key read into its 12.0 spelling */
-export function liftSnapshot(snapshot: Spelled, hostResidues: Residues) {
-  const { lifts, notes } = partLifts(snapshot)
+export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
+  const { lifts, notes } = partLifts(snapshot, host)
   const residues =
     snapshot.residues ??
-    liftResidues(snapshot, hostResidues) ??
-    (lifts.some(({ to }) => to.startsWith('residues.'))
-      ? hostResidues
-      : undefined)
+    liftResidues(snapshot, host.residues ?? {}) ??
+    (lifts.some(({ to }) => to.startsWith('residues.')) ? {} : undefined)
   const lifted = {
     ...Object.fromEntries(
       Object.entries(snapshot).filter(([key]) => !liftedKeys.has(key)),

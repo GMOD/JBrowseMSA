@@ -48,6 +48,52 @@ test('a view writing no residues hands the cells to a mark drawing a feature', (
   expect(model.domainUnderline).toBe(false)
 })
 
+test('a fill writing no field reads feature, and a snapshot writes none', () => {
+  const model = makeModel({
+    data: { msa, gff },
+    residues: { encoding: { fill: { scale: { scheme: 'clustal' } } } },
+  })
+  model.setWidth(800)
+  expect(model.cellsFilledBy).toBe('marks')
+  expect(model.resolvedResidues.fill).toMatchObject({
+    field: 'feature',
+    scheme: 'clustal',
+  })
+  model.setResidues({
+    encoding: { fill: { field: 'feature', scale: { scheme: 'lesk' } } },
+  })
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { fill: { scale: { scheme: 'lesk' } } },
+  })
+  model.setCellsFilledBy('none')
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { color: { scale: { scheme: 'lesk' } } },
+  })
+  model.setCellsFilledBy('residues')
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { fill: { field: 'letter', scale: { scheme: 'lesk' } } },
+  })
+})
+
+test('the letters toggle writes letters alone, under a host default too', () => {
+  const host = MSAModelF({
+    defaults: {
+      residues: {
+        encoding: {
+          fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+        },
+      },
+    },
+  })
+  const model = host.create({ type: 'MsaView', data: { msa: '>a\nACGT' } })
+  model.setLettersShown(false)
+  expect(getSnapshot(model).residues).toEqual({ letters: { show: false } })
+  expect(model.resolvedResidues.fill).toMatchObject({
+    field: 'letter',
+    scheme: 'nucleotide',
+  })
+})
+
 test('a written fill keeps the cells under the marks, which draw as a bar', () => {
   const model = makeModel({
     data: { msa, gff },
@@ -63,12 +109,7 @@ test('a letter map travels in the snapshot and colors the letters it lists', () 
   model.setResidueScale({ domain: ['K', 'R'], range: [blue, blue] })
   const snap = getSnapshot(model)
   expect(snap.residues).toEqual({
-    encoding: {
-      fill: {
-        field: 'feature',
-        scale: { domain: ['K', 'R'], range: [blue, blue] },
-      },
-    },
+    encoding: { fill: { scale: { domain: ['K', 'R'], range: [blue, blue] } } },
   })
 
   const color = tileColorFn(makeModel(snap))
@@ -163,9 +204,7 @@ test('the menu edits the letters while they alone are colored', () => {
   expect(checkedLabels(colorSchemeMenuItems(model))).toEqual(['Lesk'])
   click(colorSchemeMenuItems(model), 'Clustal X')
   expect(getSnapshot(model).residues).toEqual({
-    encoding: {
-      color: { field: 'letter', scale: { scheme: 'clustalx_protein' } },
-    },
+    encoding: { color: { scale: { scheme: 'clustalx_protein' } } },
   })
   expect(checkedLabels(colorSchemeMenuItems(model))).toEqual(['Clustal X'])
 })

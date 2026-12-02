@@ -66,7 +66,7 @@ test('non-default values are retained in the snapshot', () => {
   const snap = getSnapshot(model)
   expect(snap.colWidth).toBe(30)
   expect(snap.residues).toEqual({
-    encoding: { fill: { field: 'feature', scale: { scheme: 'clustalx' } } },
+    encoding: { fill: { scale: { scheme: 'clustalx' } } },
   })
   expect(snap.branches).toEqual({ show: false })
   expect(snap.collapsed).toEqual(['nodeA'])

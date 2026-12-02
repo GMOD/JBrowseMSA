@@ -16,20 +16,21 @@ export interface ResidueScale {
 
 /**
  * A residue channel's color object. `letter` colors by the residue letter
- * through `scale`. `feature`, read on `fill`, gives each cell the color of
- * the feature mark covering it and leaves a cell no mark covers plain, and
- * colors by the letter through `scale` while no mark draws a feature.
+ * through `scale`. `feature`, which `fill` reads where `field` is left out,
+ * gives each cell the color of the feature mark covering it and leaves a cell
+ * no mark covers plain, and colors by the letter through `scale` while no
+ * mark draws a feature. `color` reads the letter whatever its `field`.
  */
 export interface ResidueChannel {
-  field: 'letter' | 'feature'
+  field?: 'letter' | 'feature'
   scale?: ResidueScale
 }
 
 /**
  * The residues of the alignment. `encoding.fill` paints each cell and
  * `encoding.color` each letter, and `letters.show: false` leaves the letters
- * out. `encoding` left out is the host's default encoding, else
- * `{fill: {field: "feature"}}`. See docs/layers.md
+ * out. `encoding` left out is the host's default encoding, else `{fill: {}}`,
+ * a fill reading `feature`. See docs/layers.md
  */
 export interface Residues {
   encoding?: { fill?: ResidueChannel; color?: ResidueChannel }
@@ -40,9 +41,10 @@ export type ResidueChannelName = 'fill' | 'color'
 
 type ResidueEncoding = NonNullable<Residues['encoding']>
 
-export const defaultResidueEncoding: ResidueEncoding = {
-  fill: { field: 'feature' },
-}
+export const defaultResidueEncoding: ResidueEncoding = { fill: {} }
+
+/** the `field` each channel reads where it writes none */
+const defaultFields = { fill: 'feature', color: 'letter' } as const
 
 /** the channels `residues` draws: its `encoding`, else the host's, else the library's */
 function encodingOf({ encoding }: Residues, host: Residues) {
@@ -65,7 +67,7 @@ export function baseScheme({ encoding }: Residues) {
 
 function resolveChannel(
   { scale = {} }: ResidueChannel,
-  field: ResidueChannel['field'],
+  field: 'letter' | 'feature',
   base: string,
 ) {
   const scheme = scale.scheme ?? base
@@ -105,7 +107,7 @@ export function resolveResidues(residues: Residues, host: Residues = {}) {
       fill &&
       resolveChannel(
         fill,
-        fill.field === 'feature' ? 'feature' : 'letter',
+        (fill.field ?? defaultFields.fill) === 'feature' ? 'feature' : 'letter',
         base,
       ),
     color: color && resolveChannel(color, 'letter', base),
@@ -128,41 +130,51 @@ export function residuesWithScale(
     encoding:
       !fill && color
         ? { color: { ...color, scale } }
-        : { ...encoding, fill: { field: fill?.field ?? 'feature', scale } },
+        : { ...encoding, fill: { ...fill, scale } },
   }
 }
 
-function withoutBaseScale(channel: ResidueChannel, base: string) {
-  const { scale, ...rest } = channel
+/** a channel with a `field` its channel reads by default left out, and a scale naming only `base` */
+function normalChannel(
+  channel: ResidueChannel,
+  name: ResidueChannelName,
+  base: string,
+) {
+  const { field, scale } = channel
   const keys = Object.keys(scale ?? {})
-  return keys.length === 0 || (keys.length === 1 && scale?.scheme === base)
-    ? rest
-    : channel
+  const baseScale =
+    keys.length === 0 || (keys.length === 1 && scale?.scheme === base)
+  return {
+    ...(field === undefined || field === defaultFields[name] ? {} : { field }),
+    ...(baseScale ? {} : { scale }),
+  }
 }
 
 function normalEncoding(residues: Residues, host: Residues, base: string) {
   const { fill, color } = encodingOf(residues, host)
   return {
-    ...(fill ? { fill: withoutBaseScale(fill, base) } : {}),
-    ...(color ? { color: withoutBaseScale(color, base) } : {}),
+    ...(fill ? { fill: normalChannel(fill, 'fill', base) } : {}),
+    ...(color ? { color: normalChannel(color, 'color', base) } : {}),
   }
 }
 
 /**
- * `residues` as a snapshot keeps it: a scale naming only the scheme a
- * channel takes by default left out, and `host`, the default `residues`,
- * where the two draw the same
+ * `residues` as a snapshot keeps it: a `field` its channel reads by default
+ * and a scale naming only the scheme a channel takes by default left out,
+ * `encoding` left out where it draws as the host's does, and `host`, the
+ * default `residues`, where the two draw the same
  */
 export function normalResidues(residues: Residues, host: Residues) {
   const base = baseScheme(host)
+  const encoding = normalEncoding(residues, host, base)
+  const hostEncoding = normalEncoding(host, host, base)
   const normal = {
-    encoding: normalEncoding(residues, host, base),
+    ...(JSON.stringify(encoding) === JSON.stringify(hostEncoding)
+      ? {}
+      : { encoding }),
     ...lettersOf(residues),
   }
-  const hostNormal = {
-    encoding: normalEncoding(host, host, base),
-    ...lettersOf(host),
-  }
+  const hostNormal = lettersOf(host)
   return JSON.stringify(normal) === JSON.stringify(hostNormal) ? host : normal
 }
 
@@ -181,15 +193,13 @@ export function residuesFilledBy(
 ) {
   const { fill, color } = encodingOf(residues, host)
   const scale = (fill ?? color)?.scale
-  const channel = (field: ResidueChannel['field']) => ({
-    field,
-    ...(scale ? { scale } : {}),
-  })
+  const scaled: ResidueChannel = scale ? { scale } : {}
+  const byLetter: ResidueChannel = { field: 'letter', ...scaled }
   return {
     ...lettersOf(residues),
     encoding:
       by === 'none'
-        ? { color: channel('letter') }
-        : { fill: channel(by === 'marks' ? 'feature' : 'letter') },
+        ? { color: scaled }
+        : { fill: by === 'marks' ? scaled : byLetter },
   }
 }

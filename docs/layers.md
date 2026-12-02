@@ -2021,12 +2021,12 @@ retired Python name, reaches the part it lifts into as a change to that part's
 | `drawNodeBubbles`                               | `nodes.show`                                                                  | the snapshot's top level                                                                                             |
 | `drawNodeLabels`                                | `nodes.labels.show`                                                           | the snapshot's top level                                                                                             |
 | `drawLabels`                                    | `labels.show`                                                                 | the snapshot's top level                                                                                             |
-| `labelsAlignRight: true`, `false`               | `labels.align: "right"`, `"left"`                                             | the snapshot's top level                                                                                             |
+| `labelsAlignRight: true`, `false`               | `labels.align: "right"`, `"left"`                                             | the snapshot's top level, where the side is not the host's default                                                   |
 | `drawTree`                                      | `branches.show`                                                               | the snapshot's top level, the `MSAViewer` prop and the Python `draw_tree` keyword argument                           |
 | `showBranchLen`                                 | `branches.lengths`                                                            | the snapshot's top level, the `MSAViewer` prop and the Python `show_branch_len` keyword argument                     |
 | `showTreeOverview`                              | `overview.show`                                                               | the snapshot's top level                                                                                             |
 | `overviewHeight`                                | `overview.height`                                                             | the snapshot's top level                                                                                             |
-| `drawMsaLetters: false`                         | `residues.letters.show: false`                                                | the snapshot's top level, beside the host's default encoding                                                         |
+| `drawMsaLetters: false`                         | `residues.letters.show: false`                                                | the snapshot's top level                                                                                             |
 | `encoding.fill`                                 | `encoding.color`                                                              | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
 | `header`                                        | `name`                                                                        | each record of `rowPanels`, the name a column track already takes                                                    |
 | `color`                                         | `encoding.color: {value}`                                                     | each record of `columnTracks`, left out beside a written `encoding.color`; the URL shorthand still takes it          |
@@ -2049,8 +2049,8 @@ retired Python name, reaches the part it lifts into as a change to that part's
 | `treeOrder`                                     | `rows.tree.order`                                                             | the snapshot's top level                                                                                             |
 | `treeRoot`                                      | `rows.tree.root`                                                              | the snapshot's top level                                                                                             |
 | `residueColor: {field: "residue", scale}`       | `residues.encoding.fill: {field: "letter", scale}`                            | the snapshot's top level                                                                                             |
-| `residueColor: {field: "feature", scale}`       | `residues.encoding.fill: {field: "feature", scale}`                           | the snapshot's top level; a `residueColor` naming no `field` reads the host's 11.x default, `feature` in the library |
-| `residueColor: {channel: "color", scale}`       | `residues.encoding.color: {field: "letter", scale}`                           | the snapshot's top level, with either `field`                                                                        |
+| `residueColor: {field: "feature", scale}`       | `residues.encoding.fill: {scale}`                                             | the snapshot's top level; a `residueColor` naming no `field` reads the host's 11.x default, `feature` in the library |
+| `residueColor: {channel: "color", scale}`       | `residues.encoding.color: {scale}`                                            | the snapshot's top level, with either `field`                                                                        |
 | `bgColor: false`                                | `residues.encoding.color`                                                     | the snapshot's top level, a link older than `residueColor`                                                           |
 | `domainFill: false`                             | `residues.encoding.fill: {field: "letter"}`                                   | the snapshot's top level, a link older than `residueColor`                                                           |
 | `colorSchemeName`                               | `scale.scheme` of the residue channel                                         | the snapshot's top level, a link older than `residueColor`                                                           |
@@ -2061,12 +2061,13 @@ retired Python name, reaches the part it lifts into as a change to that part's
 A `residueColor` member left out reads as the host's 11.x default did: in the
 library, `channel: "fill"` and `field: "feature"`, and on a host whose
 `defaults.residues` writes a `letter` fill, `field: "residue"`, so a link saved
-on that host opens as it drew there. A lifted scale naming only the scheme a
-channel takes by default is left out, and a `residues` equal to the default is
-not written. A `residueColor` member wins over the older key holding it, such as
-`scale.scheme` over `colorSchemeName`. A snapshot writing `residues` beside
-`residueColor` or an older key reads `residues`, and `dataWarnings` names each
-11.x key.
+on that host opens as it drew there. A lifted `field` a channel reads by default
+(`feature` on `fill`, `letter` on `color`) and a lifted scale naming only the
+scheme a channel takes by default are left out, and a `residues` equal to the
+default is not written. A `residueColor` member wins over the older key holding
+it, such as `scale.scheme` over `colorSchemeName`. A snapshot writing `residues`
+beside `residueColor` or an older key reads `residues`, and `dataWarnings` names
+each 11.x key.
 
 `subFeatureRows: false` lifts to nothing, as does a tree, label, overview or
 letters setting at the 12.0 part's default, such as `drawLabels: true`. A mark
