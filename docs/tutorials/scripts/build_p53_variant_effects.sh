@@ -301,7 +301,7 @@ jq -rj \
       colWidth: 2.6,
       rowHeight: 15,
       relativeTo: "Human",
-      residues: {encoding: {fill: {field: "letter", scale: {scheme: "clustalx_protein_dynamic"}}}},
+      residues: {encoding: {fill: {scale: {scheme: "clustalx_protein_dynamic"}}}},
       tracks: {"property-conservation": {show: false}},
       msaFilehandle: {uri: $msa},
       treeFilehandle: {uri: $tree},

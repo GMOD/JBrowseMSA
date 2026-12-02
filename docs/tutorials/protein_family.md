@@ -328,6 +328,11 @@ the URLs:
   "msaview": {
     "type": "MsaView",
     "colWidth": 0.7,
+    "residues": {
+      "encoding": {
+        "fill": { "scale": { "scheme": "clustalx_protein_dynamic" } }
+      }
+    },
     "msaFilehandle": { "uri": "https://example.org/family.afa" },
     "treeFilehandle": { "uri": "https://example.org/family.nwk" },
     "gffFilehandle": { "uri": "https://example.org/family-domains.gff" },

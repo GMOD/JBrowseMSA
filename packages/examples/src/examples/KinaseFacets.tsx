@@ -73,10 +73,7 @@ const KinaseFacets = observer(function KinaseFacets() {
       height: 400,
       residues: {
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       data: { msa: kinases.msa },

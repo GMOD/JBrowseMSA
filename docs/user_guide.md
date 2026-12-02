@@ -293,7 +293,7 @@ const view = {
   msaFilehandle: { uri: 'https://example.org/kinase.aln' },
   residues: {
     encoding: {
-      fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
+      fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
     },
   },
   highlights: [{ row: 'SRC_HUMAN', start: 530, end: 530, label: 'Y530' }],

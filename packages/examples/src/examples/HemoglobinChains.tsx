@@ -55,10 +55,7 @@ const HemoglobinChains = observer(function HemoglobinChains() {
       height: 320,
       residues: {
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       data: { msa: globins.msa },

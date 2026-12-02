@@ -21,7 +21,7 @@ export default function App() {
       msa={`>human\nMKAANSE\n>mouse\nMKA-NSE`}
       tree="(human:0.1,mouse:0.2);"
       residues={{
-        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+        encoding: { fill: { scale: { scheme: 'clustal' } } },
       }}
     />
   )
@@ -367,11 +367,7 @@ merges new props over the current ones, and `destroy` unmounts the viewer.
         },
       })
       viewer.update({
-        residues: {
-          encoding: {
-            fill: { field: 'letter', scale: { scheme: 'clustal' } },
-          },
-        },
+        residues: { encoding: { fill: { scale: { scheme: 'clustal' } } } },
       })
     </script>
   </body>
@@ -478,8 +474,12 @@ blosum62_dynamic
 ### The residues prop
 
 `residues` holds the residue colors, `{encoding: {fill, color}}`. `fill` colors
-each cell and `color` each letter, and each is `{field: 'letter', scale}` with
-`scale.scheme` one of the schemes above. A view may write both, such as cells by
+each cell and `color` each letter, each through `scale`, whose `scheme` names
+one of the schemes above. A `fill` writing no `field` reads `feature`: while a
+feature mark draws a feature, a loaded GFF's domains take the cells they cover
+and every other cell draws plain, and with no feature drawn the cells take the
+scale. `field: 'letter'` keeps the residue colors in every cell and draws each
+domain as a bar under its row. A view may write both channels, such as cells by
 one scheme and letters by another:
 
 ```tsx
@@ -488,16 +488,13 @@ one scheme and letters by another:
   residues={{
     encoding: {
       fill: { field: 'letter', scale: { scheme: 'clustalx_protein_dynamic' } },
-      color: { field: 'letter', scale: { domain: ['C'], range: ['#ffff00'] } },
+      color: { scale: { domain: ['C'], range: ['#ffff00'] } },
     },
   }}
 />
 ```
 
-With `residues` left out, the cells take `maeditor` while no feature mark draws
-a feature, and a loaded GFF's domains take the cells they cover. A written
-`encoding` keeps its residue colors in every cell and draws each domain as a bar
-under its row.
+With `residues` left out, the fill reads `feature` through `maeditor`.
 
 `scale` also takes `domain`, naming residue letters, and `range`, their colors,
 for coloring only the residues a host cares about:
@@ -508,7 +505,6 @@ for coloring only the residues a host cares about:
   residues={{
     encoding: {
       fill: {
-        field: 'letter',
         scale: {
           domain: ['K', 'R', 'D'],
           range: ['#1f77b4', '#1f77b4', '#d62728'],

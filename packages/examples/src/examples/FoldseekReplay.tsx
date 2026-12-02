@@ -47,10 +47,7 @@ const FoldseekReplay = observer(function FoldseekReplay() {
       height: 260,
       residues: {
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       data: { msa: globins.msa.replace('>MYG_HUMAN', `>${row}`) },

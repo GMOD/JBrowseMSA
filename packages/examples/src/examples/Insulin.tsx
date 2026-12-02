@@ -48,10 +48,7 @@ export default function Insulin() {
       relativeTo="Human"
       residues={{
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       }}
       height={400}

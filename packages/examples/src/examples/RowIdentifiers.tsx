@@ -65,10 +65,7 @@ const RowIdentifiers = observer(function RowIdentifiers() {
       height: 360,
       residues: {
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       data: { msa: renamed(p53MSA), tree: renamed(p53Tree) },

@@ -237,7 +237,7 @@ export default function CodonView() {
         features={shown.features ? features : undefined}
         residues={{
           encoding: {
-            fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+            fill: { scale: { scheme: 'nucleotide' } },
           },
         }}
         relativeTo={reference}

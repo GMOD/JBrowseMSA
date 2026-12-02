@@ -303,10 +303,7 @@ link:
     "rowHeight": 22,
     "residues": {
       "encoding": {
-        "fill": {
-          "field": "letter",
-          "scale": { "scheme": "clustalx_protein_dynamic" }
-        }
+        "fill": { "scale": { "scheme": "clustalx_protein_dynamic" } }
       }
     },
     "msaFilehandle": { "uri": "https://example.org/hemoglobin.afa" },

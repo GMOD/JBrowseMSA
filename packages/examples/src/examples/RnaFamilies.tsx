@@ -90,7 +90,7 @@ export default function RnaFamilies() {
         msa={msa}
         residues={{
           encoding: {
-            fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+            fill: { scale: { scheme: 'nucleotide' } },
           },
         }}
         height={height}

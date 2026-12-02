@@ -171,7 +171,7 @@ Stockholm file, so a `#data=` link needs only its URL.
     "type": "MsaView",
     "residues": {
       "encoding": {
-        "fill": { "field": "letter", "scale": { "scheme": "nucleotide" } }
+        "fill": { "scale": { "scheme": "nucleotide" } }
       }
     },
     "colWidth": 8,

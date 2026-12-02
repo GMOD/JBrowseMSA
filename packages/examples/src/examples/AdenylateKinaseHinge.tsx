@@ -50,10 +50,7 @@ const AdenylateKinaseHinge = observer(function AdenylateKinaseHinge() {
       colWidth: 5,
       residues: {
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       },
       data: { msa: `>${open}\n${sequence}\n>${closed}\n${sequence}\n` },

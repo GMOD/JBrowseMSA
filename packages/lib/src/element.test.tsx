@@ -147,7 +147,7 @@ test('the residues property carries a letter map past the attribute', async () =
     element.setAttribute('color-scheme', 'clustal')
   })
   expect(model.residues).toEqual({
-    encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+    encoding: { fill: { scale: { scheme: 'clustal' } } },
   })
 
   act(() => {

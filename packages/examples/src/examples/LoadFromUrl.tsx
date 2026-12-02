@@ -13,6 +13,9 @@ export default function LoadFromUrl() {
       msaUrl={`${BASE}/p53.aln`}
       treeUrl={`${BASE}/p53.nh`}
       gffUrl={`${BASE}/p53-domains.gff`}
+      residues={{
+        encoding: { fill: { scale: { scheme: 'clustalx_protein_dynamic' } } },
+      }}
       height={500}
     />
   )

@@ -123,7 +123,7 @@ export default function YourOwnControls() {
         hideHeader
         theme={mode}
         residues={{
-          encoding: { fill: { field: 'letter', scale: { scheme } } },
+          encoding: { fill: { scale: { scheme } } },
         }}
         colWidth={colWidth}
         relativeTo={diff ? 'Human_beta' : undefined}

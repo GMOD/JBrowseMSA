@@ -27,10 +27,7 @@ export default function Ace2() {
       relativeTo="Human"
       residues={{
         encoding: {
-          fill: {
-            field: 'letter',
-            scale: { scheme: 'clustalx_protein_dynamic' },
-          },
+          fill: { scale: { scheme: 'clustalx_protein_dynamic' } },
         },
       }}
       height={480}

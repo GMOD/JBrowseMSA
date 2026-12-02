@@ -285,7 +285,6 @@ export default function LoadByAccession() {
           residues={{
             encoding: {
               fill: {
-                field: 'letter',
                 scale: {
                   scheme: family.accession.startsWith('RF')
                     ? 'nucleotide'

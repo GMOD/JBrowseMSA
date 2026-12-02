@@ -241,6 +241,9 @@ export default function ProteinFamilies() {
         tree={tree}
         gff={gff}
         relativeTo={relativeTo}
+        residues={{
+          encoding: { fill: { scale: { scheme: 'clustalx_protein_dynamic' } } },
+        }}
         height={height}
       />
     </div>

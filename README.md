@@ -44,7 +44,7 @@ export default function App() {
       msa={`>human\nMKAANSE\n>mouse\nMKA-NSE`}
       tree="(human:0.1,mouse:0.2);"
       residues={{
-        encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+        encoding: { fill: { scale: { scheme: 'clustal' } } },
       }}
     />
   )

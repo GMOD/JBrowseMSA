@@ -95,6 +95,9 @@ export default function P53Predictors() {
         msa={p53MSA}
         tree={p53Tree}
         gff={p53DomainsGFF}
+        residues={{
+          encoding: { fill: { scale: { scheme: 'clustalx_protein_dynamic' } } },
+        }}
         relativeTo={row}
         colWidth={3}
         height={680}

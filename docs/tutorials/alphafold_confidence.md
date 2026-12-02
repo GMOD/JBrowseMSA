@@ -378,10 +378,7 @@ The snapshot loads the three files by URL:
     "rowHeight": 22,
     "residues": {
       "encoding": {
-        "fill": {
-          "field": "letter",
-          "scale": { "scheme": "clustalx_protein_dynamic" }
-        }
+        "fill": { "scale": { "scheme": "clustalx_protein_dynamic" } }
       }
     },
     "msaFilehandle": { "uri": "https://example.org/tardbp.afa" },

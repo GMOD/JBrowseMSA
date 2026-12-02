@@ -106,10 +106,10 @@ class MSAView(anywidget.AnyWidget):
     gff_filehandle = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
 
     # the residues, {"encoding": {"fill", "color"}}: "fill" paints each cell
-    # and "color" each letter, each {"field": "letter", "scale"} with "scale"
-    # {"scheme": name} or {"domain": letters, "range": colors}. "fill" also
-    # takes {"field": "feature"}, the default, which gives the cells to the
-    # feature marks while one draws a feature
+    # and "color" each letter, each {"scale"} with "scale" {"scheme": name} or
+    # {"domain": letters, "range": colors}. A "fill" writing no "field" reads
+    # "feature", which gives the cells to the feature marks while one draws a
+    # feature, and {"field": "letter"} keeps the residue colors in every cell
     residues = traitlets.Dict(default_value=None, allow_none=True).tag(sync=True)
     height = traitlets.Int(None, allow_none=True).tag(sync=True)
     col_width = traitlets.Float(None, allow_none=True).tag(sync=True)

@@ -53,9 +53,10 @@ The color object, its scales and their legends and axes are in
 - The residue colors are one object, `residues` (`residues.ts`), which is the
   MST property, the shared-URL key and the `MSAViewer` prop. Its `encoding`
   holds a `fill` channel (the cell) and a `color` channel (the letter), either
-  or both. A channel is `{field: "letter", scale}`, and `scale` is a `scheme`
-  name or a `domain` and `range` over letters, which wins over the `scheme`
-  while set. `resolvedResidues` gives each written channel as
+  or both. A channel is `{field?, scale}`, and `scale` is a `scheme` name or a
+  `domain` and `range` over letters, which wins over the `scheme` while set.
+  `fill` reads `feature` where it writes no `field`, and `color` reads the
+  letter whatever it writes. `resolvedResidues` gives each written channel as
   `{scheme, letters, dynamic}`, and `residueTables` the letter table of each.
   The vocabulary is the one jbrowse-components uses for `LinearMarkDisplay`
   (marks, encodings, channels, scales).

@@ -25,10 +25,11 @@ type Channel = 'fill' | 'color'
 // p53ClinVar.json, built by scripts/examples-gen/clinvar.mjs.
 //
 // `residues.encoding` scales residue letters, and the channel it is written on
-// is what it paints: `fill` the cell, `color` the letter. With either written,
-// each domain draws as a bar along the bottom of its row. The standalone app
-// has the same switch under Settings → Color, as "Color the letters, not the
-// cells".
+// is what it paints. On `fill` it colors the cell, which is also where a domain
+// box draws, so the box covers the residue colors. On `color` it colors the
+// letter, and each domain draws as a bar along the bottom of its row. The
+// standalone app has the same switch under Settings → Color, as "Color the
+// letters, not the cells".
 export default function P53ClinVar() {
   const [channel, setChannel] = useState<Channel>('fill')
   return (
@@ -53,10 +54,7 @@ export default function P53ClinVar() {
         gff={p53DomainsGFF}
         residues={{
           encoding: {
-            [channel]: {
-              field: 'letter',
-              scale: { scheme: 'clustalx_protein_dynamic' },
-            },
+            [channel]: { scale: { scheme: 'clustalx_protein_dynamic' } },
           },
         }}
         relativeTo="Human"

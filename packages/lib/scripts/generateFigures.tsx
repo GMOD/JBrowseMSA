@@ -97,7 +97,7 @@ test('generate README figures', async () => {
       type: 'MsaView',
       height: 400,
       residues: {
-        encoding: { fill: { field: 'letter', scale: { scheme: fig.scheme } } },
+        encoding: { fill: { scale: { scheme: fig.scheme } } },
       },
       data: fig.data,
     })

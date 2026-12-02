@@ -61,7 +61,7 @@ function schemeResidues(element: HTMLElement) {
   const scheme = element.getAttribute('color-scheme')
   return scheme === null
     ? undefined
-    : { encoding: { fill: { field: 'letter' as const, scale: { scheme } } } }
+    : { encoding: { fill: { scale: { scheme } } } }
 }
 
 function numberAttribute(value: string | null | undefined) {

@@ -41,7 +41,7 @@ export default function Nextstrain() {
         msaUrl={`${base}/${slug}_msa.fasta`}
         residues={{
           encoding: {
-            fill: { field: 'letter', scale: { scheme: 'nucleotide' } },
+            fill: { scale: { scheme: 'nucleotide' } },
           },
         }}
         treeAreaWidth={300}
