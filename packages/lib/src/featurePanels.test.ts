@@ -429,6 +429,7 @@ test('a filter test that does not read is left out and named', () => {
         { field: '', oneOf: ['genA'] },
         // @ts-expect-error a member the filter does not take, which is the warning
         { field: 'Name', oneOf: ['genE'], label: 'E' },
+        { field: 'Name', equal: 'genE', oneOf: ['genE'] },
       ],
     },
   ])
@@ -436,6 +437,7 @@ test('a filter test that does not read is left out and named', () => {
   expect(model.dataWarnings).toEqual([
     'rowPanels[1].filter[0] is left out: a filter names the field it tests, and this one names none',
     'rowPanels[1].filter[1]: label is not a test, so the filter leaves it out: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'rowPanels[1].filter[2]: equal "genE" is among the values oneOf lists, and a value must pass both, so oneOf adds nothing: write equal alone',
   ])
 
   model.setRowPanels([

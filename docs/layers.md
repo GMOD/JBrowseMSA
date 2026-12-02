@@ -1759,8 +1759,10 @@ value for the field fails every test but `valid: false`, which keeps exactly
 those rows, and `valid: true` keeps the rest. A filter that does not read, such
 as `{field: "year", gte: "2010"}`, is left out and the header names it; a member
 that is not a test beside one that is, such as `label`, is named and the tests
-apply. A filter keeping no row is not applied, and the header warns that it
-keeps none.
+apply. An `equal` beside `oneOf` applies both and is named too: where `oneOf`
+lists the `equal` value the pair keeps what `equal` alone keeps, and where it
+does not the pair keeps nothing. A filter keeping no row is not applied, and the
+header warns that it keeps none.
 
 `rows.sort` holds two kinds of entry, told apart by type. A string names a row,
 and the named rows lead in the order listed, as jbrowse-components' `rows.sort`

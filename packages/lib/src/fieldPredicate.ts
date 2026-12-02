@@ -157,6 +157,42 @@ export function ignoredMembers(filter: unknown) {
     : undefined
 }
 
+/** whether some value passes both `equal` and the `oneOf` entry `listed` */
+function meets(equal: string | number | boolean, listed: unknown) {
+  return typeof equal === 'number'
+    ? numberOf(listed) === equal
+    : isScalar(listed) && isListed(String(equal), [listed])
+}
+
+/**
+ * Why `equal` beside `oneOf` in a filter that reads says more than it needs
+ * to, or undefined where the filter writes one of them or neither. The
+ * filter applies both either way: with `equal` among the values `oneOf`
+ * lists the pair keeps what `equal` keeps, and with `equal` outside them it
+ * keeps nothing.
+ */
+export function equalBesideOneOf(filter: unknown) {
+  const equal = isRecord(filter) ? filter.equal : undefined
+  const oneOf = isRecord(filter) ? filter.oneOf : undefined
+  return predicateProblem(filter) !== undefined ||
+    !isScalar(equal) ||
+    !Array.isArray(oneOf)
+    ? undefined
+    : oneOf.some(listed => meets(equal, listed))
+      ? `equal ${JSON.stringify(equal)} is among the values oneOf lists, and a value must pass both, so oneOf adds nothing: write equal alone`
+      : `equal ${JSON.stringify(equal)} is none of the values oneOf lists, and a value must pass both, so nothing passes: write equal or oneOf alone`
+}
+
+/**
+ * What a filter that reads says beside its tests: each member that is not a
+ * test, and `equal` beside `oneOf`. The filter applies its tests either way.
+ */
+export function predicateNotices(filter: unknown) {
+  return [ignoredMembers(filter), equalBesideOneOf(filter)].filter(
+    (notice): notice is string => notice !== undefined,
+  )
+}
+
 function isMissing(value: string | undefined): value is '' | undefined {
   return value === undefined || value === ''
 }

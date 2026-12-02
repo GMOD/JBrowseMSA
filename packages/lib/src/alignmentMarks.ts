@@ -1,7 +1,7 @@
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
 import { domainUnderlineHeight, subFeatureRowHeight } from './constants.ts'
 import { featureField } from './featureFields.ts'
-import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
+import { predicateNotices, predicateProblem } from './fieldPredicate.ts'
 import { valuesPassFilters } from './rowTransform.ts'
 import { unreadMarkMembers } from './unreadMembers.ts'
 
@@ -100,7 +100,8 @@ function filterProblem(filter: unknown) {
  * The problems of each `marks` record: a `mark` the alignment panel does not
  * draw, a `height` of no pixels, a `band` outside (0, 1] or a `height` beside
  * `position: "pile"`, a `position` other than `overlap` or `pile`, a filter
- * naming no field or no test, and a member the mark does not read
+ * naming no field or no test, a filter's notices (`predicateNotices`), and a
+ * member the mark does not read
  */
 export function markProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
@@ -133,17 +134,15 @@ export function markProblems(marks: readonly unknown[]) {
             message,
           })),
           ...filters.flatMap((filter, j) => {
-            const message = filterProblem(filter) ?? ignoredMembers(filter)
-            return message
-              ? [
-                  {
-                    rule: 'mark-filter' as const,
-                    record,
-                    slot: `filter[${j}]`,
-                    message,
-                  },
-                ]
-              : []
+            const problem = filterProblem(filter)
+            return (problem ? [problem] : predicateNotices(filter)).map(
+              message => ({
+                rule: 'mark-filter' as const,
+                record,
+                slot: `filter[${j}]`,
+                message,
+              }),
+            )
           }),
         ]
       : [

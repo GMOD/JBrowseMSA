@@ -6,7 +6,7 @@ import {
   defaultValuePanelWidth,
 } from './constants.ts'
 import { featureField } from './featureFields.ts'
-import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
+import { predicateNotices, predicateProblem } from './fieldPredicate.ts'
 import { outlineColor } from './util.ts'
 
 import type {
@@ -211,7 +211,7 @@ export function panelLanes<T extends Unlaned>(
 
 /**
  * Each test of a `features` panel's `filter` the panel leaves out, and each
- * member of a test that reads which is not a test, as a line naming the test
+ * notice of a test that reads (`predicateNotices`), as a line naming the test
  */
 export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
   return panels.flatMap((panel, i) => {
@@ -222,12 +222,9 @@ export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
     return filters.flatMap((filter, j) => {
       const record = `rowPanels[${i}].filter[${j}]`
       const problem = predicateProblem(filter)
-      const ignored = ignoredMembers(filter)
       return problem
         ? [`${record} is left out: ${problem}`]
-        : ignored
-          ? [`${record}: ${ignored}`]
-          : []
+        : predicateNotices(filter).map(notice => `${record}: ${notice}`)
     })
   })
 }

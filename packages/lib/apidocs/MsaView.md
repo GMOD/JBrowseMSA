@@ -2121,9 +2121,10 @@ rowSequences: [string, string][]
 #### getter: rowsWarnings
 
 what `rows` and `facet` ask for and the view does not draw: a filter test that
-does not read or a member it leaves out, a filter keeping no row, a row name in
-`rows.sort` that names no row, field keys in `rows.sort` under a tree, an
-unknown `rows.tree.order`, and facet bands that are not clades of the tree
+does not read, a member it leaves out or an `equal` beside `oneOf`
+(`predicateNotices`), a filter keeping no row, a row name in `rows.sort` that
+names no row, field keys in `rows.sort` under a tree, an unknown
+`rows.tree.order`, and facet bands that are not clades of the tree
 
 ```js
 rowsWarnings: string[]

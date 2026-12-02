@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest'
 
 import {
+  equalBesideOneOf,
   ignoredMembers,
   passesPredicate,
+  predicateNotices,
   predicateProblem,
 } from './fieldPredicate.ts'
 
@@ -118,4 +120,41 @@ test('a member set to undefined is not written', () => {
   expect(
     passesPredicate('2015', { field: 'year', gte: 2010, lte: undefined }),
   ).toBe(true)
+})
+
+test('equal beside oneOf is noted as redundant where oneOf lists it, and as passing nothing where it does not', () => {
+  const redundant = { field: 'x', equal: 'a', oneOf: ['a', 'b'] }
+  expect(predicateProblem(redundant)).toBeUndefined()
+  expect(equalBesideOneOf(redundant)).toBe(
+    'equal "a" is among the values oneOf lists, and a value must pass both, so oneOf adds nothing: write equal alone',
+  )
+  const empty = { field: 'x', equal: 'a', oneOf: ['b'] }
+  expect(equalBesideOneOf(empty)).toBe(
+    'equal "a" is none of the values oneOf lists, and a value must pass both, so nothing passes: write equal or oneOf alone',
+  )
+  expect(passesPredicate('a', redundant)).toBe(true)
+  expect(passesPredicate('b', redundant)).toBe(false)
+  expect(passesPredicate('a', empty)).toBe(false)
+})
+
+test('equal and oneOf meet as the predicate compares them, a number by its value', () => {
+  expect(equalBesideOneOf({ field: 'x', equal: 1, oneOf: ['1.0'] })).toContain(
+    'oneOf adds nothing',
+  )
+  expect(equalBesideOneOf({ field: 'x', equal: '1', oneOf: [1] })).toContain(
+    'oneOf adds nothing',
+  )
+  expect(equalBesideOneOf({ field: 'x', equal: 'a', oneOf: [null] })).toContain(
+    'nothing passes',
+  )
+  expect(equalBesideOneOf({ field: 'x', equal: 'a' })).toBeUndefined()
+  expect(equalBesideOneOf({ field: 'x', oneOf: ['a'] })).toBeUndefined()
+  expect(equalBesideOneOf({ equal: 'a', oneOf: ['a'] })).toBeUndefined()
+})
+
+test("a filter's notices list each member that is not a test and equal beside oneOf", () => {
+  expect(
+    predicateNotices({ field: 'x', equal: 'a', oneOf: ['a'], label: 'A' }),
+  ).toHaveLength(2)
+  expect(predicateNotices({ field: 'x', equal: 'a' })).toEqual([])
 })

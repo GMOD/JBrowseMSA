@@ -193,6 +193,16 @@ test('a filter test that does not read is left out and named', () => {
   ])
 })
 
+test('a row filter writing equal beside oneOf applies both and says so', () => {
+  const model = makeModel({
+    rows: { filter: [{ field: 'host', equal: 'chicken', oneOf: ['duck'] }] },
+  })
+  expect(model.dataWarnings).toEqual([
+    'rows.filter[0]: equal "chicken" is none of the values oneOf lists, and a value must pass both, so nothing passes: write equal or oneOf alone',
+    'rows.filter keeps none of the 5 rows, so every row is shown',
+  ])
+})
+
 test('a filter keeping no row is left unapplied and warned about', () => {
   const model = makeModel({
     rows: { filter: [{ field: 'host', oneOf: ['swan'] }] },

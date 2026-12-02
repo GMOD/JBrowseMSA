@@ -135,7 +135,7 @@ import {
   stringFields,
 } from './featurePanels.ts'
 import { featuresToAnnotations, trackAnnotations } from './featuresLayer.ts'
-import { ignoredMembers, predicateProblem } from './fieldPredicate.ts'
+import { predicateNotices, predicateProblem } from './fieldPredicate.ts'
 import { installFilehandleLoader } from './filehandleLoader.ts'
 import {
   activeHiddenValues,
@@ -4324,7 +4324,8 @@ function stateModelFactory({
       /**
        * #getter
        * what `rows` and `facet` ask for and the view does not draw: a filter
-       * test that does not read or a member it leaves out, a filter keeping
+       * test that does not read, a member it leaves out or an `equal` beside
+       * `oneOf` (`predicateNotices`), a filter keeping
        * no row, a row name in `rows.sort` that names no row, field keys in
        * `rows.sort` under a tree, an unknown `rows.tree.order`, and facet
        * bands that are not clades of the tree
@@ -4340,10 +4341,11 @@ function stateModelFactory({
             ({ index, problem }) =>
               `rows.filter[${index}] is left out: ${problem}`,
           ),
-          ...(rows?.filter ?? []).flatMap((filter, index) => {
-            const ignored = ignoredMembers(filter)
-            return ignored ? [`rows.filter[${index}]: ${ignored}`] : []
-          }),
+          ...(rows?.filter ?? []).flatMap((filter, index) =>
+            predicateNotices(filter).map(
+              notice => `rows.filter[${index}]: ${notice}`,
+            ),
+          ),
           ...(rows?.filter?.length && !self.filteredTree
             ? [
                 `rows.filter keeps none of the ${tips.size} rows, so every row is shown`,

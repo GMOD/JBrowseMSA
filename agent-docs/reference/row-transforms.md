@@ -44,15 +44,16 @@ bounds, `valid`, and `range` with open `null` ends. A row with no value fails
 every one but `valid: false`. A test that does not read is left out with a
 header warning, since a hand-written link reaches it, and a member that is not a
 test beside one that is is named while the tests apply, so a link written before
-the predicate filters as it did. `sort` holds two kinds of entry, told apart by
-type. A string names a row, and the named rows lead in the order listed, as the
-host's and Vega-Lite's explicit sort order put them (`leadRows`). An object is
-Vega-Lite's `{field, order}`, in natural order (`compareGroupKeys`, the order a
-scale's domain takes), rows with no value last (`sortKeys`). The keys order the
-rows the names leave, wherever each kind sits in the list. A name no row carries
-is skipped, and a data warning names it. A facet's `sort` lists band values
-first and the rest follow in natural order, with the no-value rows last and
-unlabelled.
+the predicate filters as it did. `equal` beside `oneOf` is named the same way
+(`equalBesideOneOf`), since the pair is always redundant or empty. `sort` holds
+two kinds of entry, told apart by type. A string names a row, and the named rows
+lead in the order listed, as the host's and Vega-Lite's explicit sort order put
+them (`leadRows`). An object is Vega-Lite's `{field, order}`, in natural order
+(`compareGroupKeys`, the order a scale's domain takes), rows with no value last
+(`sortKeys`). The keys order the rows the names leave, wherever each kind sits
+in the list. A name no row carries is skipped, and a data warning names it. A
+facet's `sort` lists band values first and the rest follow in natural order,
+with the no-value rows last and unlabelled.
 
 ## With a tree
 

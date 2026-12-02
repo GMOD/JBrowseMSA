@@ -294,7 +294,11 @@ test('a record the viewer cannot draw as written is reported and drawn without t
     { mark: 'features', height: 0 },
     {
       mark: 'features',
-      filter: [{ oneOf: ['exon'] }, { field: 'type', oneOf: ['exon'] }],
+      filter: [
+        { oneOf: ['exon'] },
+        { field: 'type', oneOf: ['exon'] },
+        { field: 'type', equal: 'exon', oneOf: ['exon', 'gene'] },
+      ],
     },
   ]
   expect(
@@ -304,6 +308,7 @@ test('a record the viewer cannot draw as written is reported and drawn without t
     ['mark-height', 'marks[1].height.band'],
     ['mark-height', 'marks[2].height'],
     ['mark-filter', 'marks[3].filter[0]'],
+    ['mark-filter', 'marks[3].filter[2]'],
   ])
   const model = makeModel()
   model.setMarks([
