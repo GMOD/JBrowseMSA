@@ -340,14 +340,18 @@ Which tracks above the alignment show, and how tall a resized one draws.
 
 Each entry is keyed by the track id the Tracks menu lists: `conservation`,
 `property-conservation`, `sequence-logo`, `position-ruler`, `base-pairs`,
-`reference-row`, or a `columnTracks` track's `id`. `sequence-logo` and
-`position-ruler` start hidden, and every other track starts shown.
+`reference-row`, `highlight-brackets`, or a `columnTracks` track's `id`.
+`sequence-logo` and `position-ruler` start hidden, and every other track starts
+shown.
 
 `height` applies to a track with a divider: the conservation tracks, the
 sequence logo, the base pairs, and a `columnTracks` bar, rect, link or features
 track. A text track follows the row height, and the position ruler has a fixed
-height. Once the alignment loads, `dataWarnings` names a key no track of the
-view has, and an entry member other than a boolean `show` and a number `height`.
+height. Once the alignment loads, `dataWarnings` names a key that is none of
+those ids and no track of the view has, and an entry member other than a boolean
+`show` and a number `height`. A built-in id is never named, whether or not the
+data makes its track, so a DNA alignment keeps a `property-conservation` entry
+without a notice.
 
 The Tracks menu and each track's own menu write `show`, and a divider drag
 writes `height`. A `show` back at the track's default leaves the entry, and an
@@ -2122,9 +2126,9 @@ Five changes draw an 11.x snapshot differently, and no lift covers them:
 Two changes add notices to an 11.x snapshot and draw nothing differently: an
 `encodings` entry for `rowLabel` or `featureLabel` that carries a `scale` or a
 `legend` lifts into `labels.encoding.text` or `encoding.text`, which read
-`field` alone, so `dataWarnings` names each member; and a `tracks` key no track
-of the view has, such as an 11.x `own:` key written into 12.0 `tracks`, is named
-once the alignment loads.
+`field` alone, so `dataWarnings` names each member; and a `tracks` key that is
+neither a built-in track's id nor a `columnTracks` id, such as an 11.x `own:`
+key written into 12.0 `tracks`, is named once the alignment loads.
 
 The model's own API changed with the members, and nothing reads the 11.x names:
 

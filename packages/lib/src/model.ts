@@ -363,6 +363,17 @@ const resizableKinds = new Set<TrackKind>([
 
 const defaultHiddenTracks = new Set(['sequence-logo', 'position-ruler'])
 
+/** the ids of the tracks the viewer makes from the data it is given */
+const builtInTrackIds = new Set([
+  'base-pairs',
+  'conservation',
+  'property-conservation',
+  'sequence-logo',
+  'position-ruler',
+  'reference-row',
+  'highlight-brackets',
+])
+
 /**
  * A frozen property whose input, from a snapshot or a setter, `lift` reads
  * into its 12.0 spelling; MST validates what it returns
@@ -4351,17 +4362,25 @@ function stateModelFactory({
        */
       /**
        * #getter
-       * a note on each `tracks` key no track of the view has
+       * a note on each `tracks` key no track of the view has that is neither
+       * a built-in track's id, which the data may or may not make, nor a
+       * `columnTracks` id
        */
       get unknownTrackWarnings() {
         const ids = new Set(self.allTracks.map(t => t.model.id))
-        return [...self.tracks.keys()].flatMap(id =>
-          ids.has(id)
-            ? []
-            : [
-                `tracks.${id} names no track of this view, so nothing reads it; the tracks are ${[...ids].join(', ')}`,
-              ],
-        )
+        const known = new Set([
+          ...ids,
+          ...builtInTrackIds,
+          ...self.columnTracks.map(t => t.id),
+        ])
+        const listed =
+          ids.size > 0 ? `; the tracks are ${[...ids].join(', ')}` : ''
+        return [...self.tracks.keys()]
+          .filter(id => !known.has(id))
+          .map(
+            id =>
+              `tracks.${id} names no track of this view, so nothing reads it${listed}`,
+          )
       },
       /**
        * #getter

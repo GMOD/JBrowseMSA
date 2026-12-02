@@ -2523,7 +2523,8 @@ nothing. A top-level snapshot key no property reads, and a member of the
 `labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
 of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
 are listed too, an 11.x one under its 12.0 spelling a note on each `tracks` key
-no track of the view has
+no track of the view has that is neither a built-in track's id, which the data
+may or may not make, nor a `columnTracks` id
 
 ```js
 unknownTrackWarnings: string[]

@@ -535,6 +535,45 @@ test('tracks is keyed by the track id for show and height, and a key no track ha
   ])
 })
 
+test('a tracks key naming a built-in track is never named, whether or not the data makes the track', () => {
+  const dna = { msa: '>a\nACGTACGT\n>b\nACGAACGT' }
+  const lifted = [
+    load({ data: dna, trackHeights: { bar: 60 } }),
+    load({ data: dna, turnedOffTracks: { 'property-conservation': true } }),
+    load({ trackHeights: { arc: 70 } }),
+  ]
+  for (const model of lifted) {
+    expect(model.dataWarnings).toEqual([])
+    model.reset()
+    expect(model.dataWarnings).toEqual([])
+  }
+
+  const menuMade = load({
+    data: dna,
+    relativeTo: 'a',
+    highlights: [{ start: 2, end: 4 }],
+  })
+  menuMade.setTracksShown(['reference-row', 'highlight-brackets'], false)
+  menuMade.drawRelativeTo(undefined)
+  menuMade.setHighlights([])
+  expect(Object.keys(getSnapshot(menuMade).tracks)).toEqual([
+    'reference-row',
+    'highlight-brackets',
+  ])
+  expect(menuMade.dataWarnings).toEqual([])
+})
+
+test('a tracks key on a view drawing no track is named without a track list', () => {
+  const model = loadJsonSnapshot({
+    data: { tree: '(a:1,b:2);' },
+    tracks: { mine: { show: false } },
+  })
+  expect(model.allTracks).toEqual([])
+  expect(model.dataWarnings).toEqual([
+    'tracks.mine names no track of this view, so nothing reads it',
+  ])
+})
+
 test('a rows, rows.tree or facet member the viewer does not read is named', () => {
   const model = load({
     rows: { facet: 'clade', tree: { order: 'input', reroot: true } },
