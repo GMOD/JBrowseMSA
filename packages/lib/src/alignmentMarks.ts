@@ -187,20 +187,29 @@ export function alignmentMarks(
       })
 }
 
+/** a mark record at `position`, which `overlap`, the default, leaves out */
+function markAt(mark: AlignmentMarkSpec, position: MarkPosition) {
+  const record: AlignmentMarkSpec = { ...mark }
+  delete record.position
+  return position === 'pile' ? { ...record, position } : record
+}
+
 /**
- * `marks` with every record at `position`, writing out the one mark over every
- * feature where `marks` is unset. `overlap`, the default, leaves `position`
- * out of each record, and a result that is the one default mark is unset.
+ * `marks` with every record the panel draws at `position`, writing out the one
+ * mark over every feature where `marks` is unset or no list, and leaving every
+ * other entry as written. `overlap`, the default, leaves `position` out of each
+ * record, and a result that is the one default mark is unset.
  */
 export function marksAtPosition(
   marks: readonly AlignmentMarkSpec[] | undefined,
   position: MarkPosition,
 ) {
-  const placed = (marks ?? defaultMarks).map(mark => {
-    const record: AlignmentMarkSpec = { ...mark }
-    delete record.position
-    return position === 'pile' ? { ...record, position } : record
-  })
+  const listed: readonly AlignmentMarkSpec[] = Array.isArray(marks)
+    ? marks
+    : defaultMarks
+  const placed = listed.map(mark =>
+    drawnMark(mark) ? markAt(mark, position) : mark,
+  )
   return JSON.stringify(placed) === JSON.stringify(defaultMarks)
     ? undefined
     : placed

@@ -11,6 +11,7 @@ import { expect, test } from 'vitest'
 import { annotationsSubMenu } from './components/header/getAnnotationsMenu.ts'
 import { renderBoxFeatureCanvasBlock } from './components/msa/renderBoxFeatureCanvasBlock.ts'
 import MSAModelF from './model.ts'
+import { loadJsonSnapshot } from './svgTestUtil.ts'
 
 import type { RenderCtx } from './components/renderCtx.ts'
 
@@ -195,4 +196,27 @@ test('the sub-row toggle piles every written mark and then clears each position'
     { mark: 'features', filter: [{ field: 'type', oneOf: ['gene'] }] },
     { mark: 'features' },
   ])
+})
+
+test('the sub-row toggle acts on the readable marks and leaves the rest as written', () => {
+  const object = loadJsonSnapshot({
+    data: { msa },
+    marks: { mark: 'features' },
+  })
+  toggleSubRows(object)
+  expect(getSnapshot(object).marks).toEqual([
+    { mark: 'features', position: 'pile' },
+  ])
+
+  const listed = loadJsonSnapshot({
+    data: { msa },
+    marks: [1, { mark: 'features' }],
+  })
+  toggleSubRows(listed)
+  expect(getSnapshot(listed).marks).toEqual([
+    1,
+    { mark: 'features', position: 'pile' },
+  ])
+  toggleSubRows(listed)
+  expect(getSnapshot(listed).marks).toEqual([1, { mark: 'features' }])
 })
