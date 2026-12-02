@@ -107,6 +107,19 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   the first annotation, and checks `showDomains` alone; it should read
   `resolvedMarks`. Its `ConnectedDomain.kind` (`domain` or `site`) is a
   cross-plugin contract, not a snapshot member.
+- **`residues.cells.show` in place of `fill.field`.** A design review proposed
+  `residues: {cells: {show}}`, with `field` always `letter`: `show: true` paints
+  every cell, `false` none, and `show` left out hides the cells while a feature
+  mark draws a feature, the 12.0 `feature` fill. 12.0 keeps
+  `fill.field: "letter" | "feature"`, an enum value the 11.x `field` lifts into
+  exactly. The alternative has two costs. Its default depends on context, and a
+  view cannot write it explicitly on a host whose default differs, such as
+  jbrowse-plugin-tview's `letter` fill. And the common snapshot, a scheme with a
+  GFF, loses the word `feature` that warns a reader the cells go to the
+  features. The review also points at a better change, open in either spelling:
+  hide the cells only in the rows where a mark draws a feature, so one exon on
+  the reference row no longer blanks every read, and the cells of the other rows
+  keep the `relativeTo` wash.
 - **The column settings are one group.** `hideGaps`, `allowedGappyness`,
   `consensusInGaps` and `keepReferenceColumns` decide which alignment columns
   draw, and would read as a
