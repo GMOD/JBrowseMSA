@@ -64,9 +64,9 @@ export interface MSAViewerProps {
    * the residues, `{encoding: {fill, color}}`: `fill` paints each cell and
    * `color` each letter, each `{field: 'letter', scale}` with `scale` a
    * built-in `{scheme}` or `{domain, range}`, a color per residue letter that
-   * leaves every other letter uncolored. With `encoding` left out the cells
-   * take the default scheme while no feature mark draws a feature (see
-   * docs/layers.md)
+   * leaves every other letter uncolored. `fill` reading `feature`, the
+   * default, gives the cells to the feature marks while one draws a feature
+   * (see docs/layers.md)
    */
   residues?: Residues
   height?: number

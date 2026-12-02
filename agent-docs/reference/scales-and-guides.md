@@ -297,27 +297,33 @@ and the shared-URL key alike. It follows the part form of `labels` and
 - `fill` paints each cell and `color` each letter. Both may be written, so the
   cells can take one scheme and the letters another; the renderer reads each
   through its own `tileColorFn(model, channel)`.
-- Each channel is `{field: 'letter', scale}`. `letter` is the only field, and it
-  is written: the explicit-object lens asks for it, and `residue` is the author
-  residue number in protein3d. The reader takes a channel with no `field` as
-  `letter`.
+- Each channel is `{field, scale}`. `field` is `letter`, the residue letter
+  through `scale`, or, on `fill`, `feature`: the cells take the color of the
+  feature mark covering them while one draws a feature, and the letter through
+  `scale` while none does. It is written: the explicit-object lens asks for it,
+  and `residue` is the author residue number in protein3d.
 - `scale` holds `scheme`, a built-in scheme name with `maeditor` where unset, or
   `domain` and `range`, a color per residue letter. A `domain` wins over
   `scheme` and leaves every letter it does not list uncolored, so clearing it
   returns the channel to `scheme`.
 
-`residues.encoding` left out is the default, and it is the one place the cells
-yield: they take `maeditor` while no feature mark draws a feature, the marks
-take them while one does, and a mark with no `height` is as tall as the row. A
-written `encoding` draws the channels it holds and no others, and a mark with no
-`height` draws as a bar under the row while the letters are drawn. 11.x spelled
-the two as `field: "feature"` and `field: "residue"`, a mode named as a field,
-and kept a scheme beside `feature` that drew only while no mark drew a feature.
-12.0 drops that hidden scheme: the settings menu already put **Domains** and the
-schemes in one radio group, and `resolvedResidues.yields` names the mode. The
-options declined were a `{value: ""}` fill, which draws plain cells where no
-mark draws, and a member on `marks`, which is a list and cannot hold a mode for
-the cells between its records.
+`residues.encoding` left out is `{fill: {field: "feature"}}`, the 11.x default:
+the cells take the scale while no feature mark draws a feature, the marks take
+them while one does, and a mark with no `height` is as tall as the row. A `fill`
+reading `letter` keeps every cell's residue color, and a mark with no `height`
+draws as a bar under the row while the letters are drawn. The scale of a
+`feature` fill stays in effect while the marks hold the cells, so the sequence
+logo, the reference row and a connected structure take it, and turning the
+overlay off shows it.
+
+A full-band mark over a `letter` fill does not reproduce the 11.x `feature`
+look: it leaves the cells no span covers in their residue colors and the
+`relativeTo` wash, where 11.x drew them plain, on every view loading a GFF with
+no `residueColor` written. `field: "feature"` keeps that look as the 11.x word
+for it. The options declined were leaving `encoding` out to mean the mode, which
+lost the scale and made a host's default unreachable, a `{value: ""}` fill,
+which draws plain cells even where no mark draws, and a member on `marks`, which
+is a list and cannot hold a mode for the cells between its records.
 
 Three scheme names resolve to a function of the column and the letter in place
 of a letter table: `clustalx_protein_dynamic`, `blosum62_dynamic` and
@@ -338,13 +344,14 @@ in its bar. A feature set filled over the residue colors is a mark with
 
 `liftResidues` in `liftSpellings.ts` reads 11.x `residueColor` and the four keys
 before it (`bgColor`, `colorSchemeName`, `customColorScheme`, `domainFill`) into
-`residues`. A scale under no `field` lifts to `fill` where the snapshot carries
-no feature the marks draw, and to nothing where it does, so each link opens as
-11.x drew it. `msaRaster.ts` keys its tile cache on the part, which covers both
-channels, and on the fill's table. The menus and the settings panel write it
-through `setResidueScale` and `setCellsFilledBy`, the Python widget's `residues`
-trait carries it whole, and ggmsaview's `residue_color` argument and
-`scale_residue_color()` layer write the 11.x spelling until they move.
+`residues`: `field: "residue"` to a `letter` fill, `field: "feature"` to a
+`feature` fill, and `channel: "color"` to `color`, a member left out reading as
+the host's default `residues` implies. `msaRaster.ts` keys its tile cache on the
+part, which covers both channels, and on the fill's table. The menus and the
+settings panel write it through `setResidueScale` and `setCellsFilledBy`, the
+Python widget's `residues` trait carries it whole, and ggmsaview's
+`residue_color` argument and `scale_residue_color()` layer write the 11.x
+spelling until they move.
 
 ### Revisited: `identity` as a scale kind
 

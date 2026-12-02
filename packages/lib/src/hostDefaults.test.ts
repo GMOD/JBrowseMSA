@@ -64,9 +64,8 @@ test("the library's residues default leaves encoding out", () => {
   const model = MSAModelF().create({ type: 'MsaView', data: { msa } })
   expect(model.residues).toEqual({})
   expect(model.resolvedResidues).toMatchObject({
-    fill: { scheme: 'maeditor' },
+    fill: { field: 'feature', scheme: 'maeditor' },
     color: undefined,
-    yields: true,
   })
   model.setResidues({})
   expect(getSnapshot(model).residues).toBeUndefined()
@@ -86,17 +85,17 @@ test('a host residues default colors an unset view', () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
   expect(model.residues).toEqual(dna)
   expect(model.resolvedResidues).toMatchObject({
-    fill: { scheme: 'jbrowse_dna' },
-    yields: false,
+    fill: { field: 'letter', scheme: 'jbrowse_dna' },
   })
   expect(getSnapshot(model).residues).toBeUndefined()
 })
 
-test("the library's residues default is a choice under a host's, and travels", () => {
+test("handing the cells to the marks under a host's default keeps the host's scheme, and travels", () => {
   const model = DnaHost.create({ type: 'TView', data: { msa } })
   model.setCellsFilledBy('marks')
-  expect(model.residues).toEqual({})
-  expect(getSnapshot(model).residues).toEqual({})
+  expect(getSnapshot(model).residues).toEqual({
+    encoding: { fill: { field: 'feature' } },
+  })
 
   const reopened = DnaHost.create({
     type: 'TView',
@@ -104,8 +103,7 @@ test("the library's residues default is a choice under a host's, and travels", (
     residues: getSnapshot(model).residues,
   })
   expect(reopened.resolvedResidues).toMatchObject({
-    fill: { scheme: 'maeditor' },
-    yields: true,
+    fill: { field: 'feature', scheme: 'jbrowse_dna' },
   })
 })
 
@@ -113,8 +111,9 @@ test('handing the cells back to the residues under a host default writes the def
   const model = DnaHost.create({ type: 'TView', data: { msa } })
   model.setCellsFilledBy('none')
   expect(model.residues).toEqual({
-    encoding: { color: dna.encoding?.fill },
+    encoding: { color: { field: 'letter' } },
   })
+  expect(model.resolvedResidues.color?.scheme).toBe('jbrowse_dna')
   model.setCellsFilledBy('residues')
   expect(getSnapshot(model).residues).toBeUndefined()
 })

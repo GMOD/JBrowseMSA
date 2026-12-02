@@ -69,9 +69,9 @@ The color object, its scales and their legends and axes are in
 - A domain box and the scale contend for the cell fill, and `cellsFilledBy` in
   `model.ts` names the owner: `residues` (the scheme), `marks` (the boxes), or
   `none`, which is when only the `color` channel is written. The marks own it
-  only while shown and `residues.encoding` is left out, so a loaded GFF fills
-  the cells; picking a scheme in the menu writes `encoding.fill`, since a scheme
-  picked under the boxes would change nothing on screen.
+  only while shown and `fill.field` is `feature`, the default, so a loaded GFF
+  fills the cells; picking a scheme in the menu writes `fill.field: "letter"`,
+  since a scheme picked under the boxes would change nothing on screen.
 - Whenever the domains do not own the fill and the letters are big enough to
   draw, `domainUnderline` marks each span with a `domainUnderlineHeight` bar
   along the bottom of the row, drawn after the residue tiles. A filled box wins

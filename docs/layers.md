@@ -1237,6 +1237,10 @@ name (`maeditor` where unset), or `domain` and `range`, a color per residue
 letter. A `domain` wins over `scheme`. A view may write both channels, such as
 cells by one scheme and letters by another.
 
+`fill` also takes `"field": "feature"`, which gives each cell the color of the
+feature mark covering it. With `residues.encoding` left out, `fill` is
+`{"field": "feature"}`.
+
 ```json
 {
   "type": "MsaView",
@@ -1257,22 +1261,23 @@ cells by one scheme and letters by another.
 
 [Open this snapshot in the app][live-layers-residuecolor].
 
-A view that leaves `residues.encoding` out fills its cells through `maeditor`
-while no mark draws a feature. Once a mark draws one, the feature
-[`marks`](#marks) take the cells: a mark with no `height` is as tall as the row,
-so a loaded GFF fills the cells its spans cover, and every cell no span covers
-draws on the plain background, without its residue color or the grey cell of a
-`relativeTo` match. An alignment with no annotations, or with no feature any
-mark draws, keeps its residue colors. A span takes its color from the mark: its
-GFF `color=`, the mark's own `encoding.color`, the top-level `encoding.color`,
-or the accession palette.
+A `fill` reading `feature` colors the cells through its `scale` while no mark
+draws a feature. Once a mark draws one, the feature [`marks`](#marks) take the
+cells: a mark with no `height` is as tall as the row, so a loaded GFF fills the
+cells its spans cover, and every cell no span covers draws on the plain
+background, without its residue color or the grey cell of a `relativeTo` match.
+An alignment with no annotations, with no feature any mark draws, or with the
+overlay off, takes the `scale` in every cell. The sequence logo, the reference
+row and a connected structure take the `scale` throughout. A span takes its
+color from the mark: its GFF `color=`, the mark's own `encoding.color`, the
+top-level `encoding.color`, or the accession palette.
 
-A written `residues.encoding` draws the channels it holds and no others. With
-`fill` written every cell takes its residue color under the marks, and a mark
-with no `height` draws each span as a bar under its row while the letters are
-drawn. A mark whose `height` is as tall as the row draws over the residue colors
-and the `relativeTo` wash. With `color` written alone the cells stay plain, the
-letters take their colors, and the marks draw as they do under `fill`.
+A `fill` reading `letter` gives every cell its residue color under the marks,
+and a mark with no `height` draws each span as a bar under its row while the
+letters are drawn. A mark whose `height` is as tall as the row draws over the
+residue colors and the `relativeTo` wash. With `color` written alone the cells
+stay plain, the letters take their colors, and the marks draw as they do under a
+`letter` fill.
 
 ```json
 {
@@ -1300,16 +1305,20 @@ Three schemes color a residue from its column's statistics, so one letter takes
 a different color in each column: `clustalx_protein_dynamic`, `blosum62_dynamic`
 and `percent_identity_dynamic`. A `domain` wins over these too.
 
-**Settings → Color** writes the same part. **Domains** leaves
-`residues.encoding` out, a scheme sets the `scale` of `encoding.fill` (of
-`encoding.color` while the letters alone are colored), and **Color the letters,
-not the cells** moves the color object from `fill` to `color`.
+**Settings → Color** writes the same part. **Domains** sets `fill.field` to
+`feature`, a scheme sets the `scale` of `encoding.fill` (of `encoding.color`
+while the letters alone are colored) and, while the marks hold the cells, sets
+`fill.field` to `letter`, and **Color the letters, not the cells** moves the
+scale from `fill` to `color` and back. Each keeps the scale in effect, and an
+action that returns the part to its default leaves `residues` out of the
+snapshot.
 
-The model's `resolvedResidues` holds each channel in effect, with `yields` true
-while `encoding` is left out. A host that composes `MSAModelF` sets the
-`residues` a view leaving it out draws with
-`MSAModelF({ defaults: { residues } })` (`USAGE.md`), and a view on that host
-writes `residues: {}` to leave `encoding` out.
+The model's `resolvedResidues` holds each channel in effect, with its `field`. A
+host that composes `MSAModelF` sets the `residues` a view leaving it out draws
+with `MSAModelF({ defaults: { residues } })` (`USAGE.md`). A channel on that
+host naming no `scheme` takes the scheme the default names, so a view handing
+the cells to the marks on a nucleotide host keeps the nucleotide scheme for the
+logo and the reference row.
 
 React:
 `residues={{ encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } } }}`
@@ -1423,8 +1432,9 @@ the page background parts it from the cells. A height in pixels taller than the
 row draws as tall as the row. `{"band": 0.8}` is the `height` Vega-Lite and
 jbrowse-components give a rect mark. An explicit `height` draws as written at
 every zoom. A mark with no `height` follows [`residues`](#residues): as tall as
-the row while `residues.encoding` is left out, a bar while it is written and the
-letters are drawn, and as tall as the row once they are too small to draw.
+the row while the marks hold the cells, a bar while the residues fill them or
+only the letters are colored and the letters are drawn, and as tall as the row
+once the letters are too small to draw.
 
 A mark's `position` says how its spans share a row. `overlap`, the default,
 draws each span over the row, the longest first. `pile` stacks the spans in thin
@@ -1948,70 +1958,69 @@ name the 11.x member it also carries.
 
 An `MSAViewer` prop, a `react-msaview-cli export-svg --props` key or a Python
 keyword argument in its 11.x name (`residueColor`, `encodings`, `rowTransform`,
-`treeOrder`, `treeRoot`, and `residue_color`, `row_transform`, `tree_order`
-and `tree_root` in Python) reaches the snapshot as written and lifts the same
-way, and Python warns with a `DeprecationWarning`. The lift reads it once, as
-the view is created: a later change to such a prop, or an assignment to the
-retired Python name, draws nothing. Each part setter (`setLabels`, `setRows`,
+`treeOrder`, `treeRoot`, and `residue_color`, `row_transform`, `tree_order` and
+`tree_root` in Python) reaches the snapshot as written and lifts the same way,
+and Python warns with a `DeprecationWarning`. The lift reads it once, as the
+view is created: a later change to such a prop, or an assignment to the retired
+Python name, draws nothing. Each part setter (`setLabels`, `setRows`,
 `setBranches`, `setNodes`, `setEncoding`) lifts the 11.x members of the color
 objects it holds, as the record setters do.
 
-| 11.x                                            | 12.0                                                    | Where                                                                                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `legend.labels`                                 | `scale.names`                                           | every color object: the parts, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks`                                     |
-| `kind`                                          | `mark`                                                  | each record of `rowPanels`, `columnTracks` and `marks`                                                                                    |
-| `x: "column"`                                   | `coordinates: "alignment"`                              | a `features` record of `rowPanels`                                                                                                        |
-| `x: "position"`                                 | `coordinates: "sequence"`                               | a `features` record of `rowPanels`                                                                                                        |
-| `subFeatureRows: true`                          | `marks[].position: "pile"`                              | each record of `marks`, or `[{mark: "features", position: "pile"}]` where `marks` is unset                                                |
-| `position: "identity"`                          | `position: "pile"`                                      | a `features` record of `rowPanels` and `columnTracks`                                                                                     |
-| `encodings: [{channel: "tipLabel", ...}]`       | `labels.encoding.color`                                 | the snapshot's top level; the entry's `field`, `scale` and `legend` make the color object                                                 |
-| `encodings: [{channel: "rowLabel", field}]`     | `labels.encoding.text: {field}`                         | the snapshot's top level                                                                                                                  |
-| `encodings: [{channel: "rowTint", ...}]`        | `rows.color`                                            | the snapshot's top level, beside the `rows` the 11.x `rowTransform` lifts into                                                            |
-| `encodings: [{channel: "branch", ...}]`         | `branches.encoding.color`                               | the snapshot's top level                                                                                                                  |
-| `encodings: [{channel: "nodePoint", ...}]`      | `nodes.encoding.color`                                  | the snapshot's top level                                                                                                                  |
-| `encodings: [{channel: "featureFill", ...}]`    | `encoding.color`                                        | the snapshot's top level, which every feature mark, features panel and features track reads where it names none                           |
-| `encodings: [{channel: "featureLabel", field}]` | `encoding.text: {field}`                                | the snapshot's top level                                                                                                                  |
-| `drawNodeBubbles`                               | `nodes.show`                                            | the snapshot's top level                                                                                                                  |
-| `drawNodeLabels`                                | `nodes.labels.show`                                     | the snapshot's top level                                                                                                                  |
-| `encoding.fill`                                 | `encoding.color`                                        | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                                              |
-| `header`                                        | `name`                                                  | each record of `rowPanels`, the name a column track already takes                                                                         |
-| `color`                                         | `encoding.color: {value}`                               | each record of `columnTracks`; the URL shorthand still takes it                                                                           |
-| `turnedOffTracks: {id: true}`                   | `tracks: {id: {show: false}}`                           | the snapshot's top level; `id: false` reads as `show: true`                                                                               |
-| `trackHeights: {key: px}`                       | `tracks: {key: {height: px}}`                           | the snapshot's top level, one entry per key with any `show` beside it                                                                     |
-| `data`                                          | `values`                                                | a `text` record of `columnTracks`, a string of one character per column                                                                   |
-| `size: px`                                      | `encoding.size: {value: px}`                            | a `point` record of `rowPanels`; a bare `encoding.size` number reads as `{value}`                                                         |
-| `kind: "arc"`                                   | `mark: "link"`                                          | each record of `columnTracks`                                                                                                             |
-| `kind: "strip"`                                 | `mark: "rect"`                                          | each record of `rowPanels` and `columnTracks`                                                                                             |
-| `trackHeights: {arc: px}`                       | `tracks: {link: {height: px}}`                          | the snapshot's top level, the height of the Base pairs track                                                                              |
-| `mark: "highlight"`                             | `mark: "band"`                                          | each record of `clades`, the spelling `highlights` already takes                                                                          |
-| `mark: "collapse"`                              | `op: "collapse"`                                        | each record of `clades`                                                                                                                   |
-| `mark: "focus"`                                 | `op: "focus"`                                           | each record of `clades`                                                                                                                   |
-| `mark: "rotate"`                                | `op: "rotate"`                                          | each record of `clades`                                                                                                                   |
-| `rowTransform.filter`                           | `rows.filter`                                           | the snapshot's top level                                                                                                                  |
-| `rowTransform.sort`                             | `rows.sort`                                             | the snapshot's top level; each 11.x `{field, order}` entry reads as a field key                                                           |
-| `rowTransform.facet`                            | `facet`                                                 | the snapshot's top level                                                                                                                  |
-| `treeOrder`                                     | `rows.tree.order`                                       | the snapshot's top level                                                                                                                  |
-| `treeRoot`                                      | `rows.tree.root`                                        | the snapshot's top level                                                                                                                  |
-| `residueColor: {field: "residue", scale}`       | `residues.encoding.fill: {field: "letter", scale}`      | the snapshot's top level                                                                                                                  |
-| `residueColor: {scale}`                         | `residues.encoding.fill: {field: "letter", scale}`      | the snapshot's top level, where `scale` names letters or a scheme other than `maeditor` and no mark draws a feature as the snapshot loads |
-| `residueColor: {channel: "color", scale}`       | `residues.encoding.color: {field: "letter", scale}`     | the snapshot's top level, with either `field`                                                                                             |
-| `residueColor: {field: "feature"}`              | `residues: {}`                                          | the snapshot's top level; `residues.encoding` left out hands the cells to the marks                                                       |
-| `bgColor: false`                                | `residues.encoding.color`                               | the snapshot's top level, a link older than `residueColor`                                                                                |
-| `domainFill: false`                             | `residues.encoding.fill`                                | the snapshot's top level, a link older than `residueColor`                                                                                |
-| `colorSchemeName`                               | `scale.scheme` of the residue channel                   | the snapshot's top level, a link older than `residueColor`                                                                                |
-| `customColorScheme: {letter: color}`            | `scale.domain` and `scale.range` of the residue channel | the snapshot's top level, a link older than `residueColor`                                                                                |
-| `scheme: "ggplot"`                              | `scheme: "hue"`                                         | every categorical color object; `"ggplot"` still reads                                                                                    |
-| `scheme: "tableau"`                             | `scheme: "tableau10"`                                   | every categorical color object; `"tableau"` and `"okabeIto"` still read                                                                   |
+| 11.x                                            | 12.0                                                    | Where                                                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `legend.labels`                                 | `scale.names`                                           | every color object: the parts, and each `encoding` channel of `rowPanels`, `columnTracks` and `marks`                |
+| `kind`                                          | `mark`                                                  | each record of `rowPanels`, `columnTracks` and `marks`                                                               |
+| `x: "column"`                                   | `coordinates: "alignment"`                              | a `features` record of `rowPanels`                                                                                   |
+| `x: "position"`                                 | `coordinates: "sequence"`                               | a `features` record of `rowPanels`                                                                                   |
+| `subFeatureRows: true`                          | `marks[].position: "pile"`                              | each record of `marks`, or `[{mark: "features", position: "pile"}]` where `marks` is unset                           |
+| `position: "identity"`                          | `position: "pile"`                                      | a `features` record of `rowPanels` and `columnTracks`                                                                |
+| `encodings: [{channel: "tipLabel", ...}]`       | `labels.encoding.color`                                 | the snapshot's top level; the entry's `field`, `scale` and `legend` make the color object                            |
+| `encodings: [{channel: "rowLabel", field}]`     | `labels.encoding.text: {field}`                         | the snapshot's top level                                                                                             |
+| `encodings: [{channel: "rowTint", ...}]`        | `rows.color`                                            | the snapshot's top level, beside the `rows` the 11.x `rowTransform` lifts into                                       |
+| `encodings: [{channel: "branch", ...}]`         | `branches.encoding.color`                               | the snapshot's top level                                                                                             |
+| `encodings: [{channel: "nodePoint", ...}]`      | `nodes.encoding.color`                                  | the snapshot's top level                                                                                             |
+| `encodings: [{channel: "featureFill", ...}]`    | `encoding.color`                                        | the snapshot's top level, which every feature mark, features panel and features track reads where it names none      |
+| `encodings: [{channel: "featureLabel", field}]` | `encoding.text: {field}`                                | the snapshot's top level                                                                                             |
+| `drawNodeBubbles`                               | `nodes.show`                                            | the snapshot's top level                                                                                             |
+| `drawNodeLabels`                                | `nodes.labels.show`                                     | the snapshot's top level                                                                                             |
+| `encoding.fill`                                 | `encoding.color`                                        | each `rowPanels` rect and features record, `columnTracks` features record and `marks` record                         |
+| `header`                                        | `name`                                                  | each record of `rowPanels`, the name a column track already takes                                                    |
+| `color`                                         | `encoding.color: {value}`                               | each record of `columnTracks`; the URL shorthand still takes it                                                      |
+| `turnedOffTracks: {id: true}`                   | `tracks: {id: {show: false}}`                           | the snapshot's top level; `id: false` reads as `show: true`                                                          |
+| `trackHeights: {key: px}`                       | `tracks: {key: {height: px}}`                           | the snapshot's top level, one entry per key with any `show` beside it                                                |
+| `data`                                          | `values`                                                | a `text` record of `columnTracks`, a string of one character per column                                              |
+| `size: px`                                      | `encoding.size: {value: px}`                            | a `point` record of `rowPanels`; a bare `encoding.size` number reads as `{value}`                                    |
+| `kind: "arc"`                                   | `mark: "link"`                                          | each record of `columnTracks`                                                                                        |
+| `kind: "strip"`                                 | `mark: "rect"`                                          | each record of `rowPanels` and `columnTracks`                                                                        |
+| `trackHeights: {arc: px}`                       | `tracks: {link: {height: px}}`                          | the snapshot's top level, the height of the Base pairs track                                                         |
+| `mark: "highlight"`                             | `mark: "band"`                                          | each record of `clades`, the spelling `highlights` already takes                                                     |
+| `mark: "collapse"`                              | `op: "collapse"`                                        | each record of `clades`                                                                                              |
+| `mark: "focus"`                                 | `op: "focus"`                                           | each record of `clades`                                                                                              |
+| `mark: "rotate"`                                | `op: "rotate"`                                          | each record of `clades`                                                                                              |
+| `rowTransform.filter`                           | `rows.filter`                                           | the snapshot's top level                                                                                             |
+| `rowTransform.sort`                             | `rows.sort`                                             | the snapshot's top level; each 11.x `{field, order}` entry reads as a field key                                      |
+| `rowTransform.facet`                            | `facet`                                                 | the snapshot's top level                                                                                             |
+| `treeOrder`                                     | `rows.tree.order`                                       | the snapshot's top level                                                                                             |
+| `treeRoot`                                      | `rows.tree.root`                                        | the snapshot's top level                                                                                             |
+| `residueColor: {field: "residue", scale}`       | `residues.encoding.fill: {field: "letter", scale}`      | the snapshot's top level                                                                                             |
+| `residueColor: {field: "feature", scale}`       | `residues.encoding.fill: {field: "feature", scale}`     | the snapshot's top level; a `residueColor` naming no `field` reads the host's 11.x default, `feature` in the library |
+| `residueColor: {channel: "color", scale}`       | `residues.encoding.color: {field: "letter", scale}`     | the snapshot's top level, with either `field`                                                                        |
+| `bgColor: false`                                | `residues.encoding.color`                               | the snapshot's top level, a link older than `residueColor`                                                           |
+| `domainFill: false`                             | `residues.encoding.fill`                                | the snapshot's top level, a link older than `residueColor`                                                           |
+| `colorSchemeName`                               | `scale.scheme` of the residue channel                   | the snapshot's top level, a link older than `residueColor`                                                           |
+| `customColorScheme: {letter: color}`            | `scale.domain` and `scale.range` of the residue channel | the snapshot's top level, a link older than `residueColor`                                                           |
+| `scheme: "ggplot"`                              | `scheme: "hue"`                                         | every categorical color object; `"ggplot"` still reads                                                               |
+| `scheme: "tableau"`                             | `scheme: "tableau10"`                                   | every categorical color object; `"tableau"` and `"okabeIto"` still read                                              |
 
-An 11.x `residueColor` writing no `field` beside a `scale` drew that scale only
-while no mark drew a feature. A snapshot carrying no feature the marks draw
-lifts it to `encoding.fill`, and one whose GFF or `features` the marks draw
-leaves `residues` out, so each opens as 11.x drew it. In the second, turning the
-overlay off shows `maeditor` where 11.x showed the scale. An explicit
-`field: "feature"` lifts to `residues: {}` and drops the `scale`. A
-`residueColor` member wins over the older key holding it, such as `scale.scheme`
-over `colorSchemeName`. A snapshot writing `residues` beside `residueColor` or
-an older key reads `residues`, and `dataWarnings` names each 11.x key.
+A `residueColor` member left out reads as the host's 11.x default did: in the
+library, `channel: "fill"` and `field: "feature"`, and on a host whose
+`defaults.residues` writes a `letter` fill, `field: "residue"`, so a link saved
+on that host opens as it drew there. A lifted scale naming only the scheme a
+channel takes by default is left out, and a `residues` equal to the default is
+not written. A `residueColor` member wins over the older key holding it, such as
+`scale.scheme` over `colorSchemeName`. A snapshot writing `residues` beside
+`residueColor` or an older key reads `residues`, and `dataWarnings` names each
+11.x key.
 
 `subFeatureRows: false` lifts to nothing. A mark that writes its own `position`
 beside `subFeatureRows: true` keeps it, and `dataWarnings` names
@@ -2098,7 +2107,7 @@ The model's own API changed with the members, and nothing reads the 11.x names:
 | `MSAViewer` prop `encodings`                                                            | props `labels`, `branches`, `nodes` and `encoding`, and `color` in `rows`                                                                                                 |
 | Python trait `encodings`                                                                | traits `labels`, `branches`, `nodes` and `encoding`, and `color` in `rows`                                                                                                |
 | `model.residueColor`, `model.setResidueColor(color)`                                    | `model.residues`, `model.setResidues(residues)`, and `model.setResidueScale(scale)` for the scale of the cells' channel                                                   |
-| `model.resolvedResidueColor`                                                            | `model.resolvedResidues`, `{fill, color, yields}` with each channel `{scheme, letters, dynamic}`                                                                          |
+| `model.resolvedResidueColor`                                                            | `model.resolvedResidues`, `{fill, color}` with each channel `{field, scheme, letters, dynamic}`                                                                           |
 | `model.dynamicColorSchemeName`                                                          | `model.resolvedResidues.fill.dynamic`, and `.color.dynamic`                                                                                                               |
 | `model.cellFill`, `"residue"`, `"domain"` or `"none"`                                   | `model.cellsFilledBy`, `"residues"`, `"marks"` or `"none"`                                                                                                                |
 | `model.setCellFill(mode)`                                                               | `model.setCellsFilledBy(by)`                                                                                                                                              |

@@ -26,9 +26,13 @@ const blue = '#1f77b4'
 test('a view writing no residues fills the cells through the default scheme', () => {
   const model = makeModel()
   expect(model.resolvedResidues).toEqual({
-    fill: { scheme: 'maeditor', letters: undefined, dynamic: undefined },
+    fill: {
+      field: 'feature',
+      scheme: 'maeditor',
+      letters: undefined,
+      dynamic: undefined,
+    },
     color: undefined,
-    yields: true,
   })
   expect(model.cellsFilledBy).toBe('residues')
   expect(tileColorFn(model, 'fill')(0, 'M')).toBe(colorSchemes.maeditor!.M)
@@ -59,7 +63,7 @@ test('a letter map travels in the snapshot and colors the letters it lists', () 
   expect(snap.residues).toEqual({
     encoding: {
       fill: {
-        field: 'letter',
+        field: 'feature',
         scale: { domain: ['K', 'R'], range: [blue, blue] },
       },
     },
@@ -190,4 +194,39 @@ test('a host validating no snapshot, through maybe or a union, passes the lift',
   expect(Model.is(undefined)).toBe(false)
   expect(types.maybe(Model).is(undefined)).toBe(true)
   expect(types.union(Model, types.literal('none')).is('none')).toBe(true)
+})
+
+test('a field the channel does not read is named and reads as letter', () => {
+  const model = makeModel({
+    data: { msa, gff },
+    residues: {
+      encoding: {
+        fill: { field: 'residue' },
+        color: { field: 'feature' },
+      },
+    },
+  })
+  model.setWidth(800)
+  expect(model.resolvedResidues.fill?.field).toBe('letter')
+  expect(model.cellsFilledBy).toBe('residues')
+  expect(model.dataWarnings).toEqual([
+    'residues.encoding.fill: field is "residue", and fill reads letter or feature, so it reads letter',
+    'residues.encoding.color: field is "feature", and color reads letter, so it reads letter',
+  ])
+})
+
+test('Domains and back keep the scheme, and returning to the default writes no residues', () => {
+  const model = makeModel({ data: { msa, gff } })
+  model.setWidth(800)
+  model.setResidueScale({ scheme: 'clustal' })
+  model.setCellsFilledBy('residues')
+  model.setCellsFilledBy('marks')
+  expect(model.resolvedResidues.fill).toMatchObject({
+    field: 'feature',
+    scheme: 'clustal',
+  })
+  model.setResidueScale({ scheme: 'maeditor' })
+  model.setCellsFilledBy('none')
+  model.setCellsFilledBy('marks')
+  expect(getSnapshot(model).residues).toBeUndefined()
 })

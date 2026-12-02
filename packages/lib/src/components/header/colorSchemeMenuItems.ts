@@ -98,6 +98,7 @@ export function colorSchemeMenuItems(model: MsaViewModel): MenuItem[] {
       type: 'radio',
       checked: schemeShown && !letters && scheme === entry.name,
       onClick: () => {
+        takeCells()
         model.setResidueScale({ scheme: entry.name })
       },
     } as const

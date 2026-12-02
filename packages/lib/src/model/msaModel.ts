@@ -1,6 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { defaultShowColumnStats } from '../constants.ts'
+import { normalResidues } from '../residues.ts'
 import { stripDefault } from '../stripDefault.ts'
 
 import type { Residues } from '../residues.ts'
@@ -18,10 +19,9 @@ export function MSAModelF(defaultResidues: Residues = {}) {
        * #property
        * the residues, `{encoding: {fill, color}}`: `fill` paints each cell and
        * `color` each letter, each the letter through a scheme or a `domain`
-       * and `range`. With `encoding` left out the cells take the default
-       * scheme while no feature mark draws a feature, and the marks take them
-       * while one does. `resolvedResidues` has each channel in effect. See
-       * docs/layers.md
+       * and `range`. A `fill` reading `feature`, the default, gives the cells
+       * to the feature marks while one draws a feature.
+       * `resolvedResidues` has each channel in effect. See docs/layers.md
        */
       residues: stripDefault(types.frozen<Residues>(), defaultResidues),
 
@@ -45,9 +45,10 @@ export function MSAModelF(defaultResidues: Residues = {}) {
     .actions(self => ({
       /**
        * #action
+       * replace the residues, kept as `normalResidues` writes them
        */
       setResidues(residues: Residues) {
-        self.residues = residues
+        self.residues = normalResidues(residues, defaultResidues)
       },
 
       /**

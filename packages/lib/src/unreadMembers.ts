@@ -215,6 +215,22 @@ export function partWarnings(parts: Readonly<Record<string, unknown>>) {
   })
 }
 
+const residueFields = { fill: ['letter', 'feature'], color: ['letter'] }
+
+/** a residue channel's `field` it does not read, which reads as `letter` */
+export function residueFieldWarnings(residues: unknown) {
+  const encoding = isRecord(residues) ? residues.encoding : undefined
+  return Object.entries(residueFields).flatMap(([channel, fields]) => {
+    const color = isRecord(encoding) ? encoding[channel] : undefined
+    const field = isRecord(color) ? color.field : undefined
+    return field === undefined || isOneOf(field, fields)
+      ? []
+      : [
+          `residues.encoding.${channel}: field is ${JSON.stringify(field)}, and ${channel} reads ${fields.join(' or ')}, so it reads letter`,
+        ]
+  })
+}
+
 const cladeMembers = ['mrca', 'range', 'tips', 'mark', 'op', 'color', 'label']
 
 const cladeMarks = ['band', 'bracket']

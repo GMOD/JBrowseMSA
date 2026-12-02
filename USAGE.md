@@ -334,10 +334,11 @@ shown. The library starts `position-ruler` and `sequence-logo` hidden, and
 `model.tracks` holds only the `show` choices that differ from the default in
 effect, beside any height a divider drag set.
 
-A `residues` default is the whole part a view leaving `residues` out draws. A
-view on that host writes `residues: {}` to hand the cells to the feature marks,
-as the library's default does. Read `model.resolvedResidues` for the channels in
-effect.
+A `residues` default is the whole part a view leaving `residues` out draws, and
+a channel naming no `scheme` takes the scheme it names. A view on that host
+writes `residues: {encoding: {fill: {field: "feature"}}}` to hand the cells to
+the feature marks, as the library's default does. Read `model.resolvedResidues`
+for the channels in effect.
 
 ## Using react-msaview in a plain HTML file with UMD bundle
 

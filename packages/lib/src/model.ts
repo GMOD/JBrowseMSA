@@ -169,6 +169,7 @@ import { calculateNeighborJoiningTree } from './neighborJoining.ts'
 import { constantByKey, nodesWith } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
+  baseScheme,
   letterTable,
   residuesFilledBy,
   residuesWithScale,
@@ -215,6 +216,7 @@ import {
 } from './treeDisplay.ts'
 import {
   cladeWarnings,
+  residueFieldWarnings,
   columnTrackWarnings,
   partWarnings,
   rowPanelWarnings,
@@ -659,6 +661,7 @@ function stateModelFactory({
   maxInlineSnapshotBytes = defaultMaxInlineSnapshotBytes,
   defaults = {},
 }: { maxInlineSnapshotBytes?: number; defaults?: MsaViewDefaults } = {}) {
+  const hostScheme = baseScheme(defaults.residues ?? {})
   const homeColWidth = defaults.colWidth ?? defaultColWidth
   const homeRowHeight = defaults.rowHeight ?? defaultRowHeight
   const startsShown = (id: string) =>
@@ -1991,14 +1994,13 @@ function stateModelFactory({
       /**
        * #getter
        * each channel of `residues` in effect, `fill` and `color`, undefined
-       * where it draws none: the `scheme` name, the `letters` table its
-       * `domain` and `range` give, and `dynamic`, the scheme name where it
-       * colors a cell from its column's statistics. `yields` is true while
-       * `encoding` is left out, which hands the cells to the feature marks
-       * while one draws a feature
+       * where it draws none: its `field`, the `scheme` name, the `letters`
+       * table its `domain` and `range` give, and `dynamic`, the scheme name
+       * where it colors a cell from its column's statistics. A channel naming
+       * no scheme takes the host's default one
        */
       get resolvedResidues() {
-        return resolveResidues(self.residues)
+        return resolveResidues(self.residues, hostScheme)
       },
 
       /**
@@ -4164,14 +4166,14 @@ function stateModelFactory({
        * #getter
        * what colors the alignment's cells: the residues' `fill`, the feature
        * marks covering them, or nothing. The marks take the cells while
-       * `residues.encoding` is left out and one draws a feature, so a file
-       * whose annotations all start hidden keeps its residue colors
+       * `fill` reads `feature` and one draws a feature, so a file whose
+       * annotations all start hidden keeps its residue colors
        */
       get cellsFilledBy(): CellsFilledBy {
-        const { fill, yields } = self.resolvedResidues
+        const { fill } = self.resolvedResidues
         return !fill
           ? 'none'
-          : yields &&
+          : fill.field === 'feature' &&
               self.actuallyShowDomains &&
               this.markFeatures.some(features => features.length > 0)
             ? 'marks'
@@ -4319,6 +4321,7 @@ function stateModelFactory({
             encoding: self.encoding,
             residues: self.residues,
           }),
+          ...residueFieldWarnings(self.residues),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
           ...cladeWarnings(self.clades),
@@ -6706,7 +6709,7 @@ function stateModelFactory({
         )
       },
     }))
-    .preProcessSnapshot(snapshot => liftSpellings(snapshot))
+    .preProcessSnapshot(snapshot => liftSpellings(snapshot, defaults.residues))
     .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
       // stripDefault handles per-property defaults; this drops inline documents
       // whose filehandle can refetch them

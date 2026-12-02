@@ -705,6 +705,15 @@ const residueLifts = [
     residues: undefined,
   },
   {
+    name: 'field: "feature"',
+    old: { residueColor: { field: 'feature', scale: { scheme: 'clustal' } } },
+    residues: {
+      encoding: {
+        fill: { field: 'feature', scale: { scheme: 'clustal' } },
+      },
+    },
+  },
+  {
     name: 'channel: "color"',
     old: { residueColor: { channel: 'color', scale: { scheme: 'clustal' } } },
     residues: {
@@ -722,7 +731,7 @@ const residueLifts = [
     residues: {
       encoding: {
         fill: {
-          field: 'letter',
+          field: 'feature',
           scale: { scheme: 'clustalx_protein_dynamic' },
         },
       },
@@ -734,27 +743,8 @@ const residueLifts = [
       data: { msa: '>duck\nMKAANSE', gff: residueGff },
       residueColor: { scale: { scheme: 'clustal' } },
     },
-    residues: undefined,
-  },
-  {
-    name: 'a scheme beside a GFF with no feature line',
-    old: {
-      data: { msa: '>duck\nMKAANSE', gff: '##gff-version 3' },
-      residueColor: { scale: { scheme: 'clustal' } },
-    },
     residues: {
-      encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
-    },
-  },
-  {
-    name: 'a scheme beside features with the overlay off',
-    old: {
-      features: [{ row: 'duck', start: 1, end: 3 }],
-      showDomains: false,
-      residueColor: { scale: { scheme: 'clustal' } },
-    },
-    residues: {
-      encoding: { fill: { field: 'letter', scale: { scheme: 'clustal' } } },
+      encoding: { fill: { field: 'feature', scale: { scheme: 'clustal' } } },
     },
   },
   {
@@ -778,13 +768,6 @@ const residueLifts = [
         },
       },
     },
-  },
-  {
-    name: 'an explicit field: "feature" beside a scheme, as Domains wrote it',
-    old: {
-      residueColor: { field: 'feature', scale: { scheme: 'clustal' } },
-    },
-    residues: undefined,
   },
   {
     name: 'the keys before residueColor',
@@ -816,7 +799,7 @@ const residueLifts = [
       residueColor: { channel: 'fill', scale: { scheme: 'flower' } },
     },
     residues: {
-      encoding: { fill: { field: 'letter', scale: { scheme: 'flower' } } },
+      encoding: { fill: { field: 'feature', scale: { scheme: 'flower' } } },
     },
   },
 ]
@@ -841,24 +824,64 @@ test.each(residueLifts)(
   },
 )
 
-test('an 11.x field: "feature" under a host whose cells keep their residues hands them to the marks', () => {
-  const Host = MSAModelF({
-    defaults: {
-      residues: {
-        encoding: {
-          fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },
-        },
+const dnaHost = MSAModelF({
+  defaults: {
+    residues: {
+      encoding: {
+        fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } },
       },
     },
+  },
+})
+
+// what 11.3 drew for each saved residueColor on a host whose 11.x default
+// was {field: 'residue', scale: {scheme: 'jbrowse_dna'}}
+const dnaHostLifts = [
+  {
+    residueColor: { channel: 'color' },
+    fill: undefined,
+    color: { field: 'letter', scheme: 'jbrowse_dna' },
+  },
+  {
+    residueColor: { field: 'residue' },
+    fill: { field: 'letter', scheme: 'jbrowse_dna' },
+    color: undefined,
+  },
+  {
+    residueColor: { scale: { scheme: 'maeditor' } },
+    fill: { field: 'letter', scheme: 'maeditor' },
+    color: undefined,
+  },
+  {
+    residueColor: { field: 'feature' },
+    fill: { field: 'feature', scheme: 'jbrowse_dna' },
+    color: undefined,
+  },
+]
+
+test.each(dnaHostLifts)(
+  'an 11.x $residueColor under a host default draws as 11.3 drew it',
+  ({ residueColor, fill, color }) => {
+    const model = dnaHost.create(
+      jsonSnapshot({ data: { msa: '>a\nACGT' }, residueColor }),
+    )
+    expect(model.resolvedResidues.fill).toMatchObject(fill ?? {})
+    expect(model.resolvedResidues.fill === undefined).toBe(fill === undefined)
+    expect(model.resolvedResidues.color).toMatchObject(color ?? {})
+    expect(model.resolvedResidues.color === undefined).toBe(color === undefined)
+  },
+)
+
+test('an 11.x scheme beside a GFF keeps the scheme for the logo, and shows it with the overlay off', () => {
+  const model = load({
+    data: { msa: '>duck\nMKAANSE', gff: residueGff },
+    residueColor: { scale: { scheme: 'clustal' } },
   })
-  const model = Host.create(
-    jsonSnapshot({
-      data: { msa: '>a\nACGT' },
-      residueColor: { field: 'feature' },
-    }),
-  )
-  expect(getSnapshot(model).residues).toEqual({})
-  expect(model.resolvedResidues.yields).toBe(true)
+  model.setWidth(800)
+  expect(model.cellsFilledBy).toBe('marks')
+  expect(model.resolvedResidues.fill?.scheme).toBe('clustal')
+  model.setShowDomains(false)
+  expect(model.cellsFilledBy).toBe('residues')
 })
 
 test('a snapshot writing residueColor beside residues keeps residues and names residueColor', () => {
