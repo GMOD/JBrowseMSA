@@ -132,7 +132,7 @@ test('the exported minimap carries the alignment thumbnail', async () => {
 test('each track is named in the tree column beside it', async () => {
   const model = makeModel(4, 40)
   model.toggleTrack('sequence-logo')
-  const names = model.turnedOnTracks.map(t => t.model.name)
+  const names = model.shownTracks.map(t => t.model.name)
   expect(names.length).toBeGreaterThan(1)
 
   const svg = await renderToSvg(model, {

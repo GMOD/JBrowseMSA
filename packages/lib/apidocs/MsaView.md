@@ -37,9 +37,9 @@ snapshot leaves out the host's default and keeps any other value, the library's
 own included. `resetZoom`, `fit` and the zoom detent read the `colWidth` and
 `rowHeight` given here. A `residueColor` default sets the `channel`, `field` and
 `scheme` a member left out of `residueColor` takes, so a host whose default
-`field` is `residue` keeps an explicit `feature`. A `turnedOffTracks` default
-says which tracks start off, so a host whose rows have genome coordinates starts
-with `position-ruler` on.
+`field` is `residue` keeps an explicit `feature`. A `tracks` default says which
+tracks start shown, so a host whose rows have genome coordinates starts with
+`position-ruler` shown.
 
 ## Overview
 
@@ -499,15 +499,17 @@ one it writes, so `dataWarnings` can name a key no property reads
 snapshotInput: types.frozen<SnapshotInput | undefined>()
 ```
 
-#### property: trackHeights
+#### property: tracks
 
-the height of every track one divider resizes, keyed by `heightKey`: the `kind`
-for the computed tracks, `own:<id>` for a data track. A key is absent until the
-user drags that divider, and `defaultTrackHeights` answers for it until then, so
+the user's choices per track: `show` keyed by track id, and `height` in px keyed
+by `heightKey`, the `kind` for the computed tracks a divider resizes together
+and `own:<id>` for a data track. A track's own default answers for a member left
+out (`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,
+`defaultTrackHeights` for `height`), and an entry holding neither is dropped, so
 an untouched viewer adds nothing to the shared URL.
 
 ```js
-trackHeights: stripDefault(types.map(types.number), {})
+tracks: stripDefault(types.map(TrackStateModel), {})
 ```
 
 #### property: treeFilehandle
@@ -548,23 +550,11 @@ trimToSelection: stripDefault(types.boolean, false)
 #### property: turnedOffFeatures
 
 the user's departures from each annotation accession's default, keyed by
-accession with the value meaning "off", like `turnedOffTracks`. An untouched
-accession is absent and takes its default, so the shared URL grows only with the
-user's filters
+accession with the value meaning "off". An untouched accession is absent and
+takes its default, so the shared URL grows only with the user's filters
 
 ```js
 turnedOffFeatures: stripDefault(types.map(types.boolean), {})
-```
-
-#### property: turnedOffTracks
-
-the user's explicit show/hide choice per track id, keyed by id with the value
-meaning "off". A track the user has never touched is absent and falls back to
-its own default (`defaultOffTracks`, or the host's `defaults.turnedOffTracks`),
-so a track left at its default adds nothing to the shared URL.
-
-```js
-turnedOffTracks: stripDefault(types.map(types.boolean), {})
 ```
 
 #### property: type
@@ -878,6 +868,14 @@ allAnnotations: Annotation[]
 
 ```js
 allBranchesLength0: boolean
+```
+
+#### getter: allTracks
+
+every track the view offers, shown or hidden
+
+```js
+allTracks: BasicTrack[]
 ```
 
 #### getter: alphabetMaxBits
@@ -2163,6 +2161,14 @@ showHorizontalScrollbar: boolean
 showMsaLetters: boolean
 ```
 
+#### getter: shownTracks
+
+the tracks `allTracks` offers that `tracks` or their default shows
+
+```js
+shownTracks: BasicTrack[]
+```
+
 #### getter: showTreeText
 
 ```js
@@ -2326,12 +2332,6 @@ column
 
 ```js
 trimSpan: { start: number; end: number; } | undefined
-```
-
-#### getter: turnedOnTracks
-
-```js
-turnedOnTracks: BasicTrack[]
 ```
 
 #### getter: typeFilteredAnnotations
@@ -3367,7 +3367,7 @@ setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | und
 
 #### action: setTrackHeight
 
-resize every track sharing a `heightKey`; see `trackHeights`
+resize every track sharing a `heightKey`; see `tracks`
 
 ```js
 setTrackHeight: (heightKey: string, height: number) => void

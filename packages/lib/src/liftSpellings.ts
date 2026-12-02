@@ -139,13 +139,23 @@ export function liftEncodings<T extends object>(encodings: readonly T[]) {
   )
 }
 
-/** the 11.x top-level keys a lift reads, with `subFeatureRows` while `markPosition` is unwritten */
+/** the 11.x top-level keys a lift reads */
 const liftedKeys = new Set([
   'bgColor',
   'colorSchemeName',
   'customColorScheme',
   'domainFill',
+  'subFeatureRows',
+  'turnedOffTracks',
+  'trackHeights',
 ])
+
+/** each 11.x top-level key a lift reads only while its 12.0 spelling is unwritten */
+const retiredKeys: [string, string][] = [
+  ['subFeatureRows', 'markPosition'],
+  ['turnedOffTracks', 'tracks'],
+  ['trackHeights', 'tracks'],
+]
 
 /**
  * What a snapshot wrote at its top level that a lift did not read: `keys`,
@@ -158,21 +168,40 @@ export interface SnapshotInput {
 }
 
 function snapshotInput(snapshot: Record<string, unknown>): SnapshotInput {
-  const both =
-    snapshot.subFeatureRows !== undefined && snapshot.markPosition !== undefined
   return {
     keys: Object.keys(snapshot).filter(
-      key =>
-        !liftedKeys.has(key) &&
-        key !== 'subFeatureRows' &&
-        key !== 'snapshotInput',
+      key => !liftedKeys.has(key) && key !== 'snapshotInput',
     ),
-    notes: both
-      ? [
-          'subFeatureRows is the 11.x spelling of markPosition, which the viewer reads in its place',
-        ]
-      : [],
+    notes: retiredKeys.flatMap(([from, to]) =>
+      snapshot[from] !== undefined && snapshot[to] !== undefined
+        ? [
+            `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
+          ]
+        : [],
+    ),
   }
+}
+
+function entriesOf(value: unknown) {
+  return isRecord(value) ? Object.entries(value) : []
+}
+
+/** 11.x `turnedOffTracks` and `trackHeights` read into one `tracks` entry per key */
+function liftTracks(snapshot: Record<string, unknown>) {
+  const tracks: Record<string, { show?: boolean; height?: number }> = {}
+  for (const [id, off] of entriesOf(snapshot.turnedOffTracks)) {
+    if (typeof off === 'boolean') {
+      tracks[id] = { show: !off }
+    }
+  }
+  for (const [key, height] of entriesOf(snapshot.trackHeights)) {
+    if (typeof height === 'number') {
+      tracks[key] = { ...tracks[key], height }
+    }
+  }
+  return snapshot.tracks === undefined && Object.keys(tracks).length > 0
+    ? { tracks }
+    : {}
 }
 
 export interface SpelledSnapshot {
@@ -207,6 +236,7 @@ export function liftSpellings<S extends SpelledSnapshot>(snapshot: S) {
           ? { columnTracks: liftRecords(snapshot.columnTracks) }
           : {}),
         ...(snapshot.marks ? { marks: liftRecords(snapshot.marks) } : {}),
+        ...liftTracks(snapshot),
       }
     : snapshot
 }

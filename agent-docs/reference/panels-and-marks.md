@@ -84,9 +84,9 @@ What the layout gives the API:
   Both default to the side they draw on today, so the field costs nothing until
   a figure needs it.
 - **Two lists stay two lists.** `columnTracks` is shipped and travels in shared
-  URLs, and the track machinery (`turnedOffTracks`, `heightKey`, `trackHeights`,
-  `hideGaps`) is column-only. A single `panels` list with an `axis` field would
-  deprecate a property to gain a name.
+  URLs, and the track machinery (`tracks`, `heightKey`, `hideGaps`) is
+  column-only. A single `panels` list with an `axis` field would deprecate a
+  property to gain a name.
 - **The body has a list too.** `marks` holds the feature marks the alignment
   draws over its cells, with the record fields the other two lists use: `mark`,
   `encoding` keyed by channel, `height`, plus a `filter` over the feature table.
@@ -584,8 +584,8 @@ alignment band comes through `renderHighlights`, the path the row sets take.
   `TreeRuler` and `Minimap`, whose height moves with `showHorizontalScrollbar`.
 - Keep row panels out of the track machinery. `BasicTrackModel`
   (`types.ts:19-30`), `drawTrackBlock`'s `-offsetX` transform
-  (`drawTracks.ts:340`), `turnedOffTracks`, `heightKey`, `trackHeights` and
-  `hideGaps` are all column space.
+  (`drawTracks.ts:340`), `tracks`, `heightKey` and `hideGaps` are all column
+  space.
 - `renderToSvg.tsx` needs a third `ClipGroup` and a correction to the four
   `translate(${treeAreaWidth} …)` sites at :209, :218, :357 and :439.
 - Parity across the four wrappers, as in step 3.

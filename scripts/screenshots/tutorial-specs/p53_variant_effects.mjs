@@ -58,7 +58,7 @@ const base = {
   residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
   // the second conservation histogram repeats the first in a different
   // palette and takes height from the three tracks below it
-  turnedOffTracks: { 'property-conservation': true },
+  tracks: { 'property-conservation': { show: false } },
   msaFilehandle: { uri: 'data/p53/p53-vertebrates.afa' },
   treeFilehandle: { uri: 'data/p53/p53-vertebrates.nh' },
 }

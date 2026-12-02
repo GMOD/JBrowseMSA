@@ -300,7 +300,7 @@ const temBase = {
   colWidth: 3,
   rowHeight: 14,
   residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-  turnedOffTracks: { 'property-conservation': true },
+  tracks: { 'property-conservation': { show: false } },
   ...TEM_FILES,
 }
 
@@ -422,7 +422,10 @@ export const specs = [
       colWidth: 12,
       rowHeight: 18,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-      turnedOffTracks: { conservation: true, 'property-conservation': true },
+      tracks: {
+        conservation: { show: false },
+        'property-conservation': { show: false },
+      },
       columnTracks: insulinTracks,
       msaFilehandle: { uri: 'data/insulin.aln' },
       treeFilehandle: { uri: 'data/insulin.nh' },
@@ -443,7 +446,7 @@ export const specs = [
       rowHeight: 18,
       relativeTo: 'Human',
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-      turnedOffTracks: { 'property-conservation': true },
+      tracks: { 'property-conservation': { show: false } },
       highlights: p53Highlights,
       msaFilehandle: { uri: 'data/p53/p53-vertebrates.afa' },
       treeFilehandle: { uri: 'data/p53/p53-vertebrates.nh' },
@@ -532,7 +535,7 @@ export const specs = [
       colWidth: 20,
       rowHeight: 22,
       treeAreaWidth: 90,
-      turnedOffTracks: { conservation: true },
+      tracks: { conservation: { show: false } },
     }),
     settle: 1500,
     clip: 'viewer',
@@ -549,7 +552,7 @@ export const specs = [
       colWidth: 1.8,
       rowHeight: 24,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-      turnedOffTracks: { 'property-conservation': true },
+      tracks: { 'property-conservation': { show: false } },
       encodings: [
         {
           channel: 'featureColor',
@@ -640,7 +643,7 @@ export const linkSpecs = [
       },
       relativeTo: 'reference',
       rowCoordinates: [{ row: 'reference', name: 'chrX', start: 146993531 }],
-      turnedOffTracks: { 'position-ruler': false },
+      tracks: { 'position-ruler': { show: true } },
     }),
   },
   {

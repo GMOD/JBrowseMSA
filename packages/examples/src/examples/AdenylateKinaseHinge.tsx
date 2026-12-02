@@ -50,7 +50,10 @@ const AdenylateKinaseHinge = observer(function AdenylateKinaseHinge() {
       colWidth: 5,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       data: { msa: `>${open}\n${sequence}\n>${closed}\n${sequence}\n` },
-      turnedOffTracks: { conservation: true, 'property-conservation': true },
+      tracks: {
+        conservation: { show: false },
+        'property-conservation': { show: false },
+      },
       selection: core,
       highlights: [
         { ...nmp, label: 'NMP lid', color: 'rgba(0,114,178,0.35)' },

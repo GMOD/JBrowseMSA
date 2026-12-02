@@ -60,12 +60,15 @@ export const specs = [
   },
   {
     name: 'sequence-logo',
-    // the logo track is hidden by default, and a `turnedOffTracks` value of
-    // false turns it on from a deep link
+    // the logo track is hidden by default, and `show: true` in `tracks`
+    // turns it on from a deep link
     url: data({
       residueColor: { scale: { scheme: 'maeditor' } },
       height: 260,
-      turnedOffTracks: { 'sequence-logo': false, conservation: true },
+      tracks: {
+        'sequence-logo': { show: true },
+        conservation: { show: false },
+      },
     }),
     clip: 'viewer',
   },

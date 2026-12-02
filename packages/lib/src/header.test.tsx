@@ -164,9 +164,7 @@ test('the settings panel docks beside the alignment and narrows it', async () =>
     l => l.textContent === 'Conservation',
   )
   await click(conservation?.querySelector('input') ?? undefined)
-  expect(model.turnedOnTracks.map(t => t.model.name)).not.toContain(
-    'Conservation',
-  )
+  expect(model.shownTracks.map(t => t.model.name)).not.toContain('Conservation')
   await click(button('Close settings'))
   expect(model.width).toBe(before)
 })

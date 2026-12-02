@@ -101,7 +101,7 @@ test('an arc track joins the track list with its own height and color', () => {
       encoding: { color: { value: 'red' } },
     },
   ])
-  const track = model.tracks.find(t => t.model.id === 'a')!.model
+  const track = model.allTracks.find(t => t.model.id === 'a')!.model
   expect(track.arcColor).toBe('red')
   expect(track.height).toBe(defaultTrackHeights.arc)
   expect(track.arcs).toHaveLength(1)
@@ -126,13 +126,13 @@ test('SS_cons becomes a base-pair track, pseudoknots in their own color', () => 
     [5, 9],
   ])
   expect(arcs[0]!.color).not.toBe(arcs[3]!.color)
-  expect(model.tracks.map(t => t.model.id)).toContain('base-pairs')
+  expect(model.allTracks.map(t => t.model.id)).toContain('base-pairs')
 })
 
 test('an alignment with no SS_cons has no base-pair track', () => {
   const model = makeModel([])
   expect(model.secondaryStructureArcs).toBeUndefined()
-  expect(model.tracks.map(t => t.model.id)).not.toContain('base-pairs')
+  expect(model.allTracks.map(t => t.model.id)).not.toContain('base-pairs')
 })
 
 test('a base pair keeps its partner when the gappy columns hide one end', () => {

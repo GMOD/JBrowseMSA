@@ -273,16 +273,17 @@ The color object, its scales and their legends and axes are in
 - A track model carries a `heightKey` naming the height its divider writes: the
   `kind` for a computed track, so conservation and property conservation resize
   together, and `own:<id>` for a `columnTracks` track, which resizes alone.
-  `trackHeights` holds one number per key, absent until the user drags, and
+  `tracks` holds a `height` per key, absent until the user drags, and
   `defaultTrackHeights` answers until then. A track without a key (the ruler, a
-  text track) has no divider. Only the last turned-on track of a key carries the
+  text track) has no divider. Only the last shown track of a key carries the
   handle, and the drag divides across the group. That handle covers only the
   alignment, so `Track` draws a hairline under every track but the last, which
   reaches across the labels too.
-- `turnedOffTracks` records only the user's explicit show/hide choices. An id is
-  absent until they touch that track, and the value then means "off", so a
-  hidden-by-default track (`defaultOffTracks` in `model.ts`) adds nothing to the
-  shared URL.
+- `tracks` holds a `show` per track id only where the user's choice differs from
+  the track's default (`defaultHiddenTracks` in `model.ts`, or a host's
+  `defaults.tracks`), so a track at its default adds nothing to the shared URL.
+  A `show` key is a track id and a `height` key is a `heightKey`; an entry
+  holding neither leaves the map.
 
 ## SVG export
 

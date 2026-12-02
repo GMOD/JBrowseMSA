@@ -200,7 +200,7 @@ export const specs = [
       ...closeUp(col(loopRow[0]) - 30, 22),
       height: 540,
       relativeTo: ROW,
-      turnedOffTracks: { 'position-ruler': false },
+      tracks: { 'position-ruler': { show: true } },
       columnTracks: [coverage],
       highlights: layers.highlights,
       residueMappings: [mapping],

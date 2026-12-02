@@ -132,7 +132,7 @@ export const specs = [
     // the sequence logo on to show how little they vary
     url: view({
       height: 200 + (ROWS + GC_TRACKS) * 15 + 40,
-      turnedOffTracks: { 'sequence-logo': false },
+      tracks: { 'sequence-logo': { show: true } },
       highlights: [
         { start: 7, end: 7, label: 'SAM' },
         { start: 11, end: 11, label: 'SAM' },

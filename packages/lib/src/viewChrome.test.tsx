@@ -216,14 +216,14 @@ test("dragging a data track's divider resizes that track alone", async () => {
     ])
   })
   const conservation = model.trackHeight('bar')
-  const before = model.turnedOnTracks.find(t => t.model.id === 'dnds')!.model
+  const before = model.shownTracks.find(t => t.model.id === 'dnds')!.model
     .height
 
   // the data track sits above the computed ones, so its handle is the first
   await drag(byCursor('ns-resize')[0]!, { y: 30 })
 
   const dnds = () =>
-    model.turnedOnTracks.find(t => t.model.id === 'dnds')!.model.height
+    model.shownTracks.find(t => t.model.id === 'dnds')!.model.height
   expect(dnds()).toBe(before + 30)
   expect(model.trackHeight('bar')).toBe(conservation)
 
@@ -239,7 +239,7 @@ test('one divider resizes conservation and property conservation together', asyn
   act(() => {
     model.setMSA(protein.join('\n'))
   })
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain(
+  expect(model.shownTracks.map(t => t.model.id)).toContain(
     'property-conservation',
   )
   // still the data-track-free count: the pair shares the one handle below it

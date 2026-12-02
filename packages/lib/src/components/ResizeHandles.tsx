@@ -70,7 +70,7 @@ export const TrackResizeHandle = observer(function ({
   // them carries the divider: a second between conservation and property
   // conservation would move the pair this one already moves. The drag divides
   // across the group, so its bottom edge follows the cursor rather than half
-  const siblings = model.turnedOnTracks.filter(
+  const siblings = model.shownTracks.filter(
     t => t.model.heightKey === heightKey,
   )
   const count = siblings.length

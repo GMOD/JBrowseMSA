@@ -322,7 +322,35 @@ const resizableKinds = new Set<TrackKind>([
   'strip',
 ])
 
-const defaultOffTracks = new Set(['sequence-logo', 'position-ruler'])
+const defaultHiddenTracks = new Set(['sequence-logo', 'position-ruler'])
+
+const TrackStateModel = types.model('TrackState', {
+  show: stripDefault(types.maybe(types.boolean), undefined),
+  height: stripDefault(types.maybe(types.number), undefined),
+})
+
+interface TrackState {
+  show?: boolean
+  height?: number
+}
+
+interface TrackStates {
+  get: (key: string) => TrackState | undefined
+  set: (key: string, state: TrackState) => void
+  delete: (key: string) => void
+}
+
+// an entry holding neither a show choice nor a height leaves the map, so a
+// track left at its defaults writes nothing into the snapshot
+function writeTrack(tracks: TrackStates, key: string, change: TrackState) {
+  const entry = tracks.get(key)
+  const next = { show: entry?.show, height: entry?.height, ...change }
+  if (next.show === undefined && next.height === undefined) {
+    tracks.delete(key)
+  } else {
+    tracks.set(key, next)
+  }
+}
 
 // a data track carries its own height rather than its kind's, so its divider
 // resizes it alone
@@ -391,8 +419,7 @@ export const preservedOnReset = new Set([
   'drawNodeLabels',
   'showTreeOverview',
   'overviewHeight',
-  'turnedOffTracks',
-  'trackHeights',
+  'tracks',
   'hideGaps',
   'allowedGappyness',
   'markPosition',
@@ -569,8 +596,8 @@ export interface MsaViewDefaults {
   rowHeight?: number
   labelsAlignRight?: boolean
   residueColor?: ResidueColorDefault
-  /** whether each track id named starts off, as `turnedOffTracks` spells it */
-  turnedOffTracks?: Record<string, boolean>
+  /** whether each track id named starts shown, as `tracks` spells it */
+  tracks?: Record<string, { show?: boolean }>
   consensusInGaps?: boolean
   keepReferenceColumns?: boolean
 }
@@ -610,8 +637,8 @@ export interface MsaViewDefaults {
  * `colWidth` and `rowHeight` given here. A `residueColor` default sets the
  * `channel`, `field` and `scheme` a member left out of `residueColor` takes,
  * so a host whose default `field` is `residue` keeps an explicit `feature`.
- * A `turnedOffTracks` default says which tracks start off, so a host whose
- * rows have genome coordinates starts with `position-ruler` on.
+ * A `tracks` default says which tracks start shown, so a host whose rows
+ * have genome coordinates starts with `position-ruler` shown.
  */
 function stateModelFactory({
   maxInlineSnapshotBytes = defaultMaxInlineSnapshotBytes,
@@ -620,14 +647,10 @@ function stateModelFactory({
   const homeColWidth = defaults.colWidth ?? defaultColWidth
   const homeRowHeight = defaults.rowHeight ?? defaultRowHeight
   const residueBase = residueColorBase(defaults.residueColor)
-  const startsOff = (id: string) =>
-    defaults.turnedOffTracks?.[id] ?? defaultOffTracks.has(id)
-  // `turnedOffTracks` holds only the user's explicit choices, so a track left
-  // at its default writes nothing into the snapshot
-  const trackIsOff = (
-    turnedOffTracks: { get: (id: string) => boolean | undefined },
-    id: string,
-  ) => turnedOffTracks.get(id) ?? startsOff(id)
+  const startsShown = (id: string) =>
+    defaults.tracks?.[id]?.show ?? !defaultHiddenTracks.has(id)
+  const trackShown = (tracks: TrackStates, id: string) =>
+    tracks.get(id)?.show ?? startsShown(id)
   return types
     .compose(
       DialogQueueSessionMixin(),
@@ -812,23 +835,15 @@ function stateModelFactory({
         cladesSeeded: stripDefault(types.boolean, false),
         /**
          * #property
-         * the user's explicit show/hide choice per track id, keyed by id with
-         * the value meaning "off". A track the user has never touched is absent
-         * and falls back to its own default (`defaultOffTracks`, or the
-         * host's `defaults.turnedOffTracks`), so a track left at its default
-         * adds nothing to the shared URL.
+         * the user's choices per track: `show` keyed by track id, and
+         * `height` in px keyed by `heightKey`, the `kind` for the computed
+         * tracks a divider resizes together and `own:<id>` for a data track.
+         * A track's own default answers for a member left out
+         * (`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,
+         * `defaultTrackHeights` for `height`), and an entry holding neither
+         * is dropped, so an untouched viewer adds nothing to the shared URL.
          */
-        turnedOffTracks: stripDefault(types.map(types.boolean), {}),
-
-        /**
-         * #property
-         * the height of every track one divider resizes, keyed by `heightKey`:
-         * the `kind` for the computed tracks, `own:<id>` for a data track. A
-         * key is absent until the user drags that divider, and
-         * `defaultTrackHeights` answers for it until then, so an untouched
-         * viewer adds nothing to the shared URL.
-         */
-        trackHeights: stripDefault(types.map(types.number), {}),
+        tracks: stripDefault(types.map(TrackStateModel), {}),
         /**
          * #property
          * tracks supplied as data: per-column values drawn as bars, or a
@@ -874,8 +889,8 @@ function stateModelFactory({
         /**
          * #property
          * the user's departures from each annotation accession's default,
-         * keyed by accession with the value meaning "off", like
-         * `turnedOffTracks`. An untouched accession is absent and takes its
+         * keyed by accession with the value meaning "off". An untouched
+         * accession is absent and takes its
          * default, so the shared URL grows only with the user's filters
          */
         turnedOffFeatures: stripDefault(types.map(types.boolean), {}),
@@ -3191,7 +3206,7 @@ function stateModelFactory({
          */
         trackHeight(kind: TrackKind, heightKey: string = kind, given?: number) {
           return (
-            self.trackHeights.get(heightKey) ??
+            self.tracks.get(heightKey)?.height ??
             given ??
             defaultTrackHeights[kind] ??
             self.rowHeight
@@ -3459,7 +3474,11 @@ function stateModelFactory({
         )
       },
 
-      get tracks(): BasicTrack[] {
+      /**
+       * #getter
+       * every track the view offers, shown or hidden
+       */
+      get allTracks(): BasicTrack[] {
         return [
           ...this.adapterTrackModels,
           ...this.basePairTrackModels,
@@ -3496,11 +3515,10 @@ function stateModelFactory({
 
       /**
        * #getter
+       * the tracks `allTracks` offers that `tracks` or their default shows
        */
-      get turnedOnTracks() {
-        return this.tracks.filter(
-          f => !trackIsOff(self.turnedOffTracks, f.model.id),
-        )
+      get shownTracks() {
+        return this.allTracks.filter(f => trackShown(self.tracks, f.model.id))
       },
 
       /**
@@ -3949,7 +3967,7 @@ function stateModelFactory({
        * total height of track area (px)
        */
       get totalTrackAreaHeight() {
-        return sum(self.turnedOnTracks.map(r => r.model.height))
+        return sum(self.shownTracks.map(r => r.model.height))
       },
       /**
        * one representative annotation per accession, for the legend, the
@@ -4600,7 +4618,7 @@ function stateModelFactory({
        * #action
        */
       toggleTrack(id: string) {
-        this.setTracksShown([id], trackIsOff(self.turnedOffTracks, id))
+        this.setTracksShown([id], !trackShown(self.tracks, id))
       },
       /**
        * #action
@@ -4610,11 +4628,9 @@ function stateModelFactory({
        */
       setTracksShown(ids: string[], shown: boolean) {
         for (const id of ids) {
-          if (startsOff(id) === !shown) {
-            self.turnedOffTracks.delete(id)
-          } else {
-            self.turnedOffTracks.set(id, !shown)
-          }
+          writeTrack(self.tracks, id, {
+            show: startsShown(id) === shown ? undefined : shown,
+          })
         }
       },
       /**
@@ -4965,7 +4981,7 @@ function stateModelFactory({
           ...this.featureTrackScales,
           ...this.columnTrackColors,
         ]) {
-          if (scale && !trackIsOff(self.turnedOffTracks, id)) {
+          if (scale && trackShown(self.tracks, id)) {
             add(scale.key, scale.title, scale.items, scale.note)
           }
         }
@@ -5964,10 +5980,10 @@ function stateModelFactory({
       },
       /**
        * #action
-       * resize every track sharing a `heightKey`; see `trackHeights`
+       * resize every track sharing a `heightKey`; see `tracks`
        */
       setTrackHeight(heightKey: string, height: number) {
-        self.trackHeights.set(heightKey, height)
+        writeTrack(self.tracks, heightKey, { height })
       },
       /**
        * #action

@@ -87,7 +87,7 @@ test('fit measures against the geometry it produces', () => {
 test('closing a track hands its space to the rows', () => {
   const model = makeModel()
   const before = model.msaAreaHeight
-  const track = model.turnedOnTracks[0]!
+  const track = model.shownTracks[0]!
   model.toggleTrack(track.model.id)
   expect(model.msaAreaHeight).toBe(before + track.model.height)
 })
@@ -98,20 +98,20 @@ test('toggling a track back to its default leaves nothing in the snapshot', () =
   model.toggleTrack('sequence-logo')
   model.toggleTrack('conservation')
   model.toggleTrack('conservation')
-  expect(getSnapshot(model).turnedOffTracks).toBeUndefined()
+  expect(getSnapshot(model).tracks).toBeUndefined()
 })
 
 test('a zoom does not rebuild the track objects', () => {
   const model = makeModel()
   // observed the way the track area observes them, so the computeds cache
-  const dispose = autorun(() => model.turnedOnTracks)
-  const before = model.turnedOnTracks.map(t => t.model)
+  const dispose = autorun(() => model.shownTracks)
+  const before = model.shownTracks.map(t => t.model)
 
   model.setRowHeight(model.rowHeight * 1.5)
   model.setColWidth(model.colWidth * 1.5)
 
   // each canvas redraws when its track object changes
-  const after = model.turnedOnTracks.map(t => t.model)
+  const after = model.shownTracks.map(t => t.model)
   expect(after.length).toBe(before.length)
   for (let i = 0; i < after.length; i++) {
     expect(after[i]).toBe(before[i])

@@ -26,8 +26,7 @@ test('default view produces a minimal snapshot (defaults stripped)', () => {
   expect(snap.drawTree).toBeUndefined()
   expect(snap.treeAreaWidth).toBeUndefined()
   expect(snap.collapsed).toBeUndefined()
-  expect(snap.turnedOffTracks).toBeUndefined()
-  expect(snap.trackHeights).toBeUndefined()
+  expect(snap.tracks).toBeUndefined()
   expect(snap.type).toBe('MsaView')
   // no empty document strings either, which every shared URL used to carry
   expect(JSON.stringify(snap.data)).toBe('{}')
@@ -36,17 +35,17 @@ test('default view produces a minimal snapshot (defaults stripped)', () => {
 test('showing every track records only the ones off by default', () => {
   const model = MsaView.create({ type: 'MsaView' })
   model.setTracksShown(['conservation', 'sequence-logo'], true)
-  expect(getSnapshot(model).turnedOffTracks).toEqual({
-    'sequence-logo': false,
+  expect(getSnapshot(model).tracks).toEqual({
+    'sequence-logo': { show: true },
   })
   model.setTracksShown(['conservation', 'sequence-logo'], false)
-  expect(getSnapshot(model).turnedOffTracks).toEqual({ conservation: true })
+  expect(getSnapshot(model).tracks).toEqual({ conservation: { show: false } })
 })
 
 test('a resized track travels in the snapshot, under the key it shares', () => {
   const model = MsaView.create({ type: 'MsaView' })
   model.setTrackHeight('bar', 90)
-  expect(getSnapshot(model).trackHeights).toEqual({ bar: 90 })
+  expect(getSnapshot(model).tracks).toEqual({ bar: { height: 90 } })
 
   const reopened = MsaView.create(getSnapshot(model))
   expect(reopened.trackHeight('bar')).toBe(90)
@@ -117,4 +116,20 @@ test('a collapsed domain legend survives into the snapshot', () => {
   model.setShowDomainLegend(false)
   expect(getSnapshot(model).showDomainLegend).toBe(false)
   expect(MsaView.create(getSnapshot(model)).showDomainLegend).toBe(false)
+})
+
+test('a track back at its default show leaves the map, and its height stays', () => {
+  const model = MsaView.create({
+    type: 'MsaView',
+    columnTracks: [{ id: 't', name: 'T', mark: 'bar', values: [1] }],
+  })
+  model.toggleTrack('t')
+  model.setTrackHeight('own:t', 60)
+  expect(JSON.stringify(getSnapshot(model).tracks)).toBe(
+    '{"t":{"show":false},"own:t":{"height":60}}',
+  )
+  model.toggleTrack('t')
+  expect(JSON.stringify(getSnapshot(model).tracks)).toBe(
+    '{"own:t":{"height":60}}',
+  )
 })

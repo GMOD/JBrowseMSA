@@ -10,7 +10,7 @@ ACDEFGHIKL
 --DEFG-IKL`
 
 function trackIds(model: ReturnType<typeof createTestModel>) {
-  return model.turnedOnTracks.map(t => t.model.id)
+  return model.shownTracks.map(t => t.model.id)
 }
 
 test('a reference row repeats as the last track above the alignment', () => {
@@ -18,7 +18,7 @@ test('a reference row repeats as the last track above the alignment', () => {
   expect(trackIds(model)).not.toContain('reference-row')
 
   model.drawRelativeTo('seq2')
-  const track = model.turnedOnTracks.at(-1)!.model
+  const track = model.shownTracks.at(-1)!.model
   expect(track).toMatchObject({
     id: 'reference-row',
     name: 'seq2',
@@ -38,7 +38,7 @@ test('the reference track hides with the gap columns, and toggles off', () => {
   )
   model.setHideGaps(true)
   model.setAllowedGappyness(50)
-  expect(model.turnedOnTracks.at(-1)!.model.data).toBe('DEFGIKL')
+  expect(model.shownTracks.at(-1)!.model.data).toBe('DEFGIKL')
 
   model.toggleTrack('reference-row')
   expect(trackIds(model)).not.toContain('reference-row')
@@ -49,7 +49,7 @@ test("the shorthand's query pins its row too", () => {
     expandSpec({ id: 'reference-query', data: { msa }, query: 'seq2' }),
     800,
   )
-  expect(model.turnedOnTracks.at(-1)!.model).toMatchObject({
+  expect(model.shownTracks.at(-1)!.model).toMatchObject({
     id: 'reference-row',
     name: 'seq2',
   })

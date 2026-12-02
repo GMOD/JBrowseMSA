@@ -269,7 +269,7 @@ export async function exportSvg({
 
   // exactly the named tracks, or `all`; a name matching no track is reported
   if (tracks) {
-    const ids = new Set(model.tracks.map(t => t.model.id))
+    const ids = new Set(model.allTracks.map(t => t.model.id))
     for (const name of tracks) {
       if (name !== 'all' && !ids.has(name)) {
         console.warn(
@@ -278,11 +278,8 @@ export async function exportSvg({
       }
     }
     const wanted = (id: string) => tracks.includes('all') || tracks.includes(id)
-    for (const { model: track } of model.tracks) {
-      const on = model.turnedOnTracks.some(t => t.model.id === track.id)
-      if (on !== wanted(track.id)) {
-        model.toggleTrack(track.id)
-      }
+    for (const { model: track } of model.allTracks) {
+      model.setTracksShown([track.id], wanted(track.id))
     }
   }
 
@@ -291,8 +288,7 @@ export async function exportSvg({
     exportType: viewport ? 'viewport' : selection ? 'selection' : 'entire',
     includeMinimap: minimap,
     includeTracks:
-      (!!tracks || !!specFile || !!propsFile) &&
-      model.turnedOnTracks.length > 0,
+      (!!tracks || !!specFile || !!propsFile) && model.shownTracks.length > 0,
   })
   writeFigure({ svg, file: outputFile, format: outputFormat, scale })
 }

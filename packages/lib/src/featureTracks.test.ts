@@ -106,7 +106,7 @@ test('overlapping spans pack into lanes and the track grows a lane each', () => 
     [0, 2],
     [1, 2],
   ])
-  const track = model.tracks.find(t => t.model.id === 'exons')!
+  const track = model.allTracks.find(t => t.model.id === 'exons')!
   expect(track.model.height).toBe(36)
   expect(track.model.heightKey).toBe('own:exons')
 })

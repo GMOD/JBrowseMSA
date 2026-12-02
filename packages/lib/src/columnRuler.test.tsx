@@ -38,9 +38,7 @@ async function exportTicks(model: ReturnType<typeof makeModel>) {
 
 test('the ruler is off until it is turned on', () => {
   const model = createTestModel({ id: 'ruler-off', data: { msa } }, 1400)
-  expect(model.turnedOnTracks.map(t => t.model.id)).not.toContain(
-    'position-ruler',
-  )
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('position-ruler')
 })
 
 test('ticks are numbered by alignment column', async () => {

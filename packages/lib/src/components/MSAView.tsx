@@ -103,14 +103,14 @@ const TrackColumnIndicator = observer(function ({
 })
 
 const TrackArea = observer(function ({ model }: { model: MsaViewModel }) {
-  const { turnedOnTracks } = model
-  if (turnedOnTracks.length === 0) {
+  const { shownTracks } = model
+  if (shownTracks.length === 0) {
     return null
   }
   return (
     <div style={{ position: 'relative' }}>
       <TrackColumnIndicator model={model} />
-      {turnedOnTracks.map(track => (
+      {shownTracks.map(track => (
         <Track key={track.model.id} model={model} track={track} />
       ))}
     </div>

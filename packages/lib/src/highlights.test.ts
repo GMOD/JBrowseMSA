@@ -121,7 +121,7 @@ test('a transient highlight is a band unless it asks for a bracket', () => {
   expect(model.resolvedHighlights.map(h => [h.mark, h.transient])).toEqual([
     ['band', true],
   ])
-  expect(model.tracks.some(t => t.model.kind === 'highlights')).toBe(false)
+  expect(model.allTracks.some(t => t.model.kind === 'highlights')).toBe(false)
   model.applyHighlight('load', [
     { start: 2, end: 4, label: 'insertion', mark: 'bracket' },
   ])
@@ -133,12 +133,12 @@ test('a transient highlight is a band unless it asks for a bracket', () => {
 
 test('only bracket-mark highlights make a highlight strip', () => {
   const banded = makeModel([{ start: 2, end: 4, label: 'band' }])
-  expect(banded.tracks.some(t => t.model.kind === 'highlights')).toBe(false)
+  expect(banded.allTracks.some(t => t.model.kind === 'highlights')).toBe(false)
   const bracketed = makeModel([
     { start: 2, end: 4, label: 'outer', mark: 'bracket' },
     { start: 3, end: 3, label: 'inner', mark: 'bracket' },
   ])
-  const strip = bracketed.tracks.find(t => t.model.kind === 'highlights')
+  const strip = bracketed.allTracks.find(t => t.model.kind === 'highlights')
   expect(strip?.model.bands?.map(b => [b.label, b.lane])).toEqual([
     ['outer', 0],
     ['inner', 1],

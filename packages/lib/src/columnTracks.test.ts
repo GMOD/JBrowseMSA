@@ -90,20 +90,20 @@ test('data tracks join the track list with their own color and height', () => {
       encoding: { color: { scale: { domain: ['1'], range: ['blue'] } } },
     },
   ])
-  const ids = model.tracks.map(t => t.model.id)
+  const ids = model.allTracks.map(t => t.model.id)
   expect(ids).toContain('t')
   expect(ids).toContain('f')
-  const bar = model.tracks.find(t => t.model.id === 't')!.model
+  const bar = model.allTracks.find(t => t.model.id === 't')!.model
   expect(bar.barColor).toBe('red')
   expect(bar.height).toBe(defaultTrackHeights.bar)
-  const text = model.tracks.find(t => t.model.id === 'f')!.model
+  const text = model.allTracks.find(t => t.model.id === 'f')!.model
   expect(model.columnTrackColors.get('f')?.letters).toEqual({ 1: 'blue' })
   expect(text.height).toBe(model.rowHeight)
   expect(text.data).toBe('1')
 
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain('t')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('t')
   model.toggleTrack('t')
-  expect(model.turnedOnTracks.map(t => t.model.id)).not.toContain('t')
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('t')
 })
 
 test('setColumnTracks replaces the set and the snapshot carries it', () => {

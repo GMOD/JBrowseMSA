@@ -22,7 +22,7 @@ function trackGroups(model: MsaViewModel) {
   const computedEntries: Entry[] = []
   const alignmentEntries: Entry[] = []
   const referenceEntries: Entry[] = []
-  for (const { model: t } of model.tracks) {
+  for (const { model: t } of model.allTracks) {
     const entries =
       t.kind === 'reference'
         ? referenceEntries
@@ -43,7 +43,7 @@ const filterFrom = 10
 
 const TrackList = observer(function ({ model }: { model: MsaViewModel }) {
   const [filter, setFilter] = useState('')
-  const shown = new Set(model.turnedOnTracks.map(t => t.model.id))
+  const shown = new Set(model.shownTracks.map(t => t.model.id))
   const all = trackGroups(model)
   const needle = filter.trim().toLowerCase()
   const groups = all

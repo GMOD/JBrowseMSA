@@ -707,7 +707,7 @@ export function renderAllTracks({
   highResScaleFactorOverride?: number
 }) {
   let currentY = 0
-  for (const track of model.turnedOnTracks) {
+  for (const track of model.shownTracks) {
     drawTrackBlock({
       model,
       ctx,

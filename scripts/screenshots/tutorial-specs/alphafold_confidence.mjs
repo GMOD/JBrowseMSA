@@ -90,7 +90,7 @@ const wide = {
   rowHeight: 22,
   residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
   // the second conservation histogram repeats the first in another palette
-  turnedOffTracks: { 'property-conservation': true },
+  tracks: { 'property-conservation': { show: false } },
   ...files,
 }
 // a close-up starts a few residues left of what it shows, so the frame carries
@@ -103,7 +103,7 @@ const closeUp = (fromResidue, colWidth) => ({
   scrollX: -col(fromResidue) * colWidth,
   relativeTo: REF,
   residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-  turnedOffTracks: { 'property-conservation': true },
+  tracks: { 'property-conservation': { show: false } },
   ...files,
 })
 

@@ -50,9 +50,9 @@ const ExportSVGDialog = observer(function ({
   const [error, setError] = useState<unknown>()
   const [exporting, setExporting] = useState(false)
   const theme = useTheme()
-  const { turnedOnTracks, showMsaLetters, resolvedSelection } = model
+  const { shownTracks, showMsaLetters, resolvedSelection } = model
   const { colWidth, rowHeight } = model
-  const hasTracks = turnedOnTracks.length > 0
+  const hasTracks = shownTracks.length > 0
   const exportType =
     chosenType === 'selection' && !resolvedSelection ? 'entire' : chosenType
   const layout = getLayout(model, { theme, exportType, includeTracks })

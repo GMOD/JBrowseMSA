@@ -27,7 +27,9 @@ test('a track name shares one unwrappable line with its menu button', () => {
     id: 'track-label',
     data: { msa: syntheticProteinMsa(4, 20) },
   })
-  const track = model.tracks.find(t => t.model.id === 'property-conservation')!
+  const track = model.allTracks.find(
+    t => t.model.id === 'property-conservation',
+  )!
   const container = document.createElement('div')
   document.body.append(container)
   act(() => {

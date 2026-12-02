@@ -132,7 +132,7 @@ const HIGHLIGHTS = [...ESBL, ...INHIBITOR, CONTROL].map(p => ({
 // enough that the rows end above the frame's bottom edge, where the callouts go
 const WIDE = {
   height: 920,
-  turnedOffTracks: { 'property-conservation': true },
+  tracks: { 'property-conservation': { show: false } },
   treeAreaWidth: 200,
   colWidth: 4.2,
   rowHeight: 16,
@@ -199,10 +199,10 @@ export const specs = [
     url: fileSnap({
       ...closeUp(238),
       height: closeUp(238).height + 50,
-      turnedOffTracks: {
-        'property-conservation': true,
-        conservation: true,
-        'position-ruler': false,
+      tracks: {
+        'property-conservation': { show: false },
+        conservation: { show: false },
+        'position-ruler': { show: true },
       },
     }),
     settle: 2500,

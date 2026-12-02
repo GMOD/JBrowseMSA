@@ -58,7 +58,7 @@ test('a tree and a GFF with no alignment give the panel its x', () => {
   expect(model.numColumns).toBe(0)
   expect(model.dataInitialized).toBe(true)
   // the conservation, logo and ruler tracks all read columns, so none draws
-  expect(model.tracks).toEqual([])
+  expect(model.allTracks).toEqual([])
   expect([...panel.spans.keys()]).toEqual(['g1', 'g2', 'g3'])
 
   // the extent runs 0..1000 over 200 drawable pixels, the panel less the pixel

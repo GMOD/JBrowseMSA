@@ -676,14 +676,14 @@ function TrackLabelsSVG({
   model: MsaViewModel
   theme: Theme
 }) {
-  const { turnedOnTracks, effectiveTreeAreaWidth, fontSize, drawLabels } = model
+  const { shownTracks, effectiveTreeAreaWidth, fontSize, drawLabels } = model
   if (!drawLabels) {
     return null
   }
-  const labels = turnedOnTracks.map((track, i) => {
+  const labels = shownTracks.map((track, i) => {
     const { id, name, height } = track.model
     const size = Math.min(height, fontSize)
-    const top = turnedOnTracks
+    const top = shownTracks
       .slice(0, i)
       .reduce((acc, t) => acc + t.model.height, 0)
     // pinned to the top of the track, as the live view's flex row pins it

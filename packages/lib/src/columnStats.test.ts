@@ -48,13 +48,13 @@ function make(msa: string, id: string) {
 
 describe('property conservation track', () => {
   test('present for protein alignments', () => {
-    const ids = make(protein, 'p').tracks.map(t => t.model.id)
+    const ids = make(protein, 'p').allTracks.map(t => t.model.id)
     expect(ids).toContain('conservation')
     expect(ids).toContain('property-conservation')
   })
 
   test('omitted for nucleotide alignments', () => {
-    const ids = make(dna, 'd').tracks.map(t => t.model.id)
+    const ids = make(dna, 'd').allTracks.map(t => t.model.id)
     expect(ids).toContain('conservation')
     expect(ids).not.toContain('property-conservation')
   })

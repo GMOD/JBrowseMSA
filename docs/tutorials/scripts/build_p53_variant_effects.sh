@@ -302,7 +302,7 @@ jq -rj \
       rowHeight: 15,
       relativeTo: "Human",
       residueColor: {scale: {scheme: "clustalx_protein_dynamic"}},
-      turnedOffTracks: {"property-conservation": true},
+      tracks: {"property-conservation": {show: false}},
       msaFilehandle: {uri: $msa},
       treeFilehandle: {uri: $tree},
       highlights: .highlights,

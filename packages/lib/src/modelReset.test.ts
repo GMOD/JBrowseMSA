@@ -82,7 +82,7 @@ describe('reset', () => {
     model.reset()
     expect(model.resolvedResidueColor.scheme).toBe('clustalx')
     expect(model.drawNodeBubbles).toBe(false)
-    expect(model.turnedOffTracks.get('conservation')).toBe(true)
+    expect(model.tracks.get('conservation')?.show).toBe(false)
   })
 
   test('every property off preservedOnReset matches a fresh model', () => {

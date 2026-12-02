@@ -272,3 +272,36 @@ test('a top-level key no property reads is named, as is subFeatureRows beside ma
   roundTrips(model)
   expect(MSAModelF().create(getSnapshot(model)).dataWarnings).toEqual([])
 })
+
+test('turnedOffTracks and trackHeights lift into one tracks entry per key', () => {
+  const model = load({
+    turnedOffTracks: { conservation: true, 'sequence-logo': false },
+    trackHeights: { bar: 90, 'own:t': 30 },
+  })
+  const stored = getSnapshot(model)
+  expect(stored.tracks).toEqual({
+    conservation: { show: false },
+    'sequence-logo': { show: true },
+    bar: { height: 90 },
+    'own:t': { height: 30 },
+  })
+  expect(stored).not.toHaveProperty('turnedOffTracks')
+  expect(stored).not.toHaveProperty('trackHeights')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('sequence-logo')
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('conservation')
+  expect(model.trackHeight('bar')).toBe(90)
+  expect(model.dataWarnings).toEqual([])
+  roundTrips(model)
+})
+
+test('tracks written beside turnedOffTracks is read, and the 11.x key named', () => {
+  const model = load({
+    tracks: { conservation: { show: false } },
+    turnedOffTracks: { 'property-conservation': true },
+  })
+  expect(getSnapshot(model).tracks).toEqual({ conservation: { show: false } })
+  expect(model.dataWarnings).toEqual([
+    'turnedOffTracks is the 11.x spelling of tracks, which the viewer reads in its place',
+  ])
+  roundTrips(model)
+})

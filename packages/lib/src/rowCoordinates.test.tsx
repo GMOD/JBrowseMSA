@@ -45,7 +45,7 @@ function makeModel(rowCoordinates: RowCoordinates[] = [chrX]) {
       relativeTo: 'reference',
       rowCoordinates,
       colWidth: 10,
-      turnedOffTracks: { 'position-ruler': false },
+      tracks: { 'position-ruler': { show: true } },
     },
     1400,
   )

@@ -21,12 +21,12 @@ function makeModel() {
 
 test('a Stockholm #=GC line is a track, shown', () => {
   const model = makeModel()
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain('gc-RF')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('gc-RF')
 })
 
 test('a #=GR line is an annotation on its row, hidden until turned on', () => {
   const model = makeModel()
-  expect(model.tracks.map(t => t.model.id)).not.toContain('gr-a-pAS')
+  expect(model.allTracks.map(t => t.model.id)).not.toContain('gr-a-pAS')
   expect(model.allAnnotations.map(a => [a.id, a.name, a.start])).toEqual([
     ['a', 'pAS', 3],
   ])

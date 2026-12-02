@@ -89,7 +89,7 @@ export function drawHighlightLabel({
 // their bands over the alignment need none. With the strip turned off they
 // draw as bands, so their labels still show somewhere.
 export function highlightStripShown(model: MsaViewModel) {
-  return model.turnedOnTracks.some(t => t.model.kind === 'highlights')
+  return model.shownTracks.some(t => t.model.kind === 'highlights')
 }
 
 export function renderReferenceRow(area: RowBandArea, model: MsaViewModel) {

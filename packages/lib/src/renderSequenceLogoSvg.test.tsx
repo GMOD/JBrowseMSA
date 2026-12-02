@@ -56,33 +56,27 @@ async function glyphsOf(model: ReturnType<typeof makeModel>) {
 
 test('the logo track is hidden until it is asked for', () => {
   const model = makeModel()
-  expect(model.tracks.map(t => t.model.id)).toContain('sequence-logo')
-  expect(model.turnedOnTracks.map(t => t.model.id)).not.toContain(
-    'sequence-logo',
-  )
+  expect(model.allTracks.map(t => t.model.id)).toContain('sequence-logo')
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('sequence-logo')
   // and being default-off writes nothing into the shareable snapshot
-  expect(model.turnedOffTracks.size).toBe(0)
+  expect(model.tracks.size).toBe(0)
 })
 
 test('toggling it on shows it, and off again hides it', () => {
   const model = makeModel()
   model.toggleTrack('sequence-logo')
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain('sequence-logo')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('sequence-logo')
   model.toggleTrack('sequence-logo')
-  expect(model.turnedOnTracks.map(t => t.model.id)).not.toContain(
-    'sequence-logo',
-  )
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('sequence-logo')
 })
 
 test('an on-by-default track still toggles off and back on', () => {
   const model = makeModel()
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain('conservation')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('conservation')
   model.toggleTrack('conservation')
-  expect(model.turnedOnTracks.map(t => t.model.id)).not.toContain(
-    'conservation',
-  )
+  expect(model.shownTracks.map(t => t.model.id)).not.toContain('conservation')
   model.toggleTrack('conservation')
-  expect(model.turnedOnTracks.map(t => t.model.id)).toContain('conservation')
+  expect(model.shownTracks.map(t => t.model.id)).toContain('conservation')
 })
 
 test('the conserved column draws one full-height letter', async () => {
@@ -126,10 +120,10 @@ test('every glyph stays inside the track band', async () => {
   // the export stacks the tracks, so the logo's band is offset by whatever is
   // drawn above it -- assert against that band rather than against 0..height,
   // which would pass only while the logo happened to be the first track
-  const above = model.turnedOnTracks
+  const above = model.shownTracks
     .slice(
       0,
-      model.turnedOnTracks.findIndex(t => t.model.id === 'sequence-logo'),
+      model.shownTracks.findIndex(t => t.model.id === 'sequence-logo'),
     )
     .reduce((a, t) => a + t.model.height, 0)
   const bandTop = above

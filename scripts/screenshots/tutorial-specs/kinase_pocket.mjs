@@ -46,8 +46,8 @@ export const specs = [
   },
   {
     name: 'kinase-pocket-logo',
-    // same 474 rows, now with the sequence logo on (a turnedOffTracks value
-    // of false turns on a track that is hidden by default) and the pocket's
+    // same 474 rows, now with the sequence logo on (`show: true` in `tracks`
+    // turns on a track that is hidden by default) and the pocket's
     // three landmark columns
     // plus one non-conserved control column called out. The logo and the
     // conservation track both summarize all 474 rows regardless of how few
@@ -61,7 +61,7 @@ export const specs = [
       rowHeight: 2,
       drawLabels: false,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-      turnedOffTracks: { 'sequence-logo': false },
+      tracks: { 'sequence-logo': { show: true } },
       // persisted bands under the four called-out columns, in 1-based
       // alignment coordinates (unlike the annotation anchors below, which
       // are 0-based pixel offsets), so the live link shows the same four
@@ -161,7 +161,10 @@ export const specs = [
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
       // both tracks summarize all 474 rows, not the two visible here, so
       // they are off
-      turnedOffTracks: { conservation: true, 'property-conservation': true },
+      tracks: {
+        conservation: { show: false },
+        'property-conservation': { show: false },
+      },
       scrollX: -(GATEKEEPER - 8) * 34,
       // ABL1/ABL2 are rows 101/102 of the 474-leaf FastTree order (found by
       // reading window.MSAVIEW_MODEL.leaves in a render; the app's tip order
@@ -200,7 +203,10 @@ export const specs = [
       colWidth: 34,
       rowHeight: 46,
       residueColor: { scale: { scheme: 'clustalx_protein_dynamic' } },
-      turnedOffTracks: { conservation: true, 'property-conservation': true },
+      tracks: {
+        conservation: { show: false },
+        'property-conservation': { show: false },
+      },
       scrollX: -(GATEKEEPER - 8) * 34,
       // CDK2/CDK3/CDK1 are rows 261-263, adjacent in that order (not
       // numeric order) in the FastTree tip layout
