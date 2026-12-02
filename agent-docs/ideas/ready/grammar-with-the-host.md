@@ -11,7 +11,8 @@ description:
 (`plugins/marks/src/LinearMarkDisplay/configSchema.ts`,
 `packages/display-kit/src/rowsConfigSchema.ts`,
 `packages/core/src/util/colorScale.ts`): parts with their own `show` and
-`encoding` (`residues`, `labels`, `branches`, `nodes`, the top-level
+`encoding` (`residues` with its `letters`, `labels` with `show` and `align`,
+`branches` with `show` and `lengths`, `nodes`, `overview`, the top-level
 `encoding`), `rows` and `facet`, `tracks`, one `color` channel per single-paint
 mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
 `position`, and the host's predicate semantics and ordinal spelling
@@ -75,6 +76,24 @@ draw differently). The "Upgrading from 11" tables in `docs/layers.md` list every
   the first annotation, and checks `showDomains` alone; it should read
   `resolvedMarks`. Its `ConnectedDomain.kind` (`domain` or `site`) is a
   cross-plugin contract, not a snapshot member.
+- **The column settings are one group.** `hideGaps`, `allowedGappyness`,
+  `consensusInGaps` and `keepReferenceColumns` decide which alignment columns
+  draw, and would read as a
+  `columns: { hideGaps, gappyness, consensus, referenceColumns }` part, or the
+  host's column filter. Each is a top-level key in 12.0, and
+  jbrowse-plugin-tview sets two through `defaults`. Parked: the host has no
+  column part to match yet.
+- **`showDomains` duplicates `marks: []`.** Both stop the alignment drawing
+  feature marks; `showDomains: false` also keeps the panels and tracks drawing
+  and is what **Show annotations** toggles. One of them should go, likely
+  `showDomains` in favor of a `show` on the marks. Parked: the toggle keeps
+  `marks` while hidden, which `marks: []` would lose.
+- **`turnedOffFeatures` and `showOnly` overlap 12.0 members.**
+  `turnedOffFeatures` hides features by accession, as `hiddenCategories` hides
+  them by a field's value, and `showOnly` focuses a subtree, as a clade's
+  `op: "focus"` does. Folding them in is a lift of each into the other; parked
+  until the hiding of a single feature and a reader's focus click have a
+  spelling there.
 - **The plugin names a launch key it does not read.** The view lists a top-level
   key no property reads; a launch key the plugin consumes before the snapshot
   needs the plugin's own notice.
