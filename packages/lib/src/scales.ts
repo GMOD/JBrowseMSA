@@ -41,8 +41,9 @@ export type ScaleType = 'ordinal' | 'linear' | 'log' | 'threshold' | 'identity'
  * - `domainQuantile`: the nearest-rank quantile an open end follows, from 0.5
  *   to 1 (the default, the extremes)
  * - `reverse`: turns the ramp round
- * - `names`: the key's name for each ordinal or identity `domain` value, or
- *   each threshold interval, in order
+ * - `names`: the key's name for each ordinal or identity `domain` value, each
+ *   threshold interval, or a ramp's two ends, `domainMin`'s then
+ *   `domainMax`'s, in order
  * - `unknown`: the color of every value an ordinal scale's `domain` leaves
  *   out, d3's `ordinal.unknown`, keyed as one `Other` row; `""` is the
  *   no-value grey
@@ -409,8 +410,12 @@ function resolveRamp(
       const offset = i / (gradientStops - 1)
       return { offset, color: colorAtT(offset) }
     }),
-    minLabel: `${lo < domain[0] ? '≤' : ''}${formatEnd(domain[0])}`,
-    maxLabel: `${hi > domain[1] ? '≥' : ''}${formatEnd(domain[1])}`,
+    minLabel:
+      scale?.names?.[0] ??
+      `${lo < domain[0] ? '≤' : ''}${formatEnd(domain[0])}`,
+    maxLabel:
+      scale?.names?.[1] ??
+      `${hi > domain[1] ? '≥' : ''}${formatEnd(domain[1])}`,
   }
   return {
     kind: type,

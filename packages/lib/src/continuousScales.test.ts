@@ -276,3 +276,23 @@ test('each combination of members no one member can refuse is a problem', () => 
     }),
   ).toEqual([])
 })
+
+test("scale.names names a ramp's two ends, and a third is a problem", () => {
+  const scale = {
+    type: 'linear' as const,
+    domainMin: 0,
+    domainMax: 1,
+    names: ['benign', 'pathogenic'],
+  }
+  const [bar] = resolveScale(scale, ['0.2', '0.9']).items
+  expect(bar?.gradient).toMatchObject({
+    minLabel: 'benign',
+    maxLabel: 'pathogenic',
+  })
+  expect(colorProblems({ scale }).map(p => p.rule)).toEqual([])
+  expect(
+    colorProblems({ scale: { ...scale, names: ['a', 'b', 'c'] } }).map(
+      p => p.rule,
+    ),
+  ).toEqual(['names-domain'])
+})

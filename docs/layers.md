@@ -789,7 +789,7 @@ no tint. Each field lists its own legend.
 | `scale.domainMid`      | the value a ramp's middle color marks, for a diverging ramp such as `redblue`                                                                                |
 | `scale.domainQuantile` | the nearest-rank quantile an unset end follows, from 0.5 to 1 (default 1, the extremes)                                                                      |
 | `scale.reverse`        | `true` turns the ramp round                                                                                                                                  |
-| `scale.names`          | the legend's name for each ordinal or identity `domain` value or each threshold interval, in order                                                           |
+| `scale.names`          | the legend's name for each ordinal or identity `domain` value, each threshold interval, or a ramp's two ends, `domainMin`'s then `domainMax`'s, in order     |
 | `scale.unknown`        | an ordinal scale's color for every value its `domain` leaves out, listed as one `Other` row; `""` is the grey                                                |
 | `scale.invalid`        | the color of a record with no value, on every scale but identity, listed under `legend.missingLabel` or `(no value)`                                         |
 | `legend.title`         | the legend's title; records with the same scale and title share one scale                                                                                    |
@@ -848,8 +848,8 @@ carries a note saying so.
 
 A `linear` or `log` scale reads each value as a number and colors it from a ramp
 between `domainMin` and `domainMax`. Its legend is a gradient bar with the two
-ends printed under it. A `log` scale spaces the ramp by orders of magnitude and
-reads only the positive values.
+ends printed under it, or the two `scale.names` gives them. A `log` scale spaces
+the ramp by orders of magnitude and reads only the positive values.
 
 ```json
 {

@@ -244,22 +244,22 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
         'an identity scale paints each value as the color it names and reads no range or scheme; domain lists the colors its legend names',
     })
   }
+  const ramp = kind === 'linear' || kind === 'log'
   const named =
     kind === 'ordinal' || kind === 'identity'
       ? domain.length
       : kind === 'threshold'
         ? domain.length + 1
-        : undefined
-  if (names.length > 0 && names.length !== named) {
+        : 2
+  if (ramp ? names.length > 2 : names.length > 0 && names.length !== named) {
     const what =
       kind === 'ordinal' ? 'value' : kind === 'identity' ? 'color' : 'interval'
     problems.push({
       rule: 'names-domain',
       slot: 'scale.names',
-      message:
-        named === undefined
-          ? "scale.names names an ordinal scale's domain values, an identity scale's colors or a threshold scale's intervals, and a ramp has none of them"
-          : `scale.names gives each ${what} its name in the legend, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}`,
+      message: ramp
+        ? `scale.names gives a ramp's two ends their names in the legend, domainMin's then domainMax's, and ${names.length} names meet 2 ends: a name past them names nothing, since a ramp names no middle`
+        : `scale.names gives each ${what} its name in the legend, and ${names.length} ${names.length === 1 ? 'name meets' : 'names meet'} ${named} ${named === 1 ? what : `${what}s`}`,
     })
   }
   if (unknown !== undefined) {
