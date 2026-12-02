@@ -125,6 +125,7 @@ import {
   treeOrders,
 } from './constants.ts'
 import { createPaletteMap } from './createPaletteMap.ts'
+import { definedMembers } from './definedMembers.ts'
 import { exportFileName } from './exportFileName.ts'
 import { featureName, featureValues } from './featureFields.ts'
 import {
@@ -6941,20 +6942,22 @@ function stateModelFactory({
     .preProcessSnapshot((snapshot: unknown) =>
       liftSpellings(snapshot, defaults),
     )
-    .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) => ({
+    .postProcessSnapshot(({ data, columnTracks, snapshotInput, ...rest }) =>
       // stripDefault handles per-property defaults; this drops inline documents
-      // whose filehandle can refetch them
-      ...rest,
-      ...smallColumnTracks(columnTracks, maxInlineSnapshotBytes),
-      data: {
-        ...(rest.treeFilehandle ? {} : { tree: data.tree }),
-        ...(rest.msaFilehandle ? {} : { msa: data.msa }),
-        ...(rest.treeMetadataFilehandle
-          ? {}
-          : { treeMetadata: data.treeMetadata }),
-        ...(rest.gffFilehandle ? {} : { gff: data.gff }),
-      },
-    }))
+      // whose filehandle can refetch them, and the keys of unset properties
+      definedMembers({
+        ...rest,
+        ...smallColumnTracks(columnTracks, maxInlineSnapshotBytes),
+        data: definedMembers({
+          ...(rest.treeFilehandle ? {} : { tree: data.tree }),
+          ...(rest.msaFilehandle ? {} : { msa: data.msa }),
+          ...(rest.treeMetadataFilehandle
+            ? {}
+            : { treeMetadata: data.treeMetadata }),
+          ...(rest.gffFilehandle ? {} : { gff: data.gff }),
+        }),
+      }),
+    )
 }
 
 export default stateModelFactory

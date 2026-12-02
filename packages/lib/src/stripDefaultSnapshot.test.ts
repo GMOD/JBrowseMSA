@@ -1,4 +1,4 @@
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import stateModelFactory, { defaultTrackHeights } from './model.ts'
@@ -30,6 +30,81 @@ test('default view produces a minimal snapshot (defaults stripped)', () => {
   expect(snap.type).toBe('MsaView')
   // no empty document strings either, which every shared URL used to carry
   expect(JSON.stringify(snap.data)).toBe('{}')
+})
+
+test('a default view writes only its id, type and data, as keys', () => {
+  const model = MsaView.create({ type: 'MsaView' })
+  expect(Object.keys(getSnapshot(model)).toSorted()).toEqual([
+    'data',
+    'id',
+    'type',
+  ])
+  expect(Object.keys(getSnapshot(model).data)).toEqual([])
+})
+
+test('a part set and then cleared leaves no key in the snapshot', () => {
+  const model = MsaView.create({ type: 'MsaView' })
+  model.setLabels({ show: false })
+  model.setBranches({ show: false })
+  model.setNodes({ show: false })
+  model.setEncoding({ color: { value: 'red' } })
+  model.setRowSort(['a'])
+  model.setFacet('host')
+  model.setMarks([])
+  model.setOverviewShown(true)
+  expect(Object.keys(getSnapshot(model))).toEqual(
+    expect.arrayContaining([
+      'labels',
+      'branches',
+      'nodes',
+      'encoding',
+      'rows',
+      'facet',
+      'marks',
+      'overview',
+    ]),
+  )
+  model.setLabels(undefined)
+  model.setBranches(undefined)
+  model.setNodes(undefined)
+  model.setEncoding(undefined)
+  model.setRowSort(undefined)
+  model.setFacet(undefined)
+  model.setMarks(undefined)
+  model.setOverviewShown(false)
+  expect(Object.keys(getSnapshot(model)).toSorted()).toEqual([
+    'data',
+    'id',
+    'type',
+  ])
+})
+
+test('a snapshot without the unset keys applies back to the same snapshot', () => {
+  const model = MsaView.create({ type: 'MsaView', labels: { show: false } })
+  const snapshot = getSnapshot(model)
+  applySnapshot(model, snapshot)
+  expect(getSnapshot(model)).toEqual(snapshot)
+  model.setLabels(undefined)
+  applySnapshot(model, snapshot)
+  expect(model.labels).toEqual({ show: false })
+})
+
+test('a host composing the model writes no unset key either', () => {
+  const Composed = types.compose(
+    'Composed',
+    stateModelFactory(),
+    types.model({
+      type: types.literal('Composed'),
+      note: types.maybe(types.string),
+    }),
+  )
+  const model = Composed.create({ type: 'Composed', labels: { show: false } })
+  expect(Object.keys(getSnapshot(model)).toSorted()).toEqual([
+    'data',
+    'id',
+    'labels',
+    'type',
+  ])
 })
 
 test('showing every track records only the ones off by default', () => {
