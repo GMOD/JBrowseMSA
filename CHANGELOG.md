@@ -4,6 +4,22 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [12.1.0](https://github.com/GMOD/JBrowseMSA/compare/v12.0.0...v12.1.0) (2026-12-02)
+
+### Bug Fixes
+
+- A live snapshot lists only the keys it writes, as its JSON form does ([8d33d89](https://github.com/GMOD/JBrowseMSA/commit/8d33d897bf887a6ce7f4d2ae07caeba82e639f4a))
+
+### Documentation
+
+- The shorthand table expands a column track's color into encoding.color whatever its mark ([0f7707a](https://github.com/GMOD/JBrowseMSA/commit/0f7707ad6037f60f2ec0386fc33c9ac669054f9a))
+
+### Features
+
+- SetRowSort sets rows.sort and keeps the filter, color and tree ([467473b](https://github.com/GMOD/JBrowseMSA/commit/467473b2cbd21749ea6056a0b8b6e37dd158719b))
+- RequestedCellsFilledBy names what residues asks to fill the cells ([739bcfb](https://github.com/GMOD/JBrowseMSA/commit/739bcfbee812be60e353e3fc36dbd42447dc622e))
+- LiftedSpellings lists each 11.x member a load read, with its 12.0 spelling ([fdffc8a](https://github.com/GMOD/JBrowseMSA/commit/fdffc8a4681dfe49b70485b8e42743300a3e0c2b))
+
 ## [12.0.0](https://github.com/GMOD/JBrowseMSA/compare/v11.3.0...v12.0.0) (2026-12-02)
 
 ### Bug Fixes
