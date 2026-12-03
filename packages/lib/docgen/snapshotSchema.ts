@@ -198,12 +198,12 @@ function resolvedDefault(
         ? checker.getAliasedSymbol(symbol)
         : symbol
     const declaration = target?.valueDeclaration
-    return declaration &&
-      (ts.isVariableDeclaration(declaration) ||
-        ts.isParameter(declaration)) &&
-      declaration.initializer
-      ? resolvedDefault(declaration.initializer, checker)
-      : undefined
+    const initializer =
+      declaration &&
+      (ts.isVariableDeclaration(declaration) || ts.isParameter(declaration))
+        ? declaration.initializer
+        : undefined
+    return initializer ? resolvedDefault(initializer, checker) : undefined
   } else {
     return undefined
   }
