@@ -8,7 +8,6 @@ here too: agents copy this file's prose as house voice.
 - **Regenerating a figure leaves `git status` clean.** `docs/media` bytes live
   in S3 behind `media.lock` and reach anyone else only through `pnpm media:push`
   (`scripts/media-store/README.md`).
-
 - **Read `packages/lib/schema/MsaView.md` before writing a snapshot, a spec or
   `MSAViewer` props.** It lists every member with its type, default and doc;
   `MsaSpec.md` adds the shorthand a spec may use and `MSAViewerProps.md` lists
