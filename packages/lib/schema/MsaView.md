@@ -23,7 +23,7 @@ comment. A type name refers to a section under Types.
 - `overview`: `Overview` — the whole tree drawn small above the tree panel, with
   the focused subtree boxed: `show` draws it, and `height` is its band's height
   in px. A click on it focuses the subtree under the pointer
-- `residues`: `Residues`, default `defaultResidues` — the residues,
+- `residues`: `Residues`, default `{}` — the residues,
   `{encoding: {fill, color}}`: `fill` paints each cell and `color` each letter,
   each the letter through a scheme or a `domain` and `range`. A `fill` reading
   `feature`, the default, gives the cells to the feature marks while one draws a

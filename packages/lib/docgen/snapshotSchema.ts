@@ -199,7 +199,8 @@ function resolvedDefault(
         : symbol
     const declaration = target?.valueDeclaration
     return declaration &&
-      ts.isVariableDeclaration(declaration) &&
+      (ts.isVariableDeclaration(declaration) ||
+        ts.isParameter(declaration)) &&
       declaration.initializer
       ? resolvedDefault(declaration.initializer, checker)
       : undefined

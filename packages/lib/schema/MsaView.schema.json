@@ -23,7 +23,7 @@
     "residues": {
       "description": "the residues, `{encoding: {fill, color}}`: `fill` paints each cell and\n`color` each letter, each the letter through a scheme or a `domain`\nand `range`. A `fill` reading `feature`, the default, gives the cells\nto the feature marks while one draws a feature.\n`resolvedResidues` has each channel in effect. See docs/layers.md",
       "$ref": "#/$defs/Residues",
-      "x-default": "defaultResidues"
+      "default": {}
     },
     "showColumnStats": {
       "description": "show a tooltip with the hovered column's value for a track while\nhovering that track: the conservation scores, the logo's composition,\nan arc's partner columns",
