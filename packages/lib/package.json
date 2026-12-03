@@ -20,6 +20,7 @@
   "files": [
     "dist",
     "bundle",
+    "schema",
     "src",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx"
@@ -36,6 +37,7 @@
     "build": "pnpm clean && pnpm build:esm && pnpm build:umd",
     "statedocs": "node --experimental-strip-types docgen/generateStateModelDocs.ts",
     "poststatedocs": "oxfmt apidocs",
+    "schema": "node --experimental-strip-types docgen/generateSchema.ts",
     "test": "vitest"
   },
   "peerDependencies": {

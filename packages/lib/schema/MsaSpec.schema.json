@@ -1,0 +1,2170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MsaView spec",
+  "description": "An MsaView snapshot that may use the short forms `expandSpec` expands: `msa` and `tree` as a url or the text itself, `query` as the row every highlight, region and column track refers to, and string highlights and regions such as \"102-292 DNA-binding\". The app's `?spec=` parameter and jbrowse-plugin-msaview's session spec read it. A snapshot is also a valid spec.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "description": "hardcoded view type",
+      "const": "MsaView"
+    },
+    "treeAreaWidth": {
+      "description": "width of the area the tree and its labels draw in, px. Undefined fits\nthe area to the labels and the tree; `effectiveTreeAreaWidth` reads\nthe width either way",
+      "type": "number"
+    },
+    "treeWidth": {
+      "description": "width of the tree within the tree area, px. Undefined gives the tree\nthe area less the labels; `effectiveTreeWidth` reads the width either\nway",
+      "type": "number"
+    },
+    "overview": {
+      "description": "the whole tree drawn small above the tree panel, with the focused\nsubtree boxed: `show` draws it, and `height` is its band's height in\npx. A click on it focuses the subtree under the pointer",
+      "$ref": "#/$defs/Overview"
+    },
+    "residues": {
+      "description": "the residues, `{encoding: {fill, color}}`: `fill` paints each cell and\n`color` each letter, each the letter through a scheme or a `domain`\nand `range`. A `fill` reading `feature`, the default, gives the cells\nto the feature marks while one draws a feature.\n`resolvedResidues` has each channel in effect. See docs/layers.md",
+      "$ref": "#/$defs/Residues",
+      "x-default": "defaultResidues"
+    },
+    "showColumnStats": {
+      "description": "show a tooltip with the hovered column's value for a track while\nhovering that track: the conservation scores, the logo's composition,\nan arc's partner columns",
+      "type": "boolean",
+      "default": true
+    },
+    "msaFormat": {
+      "description": "force the MSA data to be parsed as a specific format instead of relying\non auto-detection (which is ambiguous between e.g. fasta and a3m)",
+      "$ref": "#/$defs/MSAFormat"
+    },
+    "id": {
+      "description": "id of view, randomly generated if not provided",
+      "type": "string"
+    },
+    "showDomains": {
+      "type": "boolean",
+      "default": true
+    },
+    "showDomainLegend": {
+      "description": "whether the domain legend is expanded. The legend floats over the\ntop-right of the alignment and covers residues, so a session or\nfigure can open with it collapsed.",
+      "type": "boolean",
+      "default": true
+    },
+    "hideGaps": {
+      "type": "boolean",
+      "default": true
+    },
+    "trimToSelection": {
+      "description": "hide every column outside `selection`, the way `hideGaps` hides the\ngappy ones. Without a selection every column shows.",
+      "type": "boolean",
+      "default": false
+    },
+    "allowedGappyness": {
+      "type": "number",
+      "default": 100
+    },
+    "embeddedMode": {
+      "description": "draws the toolbar's menus and Settings as icons without text, for a\nhost with little room, such as a JBrowse view",
+      "type": "boolean",
+      "default": false
+    },
+    "scrollZoom": {
+      "description": "zoom in/out on plain mouse-wheel without holding ctrl",
+      "type": "boolean",
+      "default": false
+    },
+    "scrollZoomAxis": {
+      "description": "which cell dimensions a wheel zoom scales, while `scrollZoom` is on",
+      "enum": ["both", "horizontal", "vertical"],
+      "default": "both"
+    },
+    "height": {
+      "description": "height of the div containing the view, px",
+      "type": "number",
+      "default": 550
+    },
+    "rowHeight": {
+      "description": "height of each row, px",
+      "type": "number",
+      "default": 16
+    },
+    "scrollY": {
+      "description": "scroll position, Y-offset, px",
+      "type": "number",
+      "default": 0
+    },
+    "scrollX": {
+      "description": "scroll position, X-offset, px",
+      "type": "number",
+      "default": 0
+    },
+    "colWidth": {
+      "description": "width of columns, px",
+      "type": "number",
+      "default": 12
+    },
+    "treeFilehandle": {
+      "description": "filehandle object for the tree",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LegacyFileLocation"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "LocalPathLocation"
+            },
+            "localPath": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "localPath"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "BlobLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "blobId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "blobId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "FileHandleLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "handleId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "handleId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "UriLocation"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "baseUri": {
+              "type": "string"
+            },
+            "internetAccountId": {
+              "type": "string"
+            },
+            "internetAccountPreAuthorization": {
+              "type": "object",
+              "properties": {
+                "internetAccountType": {
+                  "type": "string"
+                },
+                "authInfo": {}
+              },
+              "required": ["internetAccountType"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["locationType", "uri"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "msaFilehandle": {
+      "description": "filehandle object for the MSA (which could contain a tree e.g. with\nstockholm files)",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LegacyFileLocation"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "LocalPathLocation"
+            },
+            "localPath": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "localPath"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "BlobLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "blobId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "blobId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "FileHandleLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "handleId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "handleId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "UriLocation"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "baseUri": {
+              "type": "string"
+            },
+            "internetAccountId": {
+              "type": "string"
+            },
+            "internetAccountPreAuthorization": {
+              "type": "object",
+              "properties": {
+                "internetAccountType": {
+                  "type": "string"
+                },
+                "authInfo": {}
+              },
+              "required": ["internetAccountType"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["locationType", "uri"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "treeMetadataFilehandle": {
+      "description": "filehandle object for tree metadata",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LegacyFileLocation"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "LocalPathLocation"
+            },
+            "localPath": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "localPath"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "BlobLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "blobId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "blobId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "FileHandleLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "handleId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "handleId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "UriLocation"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "baseUri": {
+              "type": "string"
+            },
+            "internetAccountId": {
+              "type": "string"
+            },
+            "internetAccountPreAuthorization": {
+              "type": "object",
+              "properties": {
+                "internetAccountType": {
+                  "type": "string"
+                },
+                "authInfo": {}
+              },
+              "required": ["internetAccountType"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["locationType", "uri"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "gffFilehandle": {
+      "description": "filehandle object for a GFF file of overlay annotations",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LegacyFileLocation"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "LocalPathLocation"
+            },
+            "localPath": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "localPath"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "BlobLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "blobId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "blobId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "FileHandleLocation"
+            },
+            "name": {
+              "type": "string"
+            },
+            "handleId": {
+              "type": "string"
+            }
+          },
+          "required": ["locationType", "name", "handleId"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locationType": {
+              "const": "UriLocation"
+            },
+            "uri": {
+              "type": "string"
+            },
+            "baseUri": {
+              "type": "string"
+            },
+            "internetAccountId": {
+              "type": "string"
+            },
+            "internetAccountPreAuthorization": {
+              "type": "object",
+              "properties": {
+                "internetAccountType": {
+                  "type": "string"
+                },
+                "authInfo": {}
+              },
+              "required": ["internetAccountType"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["locationType", "uri"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "currentAlignment": {
+      "type": "number",
+      "default": 0
+    },
+    "collapsed": {
+      "description": "array of tree parent nodes that are 'collapsed' (all children are\nhidden)",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "rotated": {
+      "description": "tree nodes whose children draw in reverse order, which is ggtree's\n`rotate`: the same tree, with the clades on either side of the node\nswapped",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "showOnly": {
+      "description": "focus on particular subtree",
+      "type": "string"
+    },
+    "cladesSeeded": {
+      "description": "whether the clades' `collapse`, `focus` and `rotate` ops have\nseeded `collapsed`, `showOnly` and `rotated`, so a restored snapshot\nkeeps what the reader changed after the seeding",
+      "type": "boolean",
+      "default": false
+    },
+    "tracks": {
+      "description": "the user's choices per track, keyed by track id: `show`, and\n`height` in px for a track a divider resizes.\nA track's own default answers for a member left out\n(`defaultHiddenTracks` or the host's `defaults.tracks` for `show`,\n`defaultTrackHeights` for `height`), and an entry holding neither\nis dropped, so an untouched viewer adds nothing to the shared URL.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "show": {
+            "type": "boolean"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "default": {}
+    },
+    "columnTracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ColumnTrackShorthand"
+      }
+    },
+    "residueMappings": {
+      "description": "row-to-structure residue correspondence, computed outside the viewer\n(e.g. from SIFTS). Matching by sequence equality places a tagged\nconstruct, a truncation or a subsequence row on the wrong residue.\nSee docs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ResidueMapping"
+      },
+      "default": []
+    },
+    "rowCoordinates": {
+      "description": "the coordinate system each row's residues are numbered in,\n`{row, start, name?}`: residue 1 of `row` is position `start` of the\nsequence `name`. The position ruler numbers the `relativeTo` row's,\nand the tooltips and the Go to box read every row's. Layer positions\nstay residues of the row. See docs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RowCoordinates"
+      },
+      "default": []
+    },
+    "data": {
+      "description": "data from the loaded tree/msa/treeMetadata, generally loaded by\nautorun",
+      "type": "object",
+      "properties": {
+        "tree": {
+          "type": "string"
+        },
+        "msa": {
+          "type": "string"
+        },
+        "treeMetadata": {
+          "type": "string"
+        },
+        "gff": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "default": {}
+    },
+    "turnedOffFeatures": {
+      "description": "the user's departures from each annotation accession's default,\nkeyed by accession with the value meaning \"off\". An untouched\naccession is absent and takes its\ndefault, so the shared URL grows only with the user's filters",
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "default": {}
+    },
+    "relativeTo": {
+      "type": "string"
+    },
+    "consensusInGaps": {
+      "description": "in a column where the `relativeTo` row has a gap, draw a residue\nmatching the column's consensus as a dot on a tinted cell, so an\ninsertion most rows share reads as one band and the residues that\ndiffer inside it keep their color",
+      "type": "boolean",
+      "default": false
+    },
+    "keepReferenceColumns": {
+      "description": "hiding gappy columns keeps every column the `relativeTo` row has a\nresidue in, so only columns the reference lacks, such as rare\ninsertions, are hidden",
+      "type": "boolean",
+      "default": false
+    },
+    "highlightColumns": {
+      "description": "declarative seed for the highlighted-columns overlay (visible column\nindices). Unlike the volatile `highlightedColumns` (driven by\ntransient genome-hover sync), this persists in the snapshot/URL so a\nshared link can open with specific columns highlighted. Applied once\nin afterCreate.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HighlightShorthand"
+      }
+    },
+    "features": {
+      "description": "features on the rows as data, `{row, start, end, name, ...}` in\nresidues of each row, drawn with the GFF's annotations. Persists in\nthe snapshot and the URL.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Feature"
+      },
+      "default": []
+    },
+    "selection": {
+      "description": "the block the reader selected: `{start, end}` columns of the file,\n1-based inclusive like a column highlight, and `rows` by name, every\nrow where absent. Undefined until something is selected, so a view\nwithout one adds nothing to the shared URL.",
+      "$ref": "#/$defs/MsaSelection"
+    },
+    "region": {
+      "$ref": "#/$defs/RegionShorthand"
+    },
+    "clades": {
+      "description": "clades of the tree with a mark drawn over them or an op applied to\ntheir node. `mrca` names tips\nwhose common ancestor is the clade, or `range` its first and last\ntip in display order, and `tips` is the leaf count the producer\nmeasured. `mark` is `band` or `bracket`, and `op` is `collapse`,\n`focus` or `rotate`. See docs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Clade"
+      },
+      "default": []
+    },
+    "labels": {
+      "description": "the tip labels: `encoding.color` paints each label from a\n`rowData` field through a color object, or in one color as\n`{value}`, and `encoding.text: {field}` names the `rowData` field\neach label draws in place of `genome`. See docs/layers.md",
+      "$ref": "#/$defs/Labels"
+    },
+    "branches": {
+      "description": "the tree's edges: `encoding.color` paints an edge whose tips all\nshare one value of a `rowData` field. See docs/layers.md",
+      "$ref": "#/$defs/Branches"
+    },
+    "nodes": {
+      "description": "the tree's internal nodes: `show` draws the bubble on each node,\ntrue by default, `labels.show` the label the Newick file gives it,\nfalse by default, and `encoding.color` fills the bubble from the\nnode's `support` field. The nodes stay clickable either way. See\ndocs/layers.md",
+      "$ref": "#/$defs/Nodes"
+    },
+    "encoding": {
+      "description": "what every feature mark, features panel and features track reads\nwhere it names none: `color`, a field of the feature table through\na color object or one color as `{value}`, and `text: {field}`, the\nfield drawn inside each span. See docs/layers.md",
+      "$ref": "#/$defs/FeatureEncodingSpec"
+    },
+    "hiddenCategories": {
+      "description": "the `{field, value}` pairs the reader turned off by clicking a\nlegend row, as jbrowse-components' ADR-246 names them. A hide\napplies wherever an ordinal or identity scale reads its field: the\nrow marks that value colors draw unpainted, and the features\ncarrying it leave the overlay, the row panels and the tracks. It\nwaits, unapplied, while no such scale reads the field. The accession\nkey's rows toggle `turnedOffFeatures` instead, which the filter\ndialog writes. See docs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/HiddenCategory"
+      },
+      "default": []
+    },
+    "rowPanels": {
+      "description": "panels drawn between the tree and the alignment:\n`{mark: \"rect\", encoding: {color}, width?, name?}` fills one cell\nper row from a `rowData` field,\n`{mark: \"features\", coordinates, filter?, encoding?, transform?,\nwidth?, name?}` draws the spans the GFF carries that pass every `filter`\ntest, `{mark: \"bar\" | \"point\",\nencoding: {x: {field, scale?}, color?}}` draws a numeric field along\nan axis, and `{mark: \"text\", encoding: {text: {field}, color?}}`\nprints a field. See docs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RowPanelSpec"
+      },
+      "default": []
+    },
+    "rows": {
+      "description": "the row axis: `filter` keeps the rows passing every field\npredicate over `rowData` (`equal`, `lt`, `lte`, `gt`, `gte`,\n`range`, `oneOf`, `valid`); `sort` lists row names, which lead in\nthat order, and `{field, order}` keys, which order the rest where\nno tree does; and `tree: {order, root}` sets the order each node's\nchildren draw in (`branchLength` by default, `input`, `ladderize`\nor `ladderizeReverse`) and reroots the tree at the `midpoint` or\non the branch above an `{outgroup}`. Under a tree the named rows\nrotate each clade towards them. See docs/layers.md",
+      "$ref": "#/$defs/Rows"
+    },
+    "facet": {
+      "description": "bands of rows under a label per value of a `rowData` field,\n`{field, sort?}`, where `sort` lists the values whose bands lead.\nA field name is shorthand for `{field}`. See docs/layers.md",
+      "$ref": "#/$defs/RowFacet"
+    },
+    "marks": {
+      "description": "the feature marks the alignment panel draws over its cells, in\ndrawing order: `{mark: \"features\", filter?, encoding?, height?,\nposition?}` draws the spans of the features passing every\n`filter`, over the row or, under `position: \"pile\"`, in sub-rows.\nUnset draws one mark over every feature, and `[]` draws none. See\ndocs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AlignmentFeaturesSpec"
+      }
+    },
+    "snapshotInput": {
+      "description": "the top-level keys the loaded snapshot wrote and notes on an 11.x\nkey written beside its 12.0 spelling, set as the model reads a\nsnapshot and left out of the one it writes, so `dataWarnings` can\nname a key no property reads",
+      "$ref": "#/$defs/SnapshotInput"
+    },
+    "residueColor": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "bgColor": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "colorSchemeName": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "customColorScheme": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "domainFill": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "subFeatureRows": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "turnedOffTracks": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "trackHeights": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "rowTransform": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "treeOrder": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "treeRoot": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "encodings": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "drawNodeBubbles": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "drawNodeLabels": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "drawLabels": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "labelsAlignRight": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "drawTree": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "showBranchLen": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "showTreeOverview": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "overviewHeight": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "drawMsaLetters": {
+      "deprecated": true,
+      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+    },
+    "query": {
+      "description": "The row the spec is about: sets `relativeTo`, and is the `row` of every\nhighlight, region and column track that names none",
+      "type": "string"
+    },
+    "msa": {
+      "description": "a url, or the alignment itself when it spans more than one line",
+      "type": "string"
+    },
+    "tree": {
+      "description": "a url, or a newick string when it starts with \"(\"",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "AlignmentFeaturesSpec": {
+      "description": "The span mark in the alignment panel, over the features passing every\n`filter`: filled and labeled through `encoding` as a features panel is, and\n`height` pixels tall or `{band}` a fraction of the row height. A span as tall\nas the row covers its cells, and a shorter one is a bar at the foot of the\nrow. A mark with `position: \"pile\"` packs its spans into sub-rows, in lanes\nevery piled mark of the row shares, and reads no `height`. See\ndocs/layers.md",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "features"
+        },
+        "filter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPredicate"
+          }
+        },
+        "encoding": {
+          "$ref": "#/$defs/FeatureEncodingSpec"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "band": {
+                  "type": "number"
+                }
+              },
+              "required": ["band"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "position": {
+          "$ref": "#/$defs/MarkPosition"
+        }
+      },
+      "required": ["mark"],
+      "additionalProperties": false
+    },
+    "AlignTransform": {
+      "description": "Shifts each row so that the first feature named `on` starts at zero, which\nis gggenes' `make_alignment_dummies`, whether or not the panel's `filter`\npasses that feature. Only `coordinates: \"sequence\"` reads it.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "align"
+        },
+        "on": {
+          "type": "string"
+        }
+      },
+      "required": ["type", "on"],
+      "additionalProperties": false
+    },
+    "ArcSpec": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": false
+    },
+    "Branches": {
+      "description": "The edges of the tree: `show` draws them, `lengths` lays them out by their\nbranch lengths (false draws a cladogram), and `encoding.color` paints an\nedge whose tips all share one value of a `rowData` field",
+      "type": "object",
+      "properties": {
+        "show": {
+          "type": "boolean"
+        },
+        "lengths": {
+          "type": "boolean"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/PartColor"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Clade": {
+      "description": "A clade of the tree, the mark drawn over it and the op applied to its node.\n`mrca` names tips whose most recent common ancestor is the clade; `range`\nnames the first and last tip of a run in display order, in either order.\n`tips` is the leaf count the producer measured, and a clade that resolves to\na different count is dropped. `label` names the clade beside a bracket, and\na band carrying one draws the label without the bar. An `op` needs the node\nan `mrca` names, so a `range` record takes only a `mark`. A record may carry\nboth, which draws the mark over the clade the op changes. See docs/layers.md",
+      "type": "object",
+      "properties": {
+        "mrca": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "tips": {
+          "type": "number"
+        },
+        "mark": {
+          "$ref": "#/$defs/CladeMark"
+        },
+        "op": {
+          "$ref": "#/$defs/CladeOp"
+        },
+        "color": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": ["tips"],
+      "additionalProperties": false
+    },
+    "CladeMark": {
+      "description": "What the viewer draws over a clade. `band` fills the rows behind it, across\nthe tree and the alignment. `bracket` draws a bar and the clade's `label` in\nthe gutter right of the tip labels.",
+      "enum": ["band", "bracket"]
+    },
+    "CladeOp": {
+      "description": "What the viewer does to a clade's node at load: `collapse` adds it to the\ncollapsed list, `focus` makes it the subtree in focus, and `rotate` adds it\nto the rotated nodes.",
+      "enum": ["collapse", "focus", "rotate"]
+    },
+    "ColorChannel": {
+      "description": "a channel record: a field read through a color object",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/ColorScale"
+        },
+        "legend": {
+          "$ref": "#/$defs/ColorLegend"
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "ColorLegend": {
+      "description": "The guide a color scale draws. `title` is the field when unset, and\n`invalid` names the row a record with no value draws under, the row\n`scale.invalid` colors.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "invalid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColorScale": {
+      "description": "How a channel turns a field's values into colors, spelt as Vega-Lite and\njbrowse-components' displays spell a scale (jbrowse-components' ADR-238 and\nADR-240).\n\n- `type`: `ordinal` (the default) hands each distinct value a color,\n  `linear` and `log` sample a ramp between the domain's ends, `threshold`\n  cuts the number line at the values `domain` lists, and `identity` paints\n  each value as the CSS color it is (jbrowse-components' ADR-243)\n- `domain`: an ordinal scale's values in legend order, each taking the\n  `range` color at its own index, with the field's other values following\n  in natural order; a threshold scale's cuts; the colors an identity\n  scale's legend lists\n- `range`: a list of colors: one per value, the stops of a ramp, or one per\n  threshold interval\n- `scheme`: a palette (`hue`, `set1`, `dark2`, `okabeito`, `tableau10`) for\n  an ordinal scale, a ramp (`viridis`, the default, `magma`, `inferno`,\n  `cividis`, `reds`, `blues`, `redblue`, `purpleorange`) for the others;\n  read where `range` is unset\n- `domainMin`, `domainMax`: a ramp's ends, each following the values where\n  unset\n- `domainMid`: the value a ramp's middle color marks\n- `domainQuantile`: the nearest-rank quantile an open end follows, from 0.5\n  to 1 (the default, the extremes)\n- `reverse`: turns the ramp round\n- `names`: the key's name for each ordinal or identity `domain` value, each\n  threshold interval, or a ramp's two ends, `domainMin`'s then\n  `domainMax`'s, in order\n- `unknown`: the color of every value an ordinal scale's `domain` leaves\n  out, d3's `ordinal.unknown`, keyed as one `Other` row; `\"\"` leaves those\n  values the plain mark. Unset, each takes the next palette color\n- `invalid`: the color of a record with no value, Vega-Lite's `invalid`,\n  on every scale but identity, listed under `legend.invalid`",
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/ScaleType"
+        },
+        "domain": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "domainMin": {
+          "type": "number"
+        },
+        "domainMax": {
+          "type": "number"
+        },
+        "domainMid": {
+          "type": "number"
+        },
+        "domainQuantile": {
+          "type": "number"
+        },
+        "reverse": {
+          "type": "boolean"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknown": {
+          "type": "string"
+        },
+        "invalid": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColorSpec": {
+      "description": "The color object: a channel's `scale` and its `legend`, or one color as\n`value`. It is unset, a constant `value`, or a field read through `scale`,\nthe three states of jbrowse-components' ADR-241: a written field paints,\nand `value` and `name` beside it go unread. Records declaring the same\nscale and legend share one scale. `name` is a constant's legend row.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/ColorScale"
+        },
+        "legend": {
+          "$ref": "#/$defs/ColorLegend"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColorValue": {
+      "description": "A color object holding one color, which every mark it reaches paints in.\n`name` lists the color as one legend row, in a section titled by\n`legend.title`.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "legend": {
+          "$ref": "#/$defs/ColorLegend"
+        }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "ColumnTrackEncoding": {
+      "description": "The channels a column track reads. `y.scale` maps a bar's value onto its\nheight. `color` is one color as `{value}`, or else reads the track's own\nvalues through its `scale`: a bar's or a rect's numbers, a link's `value`,\na text track's upper-case characters, as the cells when `residues` writes\na `fill`, else as the letters. A features track reads `color` and `text` off its spans' fields.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColorChannel"
+            },
+            {
+              "$ref": "#/$defs/ColorSpec"
+            }
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/FieldChannel"
+        },
+        "y": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "$ref": "#/$defs/ValueScaleSpec"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColumnTrackShorthand": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpanSpec"
+          }
+        },
+        "encoding": {
+          "$ref": "#/$defs/ColumnTrackEncoding"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "arcs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArcSpec"
+          }
+        },
+        "position": {
+          "description": "how a features track's overlapping spans share its height",
+          "$ref": "#/$defs/FeaturePosition"
+        },
+        "row": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "mark": {
+          "enum": ["link", "text", "features", "rect", "bar"]
+        },
+        "start": {
+          "description": "the 1-based position `values` begins at",
+          "type": "number"
+        },
+        "color": {
+          "description": "one color, which the model reads into `encoding.color` where the track writes none",
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "ColumnTrackSpec": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "mark": {
+          "enum": ["link", "text", "features", "rect", "bar"]
+        },
+        "values": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "arcs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArcSpec"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpanSpec"
+          }
+        },
+        "encoding": {
+          "$ref": "#/$defs/ColumnTrackEncoding"
+        },
+        "position": {
+          "description": "how a features track's overlapping spans share its height",
+          "$ref": "#/$defs/FeaturePosition"
+        },
+        "row": {
+          "type": "string"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "required": ["id", "name", "mark"],
+      "additionalProperties": false
+    },
+    "Feature": {
+      "description": "A feature on one row as data, the JSON form of a GFF line: `start` and `end`\nare residues of `row`, 1-based and inclusive. `name` is the key the legend,\nthe palette and the filter dialog group features by, `color` overrides the\npalette and any scale, and a `strand` draws the span as an arrow. Every other\nfield is a column the top-level `encoding.color` and `encoding.text` can read.",
+      "type": "object",
+      "properties": {
+        "row": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "description": "a GFF feature type; `exon`, `CDS` and the UTRs draw as numbered segments",
+          "type": "string"
+        },
+        "strand": {
+          "enum": ["-", "+"]
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "required": ["row", "start", "end"],
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      }
+    },
+    "FeatureCoordinates": {
+      "description": "the coordinate system a features panel draws in, ggplot's coord",
+      "enum": ["alignment", "sequence"]
+    },
+    "FeatureEncodingSpec": {
+      "description": "The channels a `features` panel, a features track or an alignment mark\nreads off the feature table: the `color` of each span, one color as\n`{value}` or a field through a scale, and the `text` drawn inside it. The\ntop-level `encoding` holds what each of them reads where it names none.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColorChannel"
+            },
+            {
+              "$ref": "#/$defs/ColorValue"
+            }
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/FieldChannel"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FeaturePosition": {
+      "description": "How overlapping spans share a row's or a track's height: `pile` packs them\ninto lanes, gggenomes' `position_pile`, and `strandpile` packs each strand\non its own, the forward spans above the reverse ones",
+      "enum": ["pile", "strandpile"]
+    },
+    "FieldChannel": {
+      "description": "a channel fed by a field, with no scale between them",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "FieldPredicate": {
+      "description": "A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238\nthere, `packages/core/src/util/fieldPredicate.ts`): the `field` it reads and\nthe tests its value passes, every one given. `equal` names the one value\nkept and `oneOf` a list, and beside each other a value passes both; each\nmember compares in its own type: a number against the value read as a\nnumber, so 1 matches \"1.0\", and text or a boolean against the value's text.\nA `null` member, which R writes for an NA, matches nothing. The bounds\ncompare the value as a number, and `range` holds inclusive bounds with\neither end `null` for open. A value that is\nabsent or empty is missing: `valid: false` passes exactly those,\n`valid: true` the rest, and every other test fails one.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "equal": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "lt": {
+          "type": "number"
+        },
+        "lte": {
+          "type": "number"
+        },
+        "gt": {
+          "type": "number"
+        },
+        "gte": {
+          "type": "number"
+        },
+        "range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "oneOf": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "HiddenCategory": {
+      "description": "A value of a field the reader turned off in a legend, jbrowse-components'\nADR-246. It applies wherever a categorical scale reads `field`: a row's\nmarks draw unpainted, and a feature leaves the overlay, the panels and the\ntracks.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": ["field", "value"],
+      "additionalProperties": false
+    },
+    "Highlight": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "type": "string"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "mark": {
+          "$ref": "#/$defs/HighlightMark"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HighlightMark": {
+      "description": "How a column-span highlight draws. `band` fills its columns across the\nalignment, with its label in a box at the top. `bracket` outlines them and\ndraws a labeled bracket in a strip above the alignment, packed into lanes so\nnested highlights stay apart, and leaves the residue colors unchanged.",
+      "enum": ["band", "bracket"]
+    },
+    "HighlightShorthand": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mark": {
+              "$ref": "#/$defs/HighlightMark"
+            },
+            "color": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "row": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "LabelAlign": {
+      "enum": ["left", "right"]
+    },
+    "Labels": {
+      "description": "The tip labels: `show` draws them, `align` sets them against the tree or\nthe alignment, `encoding.color` paints each label and `encoding.text` names\nthe `rowData` field it draws",
+      "type": "object",
+      "properties": {
+        "show": {
+          "type": "boolean"
+        },
+        "align": {
+          "$ref": "#/$defs/LabelAlign"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/PartColor"
+            },
+            "text": {
+              "$ref": "#/$defs/FieldChannel"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "LegacyFileLocation": {
+      "type": "object",
+      "properties": {
+        "locationType": {},
+        "uri": {
+          "type": "string"
+        },
+        "localPath": {
+          "type": "string"
+        },
+        "blob": {
+          "type": "string"
+        },
+        "handleId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LiftedSpelling": {
+      "description": "an 11.x member a lift read, and the 12.0 spelling the viewer reads it as",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    },
+    "MappedStructure": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": ["experimental", "predicted"]
+        },
+        "asymId": {
+          "type": "string"
+        },
+        "asymIdKind": {
+          "description": "which id `asymId` is, the file's `label_asym_id` or the author's\n`auth_asym_id`. Unset reads as either, label first, which is right for the\ncommon entry whose two ids agree and wrong where they collide.",
+          "enum": ["label", "auth"]
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    },
+    "MarkPosition": {
+      "description": "How an alignment mark's spans share a row: `overlap` draws each over the\nrow, longest first, and `pile` packs overlapping spans into sub-rows, one\nset of lanes between every piled mark of the row",
+      "enum": ["pile", "overlap"]
+    },
+    "MSAFormat": {
+      "enum": ["stockholm", "a3m", "fasta", "emf", "clustal"]
+    },
+    "MsaSelection": {
+      "description": "A block of the alignment the reader selected: columns `start` to `end` of the\nfile, 1-based and inclusive like a Highlight without a row, across the rows\n`rows` names, or across every row where `rows` is absent.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": false
+    },
+    "NodeLabels": {
+      "description": "the label a Newick file gives an internal node, drawn while `show` is on",
+      "type": "object",
+      "properties": {
+        "show": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Nodes": {
+      "description": "The internal nodes of the tree: `show` draws the bubble on each node,\n`labels` the label the Newick file gives it, and `encoding.color` fills the\nbubble from the node's `support` field",
+      "type": "object",
+      "properties": {
+        "show": {
+          "type": "boolean"
+        },
+        "labels": {
+          "$ref": "#/$defs/NodeLabels"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/PartColor"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "NumberValue": {
+      "description": "a channel holding one number for every record",
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "Overview": {
+      "description": "the tree overview: `show` draws it, `height` is its band's height in px",
+      "type": "object",
+      "properties": {
+        "show": {
+          "type": "boolean"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PartColor": {
+      "description": "The color of a part the viewer always draws: a field read through a color\nobject, or one color as `{value}`. See docs/layers.md",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ColorChannel"
+        },
+        {
+          "$ref": "#/$defs/ColorValue"
+        }
+      ]
+    },
+    "Region": {
+      "description": "A span in Highlight coordinates: 1-based inclusive residues of `row`, or\ncolumns of the file without it",
+      "type": "object",
+      "properties": {
+        "row": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": false
+    },
+    "RegionShorthand": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "number"
+            },
+            "end": {
+              "type": "number"
+            },
+            "row": {
+              "type": "string"
+            }
+          },
+          "required": ["start", "end"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ResidueChannel": {
+      "description": "A residue channel's color object. `letter` colors by the residue letter\nthrough `scale`. `feature`, which `fill` reads where `field` is left out,\ngives each cell the color of the feature mark covering it and leaves a cell\nno mark covers plain, and colors by the letter through `scale` while no\nmark draws a feature. `color` reads the letter whatever its `field`.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "enum": ["letter", "feature"]
+        },
+        "scale": {
+          "$ref": "#/$defs/ResidueScale"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResidueMapping": {
+      "description": "The structure residue for each residue of a row, computed outside the viewer\n(SIFTS, an AlphaFold model, a curator). Sequence equality misplaces tagged\nconstructs, truncations and subsequence rows; see docs/layers.md.\n\nPositions are 1-based and inclusive on both sides, as GFF and `highlights`\nare. Structure positions are `label_seq_id`, the index into the entity's\nSEQRES; author numbering carries insertion codes and is not used.\n\n`unobserved` is in structure positions: present in SEQRES with no\ncoordinates, as distinct from a residue the structure lacks.",
+      "type": "object",
+      "properties": {
+        "row": {
+          "type": "string"
+        },
+        "accession": {
+          "type": "string"
+        },
+        "structure": {
+          "$ref": "#/$defs/MappedStructure"
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResidueSegment"
+          }
+        },
+        "unobserved": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "rowLength": {
+          "description": "ungapped length of the row this was computed against. When set, the viewer\nignores the mapping if the loaded row's length differs, as it does after a\nre-alignment, revision or swapped sequence.",
+          "type": "number"
+        },
+        "generated": {
+          "type": "object",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "sourceSha256": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["row", "structure", "segments"],
+      "additionalProperties": false
+    },
+    "Residues": {
+      "description": "The residues of the alignment. `encoding.fill` paints each cell and\n`encoding.color` each letter, and `letters.show: false` leaves the letters\nout. `encoding` left out is the host's default encoding, else `{fill: {}}`,\na fill reading `feature`. See docs/layers.md",
+      "type": "object",
+      "properties": {
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "$ref": "#/$defs/ResidueChannel"
+            },
+            "color": {
+              "$ref": "#/$defs/ResidueChannel"
+            }
+          },
+          "additionalProperties": false
+        },
+        "letters": {
+          "type": "object",
+          "properties": {
+            "show": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResidueScale": {
+      "description": "A residue channel's scale. `scheme` names a built-in scheme, and `domain`\nlists residue letters that take the `range` color at their own index. A\n`domain` wins over `scheme` and leaves every letter it does not list\nuncolored.",
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResidueSegment": {
+      "type": "object",
+      "properties": {
+        "rowStart": {
+          "type": "number"
+        },
+        "rowEnd": {
+          "type": "number"
+        },
+        "structStart": {
+          "type": "number"
+        },
+        "structEnd": {
+          "type": "number"
+        }
+      },
+      "required": ["rowStart", "rowEnd", "structStart", "structEnd"],
+      "additionalProperties": false
+    },
+    "RowBarSpec": {
+      "description": "A bar per row, from the panel's left edge to its `x` field's value through\n`encoding.x.scale`, filled through `encoding.color` where one is set, which\nis ggtree's `geom_facet(geom_col)`. `width` defaults to 80, and `name`,\nthe title of the axis the header band draws, to the field. A linear scale\nwith no `domainMin` starts at 0.",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "bar"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/ValueChannel"
+            },
+            "color": {
+              "$ref": "#/$defs/ColorChannel"
+            }
+          },
+          "required": ["x"],
+          "additionalProperties": false
+        },
+        "width": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["mark", "encoding"],
+      "additionalProperties": false
+    },
+    "RowCoordinates": {
+      "description": "The coordinate system a row's residues are numbered in: residue 1 is\nposition `start` of the sequence `name`, as a reference row cut from\nchrX starting at 146,993,531 is. The ruler, the tooltips and the Go to box\nread it; every position a layer writes stays a residue of the row. See\ndocs/layers.md",
+      "type": "object",
+      "properties": {
+        "row": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["row", "start"],
+      "additionalProperties": false
+    },
+    "RowFacet": {
+      "description": "Bands of rows by a `rowData` field, each labelled with its value. `sort`\nlists the values whose bands come first.",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "RowFeaturesSpec": {
+      "description": "A features panel: the GFF's spans per row passing every `filter` test, as\narrows where they carry a strand. `coordinates: \"alignment\"` draws them in\nthe alignment's columns, and `coordinates: \"sequence\"` in each row's own\nresidue positions on one linear scale, so a genome with no alignment has an\nx.",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "features"
+        },
+        "coordinates": {
+          "$ref": "#/$defs/FeatureCoordinates"
+        },
+        "width": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPredicate"
+          }
+        },
+        "encoding": {
+          "$ref": "#/$defs/FeatureEncodingSpec"
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AlignTransform"
+          }
+        },
+        "position": {
+          "description": "how overlapping features share the row's height; see docs/layers.md",
+          "$ref": "#/$defs/FeaturePosition"
+        }
+      },
+      "required": ["mark", "coordinates"],
+      "additionalProperties": false
+    },
+    "RowPanelSpec": {
+      "description": "A panel left of the alignment on the row scale, the counterpart of\nColumnTrackSpec on the column scale. See docs/layers.md",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RowRectSpec"
+        },
+        {
+          "$ref": "#/$defs/RowFeaturesSpec"
+        },
+        {
+          "$ref": "#/$defs/RowBarSpec"
+        },
+        {
+          "$ref": "#/$defs/RowPointSpec"
+        },
+        {
+          "$ref": "#/$defs/RowTextSpec"
+        }
+      ]
+    },
+    "RowPointSpec": {
+      "description": "A dot per row at its `x` field's value, as a `bar` reads it,\n`encoding.size.value` pixels across (6 by default, at most the row height):\nggtree's `geom_facet(geom_point)`",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "point"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/ValueChannel"
+            },
+            "color": {
+              "$ref": "#/$defs/ColorChannel"
+            },
+            "size": {
+              "$ref": "#/$defs/NumberValue"
+            }
+          },
+          "required": ["x"],
+          "additionalProperties": false
+        },
+        "width": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["mark", "encoding"],
+      "additionalProperties": false
+    },
+    "RowRectSpec": {
+      "description": "A rect panel: one cell per row, its `color` read from a `rowData` field\nthrough a color object, which is ggtree's `gheatmap`. `width` is in pixels\nand defaults to the row height, and `name` labels the column and defaults\nto the field. Rect panels declaring the same scale and legend title share\none scale and one legend.",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "rect"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/ColorChannel"
+            }
+          },
+          "required": ["color"],
+          "additionalProperties": false
+        },
+        "width": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["mark", "encoding"],
+      "additionalProperties": false
+    },
+    "Rows": {
+      "description": "The row axis: `filter` keeps the rows passing every test, `sort` names the\nrows that lead and the `rowData` fields that order the rest, `color` washes\neach row across the tree gutter and the alignment, and `tree` sets the\ntree's child order and root. See docs/layers.md",
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPredicate"
+          }
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RowSort"
+          }
+        },
+        "color": {
+          "$ref": "#/$defs/PartColor"
+        },
+        "tree": {
+          "$ref": "#/$defs/RowTree"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RowSort": {
+      "description": "An entry of `rows.sort`: a row's name, and the named rows lead in the order\nlisted, or a sort key over a `rowData` field, which orders the rest",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/RowSortKey"
+        }
+      ]
+    },
+    "RowSortKey": {
+      "description": "a sort key over a `rowData` field, ascending unless `order` says not",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "order": {
+          "enum": ["ascending", "descending"]
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "RowTextSpec": {
+      "description": "A `rowData` field printed beside each row in the panel's width, colored\nthrough `encoding.color` where one is set. `width` defaults to 80, and\n`name` to the field.",
+      "type": "object",
+      "properties": {
+        "mark": {
+          "const": "text"
+        },
+        "encoding": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "$ref": "#/$defs/FieldChannel"
+            },
+            "color": {
+              "$ref": "#/$defs/ColorChannel"
+            }
+          },
+          "required": ["text"],
+          "additionalProperties": false
+        },
+        "width": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["mark", "encoding"],
+      "additionalProperties": false
+    },
+    "RowTree": {
+      "description": "the tree beside the rows: the order its children draw in, and its root",
+      "type": "object",
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/TreeOrder"
+        },
+        "root": {
+          "$ref": "#/$defs/TreeRoot"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ScaleType": {
+      "enum": ["linear", "log", "ordinal", "threshold", "identity"]
+    },
+    "SnapshotInput": {
+      "description": "What a snapshot wrote at its top level: `keys`, the ones a lift did not\nread, which the model checks against its own properties, `notes` on an\n11.x key written beside its 12.0 spelling, and `lifted`, each 11.x member\na lift read",
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lifted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiftedSpelling"
+          }
+        }
+      },
+      "required": ["keys", "notes", "lifted"],
+      "additionalProperties": false
+    },
+    "SpanSpec": {
+      "description": "One span of a features track, in the snapshot's own coordinates: 1-based and\ninclusive, alignment columns unless the track names a `row`. A `strand` draws\nit as an arrow, its own `color` wins over any scale, and every field but\n`start` and `end` is one the track's encoding can read.",
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "description": "a GFF feature type; `exon`, `CDS` and the UTRs draw as numbered segments",
+          "type": "string"
+        },
+        "strand": {
+          "enum": ["-", "+"]
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "required": ["start", "end"],
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          }
+        ]
+      }
+    },
+    "TreeOrder": {
+      "description": "The order each node's children draw in, top to bottom. `branchLength` puts\nthe shortest branch first, `input` keeps the file's order, `ladderize` puts\nthe clade with the fewest tips first, so the deep clades step down toward\nthe bottom, and `ladderizeReverse` puts the one with the most tips first.",
+      "enum": ["branchLength", "input", "ladderize", "ladderizeReverse"]
+    },
+    "TreeRoot": {
+      "description": "Where the tree is rooted: `midpoint` halfway along the longest path between\ntwo tips, and `{outgroup}` on the branch above those tips' most recent common\nancestor, or above the rest of the tips' where the outgroup straddles the\nroot the file gives.",
+      "anyOf": [
+        {
+          "enum": ["midpoint"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outgroup": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": ["outgroup"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ValueChannel": {
+      "description": "a channel reading a numeric field through a value scale",
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/ValueScaleSpec"
+        }
+      },
+      "required": ["field"],
+      "additionalProperties": false
+    },
+    "ValueScaleSpec": {
+      "description": "The scale a bar or point mark reads a number through into a length: `linear`\n(the default) or `log`, each end pinned by `domainMin` or `domainMax` or\nfollowing the values, clipped at the nearest-rank `domainQuantile` (0.5 to\n1, the default the extremes)",
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["linear", "log"]
+        },
+        "domainMin": {
+          "type": "number"
+        },
+        "domainMax": {
+          "type": "number"
+        },
+        "domainQuantile": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["type"]
+}

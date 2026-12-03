@@ -37,6 +37,11 @@ jobs:
       - name: Check the model API docs are current
         run: node scripts/check-apidocs.mjs
 
+      # packages/lib/schema is generated from the snapshot and prop types, and a
+      # new or retyped member leaves it describing the old shape
+      - name: Check the snapshot schema is current
+        run: pnpm check:schema
+
       # the README SVGs are the export's own deterministic output, so a renderer
       # change that moves them fails here until `pnpm figures` reruns
       - name: Check the README figures match the renderer

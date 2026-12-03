@@ -7,5 +7,10 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["generateStateModelDocs.ts", "util.ts"]
+  "include": [
+    "generateStateModelDocs.ts",
+    "generateSchema.ts",
+    "snapshotSchema.ts",
+    "util.ts"
+  ]
 }
