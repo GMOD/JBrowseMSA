@@ -42,6 +42,8 @@ export interface SchemaTarget {
   retiredKeys?: Record<string, string>
   extends?: string
   expandedPackages?: string[]
+  omit?: string[]
+  constants?: Record<string, string>
 }
 
 export interface GeneratedSchema {
@@ -377,13 +379,14 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
     }
   }
 
-  const objectSchema = (type: ts.Type): JsonSchema => {
+  const objectSchema = (type: ts.Type, omit: string[] = []): JsonSchema => {
     const members = checker
       .getPropertiesOfType(type)
       .filter(
         symbol =>
           !isFunctionLike(checker.getTypeOfSymbol(symbol)) &&
-          !/^(__|\$)/.test(symbol.name),
+          !/^(__|\$)/.test(symbol.name) &&
+          !omit.includes(symbol.name),
       )
     const required = members
       .filter(symbol => {
@@ -518,9 +521,9 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
   if (target.member && !member) {
     throw new Error(`${target.typeName} has no member ${target.member}`)
   }
-  const root = toSchema(
+  const root = objectSchema(
     member ? checker.getTypeOfSymbol(member) : declared,
-    false,
+    target.omit,
   )
   const retired = Object.fromEntries(
     Object.entries(target.retiredKeys ?? {}).map(([key, description]) => [
@@ -528,6 +531,16 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
       { deprecated: true, description },
     ]),
   )
+  const constants = Object.fromEntries(
+    Object.entries(target.constants ?? {}).map(([key, value]) => [
+      key,
+      { const: value },
+    ]),
+  )
+  const required = [
+    ...Object.keys(constants),
+    ...(root.required ?? []).filter(key => !Object.hasOwn(constants, key)),
+  ]
   return {
     target,
     schema: {
@@ -535,7 +548,8 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
       title: target.title,
       description: target.description,
       ...root,
-      properties: { ...root.properties, ...retired },
+      properties: { ...constants, ...root.properties, ...retired },
+      ...(required.length > 0 ? { required } : {}),
       $defs: sortedDefs(defs),
     },
   }
