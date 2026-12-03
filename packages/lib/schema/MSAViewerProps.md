@@ -565,7 +565,7 @@ A row table as a host passes it: fields per row name. A number or a boolean
 reads as its string, the way a GFF value does, and the viewer leaves out any
 other value. See docs/layers.md
 
-`Record<string, Record>`
+`Record<string, Record<string, boolean | string | number>>`
 
 ### RowFacet
 

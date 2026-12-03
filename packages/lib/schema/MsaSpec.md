@@ -19,9 +19,20 @@ comment. A type name refers to a section under Types.
 Every member of MsaView.md applies too; the members below replace the ones of
 the same name there.
 
-- `columnTracks`: `ColumnTrackShorthand[]`
-- `highlights`: `HighlightShorthand[]`
-- `region`: `RegionShorthand`
+- `columnTracks`: `ColumnTrackShorthand[] | ColumnTrackSpec[]`, default `[]` —
+  tracks supplied as data: per-column values drawn as bars, or a per-column
+  string drawn as a text track. See docs/layers.md
+- `highlights`: `HighlightShorthand[] | Highlight[]`, default `[]` — labeled
+  highlights in 1-based inclusive coordinates: a column span `{start, end}`, a
+  residue span `{row, start, end}` of a named row, or a row set `{rows}`, each
+  with an optional `label` and `color`. A span's `mark` is `band` (the default)
+  or `bracket`, a labeled bracket in the strip above the alignment. Persists in
+  the snapshot and the URL.
+- `region`: `RegionShorthand | Region` — where the view opens, in `highlights`
+  coordinates: `{row, start, end}` zooms onto residues of that row and scrolls
+  the row to the middle, `{start, end}` zooms onto alignment columns. Applied
+  once the alignment and any tree file have loaded, then cleared, so a reloaded
+  session keeps the reader's own scroll.
 - `query`: `string` — The row the spec is about: sets `relativeTo`, and is the
   `row` of every highlight, region and column track that names none
 - `msa`: `string` — a url, or the alignment itself when it spans more than one

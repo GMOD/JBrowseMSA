@@ -1153,7 +1153,20 @@
       "description": "A row table as a host passes it: fields per row name. A number or a boolean\nreads as its string, the way a GFF value does, and the viewer leaves out any\nother value. See docs/layers.md",
       "type": "object",
       "additionalProperties": {
-        "title": "Record"
+        "type": "object",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
       }
     },
     "RowFacet": {

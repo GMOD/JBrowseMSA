@@ -479,10 +479,22 @@
       "default": {}
     },
     "columnTracks": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/ColumnTrackShorthand"
-      }
+      "description": "tracks supplied as data: per-column values drawn as bars, or a\nper-column string drawn as a text track. See docs/layers.md",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColumnTrackShorthand"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColumnTrackSpec"
+          }
+        }
+      ],
+      "default": []
     },
     "residueMappings": {
       "description": "row-to-structure residue correspondence, computed outside the viewer\n(e.g. from SIFTS). Matching by sequence equality places a tagged\nconstruct, a truncation or a subsequence row on the wrong residue.\nSee docs/layers.md",
@@ -549,10 +561,22 @@
       }
     },
     "highlights": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/HighlightShorthand"
-      }
+      "description": "labeled highlights in 1-based inclusive coordinates: a column span\n`{start, end}`, a residue span `{row, start, end}` of a named row,\nor a row set `{rows}`, each with an optional `label` and `color`.\nA span's `mark` is `band` (the default) or `bracket`, a labeled\nbracket in the strip above the alignment. Persists in the snapshot\nand the URL.",
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HighlightShorthand"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Highlight"
+          }
+        }
+      ],
+      "default": []
     },
     "features": {
       "description": "features on the rows as data, `{row, start, end, name, ...}` in\nresidues of each row, drawn with the GFF's annotations. Persists in\nthe snapshot and the URL.",
@@ -567,7 +591,15 @@
       "$ref": "#/$defs/MsaSelection"
     },
     "region": {
-      "$ref": "#/$defs/RegionShorthand"
+      "description": "where the view opens, in `highlights` coordinates: `{row, start,\nend}` zooms onto residues of that row and scrolls the row to the\nmiddle, `{start, end}` zooms onto alignment columns. Applied once the\nalignment and any tree file have loaded, then cleared, so a reloaded\nsession keeps the reader's own scroll.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RegionShorthand"
+        },
+        {
+          "$ref": "#/$defs/Region"
+        }
+      ]
     },
     "clades": {
       "description": "clades of the tree with a mark drawn over them or an op applied to\ntheir node. `mrca` names tips\nwhose common ancestor is the clade, or `range` its first and last\ntip in display order, and `tips` is the leaf count the producer\nmeasured. `mark` is `band` or `bracket`, and `op` is `collapse`,\n`focus` or `rotate`. See docs/layers.md",

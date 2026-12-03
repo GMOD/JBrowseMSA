@@ -41,6 +41,7 @@ export interface SchemaTarget {
   description: string
   retiredKeys?: Record<string, string>
   extends?: string
+  expandedPackages?: string[]
 }
 
 export interface GeneratedSchema {
@@ -55,8 +56,9 @@ interface Fallback {
 
 const SCHEMA_DRAFT = 'https://json-schema.org/draft/2020-12/schema'
 
-// A type declared in the project or one of these packages is written out; one
-// from any other package (React, MUI, the DOM) stays opaque under its name.
+// A type declared in the project, one of these packages or a target's
+// `expandedPackages` is written out; one from any other package (React, MUI,
+// the DOM) stays opaque under its name.
 const EXPANDED_PACKAGES = [
   '/@jbrowse/core/',
   '/@jbrowse/mobx-state-tree/',
@@ -97,11 +99,24 @@ function isExternal(declaration: ts.Declaration | undefined) {
   )
 }
 
-function isOpaque(declaration: ts.Declaration | undefined) {
+function isExpanded(
+  declaration: ts.Declaration | undefined,
+  expandedPackages: string[],
+) {
   const fileName = declaration?.getSourceFile().fileName ?? ''
   return (
-    isExternal(declaration) &&
-    !EXPANDED_PACKAGES.some(name => fileName.includes(name))
+    !isExternal(declaration) ||
+    [...EXPANDED_PACKAGES, ...expandedPackages].some(name =>
+      fileName.includes(name),
+    )
+  )
+}
+
+// TypeScript's own generic aliases, such as `Record<string, T>` and
+// `Partial<T>`, are written out through their type arguments
+function isLibDeclaration(declaration: ts.Declaration | undefined) {
+  return (declaration?.getSourceFile().fileName ?? '').includes(
+    '/node_modules/typescript/lib/',
   )
 }
 
@@ -341,7 +356,9 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
         ? declaredTypeArgument(symbol, checker)
         : undefined
     return !lifted
-      ? toSchema(stored)
+      ? isUnknownish(declared)
+        ? {}
+        : toSchema(stored)
       : element
         ? {
             type: 'array' as const,
@@ -391,9 +408,11 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
           }
         : {}),
       ...(required.length > 0 ? { required } : {}),
-      additionalProperties: index
-        ? toSchema(checker.getNonNullableType(index))
-        : false,
+      additionalProperties: !index
+        ? false
+        : isUnknownish(index)
+          ? {}
+          : toSchema(checker.getNonNullableType(index)),
     }
   }
 
@@ -432,7 +451,11 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
   const toSchema = (type: ts.Type, allowRef = true): JsonSchema => {
     const named = namedSymbol(type)
     const declaration = named?.declarations?.[0]
-    if (named && isOpaque(declaration)) {
+    if (
+      named &&
+      !isExpanded(declaration, target.expandedPackages ?? []) &&
+      !(isLibDeclaration(declaration) && isGenericInstance(type))
+    ) {
       return { title: named.name }
     } else if (
       named &&
@@ -518,6 +541,49 @@ function targetSchema(program: ts.Program, target: SchemaTarget) {
   }
 }
 
+const proseKeys = new Set(['description', 'deprecated', 'default', 'x-default'])
+
+function shapeOf(schema: JsonSchema): JsonSchema {
+  return Object.fromEntries(
+    Object.entries(schema).filter(([key]) => !proseKeys.has(key)),
+  )
+}
+
+function variantsOf(schema: JsonSchema) {
+  const shape = shapeOf(schema)
+  return shape.anyOf && Object.keys(shape).length === 1 ? shape.anyOf : [shape]
+}
+
+// A member both declare accepts either spelling, and keeps the base's default
+// and, where the extending type gives none, its description
+function mergedMember(own: JsonSchema, base: JsonSchema | undefined) {
+  if (!base) {
+    return own
+  } else {
+    const written = [...variantsOf(own), ...variantsOf(base)]
+    const variants = (
+      written.some(variant => Object.keys(variant).length === 0)
+        ? [{}]
+        : written
+    ).filter(
+      (variant, index, all) =>
+        all.findIndex(
+          other => JSON.stringify(other) === JSON.stringify(variant),
+        ) === index,
+    )
+    const description = own.description ?? base.description
+    const [only] = variants
+    return only && variants.length === 1 && description === base.description
+      ? base
+      : {
+          ...(description ? { description } : {}),
+          ...(only && variants.length === 1 ? only : { anyOf: variants }),
+          ...('default' in base ? { default: base.default } : {}),
+          ...(base['x-default'] ? { 'x-default': base['x-default'] } : {}),
+        }
+  }
+}
+
 function extendedSchema(
   { target, schema }: GeneratedSchema,
   base: GeneratedSchema,
@@ -538,7 +604,15 @@ function extendedSchema(
     target,
     schema: {
       ...schema,
-      properties: { ...base.schema.properties, ...schema.properties },
+      properties: {
+        ...base.schema.properties,
+        ...Object.fromEntries(
+          Object.entries(schema.properties ?? {}).map(([name, member]) => [
+            name,
+            mergedMember(member, base.schema.properties?.[name]),
+          ]),
+        ),
+      },
       required: base.schema.required,
       additionalProperties: false,
       $defs: sortedDefs({ ...baseDefs, ...ownDefs }),
