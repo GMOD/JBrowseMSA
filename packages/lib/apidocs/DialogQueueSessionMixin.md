@@ -19,13 +19,13 @@ objects in our source code.
 
 #### getter: DialogComponent
 
-```js
+```ts
 DialogComponent: DialogComponentType
 ```
 
 #### getter: DialogProps
 
-```js
+```ts
 DialogProps: Record<string, unknown>
 ```
 
@@ -33,12 +33,12 @@ DialogProps: Record<string, unknown>
 
 #### action: queueDialog
 
-```js
+```ts
 queueDialog: <T extends DialogComponentType>(cb: (doneCallback: () => void) => [T, ComponentProps<T>]) => void
 ```
 
 #### action: removeActiveDialog
 
-```js
+```ts
 removeActiveDialog: () => void
 ```

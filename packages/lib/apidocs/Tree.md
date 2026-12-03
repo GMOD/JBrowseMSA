@@ -23,7 +23,7 @@ the whole tree drawn small above the tree panel, with the focused subtree boxed:
 `show` draws it, and `height` is its band's height in px. A click on it focuses
 the subtree under the pointer
 
-```js
+```ts
 overview: types.frozen<Overview | undefined>()
 ```
 
@@ -32,7 +32,7 @@ overview: types.frozen<Overview | undefined>()
 width of the area the tree and its labels draw in, px. Undefined fits the area
 to the labels and the tree; `effectiveTreeAreaWidth` reads the width either way
 
-```js
+```ts
 treeAreaWidth: types.maybe(types.number)
 ```
 
@@ -41,7 +41,7 @@ treeAreaWidth: types.maybe(types.number)
 width of the tree within the tree area, px. Undefined gives the tree the area
 less the labels; `effectiveTreeWidth` reads the width either way
 
-```js
+```ts
 treeWidth: types.maybe(types.number)
 ```
 
@@ -51,7 +51,7 @@ treeWidth: types.maybe(types.number)
 
 the tree overview band's height in px, `overview.height`, else the default
 
-```js
+```ts
 overviewHeight: number
 ```
 
@@ -59,7 +59,7 @@ overviewHeight: number
 
 whether the tree overview draws, `overview.show`, false where unset
 
-```js
+```ts
 overviewShown: boolean
 ```
 
@@ -69,7 +69,7 @@ overviewShown: boolean
 
 draw or hide the tree overview, `overview.show`
 
-```js
+```ts
 setOverviewShown: (show: boolean) => void
 ```
 
@@ -78,7 +78,7 @@ setOverviewShown: (show: boolean) => void
 set the tree area width, px, or undefined to fit it to the labels and the tree.
 The tree then fills the area less the labels
 
-```js
+```ts
 setTreeAreaWidth: (n: number | undefined) => void
 ```
 
@@ -86,6 +86,6 @@ setTreeAreaWidth: (n: number | undefined) => void
 
 set the tree width, px, or undefined to fill the tree area less the labels
 
-```js
+```ts
 setTreeWidth: (n: number | undefined) => void
 ```

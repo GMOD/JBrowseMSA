@@ -22,10 +22,10 @@ objects in our source code.
 force the MSA data to be parsed as a specific format instead of relying on
 auto-detection (which is ambiguous between e.g. fasta and a3m)
 
-```js
+```ts
 msaFormat: types.maybe(
-  types.enumeration < MSAFormat > ('MSAFormat', msaFormats),
-)
+    types.enumeration<MSAFormat>('MSAFormat', msaFormats),
+  )
 ```
 
 #### property: residues
@@ -36,7 +36,7 @@ each letter, each the letter through a scheme or a `domain` and `range`. A
 while one draws a feature. `resolvedResidues` has each channel in effect. See
 docs/layers.md
 
-```js
+```ts
 residues: stripDefault(types.frozen<Residues>(), defaultResidues)
 ```
 
@@ -45,7 +45,7 @@ residues: stripDefault(types.frozen<Residues>(), defaultResidues)
 show a tooltip with the hovered column's value for a track while hovering that
 track: the conservation scores, the logo's composition, an arc's partner columns
 
-```js
+```ts
 showColumnStats: stripDefault(types.boolean, true)
 ```
 
@@ -57,7 +57,7 @@ what fills the cells in the default `residues`: `marks` for a `fill` reading
 `feature`, `residues` for one reading `letter`, and `none` where it colors the
 letters alone
 
-```js
+```ts
 defaultCellsFilledBy: CellsFilledBy
 ```
 
@@ -67,7 +67,7 @@ defaultCellsFilledBy: CellsFilledBy
 
 force a specific MSA parser, or pass undefined to auto-detect
 
-```js
+```ts
 setMSAFormat: (arg?: MSAFormat | undefined) => void
 ```
 
@@ -75,12 +75,12 @@ setMSAFormat: (arg?: MSAFormat | undefined) => void
 
 replace the residues, kept as `normalResidues` writes them
 
-```js
+```ts
 setResidues: (residues: Residues) => void
 ```
 
 #### action: setShowColumnStats
 
-```js
+```ts
 setShowColumnStats: (arg: boolean) => void
 ```

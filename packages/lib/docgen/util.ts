@@ -547,7 +547,7 @@ function dedentContinuation(code: string) {
 }
 
 export function codeBlock(...lines: string[]) {
-  return ['```js', ...lines, '```'].join('\n')
+  return ['```ts', ...lines, '```'].join('\n')
 }
 
 // Join non-empty parts with blank lines between them.

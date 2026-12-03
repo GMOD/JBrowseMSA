@@ -24,25 +24,25 @@ msaFilehandle at startup
 
 #### property: gff
 
-```js
+```ts
 gff: types.maybe(types.string)
 ```
 
 #### property: msa
 
-```js
+```ts
 msa: types.maybe(types.string)
 ```
 
 #### property: tree
 
-```js
+```ts
 tree: types.maybe(types.string)
 ```
 
 #### property: treeMetadata
 
-```js
+```ts
 treeMetadata: types.maybe(types.string)
 ```
 
@@ -50,24 +50,24 @@ treeMetadata: types.maybe(types.string)
 
 #### action: setGFF
 
-```js
+```ts
 setGFF: (gff?: string | undefined) => void
 ```
 
 #### action: setMSA
 
-```js
+```ts
 setMSA: (msa?: string | undefined) => void
 ```
 
 #### action: setTree
 
-```js
+```ts
 setTree: (tree?: string | undefined) => void
 ```
 
 #### action: setTreeMetadata
 
-```js
+```ts
 setTreeMetadata: (treeMetadata?: string | undefined) => void
 ```

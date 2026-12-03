@@ -16,8 +16,8 @@ objects in our source code.
 ## Example usage
 
 ```js
-import { types } from '@jbrowse/mobx-state-tree'
 import { MSAModelF } from 'react-msaview'
+import { types } from '@jbrowse/mobx-state-tree'
 
 const RootModel = types.model({ view: types.optional(MSAModelF(), {}) })
 const root = RootModel.create({})
@@ -95,7 +95,7 @@ that declares it.
 
 #### property: allowedGappyness
 
-```js
+```ts
 allowedGappyness: stripDefault(types.number, 100)
 ```
 
@@ -104,8 +104,8 @@ allowedGappyness: stripDefault(types.number, 100)
 the tree's edges: `encoding.color` paints an edge whose tips all share one value
 of a `rowData` field. See docs/layers.md
 
-```js
-branches: (lifted < Branches) | (undefined > liftPart)
+```ts
+branches: lifted<Branches | undefined>(liftPart)
 ```
 
 #### property: clades
@@ -116,8 +116,8 @@ last tip in display order, and `tips` is the leaf count the producer measured.
 `mark` is `band` or `bracket`, and `op` is `collapse`, `focus` or `rotate`. See
 docs/layers.md
 
-```js
-clades: stripDefault(types.array(lifted < Clade > liftClade), [])
+```ts
+clades: stripDefault(types.array(lifted<Clade>(liftClade)), [])
 ```
 
 #### property: cladesSeeded
@@ -126,7 +126,7 @@ whether the clades' `collapse`, `focus` and `rotate` ops have seeded
 `collapsed`, `showOnly` and `rotated`, so a restored snapshot keeps what the
 reader changed after the seeding
 
-```js
+```ts
 cladesSeeded: stripDefault(types.boolean, false)
 ```
 
@@ -134,7 +134,7 @@ cladesSeeded: stripDefault(types.boolean, false)
 
 array of tree parent nodes that are 'collapsed' (all children are hidden)
 
-```js
+```ts
 collapsed: stripDefault(types.array(types.string), [])
 ```
 
@@ -143,19 +143,22 @@ collapsed: stripDefault(types.array(types.string), [])
 tracks supplied as data: per-column values drawn as bars, or a per-column string
 drawn as a text track. See docs/layers.md
 
-```js
+```ts
 columnTracks: stripDefault(
-  types.array(lifted < ColumnTrackSpec > liftColumnTrack),
-  [],
-)
+    types.array(lifted<ColumnTrackSpec>(liftColumnTrack)),
+    [],
+  )
 ```
 
 #### property: colWidth
 
 width of columns, px
 
-```js
-colWidth: stripDefault(types.number, defaults.colWidth ?? 12)
+```ts
+colWidth: stripDefault(
+    types.number,
+    defaults.colWidth ?? 12,
+  )
 ```
 
 #### property: consensusInGaps
@@ -164,13 +167,16 @@ in a column where the `relativeTo` row has a gap, draw a residue matching the
 column's consensus as a dot on a tinted cell, so an insertion most rows share
 reads as one band and the residues that differ inside it keep their color
 
-```js
-consensusInGaps: stripDefault(types.boolean, defaults.consensusInGaps ?? false)
+```ts
+consensusInGaps: stripDefault(
+    types.boolean,
+    defaults.consensusInGaps ?? false,
+  )
 ```
 
 #### property: currentAlignment
 
-```js
+```ts
 currentAlignment: stripDefault(types.number, 0)
 ```
 
@@ -178,7 +184,7 @@ currentAlignment: stripDefault(types.number, 0)
 
 data from the loaded tree/msa/treeMetadata, generally loaded by autorun
 
-```js
+```ts
 data: types.optional(DataModelF(maxInlineSnapshotBytes), {})
 ```
 
@@ -187,7 +193,7 @@ data: types.optional(DataModelF(maxInlineSnapshotBytes), {})
 draws the toolbar's menus and Settings as icons without text, for a host with
 little room, such as a JBrowse view
 
-```js
+```ts
 embeddedMode: stripDefault(types.boolean, false)
 ```
 
@@ -198,8 +204,8 @@ none: `color`, a field of the feature table through a color object or one color
 as `{value}`, and `text: {field}`, the field drawn inside each span. See
 docs/layers.md
 
-```js
-encoding: (lifted < FeatureEncodingSpec) | (undefined > liftFeatureEncoding)
+```ts
+encoding: lifted<FeatureEncodingSpec | undefined>(liftFeatureEncoding)
 ```
 
 #### property: facet
@@ -208,7 +214,7 @@ bands of rows under a label per value of a `rowData` field, `{field, sort?}`,
 where `sort` lists the values whose bands lead. A field name is shorthand for
 `{field}`. See docs/layers.md
 
-```js
+```ts
 facet: types.frozen<RowFacet | undefined>()
 ```
 
@@ -217,7 +223,7 @@ facet: types.frozen<RowFacet | undefined>()
 features on the rows as data, `{row, start, end, name, ...}` in residues of each
 row, drawn with the GFF's annotations. Persists in the snapshot and the URL.
 
-```js
+```ts
 features: stripDefault(types.array(types.frozen<Feature>()), [])
 ```
 
@@ -225,7 +231,7 @@ features: stripDefault(types.array(types.frozen<Feature>()), [])
 
 filehandle object for a GFF file of overlay annotations
 
-```js
+```ts
 gffFilehandle: types.maybe(FileLocation)
 ```
 
@@ -233,7 +239,7 @@ gffFilehandle: types.maybe(FileLocation)
 
 height of the div containing the view, px
 
-```js
+```ts
 height: stripDefault(types.number, 550)
 ```
 
@@ -247,7 +253,7 @@ It waits, unapplied, while no such scale reads the field. The accession key's
 rows toggle `turnedOffFeatures` instead, which the filter dialog writes. See
 docs/layers.md
 
-```js
+```ts
 hiddenCategories: stripDefault(
     types.array(types.frozen<HiddenCategory>()),
     [],
@@ -256,7 +262,7 @@ hiddenCategories: stripDefault(
 
 #### property: hideGaps
 
-```js
+```ts
 hideGaps: stripDefault(types.boolean, true)
 ```
 
@@ -267,7 +273,7 @@ Unlike the volatile `highlightedColumns` (driven by transient genome-hover
 sync), this persists in the snapshot/URL so a shared link can open with specific
 columns highlighted. Applied once in afterCreate.
 
-```js
+```ts
 highlightColumns: types.frozen<number[] | undefined>()
 ```
 
@@ -279,7 +285,7 @@ labeled highlights in 1-based inclusive coordinates: a column span
 (the default) or `bracket`, a labeled bracket in the strip above the alignment.
 Persists in the snapshot and the URL.
 
-```js
+```ts
 highlights: stripDefault(types.array(types.frozen<Highlight>()), [])
 ```
 
@@ -287,7 +293,7 @@ highlights: stripDefault(types.array(types.frozen<Highlight>()), [])
 
 id of view, randomly generated if not provided
 
-```js
+```ts
 id: ElementId
 ```
 
@@ -296,11 +302,11 @@ id: ElementId
 hiding gappy columns keeps every column the `relativeTo` row has a residue in,
 so only columns the reference lacks, such as rare insertions, are hidden
 
-```js
+```ts
 keepReferenceColumns: stripDefault(
-  types.boolean,
-  defaults.keepReferenceColumns ?? false,
-)
+    types.boolean,
+    defaults.keepReferenceColumns ?? false,
+  )
 ```
 
 #### property: labels
@@ -310,8 +316,8 @@ through a color object, or in one color as `{value}`, and
 `encoding.text: {field}` names the `rowData` field each label draws in place of
 `genome`. See docs/layers.md
 
-```js
-labels: (lifted < Labels) | (undefined > liftPart)
+```ts
+labels: lifted<Labels | undefined>(liftPart)
 ```
 
 #### property: marks
@@ -322,7 +328,7 @@ the features passing every `filter`, over the row or, under `position: "pile"`,
 in sub-rows. Unset draws one mark over every feature, and `[]` draws none. See
 docs/layers.md
 
-```js
+```ts
 marks: lifted<AlignmentMarkSpec[] | undefined>(liftMarks)
 ```
 
@@ -331,7 +337,7 @@ marks: lifted<AlignmentMarkSpec[] | undefined>(liftMarks)
 filehandle object for the MSA (which could contain a tree e.g. with stockholm
 files)
 
-```js
+```ts
 msaFilehandle: types.maybe(FileLocation)
 ```
 
@@ -342,8 +348,8 @@ default, `labels.show` the label the Newick file gives it, false by default, and
 `encoding.color` fills the bubble from the node's `support` field. The nodes
 stay clickable either way. See docs/layers.md
 
-```js
-nodes: (lifted < Nodes) | (undefined > liftPart)
+```ts
+nodes: lifted<Nodes | undefined>(liftPart)
 ```
 
 #### property: region
@@ -353,13 +359,13 @@ onto residues of that row and scrolls the row to the middle, `{start, end}`
 zooms onto alignment columns. Applied once the alignment and any tree file have
 loaded, then cleared, so a reloaded session keeps the reader's own scroll.
 
-```js
+```ts
 region: types.frozen<Region | undefined>()
 ```
 
 #### property: relativeTo
 
-```js
+```ts
 relativeTo: types.maybe(types.string)
 ```
 
@@ -369,7 +375,7 @@ row-to-structure residue correspondence, computed outside the viewer (e.g. from
 SIFTS). Matching by sequence equality places a tagged construct, a truncation or
 a subsequence row on the wrong residue. See docs/layers.md
 
-```js
+```ts
 residueMappings: stripDefault(
     types.array(types.frozen<ResidueMapping>()),
     [],
@@ -381,7 +387,7 @@ residueMappings: stripDefault(
 tree nodes whose children draw in reverse order, which is ggtree's `rotate`: the
 same tree, with the clades on either side of the node swapped
 
-```js
+```ts
 rotated: stripDefault(types.array(types.string), [])
 ```
 
@@ -393,7 +399,7 @@ the coordinate system each row's residues are numbered in,
 the Go to box read every row's. Layer positions stay residues of the row. See
 docs/layers.md
 
-```js
+```ts
 rowCoordinates: stripDefault(
     types.array(types.frozen<RowCoordinates>()),
     [],
@@ -404,8 +410,11 @@ rowCoordinates: stripDefault(
 
 height of each row, px
 
-```js
-rowHeight: stripDefault(types.number, defaults.rowHeight ?? 16)
+```ts
+rowHeight: stripDefault(
+    types.number,
+    defaults.rowHeight ?? 16,
+  )
 ```
 
 #### property: rowPanels
@@ -420,8 +429,11 @@ numeric field along an axis, and
 `{mark: "text", encoding: {text: {field}, color?}}` prints a field. See
 docs/layers.md
 
-```js
-rowPanels: stripDefault(types.array(lifted < RowPanelSpec > liftRowPanel), [])
+```ts
+rowPanels: stripDefault(
+    types.array(lifted<RowPanelSpec>(liftRowPanel)),
+    [],
+  )
 ```
 
 #### property: rows
@@ -435,15 +447,15 @@ node's children draw in (`branchLength` by default, `input`, `ladderize` or
 above an `{outgroup}`. Under a tree the named rows rotate each clade towards
 them. See docs/layers.md
 
-```js
-rows: (lifted < Rows) | (undefined > liftRows)
+```ts
+rows: lifted<Rows | undefined>(liftRows)
 ```
 
 #### property: scrollX
 
 scroll position, X-offset, px
 
-```js
+```ts
 scrollX: stripDefault(types.number, 0)
 ```
 
@@ -451,7 +463,7 @@ scrollX: stripDefault(types.number, 0)
 
 scroll position, Y-offset, px
 
-```js
+```ts
 scrollY: stripDefault(types.number, 0)
 ```
 
@@ -459,7 +471,7 @@ scrollY: stripDefault(types.number, 0)
 
 zoom in/out on plain mouse-wheel without holding ctrl
 
-```js
+```ts
 scrollZoom: stripDefault(types.boolean, false)
 ```
 
@@ -467,11 +479,11 @@ scrollZoom: stripDefault(types.boolean, false)
 
 which cell dimensions a wheel zoom scales, while `scrollZoom` is on
 
-```js
+```ts
 scrollZoomAxis: stripDefault(
-  types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
-  'both',
-)
+    types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
+    'both',
+  )
 ```
 
 #### property: selection
@@ -481,7 +493,7 @@ inclusive like a column highlight, and `rows` by name, every row where absent.
 Undefined until something is selected, so a view without one adds nothing to the
 shared URL.
 
-```js
+```ts
 selection: types.frozen<MsaSelection | undefined>()
 ```
 
@@ -491,13 +503,13 @@ whether the domain legend is expanded. The legend floats over the top-right of
 the alignment and covers residues, so a session or figure can open with it
 collapsed.
 
-```js
+```ts
 showDomainLegend: stripDefault(types.boolean, true)
 ```
 
 #### property: showDomains
 
-```js
+```ts
 showDomains: stripDefault(types.boolean, true)
 ```
 
@@ -505,7 +517,7 @@ showDomains: stripDefault(types.boolean, true)
 
 focus on particular subtree
 
-```js
+```ts
 showOnly: types.maybe(types.string)
 ```
 
@@ -515,7 +527,7 @@ the top-level keys the loaded snapshot wrote and notes on an 11.x key written
 beside its 12.0 spelling, set as the model reads a snapshot and left out of the
 one it writes, so `dataWarnings` can name a key no property reads
 
-```js
+```ts
 snapshotInput: types.frozen<SnapshotInput | undefined>()
 ```
 
@@ -527,7 +539,7 @@ a track a divider resizes. A track's own default answers for a member left out
 `defaultTrackHeights` for `height`), and an entry holding neither is dropped, so
 an untouched viewer adds nothing to the shared URL.
 
-```js
+```ts
 tracks: stripDefault(types.map(TrackStateModel), {})
 ```
 
@@ -535,7 +547,7 @@ tracks: stripDefault(types.map(TrackStateModel), {})
 
 filehandle object for the tree
 
-```js
+```ts
 treeFilehandle: types.maybe(FileLocation)
 ```
 
@@ -543,7 +555,7 @@ treeFilehandle: types.maybe(FileLocation)
 
 filehandle object for tree metadata
 
-```js
+```ts
 treeMetadataFilehandle: types.maybe(FileLocation)
 ```
 
@@ -552,7 +564,7 @@ treeMetadataFilehandle: types.maybe(FileLocation)
 hide every column outside `selection`, the way `hideGaps` hides the gappy ones.
 Without a selection every column shows.
 
-```js
+```ts
 trimToSelection: stripDefault(types.boolean, false)
 ```
 
@@ -562,7 +574,7 @@ the user's departures from each annotation accession's default, keyed by
 accession with the value meaning "off". An untouched accession is absent and
 takes its default, so the shared URL grows only with the user's filters
 
-```js
+```ts
 turnedOffFeatures: stripDefault(types.map(types.boolean), {})
 ```
 
@@ -570,7 +582,7 @@ turnedOffFeatures: stripDefault(types.map(types.boolean), {})
 
 hardcoded view type
 
-```js
+```ts
 type: types.literal('MsaView')
 ```
 
@@ -581,7 +593,7 @@ type: types.literal('MsaView')
 overlay annotations drawn on the alignment. InterProScan JSON, GFF and user
 uploads all convert to this flat list
 
-```js
+```ts
 annotations: [] as Annotation[]
 ```
 
@@ -590,7 +602,7 @@ annotations: [] as Annotation[]
 the height a host that fills its container measures, px. While set it replaces
 `height`, stays out of the snapshot, and hides the drag handle
 
-```js
+```ts
 availableHeight: undefined as number | undefined
 ```
 
@@ -598,7 +610,7 @@ availableHeight: undefined as number | undefined
 
 size of blocks of content to be drawn, px
 
-```js
+```ts
 blockSize: 500
 ```
 
@@ -607,19 +619,19 @@ blockSize: 500
 derived warnings the user dismissed, which stay hidden while the data behind
 them holds
 
-```js
+```ts
 dismissedWarnings: [] as string[]
 ```
 
 #### volatile: error
 
-```js
+```ts
 error: undefined as unknown
 ```
 
 #### volatile: headerHeight
 
-```js
+```ts
 headerHeight: 0
 ```
 
@@ -627,7 +639,7 @@ headerHeight: 0
 
 the trimmed file columns a drag holds still, see `setHeldTrimSpan`
 
-```js
+```ts
 heldTrimSpan: undefined as { start: number; end: number } | undefined
 ```
 
@@ -636,7 +648,7 @@ heldTrimSpan: undefined as { start: number; end: number } | undefined
 leaves the toolbar out, for a host drawing its own controls. Kept out of the
 snapshot so a link opened in the full app shows the toolbar.
 
-```js
+```ts
 hideHeader: false
 ```
 
@@ -644,7 +656,7 @@ hideHeader: false
 
 array of column indices to highlight
 
-```js
+```ts
 highlightedColumns: undefined as number[] | undefined
 ```
 
@@ -652,8 +664,9 @@ highlightedColumns: undefined as number[] | undefined
 
 canvas scale factor, from the device pixel ratio
 
-```js
-highResScaleFactor: typeof window === 'undefined' ? 1 : window.devicePixelRatio
+```ts
+highResScaleFactor:
+  typeof window === 'undefined' ? 1 : window.devicePixelRatio
 ```
 
 #### volatile: hostCarriesData
@@ -661,7 +674,7 @@ highResScaleFactor: typeof window === 'undefined' ? 1 : window.devicePixelRatio
 set by a host that restores the loaded documents itself, such as a jbrowse
 session or a page that refetches them. `unshareableData` then reports nothing
 
-```js
+```ts
 hostCarriesData: false
 ```
 
@@ -669,7 +682,7 @@ hostCarriesData: false
 
 `key` of the highlight whose bracket the pointer is over
 
-```js
+```ts
 hoveredHighlight: undefined as string | undefined
 ```
 
@@ -677,7 +690,7 @@ hoveredHighlight: undefined as string | undefined
 
 the currently hovered tree node ID and its descendant leaf names
 
-```js
+```ts
 hoveredTreeNode: undefined as
   | { nodeId: string; descendantNames: string[] }
   | undefined
@@ -688,19 +701,19 @@ hoveredTreeNode: undefined as
 shows the import form while the view has no data. MSAViewer turns it off, since
 its host supplies the data and the form is the demo app's
 
-```js
+```ts
 importForm: true
 ```
 
 #### volatile: loadingMSA
 
-```js
+```ts
 loadingMSA: false
 ```
 
 #### volatile: loadingTree
 
-```js
+```ts
 loadingTree: false
 ```
 
@@ -710,19 +723,19 @@ non-fatal load problems: an optional layer that failed to load, an overlay that
 failed to parse. `error` replaces the view and is for the alignment itself.
 `warnings` adds the ones derived from the data
 
-```js
+```ts
 loadWarnings: [] as string[]
 ```
 
 #### volatile: marginLeft
 
-```js
+```ts
 marginLeft: 20
 ```
 
 #### volatile: minimapHeight
 
-```js
+```ts
 minimapHeight: 56
 ```
 
@@ -730,7 +743,7 @@ minimapHeight: 56
 
 the currently mouse-click column
 
-```js
+```ts
 mouseClickCol: undefined as number | undefined
 ```
 
@@ -738,7 +751,7 @@ mouseClickCol: undefined as number | undefined
 
 the currently mouse-click row
 
-```js
+```ts
 mouseClickRow: undefined as number | undefined
 ```
 
@@ -746,7 +759,7 @@ mouseClickRow: undefined as number | undefined
 
 the currently mouse-hovered column
 
-```js
+```ts
 mouseCol: undefined as number | undefined
 ```
 
@@ -754,7 +767,7 @@ mouseCol: undefined as number | undefined
 
 the currently mouse-hovered row
 
-```js
+```ts
 mouseRow: undefined as number | undefined
 ```
 
@@ -763,7 +776,7 @@ mouseRow: undefined as number | undefined
 bumped by reset(). The error boundary above the view uses it as its key, since
 the boundary keeps its caught error until remounted
 
-```js
+```ts
 resetCount: 0
 ```
 
@@ -772,7 +785,7 @@ resetCount: 0
 thickness of the dividers, between the tree and the alignment and under the
 view, px
 
-```js
+```ts
 resizeHandleWidth: 5
 ```
 
@@ -781,13 +794,13 @@ resizeHandleWidth: 5
 whether the settings panel docks beside the alignment, taking
 `settingsPanelWidth` out of the width the view lays out in
 
-```js
+```ts
 settingsOpen: false
 ```
 
 #### volatile: status
 
-```js
+```ts
 status: undefined as { msg: string; onCancel?: () => void } | undefined
 ```
 
@@ -796,13 +809,13 @@ status: undefined as { msg: string; onCancel?: () => void } | undefined
 transient highlights keyed by owner, so a structure viewer's hover and a genome
 view's hover each clear only their own. Not persisted.
 
-```js
+```ts
 transientHighlights: {} as Record<string, Highlight[]>
 ```
 
 #### volatile: volatileWidth
 
-```js
+```ts
 volatileWidth: undefined as number | undefined
 ```
 
@@ -811,7 +824,7 @@ volatileWidth: undefined as number | undefined
 the log scale a wheel zoom has gathered against the detent at the default column
 width and row height, per axis
 
-```js
+```ts
 zoomHeld: { col: 0, row: 0 }
 ```
 
@@ -821,7 +834,7 @@ the cell size and block grid the alignment last drew at, held from a wheel-zoom
 frame until the gesture settles. MSACanvas stretches those blocks to the current
 cell size with one CSS transform
 
-```js
+```ts
 zoomSnapshot: undefined as ZoomSnapshot | undefined
 ```
 
@@ -832,19 +845,19 @@ zoomSnapshot: undefined as ZoomSnapshot | undefined
 the values `hiddenCategories` hides, by table and field, for the fields an
 ordinal or identity scale in that table reads
 
-```js
+```ts
 activeHiddenCategories: HiddenValues
 ```
 
 #### getter: actuallyShowDomains
 
-```js
+```ts
 actuallyShowDomains: boolean
 ```
 
 #### getter: adapterTrackModels
 
-```js
+```ts
 adapterTrackModels: BasicTrack[]
 ```
 
@@ -854,13 +867,13 @@ the marks the alignment panel draws: one over every feature while `marks` is
 unset, else each `features` record with the height and filters `markProblems`
 refuses left out
 
-```js
+```ts
 alignmentMarks: AlignmentMark[]
 ```
 
 #### getter: alignmentNames
 
-```js
+```ts
 alignmentNames: string[]
 ```
 
@@ -869,13 +882,13 @@ alignmentNames: string[]
 the annotations the overlay, the legend and the feature marks draw: the GFF's,
 the `features` layer's, then the file's own per-row lines
 
-```js
+```ts
 allAnnotations: Annotation[]
 ```
 
 #### getter: allBranchesLength0
 
-```js
+```ts
 allBranchesLength0: boolean
 ```
 
@@ -883,7 +896,7 @@ allBranchesLength0: boolean
 
 every track the view offers, shown or hidden
 
-```js
+```ts
 allTracks: BasicTrack[]
 ```
 
@@ -893,7 +906,7 @@ The information content of a fully conserved column, in bits, which depends on
 the alphabet. Both the entropy ceiling `conservation` normalizes against and the
 y-axis ceiling of the sequence logo track.
 
-```js
+```ts
 alphabetMaxBits: number
 ```
 
@@ -902,7 +915,7 @@ alphabetMaxBits: number
 `arrangedTree` as a hierarchy, every clade expanded and none in focus, which the
 facet bands resolve against
 
-```js
+```ts
 arrangedHierarchy: HierarchyNode<NodeWithIds>
 ```
 
@@ -912,7 +925,7 @@ the tree the rows follow: `filteredTree`, with the rows of a file with no tree
 put in `rows.sort` and `facet` order. A filter keeping no row is left unapplied,
 and `dataWarnings` names it.
 
-```js
+```ts
 arrangedTree: NodeWithIds
 ```
 
@@ -921,7 +934,7 @@ arrangedTree: NodeWithIds
 the consensus secondary structure as a track, when there is one. A separate
 getter keeps the object stable across zoom, so its canvas does not redraw
 
-```js
+```ts
 basePairTrackModels: BasicTrack[]
 ```
 
@@ -931,25 +944,25 @@ the hidden columns, ascending: the gappy ones `hideGaps` hides and those outside
 the selection `trimToSelection` hides. Every conversion between file and visible
 columns reads this one list.
 
-```js
+```ts
 blanks: number[]
 ```
 
 #### getter: blocks2d
 
-```js
+```ts
 blocks2d: (readonly [number, number])[]
 ```
 
 #### getter: blocksX
 
-```js
+```ts
 blocksX: number[]
 ```
 
 #### getter: blocksY
 
-```js
+```ts
 blocksY: number[]
 ```
 
@@ -964,7 +977,7 @@ the default color. A `{value}` paints every edge.
 The pass runs over the whole tree, never `root`, so a collapsed or focused clade
 keeps the color the full tree gives it.
 
-```js
+```ts
 branchColors: Map<string, string> | undefined
 ```
 
@@ -972,7 +985,7 @@ branchColors: Map<string, string> | undefined
 
 the scale `branches.encoding.color` reads `rowData` through
 
-```js
+```ts
 branchColorScale: ResolvedPartColor | undefined
 ```
 
@@ -981,7 +994,7 @@ branchColorScale: ResolvedPartColor | undefined
 whether the tree's edges draw, `branches.show`, true where it is unset; false
 leaves a labels-only gutter
 
-```js
+```ts
 branchesShown: boolean
 ```
 
@@ -990,7 +1003,7 @@ branchesShown: boolean
 whether the edges are laid out by their branch lengths, `branches.lengths`, true
 where it is unset; false draws a cladogram
 
-```js
+```ts
 branchLengths: boolean
 ```
 
@@ -998,7 +1011,7 @@ branchLengths: boolean
 
 effective branchLengths accounting for allBranchesLength0
 
-```js
+```ts
 branchLengthsEffective: boolean
 ```
 
@@ -1007,7 +1020,7 @@ branchLengthsEffective: boolean
 categorical feature types (InterPro domains and the like) that each get their
 own color and a legend entry
 
-```js
+```ts
 categoricalDomainTypes: Annotation[]
 ```
 
@@ -1017,7 +1030,7 @@ the fields each ordinal or identity scale reads, keyed by declaration as
 `resolvedScales` is: a click on a row of its legend hides that value in every
 one of them
 
-```js
+```ts
 categoryFields: Map<string, string[]>
 ```
 
@@ -1028,7 +1041,7 @@ covering them, or nothing. The marks take the cells while `fill` reads `feature`
 and one draws a feature, so a file whose annotations all start hidden keeps its
 residue colors. `requestedCellsFilledBy` reads what `residues` asks for
 
-```js
+```ts
 cellsFilledBy: CellsFilledBy
 ```
 
@@ -1038,7 +1051,7 @@ the pixel column reserved at the right of the tree area for the bracket mark,
 which the tip labels and the tree itself stay clear of. Zero where no clade
 draws a bar or a label.
 
-```js
+```ts
 cladeGutterWidth: number
 ```
 
@@ -1046,7 +1059,7 @@ cladeGutterWidth: number
 
 the cell a click pinned. Public API: MSAViewer's onCellClick reports it.
 
-```js
+```ts
 clickedCell: Cell | undefined
 ```
 
@@ -1055,8 +1068,8 @@ clickedCell: Cell | undefined
 Pre-computed ClustalX colors per column. Returns a map of letter -> color for
 each column. ref http://www.jalview.org/help/html/colourSchemes/clustal.html
 
-```js
-colClustalX: (Record < string, string > [])
+```ts
+colClustalX: Record<string, string>[]
 ```
 
 #### getter: colConsensus
@@ -1064,12 +1077,8 @@ colClustalX: (Record < string, string > [])
 Pre-computed consensus letter and percent identity color per column. Used by
 percent_identity_dynamic color scheme.
 
-```js
-colConsensus: {
-  letter: string
-  color: string | undefined
-}
-;[]
+```ts
+colConsensus: { letter: string; color: string | undefined; }[]
 ```
 
 #### getter: colorRecordProblems
@@ -1077,7 +1086,7 @@ colConsensus: {
 each color record with its declaration key and the problems its color object
 has, checked once for `scaleProblems` and the legend notes both
 
-```js
+```ts
 colorRecordProblems: { record: string; key: string; problems: ScaleProblem[]; }[]
 ```
 
@@ -1092,7 +1101,7 @@ sits in the snapshot and the table its field is read from. A features track
 naming no color reads its spans through the top-level `encoding.color`, under
 that record.
 
-```js
+```ts
 colorRecords: ColorRecord[]
 ```
 
@@ -1101,7 +1110,7 @@ colorRecords: ColorRecord[]
 the color per residue letter of the channel the cells take, else of the
 letters', which the sequence logo and the reference row draw
 
-```js
+```ts
 colorScheme: Record<string, string>
 ```
 
@@ -1112,25 +1121,25 @@ of letter -> color for each column. Amino acids shade by BLOSUM62 similarity to
 the rest of the column, and an alignment of nucleotides by identity, since the
 matrix names amino acids.
 
-```js
-colSimilarity: (Record < string, string > [])
+```ts
+colSimilarity: Record<string, string>[]
 ```
 
 #### getter: colStats
 
-```js
+```ts
 colStats: ColumnCounts
 ```
 
 #### getter: columns
 
-```js
+```ts
 columns: Map<string, string>
 ```
 
 #### getter: columns2d
 
-```js
+```ts
 columns2d: string[]
 ```
 
@@ -1144,7 +1153,7 @@ through the legend paints nothing, and `hiddenColumns` marks the columns holding
 one. An identity scale paints each value that names a color. An arc's own
 `color` wins over the scale at draw time.
 
-```js
+```ts
 columnTrackColors: Map<…>
 ```
 
@@ -1156,13 +1165,13 @@ gappy ones are hidden. A bar or rect track's `raw` holds its numbers, undefined
 where it has none, and a bar's `values` the fraction of the track's height each
 draws at through `encoding.y.scale`
 
-```js
+```ts
 columnTrackContent: Map<string, { values?: number[] | undefined; raw?: (number | undefined)[] | undefined; data?: string | undefined; arcs?: Arc[] | undefined; spans?: ColumnSpan[] | undefined; }>
 ```
 
 #### getter: columnTrackModels
 
-```js
+```ts
 columnTrackModels: BasicTrack[]
 ```
 
@@ -1171,7 +1180,7 @@ columnTrackModels: BasicTrack[]
 the tracks computed from the alignment; they depend on their heights and the
 alphabet, not on zoom
 
-```js
+```ts
 computedTrackModels: BasicTrack[]
 ```
 
@@ -1181,7 +1190,7 @@ Conservation score per column using Shannon entropy (biojs-msa style).
 Conservation = (1 - H/Hmax) * (1 - gapFraction) Returns values 0-1 where 1 =
 fully conserved, 0 = no conservation.
 
-```js
+```ts
 conservation: number[]
 ```
 
@@ -1190,13 +1199,13 @@ conservation: number[]
 the position ruler's ticks and widest label in the `relativeTo` row's
 coordinates, undefined where that row has none
 
-```js
+```ts
 coordinateRuler: { ticks: RulerTick[]; labelWidth: number; } | undefined
 ```
 
 #### getter: dataInitialized
 
-```js
+```ts
 dataInitialized: boolean
 ```
 
@@ -1210,7 +1219,7 @@ of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
 are listed too, an 11.x one under its 12.0 spelling, as is a mark drawn as tall
 as the row over another mark's sub-rows (`hiddenMarkWarnings`)
 
-```js
+```ts
 dataWarnings: string[]
 ```
 
@@ -1222,7 +1231,7 @@ domain draws on top, and each band carries the lane the sub-row layout puts it
 in. Resolved once here instead of per canvas block per redraw; the letter
 renderer also reads the band colors to pick legible letter colors.
 
-```js
+```ts
 domainBands: Map<string, DomainBand[]>
 ```
 
@@ -1231,7 +1240,7 @@ domainBands: Map<string, DomainBand[]>
 the same bands ordered by start column, for left-to-right sweeps (the letter
 renderer walks columns and needs the band covering each one)
 
-```js
+```ts
 domainBandsByStart: Map<string, DomainBand[]>
 ```
 
@@ -1240,7 +1249,7 @@ domainBandsByStart: Map<string, DomainBand[]>
 the legend items of the accession palette, for the overlay and a features panel
 that names no color scale
 
-```js
+```ts
 domainLegendItems: LegendItem[]
 ```
 
@@ -1253,7 +1262,7 @@ colors the user picked. With the letters too small to draw, the filled box is
 the only thing left to read. A mark with `position: "pile"` draws sub-rows and
 reads none of this.
 
-```js
+```ts
 domainUnderline: boolean
 ```
 
@@ -1262,7 +1271,7 @@ domainUnderline: boolean
 the `rowPanels` records whose `mark` a row panel draws, each with its place in
 the list; a record of another mark draws nothing, and `dataWarnings` names it
 
-```js
+```ts
 drawnRowPanels: {…}[]
 ```
 
@@ -1270,7 +1279,7 @@ drawnRowPanels: {…}[]
 
 availableHeight where a host fills its container, height otherwise
 
-```js
+```ts
 effectiveHeight: number
 ```
 
@@ -1279,7 +1288,7 @@ effectiveHeight: number
 the width of the area the tree and its labels draw in, px: treeAreaWidth where
 set, the fit otherwise
 
-```js
+```ts
 effectiveTreeAreaWidth: number
 ```
 
@@ -1288,7 +1297,7 @@ effectiveTreeAreaWidth: number
 the width of the tree, px: treeWidth where set, otherwise the tree area less the
 label column, which a zoom hiding the labels gives to the tree
 
-```js
+```ts
 effectiveTreeWidth: number
 ```
 
@@ -1297,7 +1306,7 @@ effectiveTreeWidth: number
 the labels of the facet bands whose rows are not one clade of the filtered tree,
 which draw no bracket
 
-```js
+```ts
 facetBandsNotClades: string[]
 ```
 
@@ -1307,7 +1316,7 @@ one `bracket` clade per band of `facet`. Under a tree a band names its tips, and
 draws only where they are one clade of the filtered tree; without one, the rows
 stack by band, and a band names its first and last row.
 
-```js
+```ts
 facetClades: Clade[]
 ```
 
@@ -1318,7 +1327,7 @@ aligns on: the offset putting the first drawn feature of that name at zero,
 whatever a panel's `filter` passes. A row carrying no such feature is absent,
 and keeps its own origin.
 
-```js
+```ts
 featureAlignShifts: Map<string, Map<string, number>>
 ```
 
@@ -1328,7 +1337,7 @@ the fill and outline of every feature's span: its own GFF `color=` first, then
 the top-level `encoding.color`, then the accession palette. Computed once per
 change of the features, the encoding or the palette
 
-```js
+```ts
 featureColors: Map<Annotation, { fill: string; stroke: string; }>
 ```
 
@@ -1338,7 +1347,7 @@ the scale the top-level `encoding.color` reads the feature table through,
 undefined where it names no field, which leaves each span its `{value}` or the
 color its accession takes in `fillPalette`
 
-```js
+```ts
 featureColorScale: ResolvedPartColor | undefined
 ```
 
@@ -1347,7 +1356,7 @@ featureColorScale: ResolvedPartColor | undefined
 the text the top-level `encoding.text` draws inside each span, undefined where
 it is unset. A data channel, so it draws whether or not the residue letters do
 
-```js
+```ts
 featureLabels: Map<Annotation, string> | undefined
 ```
 
@@ -1359,7 +1368,7 @@ scale over one of its fields, or its `{value}`. The label is the track's
 `encoding.text`, else the top-level one. Reads no cell size or hidden column, so
 a zoom or a gap toggle reuses it.
 
-```js
+```ts
 featureTrackScales: Map<string, { readonly colors: Map<Annotation, { fill: string; stroke: string; }>; readonly labels: Map<Annotation, string> | undefined; readonly scale: SharedScale | undefined; }>
 ```
 
@@ -1369,7 +1378,7 @@ accession -> fill: segments alternate two shades, a domain takes a mid-light
 color and a site a dark one, so a site's residues stand out on the domain around
 them
 
-```js
+```ts
 fillPalette: { [x: string]: string; }
 ```
 
@@ -1378,7 +1387,7 @@ fillPalette: { [x: string]: string; }
 the annotations drawn: those the filter dialog leaves on, less those carrying a
 value a legend click hid
 
-```js
+```ts
 filteredAnnotations: Annotation[]
 ```
 
@@ -1388,7 +1397,7 @@ filteredAnnotations: Annotation[]
 set, and undefined where the filter keeps no tip. A test that does not read is
 left out.
 
-```js
+```ts
 filteredTree: NodeWithIds | undefined
 ```
 
@@ -1399,13 +1408,13 @@ tree that widens with its depth, up to maxTreeAreaShare of the view, or the room
 the row panels leave where there is no alignment. Where that binds, the tree
 keeps minTreeWidth and the renderer ellipsizes the labels
 
-```js
+```ts
 fittedTreeAreaWidth: number
 ```
 
 #### getter: fontSize
 
-```js
+```ts
 fontSize: number
 ```
 
@@ -1416,7 +1425,7 @@ the letter a residue is read against in each visible column where the
 residue, where at least two rows and more than half of its residues hold it,
 else ''. Undefined when nothing is read that way.
 
-```js
+```ts
 gapConsensus: string[] | undefined
 ```
 
@@ -1424,13 +1433,13 @@ gapConsensus: string[] | undefined
 
 the columns `hideGaps` hides, ascending
 
-```js
+```ts
 gappyColumns: number[]
 ```
 
 #### getter: header
 
-```js
+```ts
 header: Record<…> | { info: string; version: string | undefined; } | { General: Record<string, string[]>; Accessions: { [k: string]: string; }; Dbxref: { [k: string]: string; }; }
 ```
 
@@ -1440,7 +1449,7 @@ a note on each mark with `position: "overlap"` drawn as tall as the row after a
 mark with `position: "pile"`, in the rows where both draw a feature: its spans
 cover the sub-rows
 
-```js
+```ts
 hiddenMarkWarnings: string[]
 ```
 
@@ -1449,7 +1458,7 @@ hiddenMarkWarnings: string[]
 hideGaps takes effect when a collapse or a focus hides rows, whose residues
 leave columns all gaps among the rest, or when allowedGappyness is under 100
 
-```js
+```ts
 hideGapsEffective: boolean
 ```
 
@@ -1457,7 +1466,7 @@ hideGapsEffective: boolean
 
 the laid-out tree, with pixel positions on every node
 
-```js
+```ts
 hierarchy: HierarchyNode<NodeWithIds>
 ```
 
@@ -1467,12 +1476,8 @@ contiguous runs of `highlightedColumns`, so a run of highlighted columns draws
 as one bordered band. Memoized because the overlay canvas redraws on every mouse
 move.
 
-```js
-highlightedColumnRuns: {
-  start: number
-  end: number
-}
-;[]
+```ts
+highlightedColumnRuns: { start: number; end: number; }[]
 ```
 
 #### getter: highlightTrackModels
@@ -1480,7 +1485,7 @@ highlightedColumnRuns: {
 the column-span highlights as labeled brackets, last so they sit against the
 alignment their bands cross
 
-```js
+```ts
 highlightTrackModels: BasicTrack[]
 ```
 
@@ -1495,7 +1500,7 @@ jbrowse-plugin-msaview's indexed-location views refetch from a URL the session
 holds, while its data-store views do not. `unshareableData` reads it off `self`,
 so an override takes effect.
 
-```js
+```ts
 hostRestoresData: boolean
 ```
 
@@ -1503,7 +1508,7 @@ hostRestoresData: boolean
 
 the cell under the pointer. Public API: MSAViewer's onCellHover reports it.
 
-```js
+```ts
 hoveredCell: Cell | undefined
 ```
 
@@ -1511,7 +1516,7 @@ hoveredCell: Cell | undefined
 
 Returns insertion info if mouse is hovering over an insertion indicator
 
-```js
+```ts
 hoveredInsertion: { rowName: string; col: number; letters: string; } | undefined
 ```
 
@@ -1521,7 +1526,7 @@ row indices highlighted by the current tree hover (a hovered internal node
 highlights every tip below it). Shared by the tree and MSA overlay canvases, via
 the memoized name->index map.
 
-```js
+```ts
 hoveredRowIndices: number[]
 ```
 
@@ -1529,7 +1534,7 @@ hoveredRowIndices: number[]
 
 the tree the file or the alignment gives, before `rows.tree.root`
 
-```js
+```ts
 inputTree: NodeWithIds
 ```
 
@@ -1538,13 +1543,13 @@ inputTree: NodeWithIds
 each row's residues in hidden gappy columns, as the visible column they fall
 before and the letters. The columns a trim hides mark no insertion.
 
-```js
+```ts
 insertionPositions: Map<string, { pos: number; letters: string; }[]>
 ```
 
 #### getter: isLoading
 
-```js
+```ts
 isLoading: boolean
 ```
 
@@ -1553,7 +1558,7 @@ isLoading: boolean
 the color `labels.encoding.color` gives each tip label, by row name. Undefined
 where it is unset, which leaves the labels the theme's text color.
 
-```js
+```ts
 labelColors: Map<string, string> | undefined
 ```
 
@@ -1563,7 +1568,7 @@ the scale `labels.encoding.color` reads `rowData` through. Resolved once per
 change of the row table or the part, never per row per frame, as are the other
 parts' scales.
 
-```js
+```ts
 labelColorScale: ResolvedPartColor | undefined
 ```
 
@@ -1572,7 +1577,7 @@ labelColorScale: ResolvedPartColor | undefined
 the px the tip labels take across the tree area: the widest label at
 labelFitFontSize and the gaps either side of it, or 0 with the labels off
 
-```js
+```ts
 labelColumnWidth: number
 ```
 
@@ -1581,7 +1586,7 @@ labelColumnWidth: number
 the `rowData` field drawn as each tip's label: the one `labels.encoding.text`
 names, else `genome`
 
-```js
+```ts
 labelField: string
 ```
 
@@ -1590,7 +1595,7 @@ labelField: string
 the side the tip labels align to, `labels.align`, else the host's default, else
 `left`
 
-```js
+```ts
 labelsAlign: LabelAlign
 ```
 
@@ -1598,14 +1603,14 @@ labelsAlign: LabelAlign
 
 whether the tip labels draw, `labels.show`, true where it is unset
 
-```js
+```ts
 labelsShown: boolean
 ```
 
 #### getter: leaves
 
-```js
-leaves: HierarchyNode < NodeWithIds > []
+```ts
+leaves: HierarchyNode<NodeWithIds>[]
 ```
 
 #### getter: legends
@@ -1624,7 +1629,7 @@ paints through lists one row of its color under `name`, in a section titled by
 `legend.title` or else the panel's or track's `name`; records under one title
 share the section, and a click on the row hides nothing.
 
-```js
+```ts
 legends: LegendSection[]
 ```
 
@@ -1633,7 +1638,7 @@ legends: LegendSection[]
 whether the residue letters draw where they fit, `residues.letters.show`, true
 where it is unset
 
-```js
+```ts
 lettersShown: boolean
 ```
 
@@ -1645,7 +1650,7 @@ its 12.0 spelling, `{from, to}`, such as
 so a host that tells its users reads this. A member written beside its 12.0
 spelling is left out, and `dataWarnings` names it
 
-```js
+```ts
 liftedSpellings: LiftedSpelling[]
 ```
 
@@ -1654,12 +1659,8 @@ liftedSpellings: LiftedSpelling[]
 the structures with usable mappings. A row can map onto several, such as an
 experimental entry and a predicted model.
 
-```js
-mappedStructures: {
-  row: string
-  structure: MappedStructure
-}
-;[]
+```ts
+mappedStructures: { row: string; structure: MappedStructure; }[]
 ```
 
 #### getter: markBands
@@ -1668,7 +1669,7 @@ each alignment mark's spans per row: a piled mark's out of `piledBands`, in the
 lanes it shares with the other piled marks, and an overlapping mark's out of
 `domainBands`
 
-```js
+```ts
 markBands: Map<string, DomainBand[]>[]
 ```
 
@@ -1677,7 +1678,7 @@ markBands: Map<string, DomainBand[]>[]
 each alignment mark's spans per row ordered by start column, for the letters
 over a mark as tall as the row
 
-```js
+```ts
 markBandsByStart: Map<string, DomainBand[]>[]
 ```
 
@@ -1686,7 +1687,7 @@ markBandsByStart: Map<string, DomainBand[]>[]
 the rows of `domainLegendItems` for the accessions an alignment mark naming no
 color draws: every one while such a mark has no filter
 
-```js
+```ts
 markDomainLegendItems: LegendItem[]
 ```
 
@@ -1695,7 +1696,7 @@ markDomainLegendItems: LegendItem[]
 the bands some alignment mark draws, which the pointer hits; `domainBands`
 itself while a mark has no filter
 
-```js
+```ts
 markedBands: Map<string, DomainBand[]>
 ```
 
@@ -1704,7 +1705,7 @@ markedBands: Map<string, DomainBand[]>
 the features each of `alignmentMarks` draws, out of those drawn: the ones
 passing every test of its `filter`
 
-```js
+```ts
 markFeatures: Annotation[][]
 ```
 
@@ -1716,7 +1717,7 @@ not read, or a filter member that is not a test. The mark draws with the height
 or filter left out, a filter applying its tests without a member that is not
 one, and a record of another mark draws nothing.
 
-```js
+```ts
 markProblems: MarkProblem[]
 ```
 
@@ -1728,7 +1729,7 @@ features panel resolves its own: the mark's `encoding.color`, else the top-level
 first, and its `encoding.text`, else the top-level `encoding.text`. A mark that
 names neither reuses `featureColors` and `featureLabels`.
 
-```js
+```ts
 markStyles: { colors: Map<Annotation, { fill: string; stroke: string; }>; labels: Map<Annotation, string> | undefined; }[]
 ```
 
@@ -1736,7 +1737,7 @@ markStyles: { colors: Map<Annotation, { fill: string; stroke: string; }>; labels
 
 max topological depth to a tip, used to scale cladogram x-positions
 
-```js
+```ts
 maxDepthToLeaf: number
 ```
 
@@ -1744,7 +1745,7 @@ maxDepthToLeaf: number
 
 most-negative allowed scrollX, which keeps the last column in view
 
-```js
+```ts
 maxScrollX: number
 ```
 
@@ -1752,7 +1753,7 @@ maxScrollX: number
 
 most-negative allowed scrollY, which keeps the last row in view
 
-```js
+```ts
 maxScrollY: number
 ```
 
@@ -1761,7 +1762,7 @@ maxScrollY: number
 the widest tip label at labelFitFontSize, measured whether or not a zoom hides
 the labels
 
-```js
+```ts
 maxTipLabelWidth: number
 ```
 
@@ -1771,7 +1772,7 @@ the features an alignment mark draws under the mouse, hit-tested against the
 exact visible column span each box is drawn at (so it matches the overlay across
 gaps)
 
-```js
+```ts
 mouseOverDomains: Annotation[]
 ```
 
@@ -1779,19 +1780,19 @@ mouseOverDomains: Annotation[]
 
 the column-span highlights over the hovered cell of the alignment
 
-```js
+```ts
 mouseOverHighlights: ResolvedHighlight[]
 ```
 
 #### getter: mouseOverRowName
 
-```js
+```ts
 mouseOverRowName: string | undefined
 ```
 
 #### getter: MSA
 
-```js
+```ts
 MSA: MSAParserType | null
 ```
 
@@ -1801,7 +1802,7 @@ the vertical space for alignment rows: the widget height less the header, the
 top band and the tracks. Shared by blocksY, maxScrollY, the vertical scrollbar
 and fitVertically.
 
-```js
+```ts
 msaAreaHeight: number
 ```
 
@@ -1809,7 +1810,7 @@ msaAreaHeight: number
 
 widget width minus the tree area and the row panels gives the space for the MSA
 
-```js
+```ts
 msaAreaWidth: number
 ```
 
@@ -1819,7 +1820,7 @@ width of the alignment canvas: the msa area less the vertical scrollbar.
 showHorizontalScrollbar must not read it, since that feeds msaAreaHeight ->
 showVerticalScrollbar and would form a cycle
 
-```js
+```ts
 msaCanvasWidth: number
 ```
 
@@ -1831,7 +1832,7 @@ scale gives no color, keeps the plain bubble, and a `{value}` fills every
 bubble. The pass runs over the whole tree, so a collapsed or focused clade keeps
 its colors.
 
-```js
+```ts
 nodeColors: Map<string, string> | undefined
 ```
 
@@ -1839,7 +1840,7 @@ nodeColors: Map<string, string> | undefined
 
 the scale `nodes.encoding.color` reads the nodes' `support` through
 
-```js
+```ts
 nodeColorScale: ResolvedPartColor | undefined
 ```
 
@@ -1848,7 +1849,7 @@ nodeColorScale: ResolvedPartColor | undefined
 whether the label the Newick file gives each internal node draws,
 `nodes.labels.show`, false where it is unset
 
-```js
+```ts
 nodeLabelsShown: boolean
 ```
 
@@ -1857,19 +1858,19 @@ nodeLabelsShown: boolean
 whether the bubble on each internal node draws, `nodes.show`, true where it is
 unset
 
-```js
+```ts
 nodesShown: boolean
 ```
 
 #### getter: noTree
 
-```js
+```ts
 noTree: boolean
 ```
 
 #### getter: numColumns
 
-```js
+```ts
 numColumns: number
 ```
 
@@ -1878,7 +1879,7 @@ numColumns: number
 number of rows on screen: the leaf count, which includes tree leaves with no
 matching MSA row (drawn blank), unlike `rowSequences.length`.
 
-```js
+```ts
 numRows: number
 ```
 
@@ -1888,7 +1889,7 @@ the bands some mark with `position: "pile"` draws, packed into one set of lanes
 per row between those marks; `domainBands` itself while one of them has no
 filter
 
-```js
+```ts
 piledBands: Map<string, DomainBand[]>
 ```
 
@@ -1898,7 +1899,7 @@ Per-column conservation of physicochemical property class (amino acids only).
 Surfaces conservative-substitution sites that identity-based conservation
 misses. Empty for nucleotide alignments.
 
-```js
+```ts
 propertyConservation: number[]
 ```
 
@@ -1907,7 +1908,7 @@ propertyConservation: number[]
 pixels per unit of branch length in the phylogram layout, 0 in cladogram mode.
 The tree's scale bar uses it.
 
-```js
+```ts
 pxPerBranchLength: number
 ```
 
@@ -1915,7 +1916,7 @@ pxPerBranchLength: number
 
 row index of the reference row (`relativeTo`), undefined when unset
 
-```js
+```ts
 referenceRowIndex: number | undefined
 ```
 
@@ -1924,7 +1925,7 @@ referenceRowIndex: number | undefined
 the reference row (`relativeTo`) repeated above the alignment, so it stays in
 view while the rows compared against it scroll
 
-```js
+```ts
 referenceTrackModels: BasicTrack[]
 ```
 
@@ -1935,7 +1936,7 @@ what `residues` asks to fill the cells, in the values `setCellsFilledBy` takes:
 `none` where `color` alone is written. It holds `marks` while no mark draws a
 feature, where `cellsFilledBy` reads `residues`, so a host's toggle reads it
 
-```js
+```ts
 requestedCellsFilledBy: CellsFilledBy
 ```
 
@@ -1944,7 +1945,7 @@ requestedCellsFilledBy: CellsFilledBy
 the residue channel a host painting another view with the alignment's colors
 reads: `fill` while it is written or implied, else `color`
 
-```js
+```ts
 residueChannel: ResidueChannelName
 ```
 
@@ -1953,7 +1954,7 @@ residueChannel: ResidueChannelName
 why each ignored residue mapping is ignored, so a host can tell a missing
 structure from a mapping made against a different alignment.
 
-```js
+```ts
 residueMappingProblems: ResidueMappingProblem[]
 ```
 
@@ -1962,7 +1963,7 @@ residueMappingProblems: ResidueMappingProblem[]
 the color per residue letter of each residue channel: the `domain` and `range`
 where it lists letters, else the table its `scheme` names
 
-```js
+```ts
 residueTables: { fill: Record<string, string> | undefined; color: Record<string, string> | undefined; }
 ```
 
@@ -1974,7 +1975,7 @@ its rows. One leaf pass over the tree serves every clade. A `range` record names
 no node, so an `op`, which needs one, drops it. The `facetClades` brackets
 follow, resolved against `arrangedTree`.
 
-```js
+```ts
 resolvedClades: ResolvedClade[]
 ```
 
@@ -1985,7 +1986,7 @@ named row's gap structure, column spans through the hidden-column list, and a
 span that lands entirely on hidden columns is dropped. Row names that match no
 row are ignored.
 
-```js
+```ts
 resolvedHighlights: ResolvedHighlight[]
 ```
 
@@ -1994,7 +1995,7 @@ resolvedHighlights: ResolvedHighlight[]
 each alignment mark with its spans per row, its colors and its labels, in
 drawing order
 
-```js
+```ts
 resolvedMarks: ResolvedMark[]
 ```
 
@@ -2005,7 +2006,7 @@ draws none: its `field`, the `scheme` name, the `letters` table its `domain` and
 `range` give, and `dynamic`, the scheme name where it colors a cell from its
 column's statistics. A channel naming no scheme takes the host's default one
 
-```js
+```ts
 resolvedResidues: { fill: {…} | undefined; color: { field: "feature" | "letter"; scheme: string; letters: { [k: string]: string; } | undefined; dynamic: string | undefined; } | undefined; }
 ```
 
@@ -2015,7 +2016,7 @@ each row panel with its scale from `rowPanelScales` and its geometry: the pixel
 column it draws in and, for a features panel, the spans per row. Resolved once
 per change of those inputs, never per block per frame.
 
-```js
+```ts
 resolvedRowPanels: ResolvedRowPanel[]
 ```
 
@@ -2028,7 +2029,7 @@ color in both. A feature field reads every feature loaded, so hiding a type in
 the filter dialog leaves the rest in their colors, and its legend lists the
 values of the drawn features. A column track reads its own values.
 
-```js
+```ts
 resolvedScales: Map<string, SharedScale>
 ```
 
@@ -2038,13 +2039,13 @@ resolvedScales: Map<string, SharedScale>
 projects a column span and a row set. A selection whose columns are all hidden,
 or whose rows are all collapsed away or unknown, resolves to undefined.
 
-```js
+```ts
 resolvedSelection: ResolvedSelection | undefined
 ```
 
 #### getter: root
 
-```js
+```ts
 root: HierarchyNode<NodeWithIds>
 ```
 
@@ -2053,7 +2054,7 @@ root: HierarchyNode<NodeWithIds>
 branch-length extent of the displayed tree, root to farthest tip, in the tree's
 own units
 
-```js
+```ts
 rootToTipLength: number
 ```
 
@@ -2062,7 +2063,7 @@ rootToTipLength: number
 `rows` with each member in the shape the viewer reads, a member of another shape
 left out
 
-```js
+```ts
 rowAxis: Rows
 ```
 
@@ -2071,7 +2072,7 @@ rowAxis: Rows
 `rows.color`, read apart from the rest of `rows`, so a change of the filter, the
 sort or the tree leaves what reads the color as it is
 
-```js
+```ts
 rowColor: PartColor | undefined
 ```
 
@@ -2081,7 +2082,7 @@ the wash `rows.color` draws over each row, indexed by row, or undefined where it
 is unset. The overlay draws these, so a wash stays out of the raster tile cache
 and its keys.
 
-```js
+```ts
 rowColors: (string | undefined)[] | undefined
 ```
 
@@ -2089,7 +2090,7 @@ rowColors: (string | undefined)[] | undefined
 
 the scale `rows.color` reads `rowData` through
 
-```js
+```ts
 rowColorScale: ResolvedPartColor | undefined
 ```
 
@@ -2097,7 +2098,7 @@ rowColorScale: ResolvedPartColor | undefined
 
 `rowCoordinates` keyed by row, the last record naming a row winning
 
-```js
+```ts
 rowCoordinatesByRow: Map<string, RowCoordinates>
 ```
 
@@ -2110,7 +2111,7 @@ limit and `treeMetadataFilehandle` cover it. The tree area fit reads it on every
 layout, so a malformed user-supplied file returns {} instead of throwing out of
 rendering, and every field is a string by the time a scale sorts it.
 
-```js
+```ts
 rowData: Record<string, Record<string, string> | undefined>
 ```
 
@@ -2119,7 +2120,7 @@ rowData: Record<string, Record<string, string> | undefined>
 the field names the row table carries, sorted, for a producer or a UI choosing
 one to encode
 
-```js
+```ts
 rowFields: string[]
 ```
 
@@ -2129,7 +2130,7 @@ the declarations no row-table or node-table record shares, resolved apart from
 the rest, so a change of the row table or the tree leaves them and the feature
 colors read through them as they are
 
-```js
+```ts
 rowIndependentScales: Map<string, SharedScale>
 ```
 
@@ -2138,7 +2139,7 @@ rowIndependentScales: Map<string, SharedScale>
 every letter the rows hold, hidden columns included, which a change of the
 hidden columns leaves cached
 
-```js
+```ts
 rowLetters: Set<string>
 ```
 
@@ -2147,7 +2148,7 @@ rowLetters: Set<string>
 every sequence in the alignment, keyed by the alignment's own row names,
 including rows a collapsed clade hides
 
-```js
+```ts
 rowMap: Map<string, string>
 ```
 
@@ -2156,13 +2157,13 @@ rowMap: Map<string, string>
 Returns the list of row (sequence) names in display order. Part of the public
 API used by downstream consumers (e.g. jbrowse plugins).
 
-```js
+```ts
 rowNames: string[]
 ```
 
 #### getter: rowNamesSet
 
-```js
+```ts
 rowNamesSet: Map<string, number>
 ```
 
@@ -2172,7 +2173,7 @@ each row panel's scale resolved against the values its field takes, giving the
 colors, labels and legend entries, and a bar or point panel's value scale. Reads
 no cell size, so a zoom reuses it and the legends built from it.
 
-```js
+```ts
 rowPanelScales: RowPanelScale[]
 ```
 
@@ -2181,7 +2182,7 @@ rowPanelScales: RowPanelScale[]
 height of the band the row panel headers draw in, which is zero with no row
 panels and leaves the top area as it was
 
-```js
+```ts
 rowPanelsHeaderHeight: 0 | 56
 ```
 
@@ -2190,7 +2191,7 @@ rowPanelsHeaderHeight: 0 | 56
 the pixel column the row panels occupy between the tree and the alignment, the
 sum of each record's width
 
-```js
+```ts
 rowPanelsWidth: number
 ```
 
@@ -2198,7 +2199,7 @@ rowPanelsWidth: number
 
 each displayed row with an MSA row, as `[name, sequence]`
 
-```js
+```ts
 rowSequences: [string, string][]
 ```
 
@@ -2210,7 +2211,7 @@ does not read, a member it leaves out or an `equal` beside `oneOf`
 names no row, field keys in `rows.sort` under a tree, an unknown
 `rows.tree.order`, and facet bands that are not clades of the tree
 
-```js
+```ts
 rowsWarnings: string[]
 ```
 
@@ -2218,7 +2219,7 @@ rowsWarnings: string[]
 
 the declaration keys a row-table or node-table record reads through
 
-```js
+```ts
 rowTableKeys: Set<string>
 ```
 
@@ -2227,7 +2228,7 @@ rowTableKeys: Set<string>
 the first problem of each declaration's records, keyed as `resolvedScales` is,
 for its legend section's note
 
-```js
+```ts
 scaleProblemNotes: Map<string, string>
 ```
 
@@ -2242,7 +2243,7 @@ point panel's value scale lists its ends' problems under
 `rowPanels[i].encoding.x`, and a bar track's under `columnTracks[i].encoding.y`.
 The viewer draws what it can, and the scale's legend notes the first problem.
 
-```js
+```ts
 scaleProblems: RecordScaleProblem[]
 ```
 
@@ -2254,13 +2255,13 @@ end in a hidden column moves to its visible neighbor, as a column track's arc
 does. A pair whose ends meet once the columns between them are hidden draws
 nothing
 
-```js
+```ts
 secondaryStructureArcs: Arc[] | undefined
 ```
 
 #### getter: secondaryStructureConsensus
 
-```js
+```ts
 secondaryStructureConsensus: string | undefined
 ```
 
@@ -2270,7 +2271,7 @@ ordinal segment types (exons etc.), ordered by sequence position so
 exon-1..exon-14 run left-to-right; colored by alternating shade and labeled by
 number, with no legend row
 
-```js
+```ts
 segmentDomainTypes: Annotation[]
 ```
 
@@ -2279,7 +2280,7 @@ segmentDomainTypes: Annotation[]
 accession -> number drawn on each segment band: the trailing number of the
 feature name ("exon-3" -> "3"), else its 1-based position
 
-```js
+```ts
 segmentLabels: Map<string, string>
 ```
 
@@ -2288,7 +2289,7 @@ segmentLabels: Map<string, string>
 the selected block as FASTA: the selected rows on screen, top to bottom, each
 with its letters across the file's columns from `start` to `end`, gaps included
 
-```js
+```ts
 selectionFasta: string
 ```
 
@@ -2296,7 +2297,7 @@ selectionFasta: string
 
 `selection`'s columns clamped to the file's
 
-```js
+```ts
 selectionFileSpan: { start: number; end: number; } | undefined
 ```
 
@@ -2306,7 +2307,7 @@ the columns and rows the selection covers, for the header's readout. Columns
 count the file's columns from `start` to `end`, hidden ones included, as
 `selectionFasta` copies them.
 
-```js
+```ts
 selectionSize: { columns: number; rows: number; } | undefined
 ```
 
@@ -2316,19 +2317,19 @@ Detects sequence type based on letters present in the alignment. Returns 'dna',
 'rna', or 'amino'. Hidden columns count, so trimming to a few columns keeps the
 type.
 
-```js
-sequenceType: 'amino' | 'dna' | 'rna'
+```ts
+sequenceType: "amino" | "dna" | "rna"
 ```
 
 #### getter: showHorizontalScrollbar
 
-```js
+```ts
 showHorizontalScrollbar: boolean
 ```
 
 #### getter: showMsaLetters
 
-```js
+```ts
 showMsaLetters: boolean
 ```
 
@@ -2336,19 +2337,19 @@ showMsaLetters: boolean
 
 the tracks `allTracks` offers that `tracks` or their default shows
 
-```js
+```ts
 shownTracks: BasicTrack[]
 ```
 
 #### getter: showTreeText
 
-```js
+```ts
 showTreeText: boolean
 ```
 
 #### getter: showVerticalScrollbar
 
-```js
+```ts
 showVerticalScrollbar: boolean
 ```
 
@@ -2358,13 +2359,13 @@ the band across the top: the minimap over the alignment, the row panel headers,
 and the tree overview stacked on the scale bar, as tall as the tallest of the
 three
 
-```js
+```ts
 topBandHeight: number
 ```
 
 #### getter: totalHeight
 
-```js
+```ts
 totalHeight: number
 ```
 
@@ -2372,13 +2373,13 @@ totalHeight: number
 
 total height of track area (px)
 
-```js
+```ts
 totalTrackAreaHeight: number
 ```
 
 #### getter: totalWidth
 
-```js
+```ts
 totalWidth: number
 ```
 
@@ -2388,7 +2389,7 @@ the tree as the file or the alignment gives it, rerooted where `rows.tree.root`
 asks. Every node id, and so `collapsed`, `rotated` and `showOnly`, refers to
 this tree.
 
-```js
+```ts
 tree: NodeWithIds
 ```
 
@@ -2397,7 +2398,7 @@ tree: NodeWithIds
 the right edge the tip labels end at, which is the tree area less the margin and
 the bracket gutter
 
-```js
+```ts
 treeAreaWidthMinusMargin: number
 ```
 
@@ -2406,7 +2407,7 @@ treeAreaWidthMinusMargin: number
 whether a tree draws beside the labels: false for a file with no tree, and with
 the branches hidden
 
-```js
+```ts
 treeDrawn: boolean
 ```
 
@@ -2415,7 +2416,7 @@ treeDrawn: boolean
 the whole tree as a hierarchy, every clade expanded and none in focus, which the
 clade marks resolve against
 
-```js
+```ts
 treeHierarchy: HierarchyNode<NodeWithIds>
 ```
 
@@ -2426,7 +2427,7 @@ through `rowHeight` and `effectiveTreeWidth`. A zoom leaves it and every node in
 it as they are, and an observer reading a node's `x` or `len` observes the size
 it scales by.
 
-```js
+```ts
 treeLayout: { root: LaidOutNode<NodeWithIds>; leaves: LaidOutNode<NodeWithIds>[]; rootToTipLength: number; }
 ```
 
@@ -2435,7 +2436,7 @@ treeLayout: { root: LaidOutNode<NodeWithIds>; leaves: LaidOutNode<NodeWithIds>[]
 the row names `rows.sort` lists, which a tree rotates its clades towards.
 Without a tree `arrangedTree` already puts them first.
 
-```js
+```ts
 treeLeadRows: string[]
 ```
 
@@ -2444,7 +2445,7 @@ treeLeadRows: string[]
 the tree as Newick in the order and with the root it is drawn, with every clade,
 collapsed or out of focus
 
-```js
+```ts
 treeNewick: string
 ```
 
@@ -2453,7 +2454,7 @@ treeNewick: string
 the order each node's children draw in, `rows.tree.order` or `branchLength`
 where it is unset
 
-```js
+```ts
 treeOrder: TreeOrder
 ```
 
@@ -2462,7 +2463,7 @@ treeOrder: TreeOrder
 the `clades` bands in the overview's own row space, which the focus does not
 narrow
 
-```js
+```ts
 treeOverviewClades: ResolvedClade[]
 ```
 
@@ -2471,7 +2472,7 @@ treeOverviewClades: ResolvedClade[]
 the inclusive tip rows the focused subtree covers in the overview, which is the
 box drawn on it. undefined with no focus
 
-```js
+```ts
 treeOverviewFocusRows: [number, number] | undefined
 ```
 
@@ -2479,7 +2480,7 @@ treeOverviewFocusRows: [number, number] | undefined
 
 height of the band the tree overview draws in, zero when it is off
 
-```js
+```ts
 treeOverviewHeight: number
 ```
 
@@ -2491,7 +2492,7 @@ the collapsed clades are folded, since those are rows the view no longer has.
 `x` is in tip-index space and `len` is a fraction of the root-to-tip length, so
 one layout serves any band size.
 
-```js
+```ts
 treeOverviewLayout: { root: LaidOutNode<NodeWithIds>; numTips: number; maxDepthToLeaf: number; showBranchLen: boolean; } | undefined
 ```
 
@@ -2499,7 +2500,7 @@ treeOverviewLayout: { root: LaidOutNode<NodeWithIds>; numTips: number; maxDepthT
 
 where the tree is rooted, `rows.tree.root`: undefined keeps the file's root
 
-```js
+```ts
 treeRoot: TreeRoot | undefined
 ```
 
@@ -2509,7 +2510,7 @@ the branch-length scale bar over the tree, the guide of its branch-length scale:
 undefined in cladogram mode, with the tree off, or when the tree area is too
 narrow for one
 
-```js
+```ts
 treeScaleBar: { step: number; px: number; label: string; } | undefined
 ```
 
@@ -2518,7 +2519,7 @@ treeScaleBar: { step: number; px: number; label: string; } | undefined
 the leaf names of the whole tree and its depth in levels. The fit reads these,
 so a collapse or a focus leaves the tree area as it is
 
-```js
+```ts
 treeTips: { names: string[]; depth: number; }
 ```
 
@@ -2527,7 +2528,7 @@ treeTips: { names: string[]; depth: number; }
 the file columns `trimToSelection` keeps, or undefined while it keeps every
 column
 
-```js
+```ts
 trimSpan: { start: number; end: number; } | undefined
 ```
 
@@ -2535,7 +2536,7 @@ trimSpan: { start: number; end: number; } | undefined
 
 the annotations the filter dialog leaves on
 
-```js
+```ts
 typeFilteredAnnotations: Annotation[]
 ```
 
@@ -2550,7 +2551,7 @@ are listed too, an 11.x one under its 12.0 spelling a note on each `tracks` key
 no track of the view has that is neither a built-in track's id, which the data
 may or may not make, nor a `columnTracks` id
 
-```js
+```ts
 unknownTrackWarnings: string[]
 ```
 
@@ -2559,12 +2560,8 @@ unknownTrackWarnings: string[]
 the tests of `rows.filter` that do not read, each with its index and why, which
 `filteredTree` leaves out
 
-```js
-unreadRowFilters: {
-  index: number
-  problem: string
-}
-;[]
+```ts
+unreadRowFilters: { index: number; problem: string; }[]
 ```
 
 #### getter: unreadSnapshotKeys
@@ -2572,7 +2569,7 @@ unreadRowFilters: {
 a line for each top-level key the loaded snapshot wrote that no property of the
 view, its host's composed ones included, reads
 
-```js
+```ts
 unreadSnapshotKeys: string[]
 ```
 
@@ -2589,7 +2586,7 @@ appears here, since the snapshot keeps its filehandle.
 
 Empty when `hostRestoresData` is true.
 
-```js
+```ts
 unshareableData: UnshareableData[]
 ```
 
@@ -2598,13 +2595,13 @@ unshareableData: UnshareableData[]
 the mappings that fit the loaded alignment. A row-level problem drops the whole
 mapping; a malformed segment drops only that segment.
 
-```js
+```ts
 usableResidueMappings: ResidueMapping[]
 ```
 
 #### getter: verticalScrollbarWidth
 
-```js
+```ts
 verticalScrollbarWidth: 0 | 20
 ```
 
@@ -2612,7 +2609,7 @@ verticalScrollbarWidth: 0 | 20
 
 the columns on screen. Public API: MSAViewer's onViewportChange reports it.
 
-```js
+```ts
 viewport: Viewport | undefined
 ```
 
@@ -2622,7 +2619,7 @@ the domain types currently drawn on the alignment (filtered-on), shared by the
 on-screen legend and the SVG export legend: the categorical types ordered by
 sequence position. Ordinal segments (exons) are numbered on the band instead
 
-```js
+```ts
 visibleDomainTypes: Annotation[]
 ```
 
@@ -2630,7 +2627,7 @@ visibleDomainTypes: Annotation[]
 
 the load warnings and the undismissed data warnings, for the header
 
-```js
+```ts
 warnings: string[]
 ```
 
@@ -2639,19 +2636,19 @@ warnings: string[]
 axis a wheel zoom scales, for ctrl+wheel as much as for scroll-zoom. With
 scroll-zoom off the toolbar shows no axis, so ctrl+wheel takes both.
 
-```js
-wheelZoomAxis: 'both' | 'horizontal' | 'vertical'
+```ts
+wheelZoomAxis: "both" | "horizontal" | "vertical"
 ```
 
 #### getter: wheelZooming
 
-```js
+```ts
 wheelZooming: boolean
 ```
 
 #### getter: width
 
-```js
+```ts
 width: number
 ```
 
@@ -2661,7 +2658,7 @@ width: number
 
 whether a feature carries a value the reader hid
 
-```js
+```ts
 annotationHidden: (annotation: Annotation) => boolean
 ```
 
@@ -2670,7 +2667,7 @@ annotationHidden: (annotation: Annotation) => boolean
 the cell at a visible column and row index, in the coordinates a host writes
 highlights in. On a gap `residue` is undefined and `letter` is the gap character
 
-```js
+```ts
 cellAt: (visibleCol: number, rowIndex?: number | undefined) => Cell
 ```
 
@@ -2680,7 +2677,7 @@ per-column summary statistics: consensus residue and its identity fraction, both
 conservation scores, gap fraction, and the sorted non-gap residue distribution.
 undefined past the end of the alignment or for an all-gap column.
 
-```js
+```ts
 columnStatsAt: (col: number) => ColumnStats | undefined
 ```
 
@@ -2690,7 +2687,7 @@ the track a column track spec draws as, computed once per spec. A text track's
 height falls through to rowHeight, and its own computed confines the vertical
 zoom to it, so a sibling keeps its object and its canvas skips the redraw
 
-```js
+```ts
 columnTrackModel: (track: ColumnTrackSpec) => BasicTrack
 ```
 
@@ -2699,13 +2696,13 @@ columnTrackModel: (track: ColumnTrackSpec) => BasicTrack
 the rows of `domainLegendItems` for the accessions a feature passing one of
 `filters` carries: every one where a filter is undefined
 
-```js
+```ts
 domainLegendItemsPassing: (filters: (FieldPredicate[] | undefined)[]) => LegendItem[]
 ```
 
 #### method: featureOff
 
-```js
+```ts
 featureOff: (accession: string) => boolean
 ```
 
@@ -2713,7 +2710,7 @@ featureOff: (accession: string) => boolean
 
 the branch colors a field gives, each node taking the value its tips agree on
 
-```js
+```ts
 fieldBranchColors: (encoding: ResolvedPartColor, order: NodeWithIds[]) => Map<string, string>
 ```
 
@@ -2722,13 +2719,13 @@ fieldBranchColors: (encoding: ResolvedPartColor, order: NodeWithIds[]) => Map<st
 a highlight label with `{residue}` and `{position}` filled in from the row's
 letter at `start`, which is how the `175` shorthand draws "R175"
 
-```js
+```ts
 fillHighlightLabel: (label: string, row?: string | undefined, start?: number | undefined) => string
 ```
 
 #### method: getRowData
 
-```js
+```ts
 getRowData: (name: string) => { data: { name?: string | undefined; accession?: string | undefined; dbxref?: string | undefined; } | undefined; rowData: Record<string, string> | undefined; }
 ```
 
@@ -2737,7 +2734,7 @@ getRowData: (name: string) => { data: { name?: string | undefined; accession?: s
 Convert a global column index to a visible column index. Returns undefined if
 the column is hidden (in blanks). This is the inverse of visibleColToGlobalCol.
 
-```js
+```ts
 globalColToVisibleCol: (globalCol: number) => number | undefined
 ```
 
@@ -2745,7 +2742,7 @@ globalColToVisibleCol: (globalCol: number) => number | undefined
 
 the text a row's tip label draws: its `labelField` value, else the row name
 
-```js
+```ts
 labelOf: (name: string) => string
 ```
 
@@ -2755,7 +2752,7 @@ a part's color with its scale resolved against the values its field takes in
 `table`, less the values a legend click hid, or undefined where it names no
 field
 
-```js
+```ts
 partColorScale: (color: PartColor | undefined, table: ScaleTable) => ResolvedPartColor | undefined
 ```
 
@@ -2764,7 +2761,7 @@ partColorScale: (color: PartColor | undefined, table: ScaleTable) => ResolvedPar
 the 1-based residue of a row at a position in its coordinates, which is the
 position itself for a row without them
 
-```js
+```ts
 residueAtPosition: (rowName: string, position: number) => number
 ```
 
@@ -2772,7 +2769,7 @@ residueAtPosition: (rowName: string, position: number) => number
 
 one row's fields, the single reader of the row table
 
-```js
+```ts
 rowDataOf: (name: string) => Record<string, string> | undefined
 ```
 
@@ -2781,7 +2778,7 @@ rowDataOf: (name: string) => Record<string, string> | undefined
 a residue of a row as the tooltips print it: `name:position` in the row's
 coordinates, or `row:residue` for a row without them
 
-```js
+```ts
 rowPositionLabel: (rowName: string, residue: number) => string
 ```
 
@@ -2791,7 +2788,7 @@ The row residue for a structure residue; the inverse of `structureResidue`,
 returning undefined in the same cases. `asymId` picks a chain when several
 mappings share an entry id, as in a homodimer.
 
-```js
+```ts
 rowResidue: (structureId: string, position: number, asymId?: string | undefined) => RowResidue | undefined
 ```
 
@@ -2801,7 +2798,7 @@ the row's aligned sequence by the name the tree gives it, including rows a
 collapsed clade hides. `MSA.getRow` resolves a FASTA name whose colon a Newick
 tool wrote as an underscore, which `rowMap` does not
 
-```js
+```ts
 rowSequence: (name: string) => string | undefined
 ```
 
@@ -2809,7 +2806,7 @@ rowSequence: (name: string) => string | undefined
 
 the shared scale a record's color object resolves to
 
-```js
+```ts
 scaleOf: (channel: ColorChannel, table: ScaleTable) => SharedScale
 ```
 
@@ -2819,7 +2816,7 @@ the global column of a span's last residue, clamping a position past the end of
 the row to its last residue. Undefined for a row name the alignment does not
 have, or a row with no residues.
 
-```js
+```ts
 seqEndToGlobalCol: (rowName: string, seqPos: number) => number | undefined
 ```
 
@@ -2829,7 +2826,7 @@ index of the global column holding each ungapped sequence position of a row. The
 domain overlay resolves thousands of these per redraw. Built lazily per row and
 cached on the parse.
 
-```js
+```ts
 seqPosIndex: (rowName: string) => Int32Array<ArrayBufferLike> | undefined
 ```
 
@@ -2838,7 +2835,7 @@ seqPosIndex: (rowName: string) => Int32Array<ArrayBufferLike> | undefined
 Convert a sequence position (ungapped) to a global column index. Returns
 undefined for a row name the alignment does not have.
 
-```js
+```ts
 seqPosToGlobalCol: (rowName: string, seqPos: number) => number | undefined
 ```
 
@@ -2847,7 +2844,7 @@ seqPosToGlobalCol: (rowName: string, seqPos: number) => number | undefined
 Convert a sequence position (ungapped) directly to a visible column index. This
 combines seqPosToGlobalCol and globalColToVisibleCol.
 
-```js
+```ts
 seqPosToVisibleCol: (rowName: string, seqPos: number) => number | undefined
 ```
 
@@ -2860,7 +2857,7 @@ does not pick one (see `mappedStructures`).
 Positions are 1-based, like `residueMappings` and `highlights`; the column
 helpers above are 0-based.
 
-```js
+```ts
 structureResidue: (rowName: string, seqPos: number, structureId?: string | undefined) => StructureResidue | undefined
 ```
 
@@ -2870,7 +2867,7 @@ the height a track draws at: what the user dragged its divider to, then the
 height its snapshot asked for, then its kind's default. Only a text track falls
 through to rowHeight
 
-```js
+```ts
 trackHeight: (kind: TrackKind, id: string, given?: number | undefined) => number
 ```
 
@@ -2882,7 +2879,7 @@ pixel stands for several tips on a large tree, which is what keeps the pick off
 the individual tips. undefined when the overview is off or the point picks the
 whole tree.
 
-```js
+```ts
 treeOverviewHit: (y: number) => { id: string; rows: [number, number]; } | undefined
 ```
 
@@ -2892,7 +2889,7 @@ Convert a visible column index (what a mouse handler reports) to a column of the
 full alignment. A host indexing its own per-column data needs this when columns
 are hidden.
 
-```js
+```ts
 visibleColToGlobalCol: (visibleCol: number) => number
 ```
 
@@ -2902,7 +2899,7 @@ Return the character a row holds at a visible column: a residue, or the gap
 character (`-` or `.`) on a gap. Undefined for a row name the alignment does not
 have or a column past the row's end.
 
-```js
+```ts
 visibleColToRowLetter: (rowName: string, visibleCol: number) => string | undefined
 ```
 
@@ -2915,7 +2912,7 @@ Public API, like the sibling converters (visibleColToGlobalCol,
 seqPosToVisibleCol, globalColToVisibleCol, seqPosToGlobalCol) hosts use to
 translate between columns and residue positions. Keep them stable.
 
-```js
+```ts
 visibleColToSeqPos: (rowName: string, visibleCol: number) => number | undefined
 ```
 
@@ -2924,7 +2921,7 @@ visibleColToSeqPos: (rowName: string, visibleCol: number) => number | undefined
 Convert a visible column to a row-specific sequence position (1-based). Returns
 undefined if the position is a gap in the sequence.
 
-```js
+```ts
 visibleColToSeqPosOneBased: (rowName: string, visibleCol: number) => number | undefined
 ```
 
@@ -2936,7 +2933,7 @@ position, as a zoom gesture reports one, widens to the whole residue or column
 it falls in. A span entirely on hidden columns, or naming a row the alignment
 lacks, gives undefined.
 
-```js
+```ts
 visibleSpan: ({ row, start: rawStart, end: rawEnd }: Region) => { startCol: number; endCol: number; } | undefined
 ```
 
@@ -2947,7 +2944,7 @@ visibleSpan: ({ row, start: rawStart, end: rawEnd }: Region) => { startCol: numb
 record a non-fatal load problem: a layer that failed to load, a file that failed
 to parse. A message already on the list is not added again
 
-```js
+```ts
 addWarning: (warning: string) => void
 ```
 
@@ -2955,7 +2952,7 @@ addWarning: (warning: string) => void
 
 parse GFF3, or an InterProScan JSON response, into the annotations
 
-```js
+```ts
 applyGFFText: (gffText: string) => void
 ```
 
@@ -2964,7 +2961,7 @@ applyGFFText: (gffText: string) => void
 show `highlights` for `owner`, replacing that owner's previous ones and leaving
 other owners' in place
 
-```js
+```ts
 applyHighlight: (owner: string, highlights: Highlight[]) => void
 ```
 
@@ -2974,7 +2971,7 @@ Calculate a neighbor joining tree from the current MSA using BLOSUM62 distances.
 Throws above `maxNeighborJoiningRows`: the join loop is cubic and runs on the
 main thread, and 800 rows freeze the tab for ten seconds with no cancel.
 
-```js
+```ts
 calculateNeighborJoiningTreeFromMSA: () => void
 ```
 
@@ -2982,7 +2979,7 @@ calculateNeighborJoiningTreeFromMSA: () => void
 
 remove `owner`'s highlights, leaving other owners' in place
 
-```js
+```ts
 clearHighlight: (owner: string) => void
 ```
 
@@ -2991,13 +2988,13 @@ clearHighlight: (owner: string) => void
 forget `collapsed`, `rotated` and `showOnly`, whose path-derived node ids name
 other nodes once the tree changes shape, and let the clade marks seed them again
 
-```js
+```ts
 clearNodeState: () => void
 ```
 
 #### action: clearRotated
 
-```js
+```ts
 clearRotated: () => void
 ```
 
@@ -3005,25 +3002,25 @@ clearRotated: () => void
 
 clear the selection, and the trim to it
 
-```js
+```ts
 clearSelection: () => void
 ```
 
 #### action: clearWarnings
 
-```js
+```ts
 clearWarnings: () => void
 ```
 
 #### action: doScrollX
 
-```js
+```ts
 doScrollX: (deltaX: number) => void
 ```
 
 #### action: doScrollY
 
-```js
+```ts
 doScrollY: (deltaY: number) => void
 ```
 
@@ -3032,13 +3029,13 @@ doScrollY: (deltaY: number) => void
 draw the alignment with positions numbered relative to the given row's sequence
 (its node id), instead of in raw MSA-column coordinates
 
-```js
+```ts
 drawRelativeTo: (id: string | undefined) => void
 ```
 
 #### action: endWheelZoom
 
-```js
+```ts
 endWheelZoom: () => void
 ```
 
@@ -3046,31 +3043,31 @@ endWheelZoom: () => void
 
 save `treeNewick` as a file
 
-```js
+```ts
 exportNewick: () => void
 ```
 
 #### action: exportSVG
 
-```js
+```ts
 exportSVG: (opts: ExportSvgOptions) => Promise<void>
 ```
 
 #### action: fit
 
-```js
+```ts
 fit: () => void
 ```
 
 #### action: fitHorizontally
 
-```js
+```ts
 fitHorizontally: (maxColWidth?: number) => void
 ```
 
 #### action: fitVertically
 
-```js
+```ts
 fitVertically: (maxRowHeight?: number) => void
 ```
 
@@ -3079,7 +3076,7 @@ fitVertically: (maxRowHeight?: number) => void
 swap in a different tree over the same alignment, clearing the node state
 (`clearNodeState`) and the tree's filehandle
 
-```js
+```ts
 replaceTree: (newick: string) => void
 ```
 
@@ -3090,7 +3087,7 @@ the unrooted tree, and the side of it that is a clade in the tree as written
 stands for it as an outgroup, by its first and last tip, so the root survives
 the path ids changing under it
 
-```js
+```ts
 rerootAt: (nodeId: string) => void
 ```
 
@@ -3102,7 +3099,7 @@ default, keeping `rows.tree.order`, `nodes.show`, `nodes.labels`, `labels.show`,
 as the one piled mark over every feature where a mark piles, then clear the
 file-derived volatiles applySnapshot does not touch.
 
-```js
+```ts
 reset: () => void
 ```
 
@@ -3110,7 +3107,7 @@ reset: () => void
 
 restore the default column width and row height
 
-```js
+```ts
 resetZoom: () => void
 ```
 
@@ -3121,7 +3118,7 @@ of the alignment, as Go to does. What `region` opens on; a caller following a
 range as it moves wants zoomToRegion alone, which leaves the reader's vertical
 scroll where they put it.
 
-```js
+```ts
 revealRegion: (region: Region) => void
 ```
 
@@ -3131,7 +3128,7 @@ apply each clade's `op` (`collapse`, `focus` or `rotate`) to the node state. An
 op that resolves to no node, as against the flat stub before a tree loads,
 leaves the ops to seed again
 
-```js
+```ts
 seedCladeOps: () => void
 ```
 
@@ -3142,13 +3139,13 @@ coordinates a drag reports, clamped to the alignment. A cell with no `row`
 selects the columns across every row, and so does a block spanning every row on
 screen.
 
-```js
+```ts
 selectBlock: (anchor: { col: number; row?: number | undefined; }, head: { col: number; row?: number | undefined; }) => void
 ```
 
 #### action: setAllowedGappyness
 
-```js
+```ts
 setAllowedGappyness: (arg: number) => void
 ```
 
@@ -3160,13 +3157,13 @@ uploads and NCBI CDD all arrive here as Annotation[].
 Leaves `showDomains` alone, because a restored snapshot reloads its GFF and must
 keep a hidden overlay hidden.
 
-```js
+```ts
 setAnnotations: (annotations: Annotation[]) => void
 ```
 
 #### action: setAvailableHeight
 
-```js
+```ts
 setAvailableHeight: (height?: number | undefined) => void
 ```
 
@@ -3174,7 +3171,7 @@ setAvailableHeight: (height?: number | undefined) => void
 
 replace the tree edges' `encoding`
 
-```js
+```ts
 setBranches: (branches?: Branches | undefined) => void
 ```
 
@@ -3182,7 +3179,7 @@ setBranches: (branches?: Branches | undefined) => void
 
 draw or hide the tree's edges, `branches.show`
 
-```js
+```ts
 setBranchesShown: (show: boolean) => void
 ```
 
@@ -3191,7 +3188,7 @@ setBranchesShown: (show: boolean) => void
 lay the edges out by their branch lengths, or draw a cladogram,
 `branches.lengths`
 
-```js
+```ts
 setBranchLengths: (lengths: boolean) => void
 ```
 
@@ -3201,7 +3198,7 @@ hand the cells to the residues, to the feature marks, or to neither, which moves
 the cells' color object to the letters: `marks` leaves `residues.encoding` out,
 and `residues` writes `encoding.fill`
 
-```js
+```ts
 setCellsFilledBy: (by: CellsFilledBy) => void
 ```
 
@@ -3209,13 +3206,13 @@ setCellsFilledBy: (by: CellsFilledBy) => void
 
 replace the clades the viewer marks (see docs/layers.md)
 
-```js
+```ts
 setClades: (clades: Clade[]) => void
 ```
 
 #### action: setColumnTracks
 
-```js
+```ts
 setColumnTracks: (tracks: ColumnTrackSpec[]) => void
 ```
 
@@ -3223,13 +3220,13 @@ setColumnTracks: (tracks: ColumnTrackSpec[]) => void
 
 set col width (px)
 
-```js
+```ts
 setColWidth: (n: number) => void
 ```
 
 #### action: setConsensusInGaps
 
-```js
+```ts
 setConsensusInGaps: (arg: boolean) => void
 ```
 
@@ -3239,7 +3236,7 @@ switch to another alignment of a multi-alignment file (Stockholm). Clears the
 collapsed and rotated node ids, the subtree in focus, the reference row and the
 scroll position, which all refer to the previous alignment
 
-```js
+```ts
 setCurrentAlignment: (n: number) => void
 ```
 
@@ -3248,13 +3245,13 @@ setCurrentAlignment: (n: number) => void
 set the alignment/tree/metadata/domain data directly from strings, bypassing the
 filehandle loaders
 
-```js
+```ts
 setData: (data: { msa?: string | undefined; tree?: string | undefined; treeMetadata?: string | undefined; gff?: string | undefined; }) => void
 ```
 
 #### action: setEmbeddedMode
 
-```js
+```ts
 setEmbeddedMode: (arg: boolean) => void
 ```
 
@@ -3263,7 +3260,7 @@ setEmbeddedMode: (arg: boolean) => void
 replace what every feature mark, features panel and features track reads where
 it names none
 
-```js
+```ts
 setEncoding: (encoding?: FeatureEncodingSpec | undefined) => void
 ```
 
@@ -3271,7 +3268,7 @@ setEncoding: (encoding?: FeatureEncodingSpec | undefined) => void
 
 set error state
 
-```js
+```ts
 setError: (error?: unknown) => void
 ```
 
@@ -3280,13 +3277,13 @@ setError: (error?: unknown) => void
 band the rows by a `rowData` field, `{field, sort?}` or the field name alone, or
 unset the bands
 
-```js
+```ts
 setFacet: (facet?: FacetSpec | undefined) => void
 ```
 
 #### action: setFeatures
 
-```js
+```ts
 setFeatures: (features: Feature[]) => void
 ```
 
@@ -3295,7 +3292,7 @@ setFeatures: (features: Feature[]) => void
 show or hide an annotation type. Only a choice that differs from the type's
 default is recorded; see `turnedOffFeatures`
 
-```js
+```ts
 setFilter: (accession: string, shown: boolean) => void
 ```
 
@@ -3307,19 +3304,19 @@ is the only persisted copy. An autorun parses it into annotations, and clears
 the ones it drew when the text goes. New text drops the filehandle, as setMSA
 does
 
-```js
+```ts
 setGFF: (result?: string | undefined) => void
 ```
 
 #### action: setGFFFilehandle
 
-```js
+```ts
 setGFFFilehandle: (gffFilehandle?: FileLocation | undefined) => void
 ```
 
 #### action: setHeaderHeight
 
-```js
+```ts
 setHeaderHeight: (arg: number) => void
 ```
 
@@ -3327,7 +3324,7 @@ setHeaderHeight: (arg: number) => void
 
 set the height of the view in px
 
-```js
+```ts
 setHeight: (height: number) => void
 ```
 
@@ -3337,7 +3334,7 @@ keep the trimmed columns where they are while a drag reselects inside them, so
 the cells under the pointer stay put; undefined lets the trim follow the
 selection again
 
-```js
+```ts
 setHeldTrimSpan: (span?: { start: number; end: number; } | undefined) => void
 ```
 
@@ -3345,7 +3342,7 @@ setHeldTrimSpan: (span?: { start: number; end: number; } | undefined) => void
 
 replace the `{field, value}` pairs the legend hides
 
-```js
+```ts
 setHiddenCategories: (hidden: HiddenCategory[]) => void
 ```
 
@@ -3353,13 +3350,13 @@ setHiddenCategories: (hidden: HiddenCategory[]) => void
 
 hide columns that are entirely (or mostly, see allowedGappyness) gaps
 
-```js
+```ts
 setHideGaps: (arg: boolean) => void
 ```
 
 #### action: setHideHeader
 
-```js
+```ts
 setHideHeader: (arg: boolean) => void
 ```
 
@@ -3370,13 +3367,13 @@ set highlighted columns
 Public API: jbrowse-plugin-msaview calls this from its afterCreateAutoruns, and
 MSAViewer passes its `highlightColumns` prop through it.
 
-```js
+```ts
 setHighlightedColumns: (columns?: number[] | undefined) => void
 ```
 
 #### action: setHighlights
 
-```js
+```ts
 setHighlights: (highlights: Highlight[]) => void
 ```
 
@@ -3385,7 +3382,7 @@ setHighlights: (highlights: Highlight[]) => void
 update the canvas scale factor when the device pixel ratio changes (moving
 between monitors, browser zoom)
 
-```js
+```ts
 setHighResScaleFactor: (arg: number) => void
 ```
 
@@ -3394,13 +3391,13 @@ setHighResScaleFactor: (arg: number) => void
 declare that this host restores the loaded documents itself, which keeps
 `unshareableData` empty. See `hostCarriesData`
 
-```js
+```ts
 setHostCarriesData: (arg: boolean) => void
 ```
 
 #### action: setHoveredHighlight
 
-```js
+```ts
 setHoveredHighlight: (key?: string | undefined) => void
 ```
 
@@ -3408,19 +3405,19 @@ setHoveredHighlight: (key?: string | undefined) => void
 
 set hovered tree node and its descendants
 
-```js
+```ts
 setHoveredTreeNode: (nodeId?: string | undefined) => void
 ```
 
 #### action: setImportForm
 
-```js
+```ts
 setImportForm: (arg: boolean) => void
 ```
 
 #### action: setKeepReferenceColumns
 
-```js
+```ts
 setKeepReferenceColumns: (arg: boolean) => void
 ```
 
@@ -3428,7 +3425,7 @@ setKeepReferenceColumns: (arg: boolean) => void
 
 replace the tip labels' `encoding`
 
-```js
+```ts
 setLabels: (labels?: Labels | undefined) => void
 ```
 
@@ -3436,7 +3433,7 @@ setLabels: (labels?: Labels | undefined) => void
 
 align the tip labels to `left` or `right`, `labels.align`
 
-```js
+```ts
 setLabelsAlign: (align: LabelAlign) => void
 ```
 
@@ -3444,7 +3441,7 @@ setLabelsAlign: (align: LabelAlign) => void
 
 draw or hide the tip labels, `labels.show`
 
-```js
+```ts
 setLabelsShown: (show: boolean) => void
 ```
 
@@ -3452,19 +3449,19 @@ setLabelsShown: (show: boolean) => void
 
 draw or leave out the residue letters, `residues.letters.show`
 
-```js
+```ts
 setLettersShown: (show: boolean) => void
 ```
 
 #### action: setLoadingMSA
 
-```js
+```ts
 setLoadingMSA: (arg: boolean) => void
 ```
 
 #### action: setLoadingTree
 
-```js
+```ts
 setLoadingTree: (arg: boolean) => void
 ```
 
@@ -3473,7 +3470,7 @@ setLoadingTree: (arg: boolean) => void
 replace the feature marks the alignment panel draws, or unset them, which draws
 one mark over every feature
 
-```js
+```ts
 setMarks: (marks?: AlignmentFeaturesSpec[] | undefined) => void
 ```
 
@@ -3481,7 +3478,7 @@ setMarks: (marks?: AlignmentFeaturesSpec[] | undefined) => void
 
 set mouse click position (row, column) in the MSA
 
-```js
+```ts
 setMouseClickPos: (col?: number | undefined, row?: number | undefined) => void
 ```
 
@@ -3492,7 +3489,7 @@ set mouse position (row, column) in the MSA
 Public API: a host calls this (and reads `mouseCol`) to sync hover with its own
 view, such as a genome view or 3D structure. Keep the name and signature stable.
 
-```js
+```ts
 setMousePos: (col?: number | undefined, row?: number | undefined) => void
 ```
 
@@ -3501,13 +3498,13 @@ setMousePos: (col?: number | undefined, row?: number | undefined) => void
 replace the alignment text and drop its filehandle, so the snapshot carries the
 new text
 
-```js
+```ts
 setMSA: (result: string) => void
 ```
 
 #### action: setMSAFilehandle
 
-```js
+```ts
 setMSAFilehandle: (msaFilehandle?: FileLocation | undefined) => void
 ```
 
@@ -3516,7 +3513,7 @@ setMSAFilehandle: (msaFilehandle?: FileLocation | undefined) => void
 draw or hide the label the Newick file gives each internal node,
 `nodes.labels.show`
 
-```js
+```ts
 setNodeLabelsShown: (show: boolean) => void
 ```
 
@@ -3524,7 +3521,7 @@ setNodeLabelsShown: (show: boolean) => void
 
 replace the internal nodes' `show`, `labels` and `encoding`
 
-```js
+```ts
 setNodes: (nodes?: Nodes | undefined) => void
 ```
 
@@ -3532,13 +3529,13 @@ setNodes: (nodes?: Nodes | undefined) => void
 
 draw or hide the bubble on each internal node, `nodes.show`
 
-```js
+```ts
 setNodesShown: (show: boolean) => void
 ```
 
 #### action: setRegion
 
-```js
+```ts
 setRegion: (region?: Region | undefined) => void
 ```
 
@@ -3546,7 +3543,7 @@ setRegion: (region?: Region | undefined) => void
 
 replace the alignment<->structure correspondence (see docs/layers.md)
 
-```js
+```ts
 setResidueMappings: (mappings: ResidueMapping[]) => void
 ```
 
@@ -3559,7 +3556,7 @@ draws a feature, and the scale shows in the logo, the reference row and the
 structure paint. A scheme picked in the color menu also calls
 `setCellsFilledBy('residues')` while the marks hold the cells
 
-```js
+```ts
 setResidueScale: (scale: ResidueScale) => void
 ```
 
@@ -3567,7 +3564,7 @@ setResidueScale: (scale: ResidueScale) => void
 
 replace the coordinate systems the rows are numbered in (see docs/layers.md)
 
-```js
+```ts
 setRowCoordinates: (records: RowCoordinates[]) => void
 ```
 
@@ -3576,7 +3573,7 @@ setRowCoordinates: (records: RowCoordinates[]) => void
 replace the row table, which the model keeps as the JSON string
 `data.treeMetadata` (see docs/layers.md)
 
-```js
+```ts
 setRowData: (rowData: RowDataInput) => void
 ```
 
@@ -3584,7 +3581,7 @@ setRowData: (rowData: RowDataInput) => void
 
 set row height (px)
 
-```js
+```ts
 setRowHeight: (n: number) => void
 ```
 
@@ -3592,7 +3589,7 @@ setRowHeight: (n: number) => void
 
 replace the panels drawn between the tree and the alignment
 
-```js
+```ts
 setRowPanels: (panels: RowPanelSpec[]) => void
 ```
 
@@ -3601,7 +3598,7 @@ setRowPanels: (panels: RowPanelSpec[]) => void
 replace the row axis's filter, sort and tree, clearing the node state
 (`clearNodeState`) where the root changes
 
-```js
+```ts
 setRows: (rows?: Rows | undefined) => void
 ```
 
@@ -3610,13 +3607,13 @@ setRows: (rows?: Rows | undefined) => void
 set `rows.sort`, the row names that lead and the `{field, order}` keys, keeping
 `rows.filter`, `rows.color` and `rows.tree`; undefined leaves the sort out
 
-```js
+```ts
 setRowSort: (sort?: RowSort[] | undefined) => void
 ```
 
 #### action: setScrollX
 
-```js
+```ts
 setScrollX: (n: number) => void
 ```
 
@@ -3624,19 +3621,19 @@ setScrollX: (n: number) => void
 
 set scroll Y-offset (px), clamped to keep the alignment in view
 
-```js
+```ts
 setScrollY: (n: number) => void
 ```
 
 #### action: setScrollZoom
 
-```js
+```ts
 setScrollZoom: (arg: boolean) => void
 ```
 
 #### action: setScrollZoomAxis
 
-```js
+```ts
 setScrollZoomAxis: (arg: "both" | "horizontal" | "vertical") => void
 ```
 
@@ -3645,13 +3642,13 @@ setScrollZoomAxis: (arg: "both" | "horizontal" | "vertical") => void
 select a block, in `selection` coordinates. `start` and `end` may come in either
 order.
 
-```js
+```ts
 setSelection: (selection?: MsaSelection | undefined) => void
 ```
 
 #### action: setSettingsOpen
 
-```js
+```ts
 setSettingsOpen: (arg: boolean) => void
 ```
 
@@ -3659,7 +3656,7 @@ setSettingsOpen: (arg: boolean) => void
 
 expand or collapse the domain legend that floats over the alignment
 
-```js
+```ts
 setShowDomainLegend: (arg: boolean) => void
 ```
 
@@ -3667,7 +3664,7 @@ setShowDomainLegend: (arg: boolean) => void
 
 toggle the annotation overlay on the alignment
 
-```js
+```ts
 setShowDomains: (arg: boolean) => void
 ```
 
@@ -3676,13 +3673,13 @@ setShowDomains: (arg: boolean) => void
 show only the subtree rooted at the given node id (pass undefined to show the
 whole tree again)
 
-```js
+```ts
 setShowOnly: (node?: string | undefined) => void
 ```
 
 #### action: setStatus
 
-```js
+```ts
 setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | undefined) => void
 ```
 
@@ -3690,7 +3687,7 @@ setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | und
 
 set the height of the track `id`; see `tracks`
 
-```js
+```ts
 setTrackHeight: (id: string, height: number) => void
 ```
 
@@ -3700,7 +3697,7 @@ show or hide several tracks at once, as the track selector's Show all and Hide
 all do. A choice matching the track's default is dropped, so it stays out of the
 shared URL
 
-```js
+```ts
 setTracksShown: (ids: string[], shown: boolean) => void
 ```
 
@@ -3708,13 +3705,13 @@ setTracksShown: (ids: string[], shown: boolean) => void
 
 replace the tree text and drop its filehandle, as setMSA does
 
-```js
+```ts
 setTree: (result: string) => void
 ```
 
 #### action: setTreeFilehandle
 
-```js
+```ts
 setTreeFilehandle: (treeFilehandle?: FileLocation | undefined) => void
 ```
 
@@ -3722,13 +3719,13 @@ setTreeFilehandle: (treeFilehandle?: FileLocation | undefined) => void
 
 replace the row table's JSON text and drop its filehandle, as setMSA does
 
-```js
+```ts
 setTreeMetadata: (result: string) => void
 ```
 
 #### action: setTreeMetadataFilehandle
 
-```js
+```ts
 setTreeMetadataFilehandle: (treeMetadataFilehandle?: FileLocation | undefined) => void
 ```
 
@@ -3736,7 +3733,7 @@ setTreeMetadataFilehandle: (treeMetadataFilehandle?: FileLocation | undefined) =
 
 set the order each node's children draw in, `rows.tree.order`
 
-```js
+```ts
 setTreeOrder: (order: TreeOrder) => void
 ```
 
@@ -3745,19 +3742,19 @@ setTreeOrder: (order: TreeOrder) => void
 reroot the tree as `rows.tree.root` spells it, which clears the node state
 (`clearNodeState`)
 
-```js
+```ts
 setTreeRoot: (root?: TreeRoot | undefined) => void
 ```
 
 #### action: setTrimToSelection
 
-```js
+```ts
 setTrimToSelection: (arg: boolean) => void
 ```
 
 #### action: setWidth
 
-```js
+```ts
 setWidth: (arg: number) => void
 ```
 
@@ -3765,7 +3762,7 @@ setWidth: (arg: number) => void
 
 collapse or un-collapse the subtree rooted at the given tree node id
 
-```js
+```ts
 toggleCollapsed: (node: string) => void
 ```
 
@@ -3775,7 +3772,7 @@ a click on a legend row: hides the value it keys, or shows it again. A row of
 the accession key turns its feature type off or on in the filter dialog's
 `turnedOffFeatures`
 
-```js
+```ts
 toggleLegendItem: (hides: LegendHides, value: string) => void
 ```
 
@@ -3783,13 +3780,13 @@ toggleLegendItem: (hides: LegendHides, value: string) => void
 
 reverse the order of the given node's children, or restore it
 
-```js
+```ts
 toggleRotated: (node: string) => void
 ```
 
 #### action: toggleTrack
 
-```js
+```ts
 toggleTrack: (id: string) => void
 ```
 
@@ -3799,7 +3796,7 @@ focus the subtree a click `y` pixels down the tree overview lands on. A click
 inside the box already drawn there clears the focus, the way clicking the
 focused branch again does.
 
-```js
+```ts
 treeOverviewClick: (y: number) => void
 ```
 
@@ -3809,7 +3806,7 @@ zoomToPos for one wheel or pinch frame. The alignment keeps the blocks it drew
 at the start of the gesture, scaled, and redraws them only once they stop
 covering the viewport; endWheelZoom redraws them sharp
 
-```js
+```ts
 wheelZoomToPos: (scaleFactor: number, offsetX: number, offsetY: number) => void
 ```
 
@@ -3817,19 +3814,19 @@ wheelZoomToPos: (scaleFactor: number, offsetX: number, offsetY: number) => void
 
 zoom by `scaleFactor` about the center of the alignment area
 
-```js
+```ts
 zoomAtCenter: (scaleFactor: number, axis?: "both" | "horizontal" | "vertical") => void
 ```
 
 #### action: zoomIn
 
-```js
+```ts
 zoomIn: () => void
 ```
 
 #### action: zoomOut
 
-```js
+```ts
 zoomOut: () => void
 ```
 
@@ -3843,7 +3840,7 @@ viewport. Drives wheel/trackpad-pinch zoom. `axis` holds one cell dimension
 fixed; the held axis still re-anchors its scroll offset, since the other one can
 change how much of the alignment fits.
 
-```js
+```ts
 zoomToPos: (scaleFactor: number, offsetX: number, offsetY: number, axis?: "both" | "horizontal" | "vertical") => void
 ```
 
@@ -3853,7 +3850,7 @@ zoom and scroll so a span fills the alignment's width, in highlight coordinates
 (see visibleSpan). Does nothing before the viewer knows its width, or for a span
 that resolves to no visible column.
 
-```js
+```ts
 zoomToRegion: (region: Region) => void
 ```
 
@@ -3862,6 +3859,6 @@ zoomToRegion: (region: Region) => void
 zoom and scroll so the selected columns fill the alignment's width, and, where
 the selection names its rows, so those rows fill its height
 
-```js
+```ts
 zoomToSelection: () => void
 ```
