@@ -14,6 +14,9 @@ importers:
       '@emotion/react':
         specifier: ^11.14.0
         version: 11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0)
+      '@jbrowse/autogen':
+        specifier: ^1.2.1
+        version: 1.2.1
       '@jbrowse/core':
         specifier: ^5.0.0-beta.21
         version: 5.0.0-beta.21(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
@@ -83,9 +86,6 @@ importers:
       serve-handler:
         specifier: ^6.1.8
         version: 6.1.8
-      slugify:
-        specifier: ^1.6.9
-        version: 1.6.9
       tsrs:
         specifier: 0.24.0-ts7.1.0-beta
         version: 0.24.0-ts7.1.0-beta
@@ -1125,6 +1125,10 @@ packages:
 
   '@jbrowse/add-track-core@5.0.0-beta.21':
     resolution: {integrity: sha512-jpLpG1WMcRx9j1pDSe/HBbjSzrId2J7FhSvh2d4zppoLhNFaBCk+io8rnW6UY+6HWnMEXhqKNJJ2OzkhpMcANA==}
+
+  '@jbrowse/autogen@1.2.1':
+    resolution: {integrity: sha512-pG3TmuHldH/2OCQ75Rfsh4BvX81Q2q4id/U08HIu9OPA9ty5ahXEmDsBdqW4R2Tbpj5OOj0HUqT/IzGKvFxTJw==}
+    engines: {node: '>=22.15.0'}
 
   '@jbrowse/core@5.0.0-beta.21':
     resolution: {integrity: sha512-MflZ6pSnLv8hIj+7npmpe3+kjl/IAXurx0cAGqbhGUgO8PkgI3GQxrgoWGeLErvci7XM2m/zM+TAp/2m+swJLw==}
@@ -4066,10 +4070,6 @@ packages:
     resolution: {integrity: sha512-kUMbT1oBJCpgrnKoSr0o6wPtvRWT9W9UKvGLwfJYO2WuahZRHOpEyL1ckyMGgMWh0UdpmaoFqKKD29WTomNEGA==}
     engines: {node: '>=8'}
 
-  slugify@1.6.9:
-    resolution: {integrity: sha512-vZ7rfeehZui7wQs438JXBckYLkIIdfHOXsaVEUMyS5fHo1483l1bMdo0EDSWYclY0yZKFOipDy4KHuKs6ssvdg==}
-    engines: {node: '>=8.0.0'}
-
   smol-toml@1.9.1:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
@@ -4200,6 +4200,7 @@ packages:
 
   tldts-core@7.4.20:
     resolution: {integrity: sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==}
+    deprecated: Partial release, see https://github.com/remusao/tldts/issues/2735. Use >=7.4.22.
 
   tldts@7.4.19:
     resolution: {integrity: sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==}
@@ -5272,6 +5273,8 @@ snapshots:
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@jbrowse/add-track-core@5.0.0-beta.21': {}
+
+  '@jbrowse/autogen@1.2.1': {}
 
   '@jbrowse/core@5.0.0-beta.21(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
@@ -8613,8 +8616,6 @@ snapshots:
   skin-tone@2.0.0:
     dependencies:
       unicode-emoji-modifier-base: 1.0.0
-
-  slugify@1.6.9: {}
 
   smol-toml@1.9.1: {}
 

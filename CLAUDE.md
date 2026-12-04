@@ -12,8 +12,7 @@ here too: agents copy this file's prose as house voice.
   `MSAViewer` props.** It lists every member with its type, default and doc;
   `MsaSpec.md` adds the shorthand a spec may use and `MSAViewerProps.md` lists
   the embed props. The `.schema.json` beside each validates one. They are
-  generated from the types (`pnpm --filter react-msaview schema`), and CI fails
-  on a stale one.
+  generated from the types by `pnpm autogen`, and CI fails on a stale one.
 
 Architecture and the decisions behind it:
 `agent-docs/reference/viewer-architecture.md`.

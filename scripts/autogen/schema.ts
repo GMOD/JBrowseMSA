@@ -1,23 +1,20 @@
-// Writes schema/*.schema.json and schema/*.md from the types of the MsaView
-// snapshot and the MSAViewer props. `--check` writes nothing and fails on a
-// stale file.
-//
-//   pnpm --filter react-msaview schema
-//   pnpm --filter react-msaview schema --check
+// packages/lib/schema: a JSON Schema and a markdown reference for the MsaView
+// snapshot, the spec shorthand and the MSAViewer props, from their types and
+// doc comments
 
-import { execFileSync } from 'child_process'
-import fs from 'fs'
-import path from 'path'
+import fs from 'node:fs'
 
+import { formatter, writeFiles } from '@jbrowse/autogen'
+import {
+  generateSchemas,
+  schemaMarkdown,
+} from '@jbrowse/autogen/snapshot-schema'
 import * as ts from 'typescript6'
 
-import { generateSchemas, schemaMarkdown } from './snapshotSchema.ts'
-
-const OUT_DIR = 'schema'
-const REGENERATE = 'pnpm --filter react-msaview schema'
+const OUT_DIR = 'packages/lib/schema'
 
 function liftedKeys() {
-  const file = 'src/liftSpellings.ts'
+  const file = 'packages/lib/src/liftSpellings.ts'
   const source = ts.createSourceFile(
     file,
     fs.readFileSync(file, 'utf8'),
@@ -53,10 +50,10 @@ const retiredKeys = Object.fromEntries(
   ]),
 )
 
-const generated = generateSchemas('tsconfig.json', [
+const generated = generateSchemas('packages/lib/tsconfig.json', [
   {
     name: 'MsaView',
-    file: 'src/model.ts',
+    file: 'packages/lib/src/model.ts',
     typeName: 'MsaViewStateModel',
     member: 'CreationType',
     title: 'MsaView snapshot',
@@ -66,7 +63,7 @@ const generated = generateSchemas('tsconfig.json', [
   },
   {
     name: 'MsaSpec',
-    file: 'src/expandSpec.ts',
+    file: 'packages/lib/src/expandSpec.ts',
     typeName: 'MsaSpec',
     title: 'MsaView spec',
     description:
@@ -75,7 +72,7 @@ const generated = generateSchemas('tsconfig.json', [
   },
   {
     name: 'MSAViewerProps',
-    file: 'src/components/MSAViewer.tsx',
+    file: 'packages/lib/src/components/MSAViewer.tsx',
     typeName: 'MSAViewerProps',
     title: 'MSAViewer props',
     description:
@@ -83,49 +80,21 @@ const generated = generateSchemas('tsconfig.json', [
   },
 ])
 
-const repoRoot = path.resolve('../..')
+const format = formatter('node_modules/.bin/oxfmt')
 
-function formatted(file: string, content: string) {
-  return execFileSync(
-    path.join(repoRoot, 'node_modules/.bin/oxfmt'),
-    [`--stdin-filepath=${path.relative(repoRoot, path.resolve(file))}`],
-    { cwd: repoRoot, input: content, encoding: 'utf8' },
-  )
-}
-
-const files = generated.flatMap(entry => [
-  {
-    file: path.join(OUT_DIR, `${entry.target.name}.schema.json`),
-    content: `${JSON.stringify(entry.schema, null, 2)}\n`,
-  },
-  {
-    file: path.join(OUT_DIR, `${entry.target.name}.md`),
-    content: schemaMarkdown(
-      entry,
-      REGENERATE,
-      generated.find(base => base.target.name === entry.target.extends),
-    ),
-  },
-])
-
-const outputs = files.map(({ file, content }) => ({
-  file,
-  content: formatted(file, content),
-}))
-
-if (process.argv.includes('--check')) {
-  const stale = outputs.filter(
-    ({ file, content }) =>
-      !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content,
-  )
-  for (const { file } of stale) {
-    console.error(`${file} is stale: run \`${REGENERATE}\``)
-  }
-  process.exitCode = stale.length > 0 ? 1 : 0
-} else {
-  fs.mkdirSync(OUT_DIR, { recursive: true })
-  for (const { file, content } of outputs) {
-    fs.writeFileSync(file, content)
-    console.log(file)
-  }
-}
+writeFiles(
+  generated.flatMap(entry => [
+    format({
+      file: `${OUT_DIR}/${entry.target.name}.schema.json`,
+      content: `${JSON.stringify(entry.schema, null, 2)}\n`,
+    }),
+    format({
+      file: `${OUT_DIR}/${entry.target.name}.md`,
+      content: schemaMarkdown(
+        entry,
+        'pnpm autogen',
+        generated.find(base => base.target.name === entry.target.extends),
+      ),
+    }),
+  ]),
+)

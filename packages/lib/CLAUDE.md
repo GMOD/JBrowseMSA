@@ -12,10 +12,10 @@ Background on every subsystem below:
   screenshot specs, `packages/app/public/data`, ggmsaview. The snapshot reads
   the old spelling only in `liftSpellings`, and `unreadMembers` names it
   wherever else it arrives.
-- **Run `pnpm --filter react-msaview schema` after adding or retyping an MST
-  property, a frozen type or an `MSAViewerProps` member.** `schema/` is
-  generated from those types and their doc comments, and `pnpm check:schema`
-  fails on a stale file.
+- **Run `pnpm autogen` after adding or retyping an MST property, a frozen type
+  or an `MSAViewerProps` member, or editing a model doc comment.** `schema/` and
+  `apidocs/` are generated from those types and comments, and
+  `pnpm autogen --check` fails CI on a stale file.
 - Read `effectiveTreeAreaWidth` and `effectiveTreeWidth`; `treeAreaWidth` and
   `treeWidth` are undefined until something sets them.
 - Test for a per-column scheme with `resolvedResidues.fill.dynamic` (or

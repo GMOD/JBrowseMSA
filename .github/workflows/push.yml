@@ -32,15 +32,11 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # the model API reference is generated from doc tags in model.ts, and
-      # nothing else notices when a new member lands without a generator run
-      - name: Check the model API docs are current
-        run: node scripts/check-apidocs.mjs
-
-      # packages/lib/schema is generated from the snapshot and prop types, and a
-      # new or retyped member leaves it describing the old shape
-      - name: Check the snapshot schema is current
-        run: pnpm check:schema
+      # packages/lib/apidocs and packages/lib/schema are generated from the
+      # model's doc tags and types, and nothing else notices when a member
+      # lands without a generator run
+      - name: Check the generated docs and schema are current
+        run: pnpm autogen --check
 
       # the README SVGs are the export's own deterministic output, so a renderer
       # change that moves them fails here until `pnpm figures` reruns

@@ -35,9 +35,6 @@
     "build:esm": "tsc --project tsconfig.build.json",
     "build:umd": "node esbuild.mjs",
     "build": "pnpm clean && pnpm build:esm && pnpm build:umd",
-    "statedocs": "node --experimental-strip-types docgen/generateStateModelDocs.ts",
-    "poststatedocs": "oxfmt apidocs",
-    "schema": "node --experimental-strip-types docgen/generateSchema.ts",
     "test": "vitest"
   },
   "peerDependencies": {

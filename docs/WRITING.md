@@ -225,5 +225,6 @@ sentences ("a MultipleAlignment is an alignment").
 - **An established idiom.** "travels in the link" and "the row reads threonine"
   recur across every page on purpose.
 - **Generated prose.** `packages/lib/apidocs/*.md` comes from the doc comments
-  in `model.ts` via docgen, and the live-link block in `docs/user_guide.md`
-  comes from `scripts/screenshots/genGuideLinks.mjs`. Fix the source.
+  in `model.ts` via `pnpm autogen`, and the live-link block in
+  `docs/user_guide.md` comes from `scripts/screenshots/genGuideLinks.mjs`. Fix
+  the source.

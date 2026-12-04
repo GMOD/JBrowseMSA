@@ -337,9 +337,10 @@ The color object, its scales and their legends and axes are in
   imports `packages/lib/src` by path. Its `test-props.R` is the R half of the
   embed-API parity check, and `packages/lib/src/embedApiParity.test.ts` the
   Python half.
-- `packages/lib/docgen` parses with an aliased TypeScript 6 (`typescript6` in
-  the root devDependencies), because the native TypeScript 7 compiler exposes no
-  `createProgram`, checker or scanner. Keep the alias when bumping TypeScript.
+- `pnpm autogen` (`scripts/autogen/`, on `@jbrowse/autogen`) reads the types
+  with an aliased TypeScript 6 (`typescript6` in the root devDependencies),
+  because the native TypeScript 7 compiler exposes no `createProgram`, checker
+  or scanner. Keep the alias when bumping TypeScript.
 
 ## The website's tutorial index
 
