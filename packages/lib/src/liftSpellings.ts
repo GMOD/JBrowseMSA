@@ -789,8 +789,7 @@ function pileMarks(snapshot: Spelled) {
 /**
  * The snapshot with each 11.x top-level key read into its 12.0 spelling and
  * left out, and `snapshotInput` naming what it wrote; the model's property
- * types lift each record and part. See the "Upgrading from 11" table in
- * docs/layers.md
+ * types lift each record and part
  */
 export function liftSpellings(snapshot: unknown, host: LiftHost = {}) {
   return isRecord(snapshot) && !liftedSnapshots.has(snapshot)

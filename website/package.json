@@ -1,5 +1,6 @@
 {
   "name": "website",
+  "description": "The documentation site, deployed at gmod.org/JBrowseMSA",
   "private": true,
   "type": "module",
   "version": "0.0.0",

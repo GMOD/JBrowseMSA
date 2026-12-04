@@ -1,5 +1,6 @@
 {
   "name": "examples",
+  "description": "The live usage examples behind gmod.org/JBrowseMSA/examples",
   "private": true,
   "version": "0.0.0",
   "type": "module",

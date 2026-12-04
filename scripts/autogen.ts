@@ -13,4 +13,5 @@ const script = (file: string) => [
 runAutogen([
   { name: 'schema', argv: script('schema.ts') },
   { name: 'state-model docs', argv: script('stateModelDocs.ts') },
+  { name: 'packages', argv: script('packages.ts') },
 ])

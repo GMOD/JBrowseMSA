@@ -60,5 +60,5 @@ home page index.
 
 The site is served under `base: '/JBrowseMSA'` (`astro.config.mjs`), so every
 absolute link in a page or a markdown doc starts with that prefix. The root
-[README](../README.md#deployment) covers how a push to `main` builds and
-publishes it.
+[DEVELOPING.md](../DEVELOPING.md#deployment) covers how a push to `main` builds
+and publishes it.

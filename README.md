@@ -19,19 +19,6 @@ An interactive multiple sequence alignment viewer.
 - React component, UMD-in-HTML, and R htmlwidget entry points
 - Shareable view state and SVG export
 
-## Documentation
-
-Jump to what you need:
-
-| You want to…                                                           | Start here                                                                                                                                                |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Use the viewer**: load data, explore, export an image                | [User guide](docs/user_guide.md) · [live app](https://gmod.org/JBrowseMSA/demo/) · [docs site](https://gmod.org/JBrowseMSA)                               |
-| **Build the files to open**: sequences to alignment, tree, annotations | [Tutorials](docs/tutorials/) · [live](https://gmod.org/JBrowseMSA/tutorials)                                                                              |
-| **Embed the React component** in your own app                          | [Usage & embedding guide](USAGE.md) · [live code examples](https://gmod.org/JBrowseMSA/examples) · [model API reference](packages/lib/apidocs/MsaView.md) |
-| **Use it from R** (ape, Biostrings, ggtree, Shiny, ggplot2)            | [ggmsaview](https://github.com/GMOD/ggmsaview), in its own repo                                                                                           |
-| **Annotate protein domains or exons**, or render a figure headlessly   | [CLI README](packages/cli/): `interpro`, `interproscan`, `genestructure`, `export-svg`                                                                    |
-| **Contribute / hack on the code**                                      | [Development](#development)                                                                                                                               |
-
 ## Quick start (React)
 
 ```tsx
@@ -75,67 +62,27 @@ writes, as labelled boxes on the alignment:
 
 ![InterProScan domains](docs/media/example-domains.svg)
 
-## Packages
+## Documentation
 
-| Package                                               | Description                                                    |
-| ----------------------------------------------------- | -------------------------------------------------------------- |
-| [packages/lib](packages/lib/)                         | Main react-msaview React component                             |
-| [website](website/)                                   | Docs site (deployed at gmod.org/JBrowseMSA)                    |
-| [packages/app](packages/app/)                         | Demo application (deployed at gmod.org/JBrowseMSA/demo)        |
-| [packages/examples](packages/examples/)               | Live usage examples (deployed at gmod.org/JBrowseMSA/examples) |
-| [packages/cli](packages/cli/)                         | Domain/exon GFFs and headless SVG export                       |
-| [packages/msa-parsers](packages/msa-parsers/)         | MSA file format parsers                                        |
-| [packages/msa-coordinates](packages/msa-coordinates/) | Alignment column and row residue conversions                   |
-| [packages/svgcanvas](packages/svgcanvas/)             | SVG canvas rendering (ESM fork of svgcanvas)                   |
-
-## Development
-
-```bash
-git clone https://github.com/GMOD/JBrowseMSA
-cd JBrowseMSA
-pnpm install
-```
-
-| Command                              | What it does                                                                        |
-| ------------------------------------ | ----------------------------------------------------------------------------------- |
-| `pnpm dev`                           | Run the demo app with hot reload (edits in `packages/lib/src/`)                     |
-| `pnpm build`                         | Build all packages                                                                  |
-| `pnpm test`                          | Run the test suite                                                                  |
-| `pnpm figures`                       | Regenerate the README figures (headless SVG, `packages/lib/scripts`)                |
-| `pnpm screenshots`                   | Regenerate the user-guide app screenshots (diff-gated; only changed images rewrite) |
-| `pnpm lint` / `format` / `typecheck` | Lint (oxlint), format (oxfmt, plus Prettier for `.astro`), typecheck all packages   |
-
-The workspace is **pnpm-only**. `pnpm-lock.yaml` at the root is the single
-lockfile, and a `preinstall` guard
-([scripts/only-pnpm.mjs](scripts/only-pnpm.mjs)) stops an accidental
-`npm install` or `yarn` from producing a second, unvetted dependency tree. Get
-pnpm with `corepack enable`.
-
-[CLAUDE.md](CLAUDE.md) has the architecture notes; the core state model is
-`packages/lib/src/model.ts` (MobX-state-tree), and `observer`-wrapped components
-re-render when observed model properties change.
-
-## Deployment
-
-- **Docs site → gmod.org/JBrowseMSA**, with the **demo app at
-  gmod.org/JBrowseMSA/demo**. `pnpm build:pages` builds both into `pages-dist/`
-  (docs at the root, app under `/demo`); the
-  [Deploy docs site](.github/workflows/deploy-docs.yml) workflow deploys it via
-  GitHub's native Pages action on every push to `main`. Trigger it by hand with
-  `workflow_dispatch` for an out-of-band deploy.
-- **Examples gallery → gmod.org/JBrowseMSA/examples**: the docs site's examples
-  page renders `packages/examples`, so the same push deploys it. The package has
-  no standalone site; jbrowse.org/storybook/msa no longer hosts a copy.
-
-## Releasing
-
-Run `scripts/release.js` to create and push a new git tag. We use npm trusted
-publishing, so pushing a tag to GitHub launches the npm release automatically.
-
-`scripts/release.js` also writes the release's [CHANGELOG](CHANGELOG.md) section
-from its commits, with [git-cliff](https://git-cliff.org) and the groups in
-[cliff.toml](cliff.toml). We automated the changelog after the hand-written one
-stopped at v3.1.3 while the packages reached 6.5.0.
+- [User guide](docs/user_guide.md): load data, explore, export an image
+  ([live app](https://gmod.org/JBrowseMSA/demo/),
+  [docs site](https://gmod.org/JBrowseMSA))
+- [Tutorials](docs/tutorials/): build the files to open, from sequences to
+  alignment, tree and annotations
+  ([live](https://gmod.org/JBrowseMSA/tutorials))
+- [Usage and embedding](USAGE.md): the React component, its props, the model API
+  and the UMD bundle ([live examples](https://gmod.org/JBrowseMSA/examples),
+  [model API reference](packages/lib/apidocs/MsaView.md),
+  [snapshot schema](packages/lib/schema/MsaView.md))
+- [Data layers](docs/layers.md): highlights, tracks, panels and mappings a
+  snapshot carries for the viewer to draw
+- [URL parameters](docs/urlparams.md): the `#data=` link to a view
+- [CLI](packages/cli/): domain and exon GFFs (`interpro`, `interproscan`,
+  `genestructure`) and headless figures (`export-svg`)
+- [R](docs/r-package.md) through [ggmsaview](https://github.com/GMOD/ggmsaview),
+  and [Python](packages/python/) through the `jbrowsemsa` notebook widget
+- [DEVELOPING.md](DEVELOPING.md): the packages, building, testing, deploying and
+  releasing
 
 ## Related projects
 

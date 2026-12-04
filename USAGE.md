@@ -520,8 +520,7 @@ expect, so a listed letter matches in either case: `k` or `K` colors every
 lysine, whether the file writes it `k` or `K`. Every letter `domain` leaves out
 is uncolored, gaps included; list `-` and `.` to color them. A `domain` wins
 over `scheme`, and picking a scheme under **Settings → Color** drops it.
-[docs/layers.md](https://gmod.org/JBrowseMSA/layers#residues) lists the members,
-and how a link written with the 11.x `residueColor` loads.
+[docs/layers.md](https://gmod.org/JBrowseMSA/layers#residues) lists the members.
 
 ### Painting another view with the scheme
 

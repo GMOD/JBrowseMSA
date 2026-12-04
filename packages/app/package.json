@@ -1,5 +1,6 @@
 {
   "name": "app",
+  "description": "The demo application, deployed at gmod.org/JBrowseMSA/demo",
   "private": true,
   "version": "0.0.0",
   "type": "module",
