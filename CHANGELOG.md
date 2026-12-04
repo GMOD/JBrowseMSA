@@ -4,6 +4,33 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [12.2.0](https://github.com/GMOD/JBrowseMSA/compare/v12.1.0...v12.2.0) (2026-12-04)
+
+### Bug Fixes
+
+- The model API docs print each TypeScript signature as written, where lifted<Branches | undefined>(liftPart) read as (lifted < Branches) | (undefined > liftPart) ([58c2b1c](https://github.com/GMOD/JBrowseMSA/commit/58c2b1c12eea4f660ada5e9fe7beed0f541e87d3))
+
+### Chores
+
+- A release publishes to npm alone; the PyPI trusted-publishing job is dropped until its publisher is set up ([90f5130](https://github.com/GMOD/JBrowseMSA/commit/90f5130ff47ef160166043aef8893ff119a41247))
+- Pnpm autogen writes packages/lib/schema and apidocs with @jbrowse/autogen 1.2.1, in place of packages/lib/docgen, and pnpm autogen --check replaces check:schema and check-apidocs in CI ([e61b4f8](https://github.com/GMOD/JBrowseMSA/commit/e61b4f8f81e2571197a9eb4eca5f8f820d1f745d))
+
+### Documentation
+
+- CLAUDE.md's schema pointer joins the list above it ([afeaa19](https://github.com/GMOD/JBrowseMSA/commit/afeaa1994918d10d20654b12a326f5f3ec180d19))
+
+### Features
+
+- Packages/lib/schema holds a JSON Schema and a one-line-per-member reference for the MsaView snapshot, the spec shorthand and the MSAViewer props, generated from their types ([3f3fe5a](https://github.com/GMOD/JBrowseMSA/commit/3f3fe5a7daf1a641aaa9b002c3678613eae75da0))
+- MsaSpec's highlights, region and columnTracks take the shorthand or the snapshot's form, with the snapshot's default, and a row table's fields read as Record<string, boolean | string | number> ([5cb339a](https://github.com/GMOD/JBrowseMSA/commit/5cb339a6cc0a6a281bccf5e20f2cd9a6e4e27f10))
+- The schema generator can leave root members out and add constant ones, as jbrowse-plugin-protein3d's launch entry needs ([013ebca](https://github.com/GMOD/JBrowseMSA/commit/013ebca8aa9e232bd19e51be63ed6d3ab9517a6c))
+- The schema reads a default given as a parameter's default, so residues reads {} in place of defaultResidues ([f40a382](https://github.com/GMOD/JBrowseMSA/commit/f40a3829d3a80dac804741859f09fa39186fe4a1))
+- The schema generator reads mobx-state-tree's shorthand defaults, in step with jbrowse-plugin-protein3d's copy ([7f3d147](https://github.com/GMOD/JBrowseMSA/commit/7f3d147eef0fa22714b13e536c050a54efa285bb))
+
+### Refactoring
+
+- The schema generator reads a declaration's initializer in a form both oxfmt versions print alike, so the copies in the plugins stay identical ([39ed0ab](https://github.com/GMOD/JBrowseMSA/commit/39ed0abd6b1f03d7bb96c62ff1fb78415c191e7b))
+
 ## [12.1.0](https://github.com/GMOD/JBrowseMSA/compare/v12.0.0...v12.1.0) (2026-12-02)
 
 ### Bug Fixes
