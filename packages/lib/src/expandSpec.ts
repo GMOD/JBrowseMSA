@@ -151,7 +151,11 @@ function expandTrack(
   query: string | undefined,
   ids: Set<string>,
 ) {
-  if (given.color !== undefined && given.encoding?.color !== undefined) {
+  const encoding: unknown = given.encoding
+  const written =
+    isRecord(encoding) &&
+    (encoding.color !== undefined || encoding.fill !== undefined)
+  if (given.color !== undefined && written) {
     throw new Error(
       `column track "${given.name}" writes color and encoding.color: color is shorthand for encoding.color.value, so write one`,
     )

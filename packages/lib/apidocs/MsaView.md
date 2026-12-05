@@ -509,8 +509,8 @@ showOnly: types.maybe(types.string)
 
 #### property: snapshotInput
 
-the top-level keys the loaded snapshot wrote and notes on an 11.x key written
-beside its 12.0 spelling, set as the model reads a snapshot and left out of the
+the top-level keys the loaded snapshot wrote and notes on a retired key written
+beside its 13.0 spelling, set as the model reads a snapshot and left out of the
 one it writes, so `dataWarnings` can name a key no property reads
 
 ```ts
@@ -1639,11 +1639,12 @@ lettersShown: boolean
 
 #### getter: liftedSpellings
 
-each 11.x top-level member the loaded snapshot wrote that the model read into
-its 12.0 spelling, `{from, to}`, such as
-`{from: "treeOrder", to: "rows.tree.order"}`. The viewer adds no notice for one,
-so a host that tells its users reads this. A member written beside its 12.0
-spelling is left out, and `dataWarnings` names it
+each 11.x or 12.x member the loaded snapshot wrote that the model read into its
+13.0 spelling, `{from, to}`, such as
+`{from: "treeOrder", to: "rows.tree.order"}` or
+`{from: "marks[0].height", to: "marks[0].mark.height"}`. The viewer adds no
+notice for one, so a host that tells its users reads this. A member written
+beside its 13.0 spelling is left out, and `dataWarnings` names it
 
 ```ts
 liftedSpellings: LiftedSpelling[]

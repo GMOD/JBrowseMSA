@@ -158,8 +158,15 @@ test('a 12.x predicate range lifts into gte and lte, and R null members leave on
     },
   ])
   expect(model.liftedSpellings).toEqual([
-    { from: 'rows.filter[0].range', to: 'rows.filter[0].gte and lte' },
-    { from: 'marks[0].filter[0].range', to: 'marks[0].filter[0].gte and lte' },
+    { from: 'rows.filter[0].range', to: 'rows.filter[0].gte: 2012' },
+    {
+      from: 'rows.filter[1].oneOf: ["duck",null]',
+      to: 'rows.filter[1].oneOf: ["duck"]',
+    },
+    {
+      from: 'marks[0].filter[0].range',
+      to: 'marks[0].filter[0].gte: 1, marks[0].filter[0].lte: 5',
+    },
     { from: 'marks[0].height', to: 'marks[0].mark.height' },
   ])
   expect(model.dataWarnings).toEqual([
@@ -247,5 +254,91 @@ test('kind is a feature field, site or domain by its type, which a mark filters 
     ['e1', 'domain'],
     ['g1', 'domain'],
     ['s1', 'site'],
+  ])
+})
+
+test('a range open at both ends lifts to valid: true, and one beside a bound of the wrong type stays to be named', () => {
+  const model = loadJsonSnapshot({
+    data: { msa },
+    rows: {
+      filter: [
+        { field: 'year', range: [null, null] },
+        { field: 'n', range: [5, 10], gte: '7' },
+      ],
+    },
+  })
+  expect(getSnapshot(model).rows?.filter).toEqual([
+    { field: 'year', valid: true },
+    { field: 'n', range: [5, 10], gte: '7' },
+  ])
+  expect(model.liftedSpellings).toEqual([
+    { from: 'rows.filter[0].range', to: 'rows.filter[0].valid: true' },
+  ])
+  expect(model.dataWarnings).toContain(
+    'rows.filter[1] is left out: gte is a number, and "7" is not',
+  )
+})
+
+test('scrollZoomAxis is listed only where a scrollZoom: true reads it, and named otherwise', () => {
+  const off = loadJsonSnapshot({ scrollZoomAxis: 'vertical' })
+  expect(off.scrollZoom).toBe(false)
+  expect(off.liftedSpellings).toEqual([])
+  expect(off.dataWarnings).toEqual([
+    'scrollZoomAxis is the 12.x axis of a scrollZoom that is off, so nothing reads it',
+  ])
+  const beside = loadJsonSnapshot({
+    scrollZoom: 'horizontal',
+    scrollZoomAxis: 'vertical',
+  })
+  expect(beside.scrollZoom).toBe('horizontal')
+  expect(beside.liftedSpellings).toEqual([])
+  expect(beside.dataWarnings).toEqual([
+    'scrollZoomAxis is the 12.x spelling of scrollZoom, which the viewer reads in its place',
+  ])
+})
+
+test("an 11.x mark's height is listed, and a track color beside an 11.x encoding.fill is not", () => {
+  const model = loadJsonSnapshot({
+    data: { msa },
+    marks: [{ kind: 'features', height: 2 }],
+    columnTracks: [
+      {
+        id: 't',
+        name: 't',
+        mark: 'bar',
+        values: [1],
+        color: 'red',
+        encoding: { fill: { value: 'blue' } },
+      },
+    ],
+  })
+  expect(model.liftedSpellings).toEqual([
+    { from: 'marks[0].height', to: 'marks[0].mark.height' },
+  ])
+  const legacyTrack = {
+    name: 't',
+    values: [1],
+    color: 'red',
+    encoding: { fill: { value: 'blue' }, y: {} },
+  }
+  expect(() => expandSpec({ columnTracks: [legacyTrack] })).toThrow(
+    'column track "t" writes color and encoding.color',
+  )
+})
+
+test('a feature writing its own kind keeps it, and one writing none derives it', () => {
+  const model = loadJsonSnapshot({
+    data: {
+      msa,
+      gff: 'a\tx\texon\t1\t2\t.\t+\t.\tName=e1;kind=core\na\tx\tBinding_site\t3\t3\t.\t+\t.\tName=s1',
+    },
+    marks: [{ mark: 'features', filter: [{ field: 'kind', equal: 'core' }] }],
+  })
+  expect(model.markFeatures[0]?.map(a => featureField(a, 'Name'))).toEqual([
+    'e1',
+  ])
+  expect(model.annotations.map(a => featureField(a, 'kind'))).toEqual([
+    'core',
+    'site',
   ])
 })

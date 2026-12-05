@@ -816,10 +816,10 @@ palette and any scale, as a GFF `color=` attribute does. A `strand` of `+` or
 `-` draws the span as an arrow whatever its `type`, and a `type` of `exon`,
 `CDS` or a UTR draws it as a numbered segment. Every other field, such as
 `source` above, is a column the top-level [`encoding`](#encoding) reads the way
-it reads a GFF attribute. One field is derived: `kind` is `site` for a `type`
-ending in `site` and `domain` for any other, which a mark's `filter` and an
-`encoding.color` read like any field, and which `featureField` from the package
-gives a host.
+it reads a GFF attribute. One field is derived: a feature writing no `kind` of
+its own has `kind` `site` for a `type` ending in `site` and `domain` for any
+other, which a mark's `filter` and an `encoding.color` read like any field, and
+which `featureField` from the package gives a host.
 
 A host that computes its spans passes them here, and a file of them loads
 through `data.gff` or `gffFilehandle`. React: the `features` prop on
@@ -1467,16 +1467,16 @@ members that shape its geometry, with the type alone as shorthand. 12.x wrote
 `liftedSpellings`.
 
 A filter reads a field the way the top-level `encoding.color` does: `type`,
-`name`, `kind`, any GFF attribute, or any field of a `features` record. `kind`
-is `site` for a feature type ending in `site` (CDD's `Site`, InterPro's
-`Binding_site`, UniProt's `Binding site`) and `domain` for any other, so
-`{"field": "kind", "equal": "site"}` keeps the sites. A feature with no value
-for the field fails every test but `noneOf`, and the bounds read numbers. A
-`filter` that is no list draws every feature and is named in `markProblems`. A
-`features` panel takes the same `filter`. A feature passing two marks draws in
-each. A feature passing none is not drawn in the alignment and shows no tooltip
-there. The filter dialog and a click on a legend row take features out before
-any mark reads them.
+`name`, `kind`, any GFF attribute, or any field of a `features` record. A
+feature writing no `kind` of its own has `kind` `site` for a feature type ending
+in `site` (CDD's `Site`, InterPro's `Binding_site`, UniProt's `Binding site`)
+and `domain` for any other, so `{"field": "kind", "equal": "site"}` keeps the
+sites. A feature with no value for the field fails every test but `noneOf`, and
+the bounds read numbers. A `filter` that is no list draws every feature and is
+named in `markProblems`. A `features` panel takes the same `filter`. A feature
+passing two marks draws in each. A feature passing none is not drawn in the
+alignment and shows no tooltip there. The filter dialog and a click on a legend
+row take features out before any mark reads them.
 
 `encoding.color` reads a field of the feature table through a color object, or
 holds one color as `{"value": "#bbbbbb"}`. A mark with no `color` takes the
