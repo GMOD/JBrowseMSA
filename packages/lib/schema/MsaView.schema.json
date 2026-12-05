@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MsaView snapshot",
-  "description": "A snapshot of the MsaView model: the object a shared link, a JBrowse session view, `MSAModelF().create()` and the standalone app restore. Keys the model does not declare are dropped on load without an error, so the schema rejects them.",
+  "description": "A snapshot of the MsaView model: the object a shared link, a JBrowse session view, `MSAModelF().create()` and the standalone app restore. The model reads a retired spelling into its current key on load and lists it in `liftedSpellings`, and reads no other key it does not declare, which `dataWarnings` names, so the schema rejects them.",
   "type": "object",
   "properties": {
     "type": {
@@ -42,10 +42,9 @@
       "type": "boolean",
       "default": true
     },
-    "showDomainLegend": {
-      "description": "whether the domain legend is expanded. The legend floats over the\ntop-right of the alignment and covers residues, so a session or\nfigure can open with it collapsed.",
-      "type": "boolean",
-      "default": true
+    "legend": {
+      "description": "the key floating over the top-right of the alignment, which lists\nevery scale's sections: `show: false` collapses it to its button, so\na session or figure can open with the residues it covers in view",
+      "$ref": "#/$defs/Legend"
     },
     "hideGaps": {
       "type": "boolean",
@@ -66,14 +65,16 @@
       "default": false
     },
     "scrollZoom": {
-      "description": "zoom in/out on plain mouse-wheel without holding ctrl",
-      "type": "boolean",
+      "description": "what a plain mouse wheel does without ctrl held: `false` scrolls,\nand an axis, `both`, `horizontal` or `vertical`, zooms the cell\ndimensions it names, which ctrl+wheel then zooms too",
+      "anyOf": [
+        {
+          "enum": ["both", "horizontal", "vertical"]
+        },
+        {
+          "const": false
+        }
+      ],
       "default": false
-    },
-    "scrollZoomAxis": {
-      "description": "which cell dimensions a wheel zoom scales, while `scrollZoom` is on",
-      "enum": ["both", "horizontal", "vertical"],
-      "default": "both"
     },
     "height": {
       "description": "height of the div containing the view, px",
@@ -543,13 +544,6 @@
       "type": "boolean",
       "default": false
     },
-    "highlightColumns": {
-      "description": "declarative seed for the highlighted-columns overlay (visible column\nindices). Unlike the volatile `highlightedColumns` (driven by\ntransient genome-hover sync), this persists in the snapshot/URL so a\nshared link can open with specific columns highlighted. Applied once\nin afterCreate.",
-      "type": "array",
-      "items": {
-        "type": "number"
-      }
-    },
     "highlights": {
       "description": "labeled highlights in 1-based inclusive coordinates: a column span\n`{start, end}`, a residue span `{row, start, end}` of a named row,\nor a row set `{rows}`, each with an optional `label` and `color`.\nA span's `mark` is `band` (the default) or `bracket`, a labeled\nbracket in the strip above the alignment. Persists in the snapshot\nand the URL.",
       "type": "array",
@@ -629,104 +623,115 @@
         "$ref": "#/$defs/AlignmentFeaturesSpec"
       }
     },
-    "snapshotInput": {
-      "description": "the top-level keys the loaded snapshot wrote and notes on an 11.x\nkey written beside its 12.0 spelling, set as the model reads a\nsnapshot and left out of the one it writes, so `dataWarnings` can\nname a key no property reads",
-      "$ref": "#/$defs/SnapshotInput"
-    },
     "residueColor": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "bgColor": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "colorSchemeName": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "customColorScheme": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "domainFill": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "subFeatureRows": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "turnedOffTracks": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "trackHeights": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "rowTransform": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "treeOrder": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "treeRoot": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "encodings": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "drawNodeBubbles": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "drawNodeLabels": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "drawLabels": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "labelsAlignRight": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "drawTree": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "showBranchLen": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "showTreeOverview": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "overviewHeight": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     },
     "drawMsaLetters": {
       "deprecated": true,
-      "description": "An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
+    },
+    "showDomainLegend": {
+      "deprecated": true,
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
+    },
+    "scrollZoomAxis": {
+      "deprecated": true,
+      "description": "A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key."
     }
   },
   "required": ["type"],
   "additionalProperties": false,
   "$defs": {
     "AlignmentFeaturesSpec": {
-      "description": "The span mark in the alignment panel, over the features passing every\n`filter`: filled and labeled through `encoding` as a features panel is, and\n`height` pixels tall or `{band}` a fraction of the row height. A span as tall\nas the row covers its cells, and a shorter one is a bar at the foot of the\nrow. A mark with `position: \"pile\"` packs its spans into sub-rows, in lanes\nevery piled mark of the row shares, and reads no `height`. See\ndocs/layers.md",
+      "description": "The span mark in the alignment panel, over the features passing every\n`filter`: filled and labeled through `encoding` as a features panel is.\n`mark` is the type alone, or a definition naming the spans' height. A span\nas tall as the row covers its cells, and a shorter one is a bar at the foot\nof the row. A mark with `position: \"pile\"` packs its spans into sub-rows, in\nlanes every piled mark of the row shares, and reads no height. See\ndocs/layers.md",
       "type": "object",
       "properties": {
         "mark": {
-          "const": "features"
+          "anyOf": [
+            {
+              "enum": ["features"]
+            },
+            {
+              "$ref": "#/$defs/FeaturesMarkDef"
+            }
+          ]
         },
         "filter": {
           "type": "array",
@@ -736,23 +741,6 @@
         },
         "encoding": {
           "$ref": "#/$defs/FeatureEncodingSpec"
-        },
-        "height": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "band": {
-                  "type": "number"
-                }
-              },
-              "required": ["band"],
-              "additionalProperties": false
-            }
-          ]
         },
         "position": {
           "$ref": "#/$defs/MarkPosition"
@@ -1153,6 +1141,34 @@
       "description": "How overlapping spans share a row's or a track's height: `pile` packs them\ninto lanes, gggenomes' `position_pile`, and `strandpile` packs each strand\non its own, the forward spans above the reverse ones",
       "enum": ["pile", "strandpile"]
     },
+    "FeaturesMarkDef": {
+      "description": "A features mark's definition, as jbrowse-components' and Vega-Lite's mark\ndefinitions spell one: its `type`, and the `height` of its spans, pixels or\n`{band}` a fraction of the row height",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "features"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "band": {
+                  "type": "number"
+                }
+              },
+              "required": ["band"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
     "FieldChannel": {
       "description": "a channel fed by a field, with no scale between them",
       "type": "object",
@@ -1165,7 +1181,7 @@
       "additionalProperties": false
     },
     "FieldPredicate": {
-      "description": "A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238\nthere, `packages/core/src/util/fieldPredicate.ts`): the `field` it reads and\nthe tests its value passes, every one given. `equal` names the one value\nkept and `oneOf` a list, and beside each other a value passes both; each\nmember compares in its own type: a number against the value read as a\nnumber, so 1 matches \"1.0\", and text or a boolean against the value's text.\nA `null` member, which R writes for an NA, matches nothing. The bounds\ncompare the value as a number, and `range` holds inclusive bounds with\neither end `null` for open. A value that is\nabsent or empty is missing: `valid: false` passes exactly those,\n`valid: true` the rest, and every other test fails one.",
+      "description": "A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238\nthere, `packages/core/src/util/fieldPredicateType.ts`): the `field` it reads\nand the tests its value passes, every one given. `equal` names the one\nvalue kept and `oneOf` a list, and beside each other a value passes both;\n`noneOf` lists the values left out. Each member compares in its own type: a\nnumber against the value read as a number, so 1 matches \"1.0\", and text or\na boolean against the value's text. The bounds compare the value as a\nnumber. A value that is absent or empty is missing: `valid: false` passes\nexactly those, `valid: true` the rest, `noneOf` passes one, and every other\ntest fails one.",
       "type": "object",
       "properties": {
         "field": {
@@ -1196,33 +1212,6 @@
         "gte": {
           "type": "number"
         },
-        "range": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "number"
-                }
-              ]
-            },
-            {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "number"
-                }
-              ]
-            }
-          ],
-          "minItems": 2,
-          "maxItems": 2
-        },
         "oneOf": {
           "type": "array",
           "items": {
@@ -1231,7 +1220,20 @@
                 "type": "boolean"
               },
               {
-                "type": "null"
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "noneOf": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "string"
@@ -1264,6 +1266,7 @@
       "additionalProperties": false
     },
     "Highlight": {
+      "description": "A persistent, labeled highlight. Coordinates are 1-based and inclusive, as\nGFF's are. `row` makes `start`/`end` residues of that row; without it they\nare alignment columns. `rows` marks whole rows instead.",
       "type": "object",
       "properties": {
         "row": {
@@ -1344,18 +1347,14 @@
       },
       "additionalProperties": false
     },
-    "LiftedSpelling": {
-      "description": "an 11.x member a lift read, and the 12.0 spelling the viewer reads it as",
+    "Legend": {
+      "description": "the key over the alignment: `show: false` collapses it to its button",
       "type": "object",
       "properties": {
-        "from": {
-          "type": "string"
-        },
-        "to": {
-          "type": "string"
+        "show": {
+          "type": "boolean"
         }
       },
-      "required": ["from", "to"],
       "additionalProperties": false
     },
     "MappedStructure": {
@@ -1910,32 +1909,6 @@
     },
     "ScaleType": {
       "enum": ["linear", "log", "ordinal", "threshold", "identity"]
-    },
-    "SnapshotInput": {
-      "description": "What a snapshot wrote at its top level: `keys`, the ones a lift did not\nread, which the model checks against its own properties, `notes` on an\n11.x key written beside its 12.0 spelling, and `lifted`, each 11.x member\na lift read",
-      "type": "object",
-      "properties": {
-        "keys": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "notes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "lifted": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/LiftedSpelling"
-          }
-        }
-      },
-      "required": ["keys", "notes", "lifted"],
-      "additionalProperties": false
     },
     "SpanSpec": {
       "description": "One span of a features track, in the snapshot's own coordinates: 1-based and\ninclusive, alignment columns unless the track names a `row`. A `strand` draws\nit as an arrow, its own `color` wins over any scale, and every field but\n`start` and `end` is one the track's encoding can read.",

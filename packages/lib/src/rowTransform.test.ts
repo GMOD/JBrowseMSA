@@ -59,18 +59,18 @@ test('a filter keeps the rows passing every test, a row with no value failing', 
     passesFilters({ year: '2015' }, [{ field: 'year', oneOf: [2015] }]),
   ).toBe(true)
   expect(
-    passesFilters({ year: '2015' }, [{ field: 'year', range: [2010, null] }]),
+    passesFilters({ year: '2015' }, [{ field: 'year', gte: 2010 }]),
   ).toBe(true)
   expect(
-    passesFilters({ year: '2009' }, [{ field: 'year', range: [2010, null] }]),
+    passesFilters({ year: '2009' }, [{ field: 'year', gte: 2010 }]),
   ).toBe(false)
-  expect(passesFilters({}, [{ field: 'year', range: [null, null] }])).toBe(
+  expect(passesFilters({}, [{ field: 'year', gte: 0 }])).toBe(
     false,
   )
   expect(
     passesFilters({ host: 'duck', year: '2009' }, [
       { field: 'host', oneOf: ['duck'] },
-      { field: 'year', range: [2010, 2020] },
+      { field: 'year', gte: 2010, lte: 2020 },
     ]),
   ).toBe(false)
 })
@@ -189,7 +189,7 @@ test('a filter test that does not read is left out and named', () => {
   })
   expect(model.rowNames).toEqual(['A', 'C'])
   expect(model.dataWarnings).toEqual([
-    'rows.filter[1] is left out: above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'rows.filter[1] is left out: above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, oneOf, noneOf, valid',
   ])
 })
 

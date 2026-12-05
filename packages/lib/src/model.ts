@@ -87,9 +87,7 @@ import {
   defaultRowHeight,
   defaultScrollX,
   defaultScrollY,
-  defaultScrollZoom,
-  defaultScrollZoomAxis,
-  defaultShowDomainLegend,
+  defaultLegendShown,
   defaultShowDomains,
   domainFills,
   fontSizeFor,
@@ -183,6 +181,8 @@ import {
 import { calculatePropertyConservation } from './propertyConservation.ts'
 import {
   letterTable,
+  requestedCellsFilledBy,
+  residueSchemeWarnings,
   residuesFilledBy,
   residuesWithScale,
   resolveResidues,
@@ -267,7 +267,7 @@ import { takeZoomSnapshot, zoomSnapshotCovers } from './zoomSnapshot.ts'
 import type { AlignmentMark, ResolvedMark } from './alignmentMarks.ts'
 import type { ColumnStats } from './columnStats.ts'
 import type { ValueScale } from './components/axis.ts'
-import type { ScrollZoomAxis } from './constants.ts'
+import type { ScrollZoom, ScrollZoomAxis } from './constants.ts'
 import type { HierarchyNode } from './hierarchy.ts'
 import type { LegendHides, LegendItem, LegendSection } from './legendSpec.ts'
 import type { SnapshotInput } from './liftSpellings.ts'
@@ -307,6 +307,7 @@ import type {
   Highlight,
   LabelAlign,
   Labels,
+  Legend,
   Nodes,
   PartColor,
   MsaSelection,
@@ -470,7 +471,6 @@ export const preservedOnReset = new Set([
   'type',
   'height',
   'scrollZoom',
-  'scrollZoomAxis',
   'residues',
   'showColumnStats',
   'treeAreaWidth',
@@ -479,7 +479,7 @@ export const preservedOnReset = new Set([
   'tracks',
   'hideGaps',
   'allowedGappyness',
-  'showDomainLegend',
+  'legend',
   'embeddedMode',
   'consensusInGaps',
   'keepReferenceColumns',
@@ -714,11 +714,11 @@ function stateModelFactory({
         showDomains: stripDefault(types.boolean, defaultShowDomains),
         /**
          * #property
-         * whether the domain legend is expanded. The legend floats over the
-         * top-right of the alignment and covers residues, so a session or
-         * figure can open with it collapsed.
+         * the key floating over the top-right of the alignment, which lists
+         * every scale's sections: `show: false` collapses it to its button, so
+         * a session or figure can open with the residues it covers in view
          */
-        showDomainLegend: stripDefault(types.boolean, defaultShowDomainLegend),
+        legend: types.frozen<Legend | undefined>(),
         /**
          * #property
          */
@@ -749,17 +749,16 @@ function stateModelFactory({
 
         /**
          * #property
-         * zoom in/out on plain mouse-wheel without holding ctrl
+         * what a plain mouse wheel does without ctrl held: `false` scrolls,
+         * and an axis, `both`, `horizontal` or `vertical`, zooms the cell
+         * dimensions it names, which ctrl+wheel then zooms too
          */
-        scrollZoom: stripDefault(types.boolean, defaultScrollZoom),
-
-        /**
-         * #property
-         * which cell dimensions a wheel zoom scales, while `scrollZoom` is on
-         */
-        scrollZoomAxis: stripDefault(
-          types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
-          defaultScrollZoomAxis,
+        scrollZoom: stripDefault(
+          types.union(
+            types.literal(false),
+            types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
+          ),
+          false,
         ),
 
         /**
@@ -940,15 +939,6 @@ function stateModelFactory({
           types.boolean,
           defaults.keepReferenceColumns ?? false,
         ),
-        /**
-         * #property
-         * declarative seed for the highlighted-columns overlay (visible column
-         * indices). Unlike the volatile `highlightedColumns` (driven by
-         * transient genome-hover sync), this persists in the snapshot/URL so a
-         * shared link can open with specific columns highlighted. Applied once
-         * in afterCreate.
-         */
-        highlightColumns: types.frozen<number[] | undefined>(),
         /**
          * #property
          * labeled highlights in 1-based inclusive coordinates: a column span
@@ -1420,8 +1410,7 @@ function stateModelFactory({
        * set highlighted columns
        *
        * Public API: jbrowse-plugin-msaview calls this from its
-       * afterCreateAutoruns, and MSAViewer passes its `highlightColumns` prop
-       * through it.
+       * afterCreateAutoruns.
        */
       setHighlightedColumns(columns?: number[]) {
         self.highlightedColumns = columns
@@ -1542,10 +1531,11 @@ function stateModelFactory({
       },
       /**
        * #action
-       * expand or collapse the domain legend that floats over the alignment
+       * expand or collapse the key that floats over the alignment,
+       * `legend.show`
        */
-      setShowDomainLegend(arg: boolean) {
-        self.showDomainLegend = arg
+      setLegendShown(show: boolean) {
+        self.legend = show === defaultLegendShown ? undefined : { show }
       },
       /**
        * #action
@@ -1669,7 +1659,7 @@ function stateModelFactory({
        * leaves the sort out
        */
       setRowSort(sort?: RowSort[]) {
-        self.rows = withRowSort(self.rows, sort)
+        self.rows = withRowSort(readRows(self.rows), sort)
       },
 
       /**
@@ -1794,6 +1784,14 @@ function stateModelFactory({
        */
       get lettersShown() {
         return booleanOr(self.residues.letters?.show, true)
+      },
+      /**
+       * #getter
+       * whether the key over the alignment is expanded, `legend.show`, true
+       * where it is unset
+       */
+      get legendShown() {
+        return booleanOr(self.legend?.show, defaultLegendShown)
       },
       /**
        * #getter
@@ -4258,9 +4256,8 @@ function stateModelFactory({
        * written. It holds `marks` while no mark draws a feature, where
        * `cellsFilledBy` reads `residues`, so a host's toggle reads it
        */
-      get requestedCellsFilledBy(): CellsFilledBy {
-        const { fill } = self.resolvedResidues
-        return fill ? (fill.field === 'feature' ? 'marks' : 'residues') : 'none'
+      get requestedCellsFilledBy() {
+        return requestedCellsFilledBy(self.residues, defaults.residues)
       },
       /**
        * #getter
@@ -4399,16 +4396,6 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * warnings that follow from the loaded data and clear when it changes. A
-       * GFF whose first column names rows of some other alignment parses
-       * without error and draws nothing. A top-level snapshot key no property
-       * reads, and a member of the `labels`, `branches`, `nodes` or top-level
-       * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
-       * or `clades` record the viewer does not read, are listed too, an 11.x
-       * one under its 12.0 spelling
-       */
-      /**
-       * #getter
        * a note on each `tracks` key no track of the view has that is neither
        * a built-in track's id, which the data may or may not make, nor a
        * `columnTracks` id
@@ -4478,8 +4465,8 @@ function stateModelFactory({
        * without error and draws nothing. A top-level snapshot key no property
        * reads, and a member of the `labels`, `branches`, `nodes` or top-level
        * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
-       * or `clades` record the viewer does not read, are listed too, an 11.x
-       * one under its 12.0 spelling, as is a mark drawn as tall as the row
+       * or `clades` record the viewer does not read, are listed too, a
+       * retired one under its 13.0 spelling, as is a mark drawn as tall as the row
        * over another mark's sub-rows (`hiddenMarkWarnings`)
        */
       get dataWarnings(): string[] {
@@ -4514,8 +4501,10 @@ function stateModelFactory({
             residues: self.residues,
             facet: self.facet,
             overview: self.overview,
+            legend: self.legend,
           }),
           ...residueFieldWarnings(self.residues),
+          ...residueSchemeWarnings(self.residues),
           ...rowsShapeNotes(self.rows),
           ...rowPanelWarnings(self.rowPanels),
           ...columnTrackWarnings(self.columnTracks),
@@ -4593,12 +4582,11 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * axis a wheel zoom scales, for ctrl+wheel as much as for scroll-zoom.
-       * With scroll-zoom off the toolbar shows no axis, so ctrl+wheel takes
-       * both.
+       * axis a wheel zoom scales, for ctrl+wheel as much as for scroll-zoom:
+       * `scrollZoom`'s, and `both` while it is off
        */
       get wheelZoomAxis(): ScrollZoomAxis {
-        return self.scrollZoom ? self.scrollZoomAxis : 'both'
+        return self.scrollZoom === false ? 'both' : self.scrollZoom
       },
     }))
     .actions(self => ({
@@ -4620,16 +4608,10 @@ function stateModelFactory({
 
       /**
        * #action
+       * scroll on a plain wheel, `false`, or zoom the axis named
        */
-      setScrollZoom(arg: boolean) {
+      setScrollZoom(arg: ScrollZoom) {
         self.scrollZoom = arg
-      },
-
-      /**
-       * #action
-       */
-      setScrollZoomAxis(arg: ScrollZoomAxis) {
-        self.scrollZoomAxis = arg
       },
 
       /**
@@ -4922,14 +4904,14 @@ function stateModelFactory({
       },
       /**
        * #action
-       * replace the tip labels' `encoding`
+       * replace the tip labels' `show`, `align` and `encoding`
        */
       setLabels(labels?: Labels) {
         self.labels = labels
       },
       /**
        * #action
-       * replace the tree edges' `encoding`
+       * replace the tree edges' `show`, `lengths` and `encoding`
        */
       setBranches(branches?: Branches) {
         self.branches = branches
@@ -6795,9 +6777,6 @@ function stateModelFactory({
       },
 
       afterCreate() {
-        if (self.highlightColumns?.length) {
-          self.setHighlightedColumns(self.highlightColumns)
-        }
 
         const awaitingTree = () => !!self.treeFilehandle && !self.data.tree
 

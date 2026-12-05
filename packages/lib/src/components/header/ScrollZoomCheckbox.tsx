@@ -29,9 +29,9 @@ const ScrollZoomCheckbox = observer(function ({
         control={
           <Checkbox
             size="small"
-            checked={model.scrollZoom}
+            checked={model.scrollZoom !== false}
             onChange={() => {
-              model.setScrollZoom(!model.scrollZoom)
+              model.setScrollZoom(model.scrollZoom === false ? 'both' : false)
             }}
             style={{ padding: 6 }}
           />

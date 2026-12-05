@@ -1,3 +1,5 @@
+import { liftColumnTrack } from './liftSpellings.ts'
+
 import type { ColumnTrackSpec, Highlight, Region } from './types.ts'
 
 /**
@@ -22,7 +24,7 @@ export type ColumnTrackShorthand = Omit<
     mark?: ColumnTrackSpec['mark']
     /** the 1-based position `values` begins at */
     start?: number
-    /** one color, which the model reads into `encoding.color` where the track writes none */
+    /** one color, shorthand for `encoding.color.value`, which a track writing `encoding.color` too refuses */
     color?: string
   }
 
@@ -106,7 +108,11 @@ function slug(name: string) {
     .replaceAll(/^-|-$/g, '')
 }
 
-function markOf(track: ColumnTrackShorthand) {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function markOf(track: Record<string, unknown>, name: string) {
   if (typeof track.values === 'string') {
     return 'text'
   }
@@ -120,55 +126,50 @@ function markOf(track: ColumnTrackShorthand) {
     return 'features'
   }
   throw new Error(
-    `column track "${track.name}" has no values, arcs or features to take its mark from`,
+    `column track "${name}" has no values, arcs or features to take its mark from`,
   )
 }
 
-/** a text track's 11.x `data`, which the shorthand reads as its `values` */
-function textData(track: ColumnTrackShorthand) {
-  const data: unknown = Reflect.get(track, 'data')
-  const kind: unknown = Reflect.get(track, 'kind')
-  const mark = track.mark ?? kind
-  return typeof data === 'string' &&
-    track.values === undefined &&
-    (mark === undefined || mark === 'text')
-    ? data
-    : undefined
+/** `values` with `pad` blanks or zeros before it, for a track starting past position 1 */
+function padded(values: unknown, pad: number) {
+  return typeof values === 'string'
+    ? ' '.repeat(pad) + values
+    : Array.isArray(values)
+      ? [...Array<number>(pad).fill(0), ...values]
+      : values
 }
 
+/**
+ * A shorthand track in the snapshot's spelling: `start` read into padded
+ * `values`, the bare `color` into `encoding.color`, `row` from the spec's
+ * `query`, an `id` from its name, and a `mark` from what it holds. The
+ * model's lift reads its older members first.
+ */
 function expandTrack(
   given: ColumnTrackShorthand,
   query: string | undefined,
   ids: Set<string>,
 ) {
-  const data = textData(given)
-  const track = data === undefined ? given : { ...given, values: data }
-  const { start, values, ...written } = track
-  const rest = Object.fromEntries(
-    Object.entries(written).filter(
-      ([key]) => data === undefined || key !== 'data',
-    ),
-  )
-  const pad = start && start > 1 ? start - 1 : 0
-  let id = track.id ?? (slug(track.name) || 'track')
-  for (let n = 2; !track.id && ids.has(id); n++) {
-    id = `${slug(track.name) || 'track'}-${n}`
+  if (given.color !== undefined && given.encoding?.color !== undefined) {
+    throw new Error(
+      `column track "${given.name}" writes color and encoding.color: color is shorthand for encoding.color.value, so write one`,
+    )
+  }
+  const lifted = liftColumnTrack(given)
+  const { start, values, row: _row, ...track } = isRecord(lifted) ? lifted : {}
+  const pad = typeof start === 'number' && start > 1 ? start - 1 : 0
+  const row = given.row === undefined ? query : (given.row ?? undefined)
+  let id = given.id ?? (slug(given.name) || 'track')
+  for (let n = 2; !given.id && ids.has(id); n++) {
+    id = `${slug(given.name) || 'track'}-${n}`
   }
   ids.add(id)
   return {
-    ...withRow(rest, query),
+    ...track,
+    ...(row === undefined ? {} : { row }),
     id,
-    ...(track.mark === undefined && !('kind' in track)
-      ? { mark: markOf(track) }
-      : {}),
-    ...(values === undefined
-      ? {}
-      : {
-          values:
-            typeof values === 'string'
-              ? ' '.repeat(pad) + values
-              : [...Array<number>(pad).fill(0), ...values],
-        }),
+    ...(track.mark === undefined ? { mark: markOf({ values, ...track }, given.name) } : {}),
+    ...(values === undefined ? {} : { values: padded(values, pad) }),
   }
 }
 

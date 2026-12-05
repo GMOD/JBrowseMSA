@@ -266,17 +266,6 @@ hiddenCategories: stripDefault(
 hideGaps: stripDefault(types.boolean, true)
 ```
 
-#### property: highlightColumns
-
-declarative seed for the highlighted-columns overlay (visible column indices).
-Unlike the volatile `highlightedColumns` (driven by transient genome-hover
-sync), this persists in the snapshot/URL so a shared link can open with specific
-columns highlighted. Applied once in afterCreate.
-
-```ts
-highlightColumns: types.frozen<number[] | undefined>()
-```
-
 #### property: highlights
 
 labeled highlights in 1-based inclusive coordinates: a column span
@@ -318,6 +307,16 @@ through a color object, or in one color as `{value}`, and
 
 ```ts
 labels: lifted<Labels | undefined>(liftPart)
+```
+
+#### property: legend
+
+the key floating over the top-right of the alignment, which lists every scale's
+sections: `show: false` collapses it to its button, so a session or figure can
+open with the residues it covers in view
+
+```ts
+legend: types.frozen<Legend | undefined>()
 ```
 
 #### property: marks
@@ -469,20 +468,17 @@ scrollY: stripDefault(types.number, 0)
 
 #### property: scrollZoom
 
-zoom in/out on plain mouse-wheel without holding ctrl
+what a plain mouse wheel does without ctrl held: `false` scrolls, and an axis,
+`both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which
+ctrl+wheel then zooms too
 
 ```ts
-scrollZoom: stripDefault(types.boolean, false)
-```
-
-#### property: scrollZoomAxis
-
-which cell dimensions a wheel zoom scales, while `scrollZoom` is on
-
-```ts
-scrollZoomAxis: stripDefault(
-    types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
-    'both',
+scrollZoom: stripDefault(
+    types.union(
+      types.literal(false),
+      types.enumeration('ScrollZoomAxis', [...scrollZoomAxes]),
+    ),
+    false,
   )
 ```
 
@@ -495,16 +491,6 @@ shared URL.
 
 ```ts
 selection: types.frozen<MsaSelection | undefined>()
-```
-
-#### property: showDomainLegend
-
-whether the domain legend is expanded. The legend floats over the top-right of
-the alignment and covers residues, so a session or figure can open with it
-collapsed.
-
-```ts
-showDomainLegend: stripDefault(types.boolean, true)
 ```
 
 #### property: showDomains
@@ -1216,8 +1202,8 @@ first column names rows of some other alignment parses without error and draws
 nothing. A top-level snapshot key no property reads, and a member of the
 `labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
 of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
-are listed too, an 11.x one under its 12.0 spelling, as is a mark drawn as tall
-as the row over another mark's sub-rows (`hiddenMarkWarnings`)
+are listed too, a retired one under its 13.0 spelling, as is a mark drawn as
+tall as the row over another mark's sub-rows (`hiddenMarkWarnings`)
 
 ```ts
 dataWarnings: string[]
@@ -1631,6 +1617,15 @@ share the section, and a click on the row hides nothing.
 
 ```ts
 legends: LegendSection[]
+```
+
+#### getter: legendShown
+
+whether the key over the alignment is expanded, `legend.show`, true where it is
+unset
+
+```ts
+legendShown: boolean
 ```
 
 #### getter: lettersShown
@@ -2542,14 +2537,8 @@ typeFilteredAnnotations: Annotation[]
 
 #### getter: unknownTrackWarnings
 
-warnings that follow from the loaded data and clear when it changes. A GFF whose
-first column names rows of some other alignment parses without error and draws
-nothing. A top-level snapshot key no property reads, and a member of the
-`labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
-of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
-are listed too, an 11.x one under its 12.0 spelling a note on each `tracks` key
-no track of the view has that is neither a built-in track's id, which the data
-may or may not make, nor a `columnTracks` id
+a note on each `tracks` key no track of the view has that is neither a built-in
+track's id, which the data may or may not make, nor a `columnTracks` id
 
 ```ts
 unknownTrackWarnings: string[]
@@ -2633,8 +2622,8 @@ warnings: string[]
 
 #### getter: wheelZoomAxis
 
-axis a wheel zoom scales, for ctrl+wheel as much as for scroll-zoom. With
-scroll-zoom off the toolbar shows no axis, so ctrl+wheel takes both.
+axis a wheel zoom scales, for ctrl+wheel as much as for scroll-zoom:
+`scrollZoom`'s, and `both` while it is off
 
 ```ts
 wheelZoomAxis: "both" | "horizontal" | "vertical"
@@ -3169,7 +3158,7 @@ setAvailableHeight: (height?: number | undefined) => void
 
 #### action: setBranches
 
-replace the tree edges' `encoding`
+replace the tree edges' `show`, `lengths` and `encoding`
 
 ```ts
 setBranches: (branches?: Branches | undefined) => void
@@ -3364,8 +3353,7 @@ setHideHeader: (arg: boolean) => void
 
 set highlighted columns
 
-Public API: jbrowse-plugin-msaview calls this from its afterCreateAutoruns, and
-MSAViewer passes its `highlightColumns` prop through it.
+Public API: jbrowse-plugin-msaview calls this from its afterCreateAutoruns.
 
 ```ts
 setHighlightedColumns: (columns?: number[] | undefined) => void
@@ -3423,7 +3411,7 @@ setKeepReferenceColumns: (arg: boolean) => void
 
 #### action: setLabels
 
-replace the tip labels' `encoding`
+replace the tip labels' `show`, `align` and `encoding`
 
 ```ts
 setLabels: (labels?: Labels | undefined) => void
@@ -3443,6 +3431,14 @@ draw or hide the tip labels, `labels.show`
 
 ```ts
 setLabelsShown: (show: boolean) => void
+```
+
+#### action: setLegendShown
+
+expand or collapse the key that floats over the alignment, `legend.show`
+
+```ts
+setLegendShown: (show: boolean) => void
 ```
 
 #### action: setLettersShown
@@ -3627,14 +3623,10 @@ setScrollY: (n: number) => void
 
 #### action: setScrollZoom
 
-```ts
-setScrollZoom: (arg: boolean) => void
-```
-
-#### action: setScrollZoomAxis
+scroll on a plain wheel, `false`, or zoom the axis named
 
 ```ts
-setScrollZoomAxis: (arg: "both" | "horizontal" | "vertical") => void
+setScrollZoom: (arg: ScrollZoom) => void
 ```
 
 #### action: setSelection
@@ -3650,14 +3642,6 @@ setSelection: (selection?: MsaSelection | undefined) => void
 
 ```ts
 setSettingsOpen: (arg: boolean) => void
-```
-
-#### action: setShowDomainLegend
-
-expand or collapse the domain legend that floats over the alignment
-
-```ts
-setShowDomainLegend: (arg: boolean) => void
 ```
 
 #### action: setShowDomains

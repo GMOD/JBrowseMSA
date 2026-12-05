@@ -51,7 +51,7 @@ const AnnotationLegend = observer(function ({
 }: {
   model: MsaViewModel
 }) {
-  const { legends, showDomainLegend: expanded } = model
+  const { legends, legendShown: expanded } = model
   const rows = legendEntries({ sections: legends })
   const ExpandIcon = expanded ? ExpandLess : ExpandMore
 
@@ -80,7 +80,7 @@ const AnnotationLegend = observer(function ({
           ...(expanded && { position: 'absolute', top: 0, right: 0 }),
         }}
         onClick={() => {
-          model.setShowDomainLegend(!expanded)
+          model.setLegendShown(!expanded)
         }}
       >
         <ExpandIcon style={{ fontSize: 14 }} />

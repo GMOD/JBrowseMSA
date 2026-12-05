@@ -210,22 +210,28 @@ export function panelLanes<T extends Unlaned>(
 }
 
 /**
- * Each test of a `features` panel's `filter` the panel leaves out, and each
- * notice of a test that reads (`predicateNotices`), as a line naming the test
+ * A `features` panel's `filter` that is no list, each of its tests the panel
+ * leaves out, and each notice of a test that reads (`predicateNotices`), as a
+ * line naming the test
  */
 export function panelFilterWarnings(panels: readonly RowPanelSpec[]) {
   return panels.flatMap((panel, i) => {
-    const filters: unknown[] =
-      panel.mark === 'features' && Array.isArray(panel.filter)
-        ? panel.filter
-        : []
-    return filters.flatMap((filter, j) => {
-      const record = `rowPanels[${i}].filter[${j}]`
-      const problem = predicateProblem(filter)
-      return problem
-        ? [`${record} is left out: ${problem}`]
-        : predicateNotices(filter).map(notice => `${record}: ${notice}`)
-    })
+    const filter: unknown = panel.mark === 'features' ? panel.filter : undefined
+    const filters: unknown[] = Array.isArray(filter) ? filter : []
+    return [
+      ...(filter === undefined || Array.isArray(filter)
+        ? []
+        : [
+            `rowPanels[${i}].filter is a list of field predicates, and ${JSON.stringify(filter)} is not one, so the panel draws every feature`,
+          ]),
+      ...filters.flatMap((test, j) => {
+        const record = `rowPanels[${i}].filter[${j}]`
+        const problem = predicateProblem(test)
+        return problem
+          ? [`${record} is left out: ${problem}`]
+          : predicateNotices(test).map(notice => `${record}: ${notice}`)
+      }),
+    ]
   })
 }
 

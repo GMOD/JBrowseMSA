@@ -3,6 +3,7 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import MSAModelF from './model.ts'
+import { loadJsonSnapshot } from './svgTestUtil.ts'
 
 const msa = `>a
 ACGTACGTAC
@@ -44,29 +45,29 @@ test('a vertical zoom holds the column width', () => {
   expect(model.rowHeight).toBe(rowHeight * 2)
 })
 
-// the toolbar shows no axis while scroll-zoom is off, so ctrl+wheel takes both
-test('the wheel takes both axes while scroll-zoom is off', () => {
+test('the wheel takes both axes while scroll-zoom is off, and the axis scrollZoom names while on', () => {
   const model = makeModel()
-  model.setScrollZoomAxis('horizontal')
   expect(model.wheelZoomAxis).toBe('both')
-  model.setScrollZoom(true)
+  model.setScrollZoom('horizontal')
   expect(model.wheelZoomAxis).toBe('horizontal')
 })
 
-test('the axis survives toggling scroll-zoom off and back on', () => {
+test('scroll-zoom off stays out of the snapshot, and an axis travels', () => {
   const model = makeModel()
-  model.setScrollZoom(true)
-  model.setScrollZoomAxis('vertical')
-  model.setScrollZoom(false)
-  model.setScrollZoom(true)
-  expect(model.wheelZoomAxis).toBe('vertical')
+  expect(getSnapshot(model).scrollZoom).toBeUndefined()
+  model.setScrollZoom('vertical')
+  expect(getSnapshot(model).scrollZoom).toBe('vertical')
 })
 
-test('the default axis stays out of the snapshot', () => {
-  const model = makeModel()
-  expect(getSnapshot(model).scrollZoomAxis).toBeUndefined()
-  model.setScrollZoomAxis('horizontal')
-  expect(getSnapshot(model).scrollZoomAxis).toBe('horizontal')
+test('12.x scrollZoom: true and its scrollZoomAxis lift into one scrollZoom', () => {
+  const model = loadJsonSnapshot({ scrollZoom: true, scrollZoomAxis: 'vertical' })
+  expect(model.scrollZoom).toBe('vertical')
+  expect(model.liftedSpellings).toEqual([
+    { from: 'scrollZoom: true', to: 'scrollZoom: "vertical"' },
+    { from: 'scrollZoomAxis', to: 'scrollZoom' },
+  ])
+  expect(getSnapshot(model).scrollZoom).toBe('vertical')
+  expect(loadJsonSnapshot({ scrollZoom: true }).scrollZoom).toBe('both')
 })
 
 test('a both-axis zoom keeps the cell shape when one axis is off the default', () => {

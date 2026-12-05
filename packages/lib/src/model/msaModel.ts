@@ -1,10 +1,10 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { defaultShowColumnStats } from '../constants.ts'
-import { defaultResidueEncoding, normalResidues } from '../residues.ts'
+import { normalResidues, requestedCellsFilledBy } from '../residues.ts'
 import { stripDefault } from '../stripDefault.ts'
 
-import type { CellsFilledBy, Residues } from '../residues.ts'
+import type { Residues } from '../residues.ts'
 import type { MSAFormat } from 'msa-parsers'
 
 const msaFormats: MSAFormat[] = ['stockholm', 'a3m', 'fasta', 'emf', 'clustal']
@@ -49,9 +49,8 @@ export function MSAModelF(defaultResidues: Residues = {}) {
        * reading `feature`, `residues` for one reading `letter`, and `none`
        * where it colors the letters alone
        */
-      get defaultCellsFilledBy(): CellsFilledBy {
-        const { fill } = defaultResidues.encoding ?? defaultResidueEncoding
-        return fill ? (fill.field === 'letter' ? 'residues' : 'marks') : 'none'
+      get defaultCellsFilledBy() {
+        return requestedCellsFilledBy(defaultResidues)
       },
     }))
     .actions(self => ({

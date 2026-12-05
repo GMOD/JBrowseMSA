@@ -27,7 +27,10 @@ ACDEFGHIKL`
 
 async function exportWith(
   highlights: Highlight[],
-  extra: { highlightColumns?: number[]; relativeTo?: string } = {},
+  {
+    highlightedColumns,
+    relativeTo,
+  }: { highlightedColumns?: number[]; relativeTo?: string } = {},
 ) {
   const model = MSAModelF().create({
     id: 'highlight-svg-test',
@@ -36,9 +39,10 @@ async function exportWith(
     msaFormat: 'fasta',
     data: { msa },
     highlights,
-    ...extra,
+    relativeTo,
   })
   model.setWidth(800)
+  model.setHighlightedColumns(highlightedColumns)
   const svg = await renderToSvg(model, {
     theme: createJBrowseTheme(),
     exportType: 'entire',
@@ -90,7 +94,7 @@ test('a row set tints the row in the tree and the alignment', async () => {
 
 test('highlighted columns and the reference row export as they draw', async () => {
   const { model, svg } = await exportWith([], {
-    highlightColumns: [1, 2],
+    highlightedColumns: [1, 2],
     relativeTo: 'seq2',
   })
   const { colWidth, rowHeight, totalWidth, totalHeight } = model

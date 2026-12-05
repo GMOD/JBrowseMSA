@@ -13,7 +13,7 @@ export const defaultCurrentAlignment = 0
 // Only a hidden overlay is stored, so a link that never mentions it opens
 // showing its annotations.
 export const defaultShowDomains = true
-export const defaultShowDomainLegend = true
+export const defaultLegendShown = true
 export const defaultHideGaps = true
 export const defaultAllowedGappyness = 100
 // height of one sub-row of a mark with position "pile", unless the row has more
@@ -62,14 +62,19 @@ export const domainFills = [
   '#8fd1cb',
 ]
 export const siteFills = ['#0f6e52', '#a84a00', '#5a54a0', '#3f6b12', '#7a5514']
-export const defaultScrollZoom = false
 
 // Which cell dimensions a wheel zoom scales. 'horizontal' holds the row height,
 // which fixes the label and letter font size while the columns compress.
 // 'vertical' does the reverse.
 export const scrollZoomAxes = ['both', 'horizontal', 'vertical'] as const
 export type ScrollZoomAxis = (typeof scrollZoomAxes)[number]
-export const defaultScrollZoomAxis: ScrollZoomAxis = 'both'
+
+/** what a plain wheel does: scroll, or zoom the axis it names */
+export type ScrollZoom = false | ScrollZoomAxis
+
+export function isScrollZoomAxis(value: unknown): value is ScrollZoomAxis {
+  return scrollZoomAxes.some(axis => axis === value)
+}
 
 // Cell size floors for drawing residue letters and tree labels. Below these a
 // 500px block holds thousands of glyphs, and fillText dominates every zoom

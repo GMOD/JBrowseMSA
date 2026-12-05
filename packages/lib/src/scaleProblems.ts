@@ -8,8 +8,13 @@ import namesPlugin from 'colord/plugins/names'
 
 import { rampSchemes, isRampScheme } from './colorRamp.ts'
 import { namedPalettes, paletteNamed } from './ggplotPalettes.ts'
-import { cssColorOf, missingColor, scaleKind } from './scales.ts'
-import { unreadMembers } from './unreadMembers.ts'
+import {
+  cssColorOf,
+  fieldChannel,
+  missingColor,
+  scaleKind,
+} from './scales.ts'
+import { from11, unreadMembers } from './unreadMembers.ts'
 
 import type { ColorSpec } from './scales.ts'
 import type { ValueChannel } from './types.ts'
@@ -32,6 +37,8 @@ export interface ScaleProblem {
     | 'unknown-domain'
     | 'invalid-scale'
     | 'invalid-color'
+    | 'value-beside-field'
+    | 'name-beside-field'
     | 'unread-member'
   /** the member to look at, relative to the color object */
   slot: string
@@ -89,7 +96,7 @@ function unreadColorMembers({ scale, legend }: ColorSpec): ScaleProblem[] {
     ...unreadMembers(
       legend,
       legendMembers,
-      { labels: 'scale.names', missingLabel: 'legend.invalid' },
+      { labels: from11('scale.names'), missingLabel: from11('legend.invalid') },
       'legend.',
     ),
   ].map(({ member, message }) => ({
@@ -302,8 +309,39 @@ export function colorProblems(spec: ColorSpec): ScaleProblem[] {
   if (kind !== 'identity') {
     problems.push(...schemeProblems(scale?.scheme, kind === 'ordinal'))
   }
-  problems.push(...unreadColorMembers(spec))
+  problems.push(...besideFieldProblems(spec), ...unreadColorMembers(spec))
   return problems
+}
+
+/**
+ * A constant's `value` or legend `name` written beside a `field`, which
+ * paints in their place, as jbrowse-components' `name-beside-field` names
+ */
+function besideFieldProblems(spec: ColorSpec): ScaleProblem[] {
+  const field = fieldChannel(spec)?.field
+  return field === undefined
+    ? []
+    : [
+        ...(spec.value === undefined
+          ? []
+          : [
+              {
+                rule: 'value-beside-field' as const,
+                slot: 'value',
+                message: `value is a constant color, and this color maps the field ${field}, which paints in its place; write one of them`,
+              },
+            ]),
+        ...(spec.name === undefined
+          ? []
+          : [
+              {
+                rule: 'name-beside-field' as const,
+                slot: 'name',
+                message:
+                  "name is the key entry of a constant value, and this color maps a field, whose scale's key names its values; write scale.names for those",
+              },
+            ]),
+      ]
 }
 
 /**

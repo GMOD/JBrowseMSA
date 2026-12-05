@@ -1,15 +1,14 @@
 /**
  * A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238
- * there, `packages/core/src/util/fieldPredicate.ts`): the `field` it reads and
- * the tests its value passes, every one given. `equal` names the one value
- * kept and `oneOf` a list, and beside each other a value passes both; each
- * member compares in its own type: a number against the value read as a
- * number, so 1 matches "1.0", and text or a boolean against the value's text.
- * A `null` member, which R writes for an NA, matches nothing. The bounds
- * compare the value as a number, and `range` holds inclusive bounds with
- * either end `null` for open. A value that is
- * absent or empty is missing: `valid: false` passes exactly those,
- * `valid: true` the rest, and every other test fails one.
+ * there, `packages/core/src/util/fieldPredicateType.ts`): the `field` it reads
+ * and the tests its value passes, every one given. `equal` names the one
+ * value kept and `oneOf` a list, and beside each other a value passes both;
+ * `noneOf` lists the values left out. Each member compares in its own type: a
+ * number against the value read as a number, so 1 matches "1.0", and text or
+ * a boolean against the value's text. The bounds compare the value as a
+ * number. A value that is absent or empty is missing: `valid: false` passes
+ * exactly those, `valid: true` the rest, `noneOf` passes one, and every other
+ * test fails one.
  */
 export interface FieldPredicate {
   field: string
@@ -18,13 +17,14 @@ export interface FieldPredicate {
   lte?: number
   gt?: number
   gte?: number
-  range?: [number | null, number | null]
-  oneOf?: (string | number | boolean | null)[]
+  oneOf?: (string | number | boolean)[]
+  noneOf?: (string | number | boolean)[]
   valid?: boolean
 }
 
 const BOUNDS = ['lt', 'lte', 'gt', 'gte'] as const
-const TESTS = ['equal', ...BOUNDS, 'range', 'oneOf', 'valid'] as const
+const LISTS = ['oneOf', 'noneOf'] as const
+const TESTS = ['equal', ...BOUNDS, ...LISTS, 'valid'] as const
 const TAKES = `a filter takes field and one of ${TESTS.join(', ')}`
 
 function isRecord(x: unknown): x is Record<string, unknown> {
@@ -35,7 +35,7 @@ function isNumber(x: unknown): x is number {
   return typeof x === 'number' && Number.isFinite(x)
 }
 
-function isScalar(x: unknown) {
+function isScalar(x: unknown): x is string | number | boolean {
   return typeof x === 'string' || typeof x === 'boolean' || isNumber(x)
 }
 
@@ -47,40 +47,30 @@ function numberOf(value: unknown) {
       : Number.NaN
 }
 
-function isEnd(x: unknown) {
-  return x === null || Number.isFinite(numberOf(x))
-}
-
 function isTest(key: string) {
   return TESTS.some(test => test === key)
 }
 
-function testProblem(key: string, value: unknown) {
-  return key === 'oneOf'
-    ? Array.isArray(value) && value.every(v => v === null || isScalar(v))
-      ? undefined
-      : `oneOf is a list of values, and ${JSON.stringify(value)} is not`
-    : key === 'range'
-      ? Array.isArray(value) && value.length === 2 && value.every(isEnd)
-        ? undefined
-        : `range is [min, max], each a number or null, and ${JSON.stringify(value)} is not`
-      : key === 'valid'
-        ? typeof value === 'boolean'
-          ? undefined
-          : `valid is true or false, and ${JSON.stringify(value)} is neither`
-        : key === 'equal'
-          ? isScalar(value)
-            ? undefined
-            : `equal is a string, number or boolean, and ${JSON.stringify(value)} is none`
-          : isNumber(value)
-            ? undefined
-            : `${key} is a number, and ${JSON.stringify(value)} is not`
+function isList(key: string) {
+  return LISTS.some(list => list === key)
 }
 
-function endOf(p: Record<string, unknown>, index: number) {
-  const range: unknown[] = Array.isArray(p.range) ? p.range : []
-  const end = numberOf(range[index])
-  return Number.isFinite(end) ? end : undefined
+function testProblem(key: string, value: unknown) {
+  return isList(key)
+    ? Array.isArray(value) && value.every(isScalar)
+      ? undefined
+      : `${key} is a list of values, and ${JSON.stringify(value)} is not`
+    : key === 'valid'
+      ? typeof value === 'boolean'
+        ? undefined
+        : `valid is true or false, and ${JSON.stringify(value)} is neither`
+      : key === 'equal'
+        ? isScalar(value)
+          ? undefined
+          : `equal is a string, number or boolean, and ${JSON.stringify(value)} is none`
+        : isNumber(value)
+          ? undefined
+          : `${key} is a number, and ${JSON.stringify(value)} is not`
 }
 
 /** the narrowest of the bounds, and whether a value at it passes */
@@ -89,12 +79,10 @@ function boundsOf(p: Record<string, unknown>) {
   const lows = [
     { at: at('gt'), open: true },
     { at: at('gte'), open: false },
-    { at: endOf(p, 0), open: false },
   ].filter(b => b.at !== undefined)
   const highs = [
     { at: at('lt'), open: true },
     { at: at('lte'), open: false },
-    { at: endOf(p, 1), open: false },
   ].filter(b => b.at !== undefined)
   const low = Math.max(-Infinity, ...lows.map(b => b.at ?? -Infinity))
   const high = Math.min(Infinity, ...highs.map(b => b.at ?? Infinity))
@@ -108,8 +96,8 @@ function selectsNothing(p: Record<string, unknown>, tests: string[]) {
   const { low, high, empty } = boundsOf(p)
   return empty
     ? `its bounds run from ${low} to ${high}, which no value lies between`
-    : p.valid === false && tests.length > 1
-      ? 'valid: false passes only a missing value, which every other test fails'
+    : p.valid === false && tests.some(test => test !== 'valid' && test !== 'noneOf')
+      ? 'valid: false passes only a missing value, which every other test but noneOf fails'
       : undefined
 }
 
@@ -198,21 +186,17 @@ function isMissing(value: string | undefined): value is '' | undefined {
 }
 
 function inBounds(n: number, p: FieldPredicate) {
-  const min = p.range?.[0]
-  const max = p.range?.[1]
   return (
     Number.isFinite(n) &&
     (p.lt === undefined || n < p.lt) &&
     (p.lte === undefined || n <= p.lte) &&
     (p.gt === undefined || n > p.gt) &&
-    (p.gte === undefined || n >= p.gte) &&
-    (min === null || min === undefined || n >= numberOf(min)) &&
-    (max === null || max === undefined || n <= numberOf(max))
+    (p.gte === undefined || n >= p.gte)
   )
 }
 
 function bounded(p: FieldPredicate) {
-  return p.range !== undefined || BOUNDS.some(key => p[key] !== undefined)
+  return BOUNDS.some(key => p[key] !== undefined)
 }
 
 function listsValues(p: FieldPredicate) {
@@ -222,25 +206,24 @@ function listsValues(p: FieldPredicate) {
 function passesLists(value: string, p: FieldPredicate) {
   return (
     (p.equal === undefined || isListed(value, [p.equal])) &&
-    (p.oneOf === undefined || isListed(value, p.oneOf))
+    (p.oneOf === undefined || isListed(value, p.oneOf)) &&
+    (p.noneOf === undefined || !isListed(value, p.noneOf))
   )
 }
 
-function isListed(value: string, listed: (string | number | boolean | null)[]) {
+function isListed(value: string, listed: readonly (string | number | boolean)[]) {
   return listed.some(kept =>
-    kept === null
-      ? false
-      : typeof kept === 'number'
-        ? numberOf(value) === kept
-        : String(kept) === value,
+    typeof kept === 'number' ? numberOf(value) === kept : String(kept) === value,
   )
 }
 
 /** whether a value read as text passes one predicate */
 export function passesPredicate(value: string | undefined, p: FieldPredicate) {
-  return isMissing(value)
-    ? p.valid === false && !listsValues(p) && !bounded(p)
-    : p.valid !== false &&
-        passesLists(value, p) &&
-        (!bounded(p) || inBounds(numberOf(value), p))
+  const missing = isMissing(value)
+  return (
+    (p.valid === undefined || p.valid !== missing) &&
+    (missing
+      ? !listsValues(p) && !bounded(p)
+      : passesLists(value, p) && (!bounded(p) || inBounds(numberOf(value), p)))
+  )
 }

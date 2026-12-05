@@ -183,11 +183,18 @@
   "additionalProperties": false,
   "$defs": {
     "AlignmentFeaturesSpec": {
-      "description": "The span mark in the alignment panel, over the features passing every\n`filter`: filled and labeled through `encoding` as a features panel is, and\n`height` pixels tall or `{band}` a fraction of the row height. A span as tall\nas the row covers its cells, and a shorter one is a bar at the foot of the\nrow. A mark with `position: \"pile\"` packs its spans into sub-rows, in lanes\nevery piled mark of the row shares, and reads no `height`. See\ndocs/layers.md",
+      "description": "The span mark in the alignment panel, over the features passing every\n`filter`: filled and labeled through `encoding` as a features panel is.\n`mark` is the type alone, or a definition naming the spans' height. A span\nas tall as the row covers its cells, and a shorter one is a bar at the foot\nof the row. A mark with `position: \"pile\"` packs its spans into sub-rows, in\nlanes every piled mark of the row shares, and reads no height. See\ndocs/layers.md",
       "type": "object",
       "properties": {
         "mark": {
-          "const": "features"
+          "anyOf": [
+            {
+              "enum": ["features"]
+            },
+            {
+              "$ref": "#/$defs/FeaturesMarkDef"
+            }
+          ]
         },
         "filter": {
           "type": "array",
@@ -197,23 +204,6 @@
         },
         "encoding": {
           "$ref": "#/$defs/FeatureEncodingSpec"
-        },
-        "height": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "band": {
-                  "type": "number"
-                }
-              },
-              "required": ["band"],
-              "additionalProperties": false
-            }
-          ]
         },
         "position": {
           "$ref": "#/$defs/MarkPosition"
@@ -641,6 +631,34 @@
       "description": "How overlapping spans share a row's or a track's height: `pile` packs them\ninto lanes, gggenomes' `position_pile`, and `strandpile` packs each strand\non its own, the forward spans above the reverse ones",
       "enum": ["pile", "strandpile"]
     },
+    "FeaturesMarkDef": {
+      "description": "A features mark's definition, as jbrowse-components' and Vega-Lite's mark\ndefinitions spell one: its `type`, and the `height` of its spans, pixels or\n`{band}` a fraction of the row height",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "features"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "band": {
+                  "type": "number"
+                }
+              },
+              "required": ["band"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["type"],
+      "additionalProperties": false
+    },
     "FieldChannel": {
       "description": "a channel fed by a field, with no scale between them",
       "type": "object",
@@ -653,7 +671,7 @@
       "additionalProperties": false
     },
     "FieldPredicate": {
-      "description": "A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238\nthere, `packages/core/src/util/fieldPredicate.ts`): the `field` it reads and\nthe tests its value passes, every one given. `equal` names the one value\nkept and `oneOf` a list, and beside each other a value passes both; each\nmember compares in its own type: a number against the value read as a\nnumber, so 1 matches \"1.0\", and text or a boolean against the value's text.\nA `null` member, which R writes for an NA, matches nothing. The bounds\ncompare the value as a number, and `range` holds inclusive bounds with\neither end `null` for open. A value that is\nabsent or empty is missing: `valid: false` passes exactly those,\n`valid: true` the rest, and every other test fails one.",
+      "description": "A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238\nthere, `packages/core/src/util/fieldPredicateType.ts`): the `field` it reads\nand the tests its value passes, every one given. `equal` names the one\nvalue kept and `oneOf` a list, and beside each other a value passes both;\n`noneOf` lists the values left out. Each member compares in its own type: a\nnumber against the value read as a number, so 1 matches \"1.0\", and text or\na boolean against the value's text. The bounds compare the value as a\nnumber. A value that is absent or empty is missing: `valid: false` passes\nexactly those, `valid: true` the rest, `noneOf` passes one, and every other\ntest fails one.",
       "type": "object",
       "properties": {
         "field": {
@@ -684,33 +702,6 @@
         "gte": {
           "type": "number"
         },
-        "range": {
-          "type": "array",
-          "prefixItems": [
-            {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "number"
-                }
-              ]
-            },
-            {
-              "anyOf": [
-                {
-                  "type": "null"
-                },
-                {
-                  "type": "number"
-                }
-              ]
-            }
-          ],
-          "minItems": 2,
-          "maxItems": 2
-        },
         "oneOf": {
           "type": "array",
           "items": {
@@ -719,7 +710,20 @@
                 "type": "boolean"
               },
               {
-                "type": "null"
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "noneOf": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "string"
@@ -770,6 +774,7 @@
       ]
     },
     "Highlight": {
+      "description": "A persistent, labeled highlight. Coordinates are 1-based and inclusive, as\nGFF's are. `row` makes `start`/`end` residues of that row; without it they\nare alignment columns. `rows` marks whole rows instead.",
       "type": "object",
       "properties": {
         "row": {

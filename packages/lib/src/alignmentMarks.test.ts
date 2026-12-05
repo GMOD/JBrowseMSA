@@ -29,9 +29,8 @@ const features: Feature[] = [
 ]
 
 const probability: AlignmentMarkSpec = {
-  mark: 'features',
+  mark: { type: 'features', height: { band: 1 } },
   filter: [{ field: 'type', oneOf: ['modified_base'] }],
-  height: { band: 1 },
   encoding: {
     color: {
       field: 'probability',
@@ -47,9 +46,8 @@ const probability: AlignmentMarkSpec = {
 }
 
 const genes: AlignmentMarkSpec = {
-  mark: 'features',
+  mark: { type: 'features', height: 3 },
   filter: [{ field: 'type', oneOf: ['gene'] }],
-  height: 3,
 }
 
 function makeModel(marks?: AlignmentMarkSpec[]) {
@@ -108,7 +106,7 @@ test('a filter keeps the features passing every test, read off the feature table
       mark: 'features',
       filter: [
         { field: 'type', oneOf: ['modified_base'] },
-        { field: 'probability', range: [50, null] },
+        { field: 'probability', gte: 50 },
       ],
     },
   ])
@@ -169,7 +167,10 @@ test('a piled mark shares lanes only with piled marks, and an overlapping mark b
   const model = makeModel([
     { mark: 'features', filter: genes.filter, position: 'pile' },
     { ...probability, position: 'pile' },
-    { mark: 'features', filter: genes.filter, height: { band: 1 } },
+    {
+      mark: { type: 'features', height: { band: 1 } },
+      filter: genes.filter,
+    },
   ])
   const [piledGenes, piledCalls, overlapGenes] = model.resolvedMarks
   expect(piledGenes!.bands.get('a')!.map(b => [b.lane, b.laneCount])).toEqual([
@@ -197,7 +198,10 @@ test('a piled mark shares lanes only with piled marks, and an overlapping mark b
 test('an overlapping mark with a bar height, or drawn before the piled marks, hides no sub-row', () => {
   const piled = { mark: 'features' as const, position: 'pile' as const }
   const over = { mark: 'features' as const, filter: genes.filter }
-  expect(makeModel([piled, { ...over, height: 3 }]).hiddenMarkWarnings).toEqual(
+  expect(makeModel([
+      piled,
+      { ...over, mark: { type: 'features', height: 3 } },
+    ]).hiddenMarkWarnings).toEqual(
     [],
   )
   expect(makeModel([over, piled]).hiddenMarkWarnings).toEqual([])
@@ -207,7 +211,7 @@ test('an overlapping mark with a bar height, or drawn before the piled marks, hi
 test('a position other than overlap or pile is reported and the mark draws over the row', () => {
   const marks: unknown[] = [
     { mark: 'features', position: 'strandpile' },
-    { mark: 'features', position: 'pile', height: 3 },
+    { mark: { type: 'features', height: 3 }, position: 'pile' },
   ]
   expect(
     markProblems(marks).map(p => [p.rule, `${p.record}.${p.slot}`]),
@@ -215,14 +219,14 @@ test('a position other than overlap or pile is reported and the mark draws over 
 })
 
 test('a piled mark keeps its height for overlap, so the sub-row toggle and 11.x subFeatureRows beside a height raise nothing', () => {
-  const model = makeModel([{ mark: 'features', height: 3 }])
+  const model = makeModel([{ mark: { type: 'features', height: 3 } }])
   model.setMarks(marksAtPosition(model.marks, 'pile'))
   expect(model.alignmentMarks).toEqual([
     { index: 0, position: 'pile', height: 3 },
   ])
   expect(model.markProblems).toEqual([])
   model.setMarks(marksAtPosition(model.marks, 'overlap'))
-  expect(model.marks).toEqual([{ mark: 'features', height: 3 }])
+  expect(model.marks).toEqual([{ mark: { type: 'features', height: 3 } }])
 
   const lifted = loadJsonSnapshot({
     data: { msa },
@@ -231,7 +235,7 @@ test('a piled mark keeps its height for overlap, so the sub-row toggle and 11.x 
     marks: [{ kind: 'features', height: 4 }],
   })
   expect(lifted.marks).toEqual([
-    { mark: 'features', height: 4, position: 'pile' },
+    { mark: { type: 'features', height: 4 }, position: 'pile' },
   ])
   expect(lifted.markProblems).toEqual([])
 })
@@ -330,8 +334,8 @@ test("a mark's color object reports its problems under its record", () => {
 test('a record the viewer cannot draw as written is reported and drawn without the member', () => {
   const marks: unknown[] = [
     { mark: 'point' },
-    { mark: 'features', height: { band: 1.5 } },
-    { mark: 'features', height: 0 },
+    { mark: { type: 'features', height: { band: 1.5 } } },
+    { mark: { type: 'features', height: 0 } },
     {
       mark: 'features',
       filter: [
@@ -345,15 +349,15 @@ test('a record the viewer cannot draw as written is reported and drawn without t
     markProblems(marks).map(p => [p.rule, `${p.record}.${p.slot}`]),
   ).toEqual([
     ['mark-type', 'marks[0].mark'],
-    ['mark-height', 'marks[1].height.band'],
-    ['mark-height', 'marks[2].height'],
+    ['mark-height', 'marks[1].mark.height.band'],
+    ['mark-height', 'marks[2].mark.height'],
     ['mark-filter', 'marks[3].filter[0]'],
     ['mark-filter', 'marks[3].filter[2]'],
   ])
   const model = makeModel()
   model.setMarks([
-    { mark: 'features', height: { band: 1.5 } },
-    { mark: 'features', height: -2 },
+    { mark: { type: 'features', height: { band: 1.5 } } },
+    { mark: { type: 'features', height: -2 } },
     {
       mark: 'features',
       filter: [

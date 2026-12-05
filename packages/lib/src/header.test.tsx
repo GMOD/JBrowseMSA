@@ -219,7 +219,7 @@ test('the header checkbox and View → Zoom both turn zoom on scroll on', async 
   mount({ msa })
   const box = testId('scroll-zoom-toggle')?.querySelector('input')
   await click(box ?? undefined)
-  expect(model.scrollZoom).toBe(true)
+  expect(model.scrollZoom).toBe('both')
   clickItem(subMenuItems(viewMenuItems(model), 'Zoom'), 'Zoom on scroll')
   expect(model.scrollZoom).toBe(false)
 })

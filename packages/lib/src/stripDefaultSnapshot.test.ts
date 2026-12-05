@@ -2,6 +2,7 @@ import { applySnapshot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
 import stateModelFactory, { defaultTrackHeights } from './model.ts'
+import { loadJsonSnapshot } from './svgTestUtil.ts'
 
 const MsaView = stateModelFactory()
 
@@ -192,12 +193,23 @@ test('inline gff survives the snapshot when no gffFilehandle can refetch it', ()
 // The legend floats over the top-right of the alignment, so collapsing it is a
 // way of seeing the residues under it. As component state that choice was lost
 // on every reload and could not be set by a session or a figure at all.
-test('a collapsed domain legend survives into the snapshot', () => {
+test('a collapsed legend survives into the snapshot as legend.show', () => {
   const model = MsaView.create({ type: 'MsaView' })
-  expect(getSnapshot(model).showDomainLegend).toBeUndefined()
-  model.setShowDomainLegend(false)
-  expect(getSnapshot(model).showDomainLegend).toBe(false)
-  expect(MsaView.create(getSnapshot(model)).showDomainLegend).toBe(false)
+  expect(getSnapshot(model).legend).toBeUndefined()
+  model.setLegendShown(false)
+  expect(getSnapshot(model).legend).toEqual({ show: false })
+  expect(MsaView.create(getSnapshot(model)).legendShown).toBe(false)
+  model.setLegendShown(true)
+  expect(getSnapshot(model).legend).toBeUndefined()
+})
+
+test('12.x showDomainLegend lifts into legend.show', () => {
+  const model = loadJsonSnapshot({ showDomainLegend: false })
+  expect(model.legendShown).toBe(false)
+  expect(getSnapshot(model).legend).toEqual({ show: false })
+  expect(model.liftedSpellings).toEqual([
+    { from: 'showDomainLegend', to: 'legend.show' },
+  ])
 })
 
 test('a track back at its default show leaves the map, and its height stays', () => {

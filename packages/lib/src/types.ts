@@ -250,19 +250,28 @@ export interface RowFeaturesSpec {
 export type FeatureFilter = RowFilter
 
 /**
+ * A features mark's definition, as jbrowse-components' and Vega-Lite's mark
+ * definitions spell one: its `type`, and the `height` of its spans, pixels or
+ * `{band}` a fraction of the row height
+ */
+export interface FeaturesMarkDef {
+  type: 'features'
+  height?: number | { band: number }
+}
+
+/**
  * The span mark in the alignment panel, over the features passing every
- * `filter`: filled and labeled through `encoding` as a features panel is, and
- * `height` pixels tall or `{band}` a fraction of the row height. A span as tall
- * as the row covers its cells, and a shorter one is a bar at the foot of the
- * row. A mark with `position: "pile"` packs its spans into sub-rows, in lanes
- * every piled mark of the row shares, and reads no `height`. See
+ * `filter`: filled and labeled through `encoding` as a features panel is.
+ * `mark` is the type alone, or a definition naming the spans' height. A span
+ * as tall as the row covers its cells, and a shorter one is a bar at the foot
+ * of the row. A mark with `position: "pile"` packs its spans into sub-rows, in
+ * lanes every piled mark of the row shares, and reads no height. See
  * docs/layers.md
  */
 export interface AlignmentFeaturesSpec {
-  mark: 'features'
+  mark: 'features' | FeaturesMarkDef
   filter?: FeatureFilter[]
   encoding?: FeatureEncodingSpec
-  height?: number | { band: number }
   position?: MarkPosition
 }
 
@@ -576,11 +585,6 @@ export interface DomainBand {
 }
 
 /**
- * A persistent, labeled highlight. Coordinates are 1-based and inclusive, as
- * GFF's are. `row` makes `start`/`end` residues of that row; without it they
- * are alignment columns. `rows` marks whole rows instead.
- */
-/**
  * How a column-span highlight draws. `band` fills its columns across the
  * alignment, with its label in a box at the top. `bracket` outlines them and
  * draws a labeled bracket in a strip above the alignment, packed into lanes so
@@ -588,6 +592,11 @@ export interface DomainBand {
  */
 export type HighlightMark = 'band' | 'bracket'
 
+/**
+ * A persistent, labeled highlight. Coordinates are 1-based and inclusive, as
+ * GFF's are. `row` makes `start`/`end` residues of that row; without it they
+ * are alignment columns. `rows` marks whole rows instead.
+ */
 export interface Highlight {
   row?: string
   rows?: string[]
@@ -793,15 +802,15 @@ export type RowDataInput = Record<
  */
 export type PartColor = ColorChannel | ColorValue
 
-/**
- * The tip labels of the tree: `encoding.color` paints each label from a
- * `rowData` field, and `encoding.text` names the `rowData` field each label
- * draws in place of the `genome` field
- */
 /** the tree overview: `show` draws it, `height` is its band's height in px */
 export interface Overview {
   show?: boolean
   height?: number
+}
+
+/** the key over the alignment: `show: false` collapses it to its button */
+export interface Legend {
+  show?: boolean
 }
 
 export type LabelAlign = 'left' | 'right'

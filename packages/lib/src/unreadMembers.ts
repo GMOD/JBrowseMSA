@@ -8,15 +8,29 @@ export interface UnreadMember {
   message: string
 }
 
+/** a retired member's 13.0 spelling, and the release that spelled it so */
+export interface Retired {
+  to: string
+  release: '11.x' | '12.x'
+}
+
+export function from11(to: string): Retired {
+  return { to, release: '11.x' }
+}
+
+export function from12(to: string): Retired {
+  return { to, release: '12.x' }
+}
+
 /**
  * Each member of `record` outside `known` that holds a value. A member
- * `retired` maps to a 12.0 spelling names that spelling, since a snapshot
+ * `retired` maps to a 13.0 spelling names that spelling, since a snapshot
  * lifts only the record that writes the old one alone.
  */
 export function unreadMembers(
   record: unknown,
   known: readonly string[],
-  retired: Readonly<Record<string, string>> = {},
+  retired: Readonly<Record<string, Retired>> = {},
   prefix = '',
 ): UnreadMember[] {
   return isRecord(record)
@@ -31,28 +45,28 @@ export function unreadMembers(
             message:
               spelled === undefined
                 ? `${prefix}${member} is not read here: the viewer reads ${known.map(m => `${prefix}${m}`).join(', ')}`
-                : `${prefix}${member} is the 11.x spelling of ${spelled}, which the viewer reads in its place`,
+                : `${prefix}${member} is the ${spelled.release} spelling of ${spelled.to}, which the viewer reads in its place`,
           }
         })
     : []
 }
 
-const retiredRecordMembers = { kind: 'mark' }
+const retiredRecordMembers = { kind: from11('mark') }
 
-const retiredChannels = { fill: 'encoding.color' }
+const retiredChannels = { fill: from11('encoding.color') }
 
-const retiredPanelMembers = { ...retiredRecordMembers, header: 'name' }
+const retiredPanelMembers = { ...retiredRecordMembers, header: from11('name') }
 
 const retiredTrackMembers = {
   ...retiredRecordMembers,
-  color: 'encoding.color.value',
-  data: 'values',
+  color: from12('encoding.color.value'),
+  data: from11('values'),
 }
 
 const panelMembers: Readonly<
   Record<
     string,
-    { members: string[]; channels: string[]; retired?: Record<string, string> }
+    { members: string[]; channels: string[]; retired?: Record<string, Retired> }
   >
 > = {
   rect: { members: ['width', 'name'], channels: ['color'] },
@@ -71,7 +85,7 @@ const panelMembers: Readonly<
   point: {
     members: ['width', 'name'],
     channels: ['x', 'color', 'size'],
-    retired: { size: 'encoding.size' },
+    retired: { size: from11('encoding.size') },
   },
   text: { members: ['width', 'name'], channels: ['text', 'color'] },
 }
@@ -96,10 +110,15 @@ const colorMembers = ['field', 'value', 'name', 'scale', 'legend']
 /** each unread member of an alignment mark and of its `encoding` */
 export function unreadMarkMembers(mark: unknown) {
   return [
+    ...unreadMembers(mark, ['mark', 'filter', 'encoding', 'position'], {
+      ...retiredRecordMembers,
+      height: from12('mark.height'),
+    }),
     ...unreadMembers(
-      mark,
-      ['mark', 'filter', 'encoding', 'height', 'position'],
-      retiredRecordMembers,
+      isRecord(mark) && isRecord(mark.mark) ? mark.mark : undefined,
+      ['type', 'height'],
+      {},
+      'mark.',
     ),
     ...unreadMembers(
       isRecord(mark) ? mark.encoding : undefined,
@@ -116,7 +135,7 @@ function recordLines(
   path: string,
   members: readonly string[],
   channels: readonly string[],
-  retired: Readonly<Record<string, string>>,
+  retired: Readonly<Record<string, Retired>>,
 ) {
   return [
     ...unreadMembers(record, members, retired),
@@ -192,17 +211,29 @@ export function rowPanelWarnings(panels: readonly unknown[]) {
   })
 }
 
+/** a column track's `encoding.color.field`, which its own values stand in for */
+function trackFieldLines(track: unknown) {
+  const encoding = isRecord(track) ? track.encoding : undefined
+  const color = isRecord(encoding) ? encoding.color : undefined
+  return isRecord(color) && color.field !== undefined
+    ? [
+        "encoding.color.field is not read here: a column track's color reads the track's own values",
+      ]
+    : []
+}
+
 /** the members of each `columnTracks` record no track reads */
 export function columnTrackWarnings(tracks: readonly unknown[]) {
-  return tracks.flatMap((track, i) =>
-    recordLines(
+  return tracks.flatMap((track, i) => [
+    ...recordLines(
       track,
       `columnTracks[${i}]`,
       trackMembers,
       trackChannels,
       retiredTrackMembers,
     ),
-  )
+    ...trackFieldLines(track).map(line => `columnTracks[${i}]: ${line}`),
+  ])
 }
 
 const residueChannelMembers = ['field', 'scale']
@@ -220,6 +251,7 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   'rows.color': colorMembers,
   facet: ['field', 'sort'],
   overview: ['show', 'height'],
+  legend: ['show'],
   branches: ['show', 'lengths', 'encoding'],
   'branches.encoding': ['color'],
   'branches.encoding.color': colorMembers,
@@ -268,6 +300,11 @@ const aSide: MemberType = {
   is: '"left" or "right"',
 }
 
+const aString: MemberType = {
+  reads: value => typeof value === 'string' && value !== '',
+  is: 'a field name',
+}
+
 /** each part member read by its type, which another type leaves at the default */
 const partMemberTypes: Readonly<
   Record<string, Readonly<Record<string, MemberType>>>
@@ -277,7 +314,11 @@ const partMemberTypes: Readonly<
   nodes: { show: aBoolean },
   'nodes.labels': { show: aBoolean },
   overview: { show: aBoolean, height: aNumber },
+  legend: { show: aBoolean },
+  residues: {},
   'residues.letters': { show: aBoolean },
+  encoding: {},
+  facet: { field: aString },
 }
 
 /** a part or member of the wrong type, which the viewer reads as its default */
@@ -300,10 +341,10 @@ function partTypeLines(path: string, record: unknown) {
 }
 
 /**
- * The members of the `labels`, `branches`, `nodes`, `overview`, `residues`
- * and top-level `encoding` parts, of `rows`, `rows.tree`, `rows.color` and
- * `facet`, that the viewer does not read, and a part or member of the wrong
- * type, which reads as its default
+ * The members of the `labels`, `branches`, `nodes`, `overview`, `legend`,
+ * `residues` and top-level `encoding` parts, of `rows`, `rows.tree`,
+ * `rows.color` and `facet`, that the viewer does not read, and a part or
+ * member of the wrong type, which reads as its default
  */
 export function partWarnings(parts: Readonly<Record<string, unknown>>) {
   return [

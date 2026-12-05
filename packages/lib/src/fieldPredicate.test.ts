@@ -16,9 +16,6 @@ test('the bounds compare the value as a number, every one given', () => {
   )
   expect(passesPredicate('2015', { field: 'year', lte: 2014 })).toBe(false)
   expect(passesPredicate('n/a', { field: 'year', gte: 0 })).toBe(false)
-  expect(passesPredicate('2015', { field: 'year', range: [null, 2015] })).toBe(
-    true,
-  )
 })
 
 test('equal and oneOf compare the value as a string', () => {
@@ -44,22 +41,22 @@ test('a filter that does not read says why', () => {
     'a filter names the field it tests, and this one names none',
   )
   expect(predicateProblem({ field: 'year', above: 2010 })).toBe(
-    'above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'above is not a test: a filter takes field and one of equal, lt, lte, gt, gte, oneOf, noneOf, valid',
   )
   expect(predicateProblem({ field: 'year' })).toBe(
-    'the filter tests nothing: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'the filter tests nothing: a filter takes field and one of equal, lt, lte, gt, gte, oneOf, noneOf, valid',
   )
   expect(predicateProblem({ field: 'year', gte: '2010' })).toBe(
     'gte is a number, and "2010" is not',
   )
-  expect(predicateProblem({ field: 'year', range: [2010] })).toBe(
-    'range is [min, max], each a number or null, and [2010] is not',
+  expect(predicateProblem({ field: 'year', oneOf: [null] })).toBe(
+    'oneOf is a list of values, and [null] is not',
   )
   expect(predicateProblem({ field: 'year', gt: 2020, lt: 2010 })).toBe(
     'its bounds run from 2020 to 2010, which no value lies between',
   )
   expect(predicateProblem({ field: 'year', valid: false, gte: 1 })).toBe(
-    'valid: false passes only a missing value, which every other test fails',
+    'valid: false passes only a missing value, which every other test but noneOf fails',
   )
 })
 
@@ -75,26 +72,24 @@ test('equal beside oneOf keeps a value passing both, a number member read as a n
   expect(
     passesPredicate('b', { field: 'x', equal: 'a', oneOf: ['a', 'b'] }),
   ).toBe(false)
-  expect(
-    passesPredicate('duck', { field: 'host', oneOf: ['duck', null] }),
-  ).toBe(true)
-  expect(passesPredicate('null', { field: 'host', oneOf: [null] })).toBe(false)
   expect(passesPredicate('duck', { field: 'host', oneOf: [] })).toBe(false)
   expect(predicateProblem({ field: 'host', oneOf: [] })).toBeUndefined()
-  expect(
-    predicateProblem({ field: 'host', oneOf: ['duck', null] }),
-  ).toBeUndefined()
 })
 
-test('a blank value is no number, and a range end may be written as text', () => {
+test('a blank value is no number', () => {
   expect(passesPredicate('  ', { field: 'n', lte: 5 })).toBe(false)
-  expect(
-    // @ts-expect-error a text end, which hand-written links carry
-    passesPredicate('2015', { field: 'year', range: ['2010', null] }),
-  ).toBe(true)
-  expect(
-    predicateProblem({ field: 'year', range: ['2010', null] }),
-  ).toBeUndefined()
+})
+
+test('noneOf leaves out the values it lists and passes a missing one, as the host reads it', () => {
+  const notDuck = { field: 'host', noneOf: ['duck'] }
+  expect(passesPredicate('duck', notDuck)).toBe(false)
+  expect(passesPredicate('goose', notDuck)).toBe(true)
+  expect(passesPredicate(undefined, notDuck)).toBe(true)
+  expect(passesPredicate(undefined, { ...notDuck, valid: true })).toBe(false)
+  expect(passesPredicate('1.0', { field: 'n', noneOf: [1] })).toBe(false)
+  expect(predicateProblem({ field: 'host', noneOf: 'duck' })).toBe(
+    'noneOf is a list of values, and "duck" is not',
+  )
 })
 
 test('bounds meeting at an excluded end select nothing', () => {
@@ -108,7 +103,7 @@ test('a member that is not a test beside one that is is left out and named', () 
   const filter = { field: 'host', oneOf: ['duck'], label: 'ducks' }
   expect(predicateProblem(filter)).toBeUndefined()
   expect(ignoredMembers(filter)).toBe(
-    'label is not a test, so the filter leaves it out: a filter takes field and one of equal, lt, lte, gt, gte, range, oneOf, valid',
+    'label is not a test, so the filter leaves it out: a filter takes field and one of equal, lt, lte, gt, gte, oneOf, noneOf, valid',
   )
   expect(passesPredicate('duck', filter)).toBe(true)
 })
@@ -144,7 +139,7 @@ test('equal and oneOf meet as the predicate compares them, a number by its value
   expect(equalBesideOneOf({ field: 'x', equal: '1', oneOf: [1] })).toContain(
     'oneOf adds nothing',
   )
-  expect(equalBesideOneOf({ field: 'x', equal: 'a', oneOf: [null] })).toContain(
+  expect(equalBesideOneOf({ field: 'x', equal: 'a', oneOf: ['b'] })).toContain(
     'nothing passes',
   )
   expect(equalBesideOneOf({ field: 'x', equal: 'a' })).toBeUndefined()

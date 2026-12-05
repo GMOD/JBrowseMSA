@@ -41,7 +41,7 @@ def test_save_writes_every_prop_the_front_end_sends():
         nodes={"show": False, "labels": {"show": True}},
         encoding={"color": {"field": "type"}},
         facet="host",
-        marks=[{"mark": "features", "height": {"band": 1}}],
+        marks=[{"mark": {"type": "features", "height": {"band": 1}}}],
         region={"start": 1, "end": 3},
         selection={"start": 1, "end": 2},
         tree_area_width=150,

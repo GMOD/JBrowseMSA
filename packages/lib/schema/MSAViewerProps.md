@@ -123,16 +123,15 @@ comment. A type name refers to a section under Types.
 ### AlignmentFeaturesSpec
 
 The span mark in the alignment panel, over the features passing every `filter`:
-filled and labeled through `encoding` as a features panel is, and `height`
-pixels tall or `{band}` a fraction of the row height. A span as tall as the row
+filled and labeled through `encoding` as a features panel is. `mark` is the type
+alone, or a definition naming the spans' height. A span as tall as the row
 covers its cells, and a shorter one is a bar at the foot of the row. A mark with
 `position: "pile"` packs its spans into sub-rows, in lanes every piled mark of
-the row shares, and reads no `height`. See docs/layers.md
+the row shares, and reads no height. See docs/layers.md
 
-- `mark` (required): `"features"`
+- `mark` (required): `"features" | FeaturesMarkDef`
 - `filter`: `FieldPredicate[]`
 - `encoding`: `FeatureEncodingSpec`
-- `height`: `number | {band}`
 - `position`: `MarkPosition`
 
 ### AlignTransform
@@ -337,6 +336,15 @@ own, the forward spans above the reverse ones
 
 `"pile" | "strandpile"`
 
+### FeaturesMarkDef
+
+A features mark's definition, as jbrowse-components' and Vega-Lite's mark
+definitions spell one: its `type`, and the `height` of its spans, pixels or
+`{band}` a fraction of the row height
+
+- `type` (required): `"features"`
+- `height`: `number | {band}`
+
 ### FieldChannel
 
 a channel fed by a field, with no scale between them
@@ -346,15 +354,14 @@ a channel fed by a field, with no scale between them
 ### FieldPredicate
 
 A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238 there,
-`packages/core/src/util/fieldPredicate.ts`): the `field` it reads and the tests
-its value passes, every one given. `equal` names the one value kept and `oneOf`
-a list, and beside each other a value passes both; each member compares in its
-own type: a number against the value read as a number, so 1 matches "1.0", and
-text or a boolean against the value's text. A `null` member, which R writes for
-an NA, matches nothing. The bounds compare the value as a number, and `range`
-holds inclusive bounds with either end `null` for open. A value that is absent
+`packages/core/src/util/fieldPredicateType.ts`): the `field` it reads and the
+tests its value passes, every one given. `equal` names the one value kept and
+`oneOf` a list, and beside each other a value passes both; `noneOf` lists the
+values left out. Each member compares in its own type: a number against the
+value read as a number, so 1 matches "1.0", and text or a boolean against the
+value's text. The bounds compare the value as a number. A value that is absent
 or empty is missing: `valid: false` passes exactly those, `valid: true` the
-rest, and every other test fails one.
+rest, `noneOf` passes one, and every other test fails one.
 
 - `field` (required): `string`
 - `equal`: `boolean | string | number`
@@ -362,8 +369,8 @@ rest, and every other test fails one.
 - `lte`: `number`
 - `gt`: `number`
 - `gte`: `number`
-- `range`: `[null | number, null | number]`
-- `oneOf`: `(boolean | null | string | number)[]`
+- `oneOf`: `(boolean | string | number)[]`
+- `noneOf`: `(boolean | string | number)[]`
 - `valid`: `boolean`
 
 ### FileHandleLocation
@@ -377,6 +384,10 @@ rest, and every other test fails one.
 `LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation`
 
 ### Highlight
+
+A persistent, labeled highlight. Coordinates are 1-based and inclusive, as GFF's
+are. `row` makes `start`/`end` residues of that row; without it they are
+alignment columns. `rows` marks whole rows instead.
 
 - `row`: `string`
 - `rows`: `string[]`

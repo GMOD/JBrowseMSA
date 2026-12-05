@@ -19,6 +19,10 @@ export { CHAR_WIDTH_RATIO } from './measureTextCanvas.ts'
 // the row count above which calculateNeighborJoiningTreeFromMSA throws, for
 // hosts gating their own menu item
 export { isSiteType, maxNeighborJoiningRows } from './constants.ts'
+export type { ScrollZoom, ScrollZoomAxis } from './constants.ts'
+// the value a feature gives a field a mark, a filter or a scale reads,
+// `kind` derived as `site` or `domain`
+export { featureField } from './featureFields.ts'
 // the short forms a link or a script can write a view in; see docs/layers.md
 export { expandSpec, residueLabel } from './expandSpec.ts'
 export type {
@@ -122,6 +126,8 @@ export type {
   Feature,
   AlignmentFeaturesSpec,
   AlignmentMarkSpec,
+  FeaturesMarkDef,
+  Legend,
   FeatureCoordinates,
   FeatureEncodingSpec,
   FeatureFilter,

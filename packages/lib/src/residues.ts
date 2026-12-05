@@ -182,9 +182,27 @@ export function normalResidues(residues: Residues, host: Residues) {
 export type CellsFilledBy = 'residues' | 'marks' | 'none'
 
 /**
- * `residues` with the cells handed to `by`, keeping the scale in effect:
- * `marks` writes `fill` reading `feature`, `residues` writes `fill` reading
- * `letter`, and `none` moves the cells' scale to the letters
+ * what `residues` asks to fill the cells: `marks` for a `fill` reading
+ * `feature`, `residues` for one reading `letter`, and `none` where `color`
+ * alone is written
+ */
+export function requestedCellsFilledBy(
+  residues: Residues,
+  host: Residues = {},
+): CellsFilledBy {
+  const { fill } = encodingOf(residues, host)
+  return fill
+    ? (fill.field ?? defaultFields.fill) === 'letter'
+      ? 'residues'
+      : 'marks'
+    : 'none'
+}
+
+/**
+ * `residues` with the cells handed to `by`, keeping the scale in effect and
+ * a letters' channel written beside the cells': `marks` writes `fill` reading
+ * `feature`, `residues` writes `fill` reading `letter`, and `none` moves the
+ * cells' scale to the letters
  */
 export function residuesFilledBy(
   residues: Residues,
@@ -200,6 +218,25 @@ export function residuesFilledBy(
     encoding:
       by === 'none'
         ? { color: scaled }
-        : { fill: by === 'marks' ? scaled : byLetter },
+        : {
+            ...(fill && color ? { color } : {}),
+            fill: by === 'marks' ? scaled : byLetter,
+          },
   }
+}
+
+/** a note on each residue channel whose `scale.scheme` names no scheme, which draws the default one */
+export function residueSchemeWarnings({ encoding }: Residues) {
+  const channels: [ResidueChannelName, ResidueChannel | undefined][] = [
+    ['fill', encoding?.fill],
+    ['color', encoding?.color],
+  ]
+  return channels.flatMap(([name, channel]) => {
+    const scheme = channel?.scale?.scheme
+    return scheme === undefined || Object.hasOwn(colorSchemes, scheme)
+      ? []
+      : [
+          `residues.encoding.${name}.scale: scheme ${JSON.stringify(scheme)} is none of ${Object.keys(colorSchemes).join(', ')}, so it draws ${defaultColorSchemeName}`,
+        ]
+  })
 }

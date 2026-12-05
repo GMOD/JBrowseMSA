@@ -54,8 +54,8 @@ the same name there.
 - `id`: `string`
 - `mark`: `"link" | "text" | "features" | "rect" | "bar"`
 - `start`: `number` — the 1-based position `values` begins at
-- `color`: `string` — one color, which the model reads into `encoding.color`
-  where the track writes none
+- `color`: `string` — one color, shorthand for `encoding.color.value`, which a
+  track writing `encoding.color` too refuses
 
 ### HighlightShorthand
 

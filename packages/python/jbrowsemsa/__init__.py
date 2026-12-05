@@ -159,7 +159,8 @@ class MSAView(anywidget.AnyWidget):
         allow_none=True,
     ).tag(sync=True)
     # the feature marks drawn over the alignment's cells, each
-    # {"mark": "features", "filter", "encoding", "height"}; None draws one
+    # {"mark": "features" or {"type": "features", "height"}, "filter",
+    # "encoding", "position"}; None draws one
     # over every feature, and [] draws none
     marks = traitlets.List(traitlets.Dict(), default_value=None, allow_none=True).tag(sync=True)
     relative_to = traitlets.Unicode(None, allow_none=True).tag(sync=True)

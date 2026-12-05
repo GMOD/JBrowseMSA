@@ -161,7 +161,7 @@ test('kind lifts into mark on row panels, column tracks and alignment marks', ()
   expect(stored.columnTracks).toEqual([
     { id: 'c', name: 'C', mark: 'bar', values: [1, 2] },
   ])
-  expect(stored.marks).toEqual([{ mark: 'features', height: 3 }])
+  expect(stored.marks).toEqual([{ mark: { type: 'features', height: 3 } }])
   expect(model.resolvedRowPanels.map(p => p.mark)).toEqual(['rect'])
   roundTrips(model)
 })
@@ -503,8 +503,8 @@ test("a column track's bare color lifts into its color object, and is left out b
   ])
   expect(model.columnTrackColors.get('c')?.columns).toEqual(['green'])
   expect(model.dataWarnings).toEqual([
-    'columnTracks[2]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place',
-    'columnTracks[3]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place',
+    "columnTracks[2]: color is a spec's shorthand and the 12.x snapshot spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place",
+    "columnTracks[3]: color is a spec's shorthand and the 12.x snapshot spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place",
   ])
   const reopened = MSAModelF().create(getSnapshot(model))
   expect(reopened.dataWarnings).toEqual([])

@@ -51,8 +51,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+/** a `marks` record's mark definition, its bare type read as `{type}` */
+function markDef(mark: unknown): Record<string, unknown> {
+  const def = isRecord(mark) ? mark.mark : undefined
+  return typeof def === 'string' ? { type: def } : isRecord(def) ? def : {}
+}
+
 function drawnMark(mark: unknown) {
-  return isRecord(mark) && mark.mark === 'features'
+  return markDef(mark).type === 'features'
 }
 
 function positionProblem(position: unknown) {
@@ -71,13 +77,17 @@ function heightProblem(height: unknown) {
     ? undefined
     : isRecord(height)
       ? {
-          slot: 'height.band',
+          slot: 'mark.height.band',
           message: `band is a fraction of the row height above 0 and at most 1, and ${JSON.stringify(height.band)} is outside it, so the mark takes the height the cell fill gives it`,
         }
       : {
-          slot: 'height',
+          slot: 'mark.height',
           message: `height is a number of pixels above 0 or {band}, and ${JSON.stringify(height)} is neither, so the mark takes the height the cell fill gives it`,
         }
+}
+
+function isMarkHeight(height: unknown): height is AlignmentMark['height'] {
+  return height !== undefined && heightProblem(height) === undefined
 }
 
 function filterProblem(filter: unknown) {
@@ -111,12 +121,22 @@ export function markProblems(marks: unknown): MarkProblem[] {
 function recordProblems(marks: readonly unknown[]) {
   return marks.flatMap((mark, i): MarkProblem[] => {
     const record = `marks[${i}]`
-    const height = isRecord(mark) ? heightProblem(mark.height) : undefined
+    const height = heightProblem(markDef(mark).height)
     const position = isRecord(mark) ? positionProblem(mark.position) : undefined
-    const filters: unknown[] =
-      isRecord(mark) && Array.isArray(mark.filter) ? mark.filter : []
+    const filter = isRecord(mark) ? mark.filter : undefined
+    const filters: unknown[] = Array.isArray(filter) ? filter : []
     return drawnMark(mark)
       ? [
+          ...(filter === undefined || Array.isArray(filter)
+            ? []
+            : [
+                {
+                  rule: 'mark-filter' as const,
+                  record,
+                  slot: 'filter',
+                  message: `filter is a list of field predicates, and ${JSON.stringify(filter)} is not one, so the mark draws every feature`,
+                },
+              ]),
           ...(height
             ? [{ rule: 'mark-height' as const, record, ...height }]
             : []),
@@ -136,9 +156,9 @@ function recordProblems(marks: readonly unknown[]) {
             slot: member,
             message,
           })),
-          ...filters.flatMap((filter, j) => {
-            const problem = filterProblem(filter)
-            return (problem ? [problem] : predicateNotices(filter)).map(
+          ...filters.flatMap((test, j) => {
+            const problem = filterProblem(test)
+            return (problem ? [problem] : predicateNotices(test)).map(
               message => ({
                 rule: 'mark-filter' as const,
                 record,
@@ -153,7 +173,7 @@ function recordProblems(marks: readonly unknown[]) {
             rule: 'mark-type',
             record,
             slot: 'mark',
-            message: `the alignment panel draws the mark "features", and ${JSON.stringify(isRecord(mark) ? mark.mark : mark)} is not one, so the record draws nothing`,
+            message: `the alignment panel draws the mark "features", and ${JSON.stringify(isRecord(mark) ? (markDef(mark).type ?? mark.mark) : mark)} is not one, so the record draws nothing`,
           },
         ]
   })
@@ -171,6 +191,7 @@ export function alignmentMarks(
     ? unsetMarks
     : marks.flatMap((mark, index) => {
         const filter = readFilters(mark.filter)
+        const { height } = markDef(mark)
         return drawnMark(mark)
           ? [
               {
@@ -178,9 +199,7 @@ export function alignmentMarks(
                 position: mark.position === 'pile' ? 'pile' : 'overlap',
                 ...(filter ? { filter } : {}),
                 ...(mark.encoding ? { encoding: mark.encoding } : {}),
-                ...(mark.height !== undefined && !heightProblem(mark.height)
-                  ? { height: mark.height }
-                  : {}),
+                ...(isMarkHeight(height) ? { height } : {}),
               },
             ]
           : []

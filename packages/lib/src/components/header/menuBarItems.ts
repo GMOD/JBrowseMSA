@@ -91,8 +91,8 @@ function zoomSubMenu(model: MsaViewModel): MenuItem[] {
     action('Reset zoom', () => {
       model.resetZoom()
     }),
-    toggle(scrollZoomLabel, model.scrollZoom, arg => {
-      model.setScrollZoom(arg)
+    toggle(scrollZoomLabel, model.scrollZoom !== false, arg => {
+      model.setScrollZoom(arg ? 'both' : false)
     }),
   ]
 }

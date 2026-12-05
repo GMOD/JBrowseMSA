@@ -227,9 +227,11 @@ test('the data layers follow their props', () => {
 })
 
 test('marks follow their prop, an empty list drawing none and no prop the default', () => {
-  const marks = [{ mark: 'features', height: { band: 1 } }]
+  const marks = [{ mark: { type: 'features', height: { band: 1 } } }]
   const model = show({ marks })
   expect(model.marks).toEqual(marks)
+  show({ marks: [{ mark: 'features', height: 2 }] })
+  expect(model.marks).toEqual([{ mark: { type: 'features', height: 2 } }])
   show({ marks: [] })
   expect(model.resolvedMarks).toEqual([])
   show({})
@@ -306,7 +308,6 @@ test('highlightColumns draws 1-based columns as highlights, one per run', () => 
     { start: 3, end: 5 },
     { start: 7, end: 7 },
   ])
-  expect(model.highlightColumns).toBeUndefined()
   expect(model.highlightedColumns).toBeUndefined()
 
   show({ highlightColumns: [1] })

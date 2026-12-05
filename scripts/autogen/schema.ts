@@ -46,7 +46,7 @@ function liftedKeys() {
 const retiredKeys = Object.fromEntries(
   liftedKeys().map(key => [
     key,
-    'An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.',
+    'A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key.',
   ]),
 )
 
@@ -58,8 +58,9 @@ const generated = generateSchemas('packages/lib/tsconfig.json', [
     member: 'CreationType',
     title: 'MsaView snapshot',
     description:
-      'A snapshot of the MsaView model: the object a shared link, a JBrowse session view, `MSAModelF().create()` and the standalone app restore. Keys the model does not declare are dropped on load without an error, so the schema rejects them.',
+      'A snapshot of the MsaView model: the object a shared link, a JBrowse session view, `MSAModelF().create()` and the standalone app restore. The model reads a retired spelling into its current key on load and lists it in `liftedSpellings`, and reads no other key it does not declare, which `dataWarnings` names, so the schema rejects them.',
     retiredKeys,
+    omit: ['snapshotInput'],
   },
   {
     name: 'MsaSpec',

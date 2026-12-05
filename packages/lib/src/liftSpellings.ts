@@ -1,8 +1,13 @@
-// Reads the 11.x spellings of a snapshot's records into the 12.0 ones as the
-// model loads it. A record writing both spellings keeps the old one, which
-// the unread-member notices then name.
+// Reads the 11.x and 12.x spellings of a snapshot's records into the 13.0
+// ones as the model loads it. A record writing both spellings keeps the old
+// one, which the unread-member notices then name.
 
-import { defaultLabelsAlign } from './constants.ts'
+import {
+  defaultLabelsAlign,
+  defaultLegendShown,
+  defaultOverviewHeight,
+  isScrollZoomAxis,
+} from './constants.ts'
 import { normalResidues } from './residues.ts'
 
 import type { ResidueScale, Residues } from './residues.ts'
@@ -72,7 +77,7 @@ function liftMissingLabel(color: Spelled) {
     : color
 }
 
-/** an 11.x color object's legend members read into their 12.0 spellings */
+/** an 11.x color object's legend members read into their 13.0 spellings */
 export function liftColor(color: Spelled) {
   return liftLabels(liftMissingLabel(color))
 }
@@ -106,11 +111,84 @@ export const liftPart = onRecord(liftEncoding)
 /** the top-level `encoding` with its color objects lifted */
 export const liftFeatureEncoding = onRecord(liftChannels)
 
-/** `rows` with the color object of `rows.color` lifted */
+function rangeEnd(end: unknown) {
+  const n =
+    typeof end === 'number'
+      ? end
+      : typeof end === 'string' && end.trim() !== ''
+        ? Number(end)
+        : Number.NaN
+  return end === null ? null : Number.isFinite(n) ? n : undefined
+}
+
+/** a 12.x predicate `range`'s two ends, each a number or null, or undefined where it holds no such pair */
+function rangeEnds(range: unknown) {
+  const ends = Array.isArray(range) && range.length === 2 ? range.map(rangeEnd) : []
+  const [low, high] = ends
+  return ends.length === 2 && low !== undefined && high !== undefined
+    ? { low, high }
+    : undefined
+}
+
+/** a 12.x predicate's `range` read into `gte` and `lte`, each the narrower where both are written */
+function liftRange(filter: Spelled) {
+  const ends = rangeEnds(filter.range)
+  const { gte, lte } = filter
+  return ends
+    ? withoutMember(
+        {
+          ...filter,
+          ...(ends.low === null
+            ? {}
+            : {
+                gte:
+                  typeof gte === 'number' ? Math.max(gte, ends.low) : ends.low,
+              }),
+          ...(ends.high === null
+            ? {}
+            : {
+                lte:
+                  typeof lte === 'number' ? Math.min(lte, ends.high) : ends.high,
+              }),
+        },
+        'range',
+      )
+    : filter
+}
+
+/** a 12.x `oneOf` with the `null` members R writes for an NA left out, which matched nothing */
+function withoutNulls(filter: Spelled) {
+  const { oneOf } = filter
+  return Array.isArray(oneOf) && oneOf.includes(null)
+    ? withMember(
+        filter,
+        'oneOf',
+        oneOf.filter(value => value !== null),
+      )
+    : filter
+}
+
+/** a field predicate in its 13.0 spelling */
+export const liftPredicate = onRecord(filter => withoutNulls(liftRange(filter)))
+
+function liftFilters(filters: unknown) {
+  return Array.isArray(filters) ? filters.map(liftPredicate) : filters
+}
+
+/** a record's `filter` with each predicate in its 13.0 spelling */
+function liftFilter(record: Spelled) {
+  return record.filter === undefined
+    ? record
+    : withMember(record, 'filter', liftFilters(record.filter))
+}
+
+/** `rows` with the color object of `rows.color` and the predicates of `rows.filter` lifted */
 export const liftRows = onRecord(rows =>
-  isRecord(rows.color)
-    ? withMember(rows, 'color', liftColor(rows.color))
-    : rows,
+  liftFilter(
+    isRecord(rows.color)
+      ? withMember(rows, 'color', liftColor(rows.color))
+      : rows,
+  ),
 )
 
 /** an `encoding.fill` read into `encoding.color`, the host's one paint of a mark */
@@ -151,7 +229,7 @@ function colorShorthandNotes(tracks: unknown) {
       isRecord(encoding) &&
       encoding.color !== undefined
       ? [
-          `columnTracks[${i}]: color is the 11.x spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place`,
+          `columnTracks[${i}]: color is a spec's shorthand and the 12.x snapshot spelling of encoding.color.value, and the track writes encoding.color, which the viewer reads in its place`,
         ]
       : []
   })
@@ -165,6 +243,7 @@ const recordLifts: ((record: Spelled) => Spelled)[] = [
   record => respelled(record, 'position', 'identity', 'pile'),
   fillColor,
   liftEncoding,
+  liftFilter,
 ]
 
 function liftRecord(record: Spelled) {
@@ -215,20 +294,37 @@ function pointSize(record: Spelled) {
     : record
 }
 
-/** an alignment mark in its 12.0 spelling */
-export const liftMark = onRecord(liftRecord)
+/**
+ * a 12.x alignment mark's `height` read into its mark definition, `mark:
+ * {type, height}`, where the definition holds none
+ */
+function markHeight(record: Spelled) {
+  const { mark, height } = record
+  const def =
+    typeof mark === 'string'
+      ? { type: mark }
+      : isRecord(mark) && mark.height === undefined
+        ? mark
+        : undefined
+  return height === undefined || def === undefined
+    ? record
+    : withoutMember(withMember(record, 'mark', { ...def, height }), 'height')
+}
 
-/** `marks` with each record in its 12.0 spelling, where it is a list */
+/** an alignment mark in its 13.0 spelling */
+export const liftMark = onRecord(mark => markHeight(liftRecord(mark)))
+
+/** `marks` with each record in its 13.0 spelling, where it is a list */
 export function liftMarks(marks: unknown) {
   return Array.isArray(marks) ? marks.map(liftMark) : marks
 }
 
-/** a row panel in its 12.0 spelling */
+/** a row panel in its 13.0 spelling */
 export const liftRowPanel = onRecord(panel =>
   pointSize(xCoordinates(liftRecord(panel))),
 )
 
-/** a column track in its 12.0 spelling */
+/** a column track in its 13.0 spelling */
 export const liftColumnTrack = onRecord(track =>
   textValues(colorShorthand(liftRecord(track))),
 )
@@ -243,7 +339,7 @@ function cladeOp(record: Spelled) {
     : record
 }
 
-/** a clade in its 12.0 spelling */
+/** a clade in its 13.0 spelling */
 export const liftClade = onRecord(clade =>
   cladeOp(respelled(clade, 'mark', 'highlight', 'band')),
 )
@@ -271,6 +367,8 @@ export const liftedKeys = new Set([
   'showTreeOverview',
   'overviewHeight',
   'drawMsaLetters',
+  'showDomainLegend',
+  'scrollZoomAxis',
 ])
 
 const noMembers: Record<string, unknown> = {}
@@ -332,7 +430,10 @@ function retiredSpellings(snapshot: Record<string, unknown>) {
   ]
 }
 
-/** an 11.x member a lift read, and the 12.0 spelling the viewer reads it as */
+/** the release whose spelling a lift reads */
+type Release = '11.x' | '12.x'
+
+/** a retired member a lift read, and the 13.0 spelling the viewer reads it as */
 export interface LiftedSpelling {
   from: string
   to: string
@@ -341,7 +442,7 @@ export interface LiftedSpelling {
 /**
  * What a snapshot wrote at its top level: `keys`, the ones a lift did not
  * read, which the model checks against its own properties, `notes` on an
- * 11.x key written beside its 12.0 spelling, and `lifted`, each 11.x member
+ * 11.x key written beside its 13.0 spelling, and `lifted`, each 11.x member
  * a lift read
  */
 export interface SnapshotInput {
@@ -367,7 +468,7 @@ function subFeatureRowsNotes(snapshot: Record<string, unknown>) {
 
 /**
  * Each 11.x member `snapshot` writes that a lift reads, with its 12.0
- * spelling, leaving out one whose 12.0 spelling the snapshot also writes,
+ * spelling, leaving out one whose 13.0 spelling the snapshot also writes,
  * which `snapshotInput`'s notes name. A setting at its 11.x default is read
  * and leaves nothing in the part.
  */
@@ -375,7 +476,7 @@ function liftedSpellings(
   snapshot: Record<string, unknown>,
   lifts: PartLift[],
 ): LiftedSpelling[] {
-  const settings = settingPaths.map(([from, to]) => ({
+  const settings = settingPaths.map(([from, , to]) => ({
     from,
     to,
     key: to,
@@ -390,7 +491,80 @@ function liftedSpellings(
     ...(snapshot.subFeatureRows === true
       ? [{ from: 'subFeatureRows', to: 'marks[].position' }]
       : []),
+    ...scrollZoomSpellings(snapshot),
+    ...recordSpellings(snapshot),
   ].map(({ from, to }) => ({ from, to }))
+}
+
+/** a 12.x `scrollZoom: true` and its `scrollZoomAxis`, read into the one `scrollZoom` */
+function liftScrollZoom(snapshot: Spelled) {
+  const { scrollZoom, scrollZoomAxis } = snapshot
+  return scrollZoom === true
+    ? {
+        scrollZoom: isScrollZoomAxis(scrollZoomAxis) ? scrollZoomAxis : 'both',
+      }
+    : {}
+}
+
+function scrollZoomSpellings(snapshot: Spelled) {
+  const lifted = liftScrollZoom(snapshot).scrollZoom
+  return [
+    ...(lifted === undefined
+      ? []
+      : [{ from: 'scrollZoom: true', to: `scrollZoom: "${lifted}"` }]),
+    ...(snapshot.scrollZoomAxis === undefined
+      ? []
+      : [{ from: 'scrollZoomAxis', to: 'scrollZoom' }]),
+  ]
+}
+
+function listOf(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : []
+}
+
+/** each predicate of `filters` writing a 12.x `range`, by its path */
+function rangeSpellings(filters: unknown, path: string) {
+  return listOf(filters).flatMap((filter, i) =>
+    isRecord(filter) && rangeEnds(filter.range)
+      ? [{ from: `${path}[${i}].range`, to: `${path}[${i}].gte and lte` }]
+      : [],
+  )
+}
+
+/**
+ * Each 12.x member of a record the lifts read: a predicate's `range`, a
+ * mark's `height`, and a column track's bare `color`
+ */
+function recordSpellings(snapshot: Spelled) {
+  const rows = isRecord(snapshot.rows) ? snapshot.rows : noMembers
+  return [
+    ...rangeSpellings(rows.filter ?? rowTransformOf(snapshot).filter, 'rows.filter'),
+    ...listOf(snapshot.marks).flatMap((mark, i) =>
+      isRecord(mark)
+        ? [
+            ...rangeSpellings(mark.filter, `marks[${i}].filter`),
+            ...(markHeight(mark) === mark
+              ? []
+              : [{ from: `marks[${i}].height`, to: `marks[${i}].mark.height` }]),
+          ]
+        : [],
+    ),
+    ...listOf(snapshot.rowPanels).flatMap((panel, i) =>
+      isRecord(panel) ? rangeSpellings(panel.filter, `rowPanels[${i}].filter`) : [],
+    ),
+    ...listOf(snapshot.columnTracks).flatMap((track, i) =>
+      isRecord(track) &&
+      typeof track.color === 'string' &&
+      !(isRecord(track.encoding) && track.encoding.color !== undefined)
+        ? [
+            {
+              from: `columnTracks[${i}].color`,
+              to: `columnTracks[${i}].encoding.color.value`,
+            },
+          ]
+        : [],
+    ),
+  ]
 }
 
 function snapshotInput(
@@ -624,7 +798,7 @@ function liftResidues(snapshot: Record<string, unknown>, host: Residues) {
     : undefined
 }
 
-/** the 12.0 path each 11.x `encodings` channel lifts to */
+/** the 13.0 path each 11.x `encodings` channel lifts to */
 const channelPaths = new Map([
   ['tipLabel', 'labels.encoding.color'],
   ['rowLabel', 'labels.encoding.text'],
@@ -635,7 +809,7 @@ const channelPaths = new Map([
   ['featureLabel', 'encoding.text'],
 ])
 
-/** a boolean other than `fallback`, which 12.0 leaves out of the part */
+/** a boolean other than `fallback`, which 13.0 leaves out of the part */
 function unlike(fallback: boolean) {
   return (value: unknown) =>
     typeof value === 'boolean' && value !== fallback ? value : undefined
@@ -651,32 +825,40 @@ function labelsSide(value: unknown, host: LiftHost) {
 }
 
 /**
- * Each 11.x top-level setting, the 12.0 path it lifts to, and its value
- * there, undefined for a value 11.x did not read or one at the part's default
+ * Each retired top-level setting, the release that spelled it, the 13.0 path
+ * it lifts to, and its value there, undefined for a value the release did not
+ * read or one at the part's default
  */
 const settingPaths: [
   string,
+  Release,
   string,
   (value: unknown, host: LiftHost) => unknown,
 ][] = [
-  ['drawNodeBubbles', 'nodes.show', unlike(true)],
-  ['drawNodeLabels', 'nodes.labels.show', unlike(false)],
-  ['drawLabels', 'labels.show', unlike(true)],
-  ['drawTree', 'branches.show', unlike(true)],
-  ['showBranchLen', 'branches.lengths', unlike(true)],
-  ['showTreeOverview', 'overview.show', unlike(false)],
-  ['drawMsaLetters', 'residues.letters.show', unlike(true)],
+  ['drawNodeBubbles', '11.x', 'nodes.show', unlike(true)],
+  ['drawNodeLabels', '11.x', 'nodes.labels.show', unlike(false)],
+  ['drawLabels', '11.x', 'labels.show', unlike(true)],
+  ['drawTree', '11.x', 'branches.show', unlike(true)],
+  ['showBranchLen', '11.x', 'branches.lengths', unlike(true)],
+  ['showTreeOverview', '11.x', 'overview.show', unlike(false)],
+  ['drawMsaLetters', '11.x', 'residues.letters.show', unlike(true)],
   [
     'overviewHeight',
+    '11.x',
     'overview.height',
-    value => (typeof value === 'number' ? value : undefined),
+    value =>
+      typeof value === 'number' && value !== defaultOverviewHeight
+        ? value
+        : undefined,
   ],
-  ['labelsAlignRight', 'labels.align', labelsSide],
+  ['labelsAlignRight', '11.x', 'labels.align', labelsSide],
+  ['showDomainLegend', '12.x', 'legend.show', unlike(defaultLegendShown)],
 ]
 
-/** an 11.x spelling, the 12.0 path it lifts to, and its value there */
+/** a retired spelling, the 13.0 path it lifts to, and its value there */
 interface PartLift {
   from: string
+  release: Release
   to: string
   value: unknown
 }
@@ -731,15 +913,16 @@ function partLifts(snapshot: Record<string, unknown>, host: LiftHost) {
       const member = withoutMember(entry, 'channel')
       lifts.push({
         from: `encodings[${i}]`,
+        release: '11.x',
         to,
         value: to.endsWith('.color') ? liftColor(member) : member,
       })
     }
   })
-  for (const [from, to, read] of settingPaths) {
+  for (const [from, release, to, read] of settingPaths) {
     const value = read(snapshot[from], host)
     if (value !== undefined) {
-      lifts.push({ from, to, value })
+      lifts.push({ from, release, to, value })
     }
   }
   return {
@@ -749,8 +932,8 @@ function partLifts(snapshot: Record<string, unknown>, host: LiftHost) {
       ...lifts
         .filter(({ to }) => valueAt(snapshot, to) !== undefined)
         .map(
-          ({ from, to }) =>
-            `${from} is the 11.x spelling of ${to}, which the viewer reads in its place`,
+          ({ from, release, to }) =>
+            `${from} is the ${release} spelling of ${to}, which the viewer reads in its place`,
         ),
     ],
   }
@@ -787,7 +970,7 @@ function pileMarks(snapshot: Spelled) {
 }
 
 /**
- * The snapshot with each 11.x top-level key read into its 12.0 spelling and
+ * The snapshot with each 11.x top-level key read into its 13.0 spelling and
  * left out, and `snapshotInput` naming what it wrote; the model's property
  * types lift each record and part
  */
@@ -800,7 +983,7 @@ export function liftSpellings(snapshot: unknown, host: LiftHost = {}) {
 /** each snapshot `liftSnapshot` returned, which a second lift returns as it is */
 const liftedSnapshots = new WeakSet<object>()
 
-/** a snapshot record with each 11.x top-level key read into its 12.0 spelling */
+/** a snapshot record with each 11.x top-level key read into its 13.0 spelling */
 export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
   const { lifts, notes } = partLifts(snapshot, host)
   const residues =
@@ -825,6 +1008,7 @@ export function liftSnapshot(snapshot: Spelled, host: LiftHost) {
     ...liftTracks(snapshot),
     ...rowsOf(snapshot),
     ...liftFacet(snapshot),
+    ...liftScrollZoom(snapshot),
     ...(residues === undefined ? {} : { residues }),
   }
   const result = { ...lifted, ...liftParts(lifted, lifts) }
