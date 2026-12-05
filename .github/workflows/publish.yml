@@ -42,8 +42,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Create release
-        run:
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME"
-          --verify-tag --generate-notes
+        run: |
+          ./scripts/release-notes.sh "$GITHUB_REF_NAME" > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --notes-file /tmp/notes.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
