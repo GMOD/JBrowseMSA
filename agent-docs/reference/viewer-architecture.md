@@ -230,9 +230,8 @@ The color object, its scales and their legends and axes are in
   as jbrowse-components' displays do since its ADR-238. Nothing reads an earlier
   spelling: the flat color object, a palette name in `range`, `{palette}`,
   `{map}`, `scales.y`, flat strips and a features panel's `color` and `label`
-  were cut over in one change with no reader left. The property behind the
-  overlay's collapse toggle stays `showDomainLegend`, because that name travels
-  in the shared URL.
+  were cut over in one change with no reader left. The overlay's collapse
+  toggle is `legend.show`, and the lift reads 12.x's `showDomainLegend`.
 
 ## Tracks
 

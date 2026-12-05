@@ -21,7 +21,7 @@ viewer's existing render paths.
   its own color map (`adapterTrackModels`).
 - **Row metadata.** `data.treeMetadata` is a JSON map from row name to string
   fields, parsed defensively, used today only to pick a display label.
-- **Column highlights.** `highlightColumns` persists and draws through
+- **Column highlights.** `highlights` persists and draws through
   `renderMSAMouseover.ts`, so a shared link can mark specific columns.
 
 ## Gaps, and the layer for each
@@ -98,7 +98,7 @@ scrolls with `TreeCanvas`, so the portal rule for transformed containers in
 
 ### 4. Highlights with labels, in residue coordinates
 
-`highlightColumns` is a list of column indices. An agent working from a variant
+A list of column indices was all 9.x had. An agent working from a variant
 has a residue in a named row, not a column, and needs a label on it.
 
 ```json
@@ -110,8 +110,7 @@ has a residue in a named row, not a column, and needs a label on it.
 ```
 
 With `row`, `start`/`end` are residue coordinates projected through
-`seqPosToVisibleCol`. Without `row`, they are columns, which keeps
-`highlightColumns` as the degenerate case. `rows` marks rows across the tree
+`seqPosToVisibleCol`. Without `row`, they are columns. `rows` marks rows across the tree
 label and the alignment. The label draws above the span in the track strip and
 in the tree gutter for rows. The draw path is the persistent-highlight branch of
 `renderMSAMouseover.ts`, plus a label pass.
@@ -152,8 +151,8 @@ agent produces one that does not.
 
 1. Column tracks from values. Shipped 2026-09-01 as `columnTracks`.
 2. Highlights in residue coordinates with labels. Shipped 2026-09-01 as
-   `highlights`. The model's `highlightColumns` property stays in visible column
-   indices for jbrowse-plugin-msaview, and the `MSAViewer` prop of that name
+   `highlights`. 13.0 drops the model's `highlightColumns` property, which
+   held visible column indices nothing wrote; the `MSAViewer` prop of that name
    takes 1-based columns and draws them as `highlights`.
 3. GFF `color`, then JSON features. `color=` shipped 2026-09-16 with the
    `featureFill` channel (12.0: the top-level `encoding.color`), and the JSON

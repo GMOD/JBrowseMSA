@@ -271,7 +271,7 @@ export const specs = [
     url: fileSnap({
       ...wide,
       ...domains,
-      showDomainLegend: false,
+      legend: { show: false },
       columnTracks: [coverage],
       highlights: layers.highlights,
       residueMappings: [mapping],

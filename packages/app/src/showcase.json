@@ -52,7 +52,7 @@
       "gffFilehandle": {
         "uri": "data/spike/spike-domains.gff"
       },
-      "showDomainLegend": false,
+      "legend": { "show": false },
       "columnTracks": [
         {
           "id": "6vxx-coverage",

@@ -269,7 +269,7 @@ export const specs = [
       labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
-      showDomainLegend: false,
+      legend: { show: false },
     }),
     settle: 2500,
     clip: 'viewer',
@@ -285,7 +285,7 @@ export const specs = [
       labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
-      showDomainLegend: false,
+      legend: { show: false },
     }),
     settle: 2500,
     clip: 'viewer',
@@ -321,7 +321,7 @@ export const specs = [
       labels: { encoding: { color: { field: 'phenotype' } } },
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
-      showDomainLegend: false,
+      legend: { show: false },
     }),
     settle: 2500,
     clip: 'viewer',

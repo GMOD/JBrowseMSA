@@ -177,7 +177,7 @@ and what it holds:
   control region: 8
 ```
 
-[![](../media/mitogenome_genes-3.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A300%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A18%2C%22colWidth%22%3A0.065%2C%22showDomainLegend%22%3Afalse%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%7D%7D)
+[![](../media/mitogenome_genes-3.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A300%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A18%2C%22colWidth%22%3A0.065%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%7D%7D)
 
 The alignment, tree and gene GFF open with no encoding set, so each of the 38
 names takes a palette color, one band down all eight rows per gene. The control
@@ -269,7 +269,7 @@ because the alignment puts the first base of the Mouse and Rat copies in column
 No gene's end spreads more than 31 columns, and the control region's spreads
 1,091, from Human at 16,875 to Platypus at 17,966.
 
-[![](../media/mitogenome_genes-6.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A26%2C%22colWidth%22%3A0.363%2C%22scrollX%22%3A-5176%2C%22showDomainLegend%22%3Afalse%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22complex%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22I%22%2C%22III%22%2C%22IV%22%2C%22V%22%2C%22rRNA%22%2C%22tRNA%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%2359a14f%22%2C%22%23e15759%22%2C%22%23b07aa1%22%2C%22%23f28e2b%22%2C%22%23bab0ac%22%5D%2C%22unknown%22%3A%22%22%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%7D%7D)
+[![](../media/mitogenome_genes-6.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A380%2C%22treeAreaWidth%22%3A190%2C%22rowHeight%22%3A26%2C%22colWidth%22%3A0.363%2C%22scrollX%22%3A-5176%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fmitogenome%2Fmito-genes.gff%22%7D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22complex%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22I%22%2C%22III%22%2C%22IV%22%2C%22V%22%2C%22rRNA%22%2C%22tRNA%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%2359a14f%22%2C%22%23e15759%22%2C%22%23b07aa1%22%2C%22%23f28e2b%22%2C%22%23bab0ac%22%5D%2C%22unknown%22%3A%22%22%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%7D%7D)
 
 The last 3,700 columns, where CYTB starts and ends on one column in all eight
 rows and the gold control regions end on eight different columns.

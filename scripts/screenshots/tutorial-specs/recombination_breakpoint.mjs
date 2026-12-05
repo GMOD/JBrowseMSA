@@ -88,7 +88,7 @@ const rbd = {
 const genes = {
   gffFilehandle: { uri: 'data/recombinant/recombinant-genes.gff' },
   encoding: { text: { field: 'Name' } },
-  showDomainLegend: false,
+  legend: { show: false },
 }
 
 // A 1600px viewport clips to a 1560px viewer, and what is left of that after

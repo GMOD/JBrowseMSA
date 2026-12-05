@@ -133,7 +133,7 @@ export const specs = [
     name: 'protein_complex-2',
     // the subunit spans from the GFF, one box per chain per row
     viewportWidth: 1600,
-    url: fileSnap({ ...wide, ...gff, showDomainLegend: false }),
+    url: fileSnap({ ...wide, ...gff, legend: { show: false } }),
     settle: 2500,
     clip: 'viewer',
   },
@@ -145,7 +145,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(col(alphaEnd) - 24, 22),
       ...gff,
-      showDomainLegend: false,
+      legend: { show: false },
     }),
     settle: 2500,
     clip: 'viewer',
@@ -280,7 +280,7 @@ export const specs = [
       ...wide,
       ...gff,
       showDomains: false,
-      showDomainLegend: false,
+      legend: { show: false },
       ...tracks,
       ...mappings,
     }),

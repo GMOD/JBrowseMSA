@@ -4,9 +4,9 @@ Background on every subsystem below:
 - **Grep ggmsaview's `js/bridge.ts` (`~/src/gmod/ggmsaview`) before renaming an
   export.** It imports `packages/lib/src` by path, so a rename passes every
   check here and breaks ggmsaview's next build.
-- **Keep an MST property's name when its public name changes**
-  (`showDomainLegend`), or read the old key in `preProcessSnapshot` the way
-  `liftResidues` in `liftSpellings.ts` does. Property names travel in shared
+- **Read a retired spelling in `liftSpellings.ts` when a public name changes**
+  (`showDomainLegend` to `legend.show`), and list it in `liftedSpellings`, as
+  `liftResidues` and the `settingPaths` do. Property names travel in shared
   URLs and snapshots, and MST drops an unknown key without a word.
 - **A spelling change rewrites every producer in the same change**: tutorials,
   screenshot specs, `packages/app/public/data`, ggmsaview. The snapshot reads

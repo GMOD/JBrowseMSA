@@ -17,8 +17,14 @@ description:
 mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
 `position`, and the host's predicate semantics and ordinal spelling
 (`agent-docs/reference/scales-and-guides.md` lists the three ordinal cases that
-draw differently). `packages/lib/src/liftSpellings.ts` holds every 11.x spelling
-the model lifts. What is left, by value over cost:
+draw differently). 13.0 took the rest of a review against the host: a predicate
+is the host's `FieldPredicate` (`range` lifts into `gte` and `lte`, `noneOf`
+joins), the key's collapse is `legend: {show}`, `scrollZoom` is one enum,
+`marks[].height` lives in the mark definition `{type, height}`, a column
+track's bare `color` is spec shorthand alone, the snapshot's `highlightColumns`
+is gone, and `kind` is a derived feature field. `packages/lib/src/liftSpellings.ts`
+holds every 11.x and 12.x spelling the model lifts, and `liftedSpellings` lists
+each one a load read. What is left, by value over cost:
 
 - **Rebuild ggmsaview's bundle from the `v12.0.0` tag once it is published.**
   The R package takes the 12.0 spellings and ships the bundle it was built with.
@@ -64,15 +70,17 @@ the model lifts. What is left, by value over cost:
   their features; a column track draws every span. Additive.
 - **`rows.sort` by attribute** is this viewer's own: the host's `rows.sort` is
   an explicit order of row names only.
-- **The host still has to settle** `equal` beside `oneOf` (it ORs them today,
-  this viewer ANDs and notes the pair), `legend.invalid` (the last commit of the
-  batch, droppable if the host keeps another name), the categorical `scheme`
-  names, and `{ value, name }` on a constant color.
+- **The host settled** `equal` beside `oneOf` as both must pass (9cfccc0b45),
+  `legend.invalid` as the no-value row's name (a6b98f0f13), and `name` on a
+  constant color (`ColorSlots.name`). Of the categorical schemes, `set1`,
+  `dark2`, `okabeito` and `tableau10` are the host's names; `hue`, the default,
+  is this viewer's own.
 - **`connectedDomains` sends what the alignment draws** (jbrowse-plugin-msaview,
-  `src/MsaViewPanel/connectedDomains.ts`). It sends one fill per accession, from
-  the first annotation, and checks `showDomains` alone; it should read
-  `resolvedMarks`. Its `ConnectedDomain.kind` (`domain` or `site`) is a
-  cross-plugin contract, not a snapshot member.
+  `src/MsaViewPanel/connectedDomains.ts`). Its contract becomes
+  `{features, colors}`, with `colors.accession` and one ordinal color object
+  per field a mark colors by, pinned to the colors the alignment dealt. Its
+  `ConnectedDomain.kind` is the derived `kind` field `featureField` gives, which
+  the plugin can import once it takes 13.0.
 - **`residues.cells.show` in place of `fill.field`.** A design review proposed
   `residues: {cells: {show}}`, with `field` always `letter`: `show: true` paints
   every cell, `false` none, and `show` left out hides the cells while a feature

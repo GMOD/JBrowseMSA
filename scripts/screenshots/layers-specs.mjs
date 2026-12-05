@@ -353,9 +353,8 @@ const marksSnapshot = {
   ],
   marks: [
     {
-      mark: 'features',
+      mark: { type: 'features', height: { band: 1 } },
       filter: [{ field: 'type', oneOf: ['5mC'] }],
-      height: { band: 1 },
       encoding: {
         color: {
           field: 'probability',
@@ -370,9 +369,8 @@ const marksSnapshot = {
       },
     },
     {
-      mark: 'features',
+      mark: { type: 'features', height: 3 },
       filter: [{ field: 'type', oneOf: ['exon'] }],
-      height: 3,
       encoding: { color: { value: '#333333' } },
     },
   ],
@@ -692,7 +690,7 @@ export const linkSpecs = [
         }),
       },
       rows: {
-        filter: [{ field: 'year', range: [2010, null] }],
+        filter: [{ field: 'year', gte: 2010 }],
         sort: [{ field: 'year', order: 'descending' }],
       },
       facet: { field: 'host', sort: ['wild'] },

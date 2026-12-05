@@ -407,8 +407,7 @@ the rows and the op changes the node, and one record then states the clade once.
 is that setting with no option.
 
 `op: "collapse"` and `op: "focus"` seed the existing `collapsed` array and
-`showOnly` once in `afterCreate`, the way `highlightColumns` seeds
-`highlightedColumns` (`model.ts:3088`). A parallel collapse list would miss
+`showOnly` once in `afterCreate`. A parallel collapse list would miss
 `hideGapsEffective` (`model.ts:940`), `get root()` and
 `renderCollapsedTriangles`, all of which read `collapsed`.
 
@@ -543,8 +542,8 @@ on-screen overlay a stacking rule, since it is one
 `position: absolute; top: 4; right: 4` box today. `getLegendWidth` and
 `legendHeight` (`renderToSvg.tsx:39-50`) measure across all of them.
 
-Keep the property name `showDomainLegend` (`model.ts:303`). It sits in
-`preservedOnReset` and travels in shared URLs.
+The collapse toggle is `legend.show` (12.x's `showDomainLegend`, which the
+lift reads). It sits in `preservedOnReset` and travels in shared URLs.
 
 One day. From here on every scale, on any panel, has a legend without further
 work. Shipped 2026-09-16 as `model.legends`, with `legendRows` behind both

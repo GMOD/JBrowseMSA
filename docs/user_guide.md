@@ -77,7 +77,8 @@ you can read one site down the whole family.
   alignment shows a reminder of the shortcut.
 - **Zoom on scroll**, the checkbox beside the magnifiers, makes the plain wheel
   zoom, and Shift+wheel then pans. JBrowse 2's views have the same checkbox. The
-  `scrollZoomAxis` property limits a wheel zoom to the columns or the rows.
+  checkbox writes `scrollZoom: "both"`, and `"horizontal"` or `"vertical"` in a
+  snapshot limits a wheel zoom to the columns or the rows.
 - **Fit** the alignment to the window with the button beside the magnifiers. It
   shrinks a large alignment until all of it shows, and leaves a small one at the
   default cell size. **View → Zoom** also fits the width or the height alone,

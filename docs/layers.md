@@ -71,7 +71,7 @@ through unchanged.
 | a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
 | a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
 | a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
-| a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`                                          |
+| a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`; beside `encoding.color` the spec throws  |
 
 Without `query`, the same highlight forms are alignment columns and a single one
 gets no label. `"row": null` on an object entry takes it off the query row onto
@@ -816,7 +816,10 @@ palette and any scale, as a GFF `color=` attribute does. A `strand` of `+` or
 `-` draws the span as an arrow whatever its `type`, and a `type` of `exon`,
 `CDS` or a UTR draws it as a numbered segment. Every other field, such as
 `source` above, is a column the top-level [`encoding`](#encoding) reads the way
-it reads a GFF attribute.
+it reads a GFF attribute. One field is derived: `kind` is `site` for a `type`
+ending in `site` and `domain` for any other, which a mark's `filter` and an
+`encoding.color` read like any field, and which `featureField` from the package
+gives a host.
 
 A host that computes its spans passes them here, and a file of them loads
 through `data.gff` or `gffFilehandle`. React: the `features` prop on
@@ -1379,7 +1382,8 @@ Python:
 ## marks
 
 The feature marks the alignment panel draws over its cells, in drawing order.
-Each record is `{mark: "features", filter?, encoding?, height?, position?}` and
+Each record is `{mark, filter?, encoding?, position?}`, where `mark` is
+`"features"` or the mark definition `{type: "features", height?}`, and
 draws the spans of the features passing every test of its `filter`, with the
 span mark a `features` panel and a `features` track draw: an arrow where a
 feature carries a strand, a box otherwise. The cells draw first, then each mark
@@ -1425,9 +1429,8 @@ reads, and r4 reads a T at the second CpG and carries none there.
   ],
   "marks": [
     {
-      "mark": "features",
+      "mark": { "type": "features", "height": { "band": 1 } },
       "filter": [{ "field": "type", "oneOf": ["5mC"] }],
-      "height": { "band": 1 },
       "encoding": {
         "color": {
           "field": "probability",
@@ -1442,27 +1445,35 @@ reads, and r4 reads a T at the second CpG and carries none there.
       }
     },
     {
-      "mark": "features",
+      "mark": { "type": "features", "height": 3 },
       "filter": [{ "field": "type", "oneOf": ["exon"] }],
-      "height": 3,
       "encoding": { "color": { "value": "#333333" } }
     }
   ]
 }
 ```
 
-| Field      | Meaning                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| `mark`     | `features`, the mark the alignment panel draws                                                     |
-| `filter`   | field predicates over fields of the features, every test passing, as `rows.filter` takes           |
-| `encoding` | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes |
-| `height`   | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                            |
-| `position` | `overlap`, the default, or `pile`                                                                  |
+| Field         | Meaning                                                                                                     |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `mark`        | `features`, the mark the alignment panel draws, or its definition `{type: "features", height}`              |
+| `mark.height` | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                                     |
+| `filter`      | a list of field predicates over fields of the features, every test passing, as `rows.filter` takes         |
+| `encoding`    | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes          |
+| `position`    | `overlap`, the default, or `pile`                                                                           |
+
+The mark definition is jbrowse-components' and Vega-Lite's: the type and the
+members that shape its geometry, with the type alone as shorthand. 12.x wrote
+`height` beside `mark`; the viewer lifts it into the definition and lists it in
+`liftedSpellings`.
 
 A filter reads a field the way the top-level `encoding.color` does: `type`,
-`name`, any GFF attribute, or any field of a `features` record. A feature with
-no value for the field fails the test, and `range` reads numbers, with `null`
-for an open end. A `features` panel takes the same `filter`. A feature passing
+`name`, `kind`, any GFF attribute, or any field of a `features` record. `kind`
+is `site` for a feature type ending in `site` (CDD's `Site`, InterPro's
+`Binding_site`, UniProt's `Binding site`) and `domain` for any other, so
+`{"field": "kind", "equal": "site"}` keeps the sites. A feature with no value
+for the field fails every test but `noneOf`, and the bounds read numbers. A
+`filter` that is no list draws every feature and is named in `markProblems`. A
+`features` panel takes the same `filter`. A feature passing
 two marks draws in each. A feature passing none is not drawn in the alignment
 and shows no tooltip there. The filter dialog and a click on a legend row take
 features out before any mark reads them.
@@ -1502,7 +1513,7 @@ sub-row layout, as `[{"mark": "features", "position": "pile"}]`, where a mark
 piles. **Show annotations** turns every mark on and off.
 
 `model.markProblems` lists `marks` that is no list, a `mark` other than
-`features`, a `band` outside 0 to 1, a height of 0 or less, a `position` other
+`features`, a `filter` that is no list, a `band` outside 0 to 1, a height of 0 or less, a `position` other
 than `overlap` or `pile`, which draws as `overlap`, a filter naming no field or
 no test, and a member the mark does not read, each with its `record`
 (`marks[1]`), its `slot` and a message. The mark draws with that member left
@@ -1513,18 +1524,19 @@ A member of the `labels`, `branches`, `nodes` or top-level `encoding` part, of
 `rows.color`, or of a `rowPanels` or `columnTracks` record or its `encoding`,
 that the viewer does not read is listed in `model.dataWarnings` as
 `rowPanels[0]: wide is not read here: the viewer reads mark, encoding, width, name`,
-and an 11.x member under its 12.0 spelling. A top-level snapshot key no property
+and a retired member under its 13.0 spelling. A top-level snapshot key no property
 of the view reads is listed the same way, as
 `colourScheme is no property of the view, so nothing reads it`. A `show`,
-`lengths`, `align` or `height` of the `labels`, `branches`, `nodes`, `overview`
-or `residues.letters` part written in another type reads as the member's default
-and is listed as
+`lengths`, `align` or `height` of the `labels`, `branches`, `nodes`, `overview`,
+`legend` or `residues.letters` part, or a `residues`, `encoding` or `facet` that
+is no object, reads as the default and is listed as
 `overview: height is "90", and height is a number, so the viewer reads the default`.
 The viewer's header shows these, and `react-msaview-cli export-svg` prints them
 to stderr.
 
-React: `marks={[{ mark: 'features', height: { band: 1 } }]}` on `MSAViewer`, or
-`model.setMarks(marks)`. Python: `marks=[{"mark": "features", "height": 3}]`.
+React: `marks={[{ mark: { type: 'features', height: { band: 1 } } }]}` on
+`MSAViewer`, or `model.setMarks(marks)`. Python:
+`marks=[{"mark": {"type": "features", "height": 3}}]`.
 
 ## rowPanels
 
@@ -1799,7 +1811,7 @@ sets the tree's order and root, as [rows.tree](#rowstree) describes, and
     "treeMetadata": "{\"duck\":{\"host\":\"wild\",\"year\":2021},\"chicken\":{\"host\":\"poultry\",\"year\":2015},\"goose\":{\"host\":\"poultry\",\"year\":2022},\"swan\":{\"host\":\"wild\",\"year\":2009}}"
   },
   "rows": {
-    "filter": [{ "field": "year", "range": [2010, null] }],
+    "filter": [{ "field": "year", "gte": 2010 }],
     "sort": [{ "field": "year", "order": "descending" }]
   },
   "facet": { "field": "host", "sort": ["wild"] }
@@ -1817,14 +1829,15 @@ sets the tree's order and root, as [rows.tree](#rowstree) describes, and
 | `facet`       | `{field, sort}`, where `sort` lists the values whose bands come first; a field name is `{field}`                                           |
 
 A predicate is jbrowse-components' field predicate: a `field` and any of
-`equal`, `oneOf`, `lt`, `lte`, `gt`, `gte`, `range` and `valid`, every one
+`equal`, `oneOf`, `noneOf`, `lt`, `lte`, `gt`, `gte` and `valid`, every one
 passing. `equal` names one value kept and `oneOf` a list, and written together a
-value must pass both; a number member matches the value read as a number, so `1`
-matches `"1.0"`, and a text member matches the value's text. A `null` member,
-which R writes for an NA, matches nothing. The bounds compare the value as a
-number; a `range` is inclusive, and `null` leaves an end open. A row with no
-value for the field fails every test but `valid: false`, which keeps exactly
-those rows, and `valid: true` keeps the rest. A filter that does not read, such
+value must pass both; `noneOf` lists the values left out. A number member
+matches the value read as a number, so `1` matches `"1.0"`, and a text member
+matches the value's text. The bounds compare the value as a number. A row with
+no value for the field fails every test but `noneOf` and `valid: false`, which
+keeps exactly those rows, and `valid: true` keeps the rest. 12.x's `range: [min,
+max]` lifts into `gte` and `lte` on load, a `null` end left out, and a `null`
+`oneOf` member, R's NA, leaves the list; `liftedSpellings` lists each `range`. A filter that does not read, such
 as `{field: "year", gte: "2010"}`, is left out and the header names it; a member
 that is not a test beside one that is, such as `label`, is named and the tests
 apply. An `equal` beside `oneOf` applies both and is named too: where `oneOf`
@@ -2035,7 +2048,7 @@ react-msaview-cli residue-mappings --msa spike.afa --row SARS-CoV-2 \
 [live-layers-residuecolor]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Ehuman%5CnMKAANSE%5Cn%3Emouse%5CnMKA-NSE%22%7D%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22scale%22%3A%7B%22domain%22%3A%5B%22K%22%2C%22R%22%2C%22D%22%2C%22E%22%5D%2C%22range%22%3A%5B%22%231f77b4%22%2C%22%231f77b4%22%2C%22%23d62728%22%2C%22%23d62728%22%5D%7D%7D%7D%7D%7D%7D
 [live-layers-marks]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Eref%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er1%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er2%5CnTTACGGATTAGTCCGATT--AGCATCGTTACA%5Cn%3Er3%5CnTTACGGATCAGTCCGATTGTAGCATCGTTACA%5Cn%3Er4%5CnTTACGGATCAGTCTGATT--AGCATCGT-ACA%22%7D%2C%22relativeTo%22%3A%22ref%22%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22field%22%3A%22letter%22%2C%22scale%22%3A%7B%22scheme%22%3A%22jbrowse_dna%22%7D%7D%7D%7D%2C%22features%22%3A%5B%7B%22row%22%3A%22ref%22%2C%22start%22%3A5%2C%22end%22%3A22%2C%22name%22%3A%22exon%201%22%2C%22type%22%3A%22exon%22%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A96%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A91%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A9%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A88%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A83%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A14%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A97%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A79%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A26%2C%22end%22%3A26%2C%22type%22%3A%225mC%22%2C%22probability%22%3A6%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A92%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A11%7D%5D%2C%22marks%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%225mC%22%5D%7D%5D%2C%22height%22%3A%7B%22band%22%3A1%7D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22probability%22%2C%22scale%22%3A%7B%22type%22%3A%22linear%22%2C%22domainMin%22%3A0%2C%22domainMax%22%3A100%2C%22range%22%3A%5B%22%230000ff%22%2C%22%23ff0000%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%225mC%20%25%22%7D%7D%7D%7D%2C%7B%22mark%22%3A%22features%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%22exon%22%5D%7D%5D%2C%22height%22%3A3%2C%22encoding%22%3A%7B%22color%22%3A%7B%22value%22%3A%22%23333333%22%7D%7D%7D%5D%2C%22height%22%3A140%2C%22colWidth%22%3A20%2C%22rowHeight%22%3A22%2C%22treeAreaWidth%22%3A90%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%7D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Eref%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er1%5CnTTACGGATCAGTCCGATT--AGCATCGTTACA%5Cn%3Er2%5CnTTACGGATTAGTCCGATT--AGCATCGTTACA%5Cn%3Er3%5CnTTACGGATCAGTCCGATTGTAGCATCGTTACA%5Cn%3Er4%5CnTTACGGATCAGTCTGATT--AGCATCGT-ACA%22%7D%2C%22relativeTo%22%3A%22ref%22%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22field%22%3A%22letter%22%2C%22scale%22%3A%7B%22scheme%22%3A%22jbrowse_dna%22%7D%7D%7D%7D%2C%22features%22%3A%5B%7B%22row%22%3A%22ref%22%2C%22start%22%3A5%2C%22end%22%3A22%2C%22name%22%3A%22exon%201%22%2C%22type%22%3A%22exon%22%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A96%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A91%7D%2C%7B%22row%22%3A%22r1%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A9%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A88%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A83%7D%2C%7B%22row%22%3A%22r2%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A14%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A97%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A14%2C%22end%22%3A14%2C%22type%22%3A%225mC%22%2C%22probability%22%3A79%7D%2C%7B%22row%22%3A%22r3%22%2C%22start%22%3A26%2C%22end%22%3A26%2C%22type%22%3A%225mC%22%2C%22probability%22%3A6%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A4%2C%22end%22%3A4%2C%22type%22%3A%225mC%22%2C%22probability%22%3A92%7D%2C%7B%22row%22%3A%22r4%22%2C%22start%22%3A24%2C%22end%22%3A24%2C%22type%22%3A%225mC%22%2C%22probability%22%3A11%7D%5D%2C%22marks%22%3A%5B%7B%22mark%22%3A%7B%22type%22%3A%22features%22%2C%22height%22%3A%7B%22band%22%3A1%7D%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%225mC%22%5D%7D%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22probability%22%2C%22scale%22%3A%7B%22type%22%3A%22linear%22%2C%22domainMin%22%3A0%2C%22domainMax%22%3A100%2C%22range%22%3A%5B%22%230000ff%22%2C%22%23ff0000%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%225mC%20%25%22%7D%7D%7D%7D%2C%7B%22mark%22%3A%7B%22type%22%3A%22features%22%2C%22height%22%3A3%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22oneOf%22%3A%5B%22exon%22%5D%7D%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22value%22%3A%22%23333333%22%7D%7D%7D%5D%2C%22height%22%3A140%2C%22colWidth%22%3A20%2C%22rowHeight%22%3A22%2C%22treeAreaWidth%22%3A90%2C%22tracks%22%3A%7B%22conservation%22%3A%7B%22show%22%3Afalse%7D%7D%7D%7D
 [live-layers-rowpanels]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A260%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A14%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%7D%7D%2C%22tracks%22%3A%7B%22property-conservation%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.afa%22%7D%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem.nwk%22%7D%2C%22treeMetadataFilehandle%22%3A%7B%22uri%22%3A%22data%2Ftem%2Ftem-rowdata.json%22%7D%2C%22height%22%3A830%2C%22labels%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%7D%7D%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22phenotype%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22broad-spectrum%22%2C%22extended-spectrum%22%2C%22inhibitor-resistant%20broad-spectrum%22%2C%22inhibitor-resistant%20extended-spectrum%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%2359a14f%22%2C%22%23b07aa1%22%5D%7D%7D%7D%2C%22width%22%3A14%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20104%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22104%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20164%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22164%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20238%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22238%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20240%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22240%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%2069%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%2269%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20244%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22244%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20276%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22276%22%7D%2C%7B%22mark%22%3A%22rect%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22Ambler%20265%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22C%22%2C%22D%22%2C%22E%22%2C%22G%22%2C%22H%22%2C%22I%22%2C%22K%22%2C%22L%22%2C%22M%22%2C%22N%22%2C%22R%22%2C%22S%22%2C%22T%22%2C%22V%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23f28e2b%22%2C%22%23e15759%22%2C%22%2376b7b2%22%2C%22%2359a14f%22%2C%22%23edc948%22%2C%22%23b07aa1%22%2C%22%23ff9da7%22%2C%22%239c755f%22%2C%22%23bab0ac%22%2C%22%2386bcb6%22%2C%22%23d37295%22%2C%22%23a0cbe8%22%2C%22%238cd17d%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22residue%22%7D%7D%7D%2C%22width%22%3A12%2C%22name%22%3A%22265%22%7D%5D%7D%7D
 [live-layers-featurespanel]:
@@ -2043,4 +2056,4 @@ react-msaview-cli residue-mappings --msa spike.afa --row SARS-CoV-2 \
 [live-layers-strandpile]:
   https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22treeAreaWidth%22%3A240%2C%22treeFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2FtrpB.nwk%22%7D%2C%22gffFilehandle%22%3A%7B%22uri%22%3A%22data%2Fneighborhoods%2Ftrp-neighborhoods.gff%22%7D%2C%22height%22%3A530%2C%22rowHeight%22%3A34%2C%22rowPanels%22%3A%5B%7B%22mark%22%3A%22features%22%2C%22coordinates%22%3A%22sequence%22%2C%22width%22%3A1080%2C%22name%22%3A%22trp%20neighborhood%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22role%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22trp%22%2C%22regulator%22%2C%22pseudogene%22%2C%22other%22%5D%2C%22range%22%3A%5B%22%234e79a7%22%2C%22%23e15759%22%2C%22%23f28e2b%22%2C%22%23d9d9d9%22%5D%7D%7D%2C%22text%22%3A%7B%22field%22%3A%22Name%22%7D%7D%2C%22transform%22%3A%5B%7B%22type%22%3A%22align%22%2C%22on%22%3A%22trpB%22%7D%5D%2C%22position%22%3A%22strandpile%22%7D%5D%7D%7D
 [live-layers-rows]:
-  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Educk%5CnMKAANSE%5Cn%3Echicken%5CnMKA-NSE%5Cn%3Egoose%5CnMKAANSE%5Cn%3Eswan%5CnMKAGNSE%22%2C%22treeMetadata%22%3A%22%7B%5C%22duck%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2021%7D%2C%5C%22chicken%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2015%7D%2C%5C%22goose%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2022%7D%2C%5C%22swan%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2009%7D%7D%22%7D%2C%22rows%22%3A%7B%22filter%22%3A%5B%7B%22field%22%3A%22year%22%2C%22range%22%3A%5B2010%2Cnull%5D%7D%5D%2C%22sort%22%3A%5B%7B%22field%22%3A%22year%22%2C%22order%22%3A%22descending%22%7D%5D%7D%2C%22facet%22%3A%7B%22field%22%3A%22host%22%2C%22sort%22%3A%5B%22wild%22%5D%7D%7D%7D
+  https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22data%22%3A%7B%22msa%22%3A%22%3Educk%5CnMKAANSE%5Cn%3Echicken%5CnMKA-NSE%5Cn%3Egoose%5CnMKAANSE%5Cn%3Eswan%5CnMKAGNSE%22%2C%22treeMetadata%22%3A%22%7B%5C%22duck%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2021%7D%2C%5C%22chicken%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2015%7D%2C%5C%22goose%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22poultry%5C%22%2C%5C%22year%5C%22%3A2022%7D%2C%5C%22swan%5C%22%3A%7B%5C%22host%5C%22%3A%5C%22wild%5C%22%2C%5C%22year%5C%22%3A2009%7D%7D%22%7D%2C%22rows%22%3A%7B%22filter%22%3A%5B%7B%22field%22%3A%22year%22%2C%22gte%22%3A2010%7D%5D%2C%22sort%22%3A%5B%7B%22field%22%3A%22year%22%2C%22order%22%3A%22descending%22%7D%5D%7D%2C%22facet%22%3A%7B%22field%22%3A%22host%22%2C%22sort%22%3A%5B%22wild%22%5D%7D%7D%7D
