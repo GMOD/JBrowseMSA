@@ -198,12 +198,10 @@ test('a piled mark shares lanes only with piled marks, and an overlapping mark b
 test('an overlapping mark with a bar height, or drawn before the piled marks, hides no sub-row', () => {
   const piled = { mark: 'features' as const, position: 'pile' as const }
   const over = { mark: 'features' as const, filter: genes.filter }
-  expect(makeModel([
-      piled,
-      { ...over, mark: { type: 'features', height: 3 } },
-    ]).hiddenMarkWarnings).toEqual(
-    [],
-  )
+  expect(
+    makeModel([piled, { ...over, mark: { type: 'features', height: 3 } }])
+      .hiddenMarkWarnings,
+  ).toEqual([])
   expect(makeModel([over, piled]).hiddenMarkWarnings).toEqual([])
   expect(makeModel([piled, over]).hiddenMarkWarnings).toHaveLength(1)
 })

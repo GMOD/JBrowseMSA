@@ -132,10 +132,11 @@ function markOf(track: Record<string, unknown>, name: string) {
 
 /** `values` with `pad` blanks or zeros before it, for a track starting past position 1 */
 function padded(values: unknown, pad: number) {
+  const list: unknown[] = Array.isArray(values) ? values : []
   return typeof values === 'string'
     ? ' '.repeat(pad) + values
     : Array.isArray(values)
-      ? [...Array<number>(pad).fill(0), ...values]
+      ? [...Array<number>(pad).fill(0), ...list]
       : values
 }
 
@@ -168,7 +169,9 @@ function expandTrack(
     ...track,
     ...(row === undefined ? {} : { row }),
     id,
-    ...(track.mark === undefined ? { mark: markOf({ values, ...track }, given.name) } : {}),
+    ...(track.mark === undefined
+      ? { mark: markOf({ values, ...track }, given.name) }
+      : {}),
     ...(values === undefined ? {} : { values: padded(values, pad) }),
   }
 }

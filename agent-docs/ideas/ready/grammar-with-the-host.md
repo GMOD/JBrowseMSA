@@ -20,11 +20,11 @@ mark, mark names `link` and `rect`, clade `op`, `coordinates`, per-mark
 draw differently). 13.0 took the rest of a review against the host: a predicate
 is the host's `FieldPredicate` (`range` lifts into `gte` and `lte`, `noneOf`
 joins), the key's collapse is `legend: {show}`, `scrollZoom` is one enum,
-`marks[].height` lives in the mark definition `{type, height}`, a column
-track's bare `color` is spec shorthand alone, the snapshot's `highlightColumns`
-is gone, and `kind` is a derived feature field. `packages/lib/src/liftSpellings.ts`
-holds every 11.x and 12.x spelling the model lifts, and `liftedSpellings` lists
-each one a load read. What is left, by value over cost:
+`marks[].height` lives in the mark definition `{type, height}`, a column track's
+bare `color` is spec shorthand alone, the snapshot's `highlightColumns` is gone,
+and `kind` is a derived feature field. `packages/lib/src/liftSpellings.ts` holds
+every 11.x and 12.x spelling the model lifts, and `liftedSpellings` lists each
+one a load read. What is left, by value over cost:
 
 - **Rebuild ggmsaview's bundle from the `v12.0.0` tag once it is published.**
   The R package takes the 12.0 spellings and ships the bundle it was built with.
@@ -77,8 +77,8 @@ each one a load read. What is left, by value over cost:
   is this viewer's own.
 - **`connectedDomains` sends what the alignment draws** (jbrowse-plugin-msaview,
   `src/MsaViewPanel/connectedDomains.ts`). Its contract becomes
-  `{features, colors}`, with `colors.accession` and one ordinal color object
-  per field a mark colors by, pinned to the colors the alignment dealt. Its
+  `{features, colors}`, with `colors.accession` and one ordinal color object per
+  field a mark colors by, pinned to the colors the alignment dealt. Its
   `ConnectedDomain.kind` is the derived `kind` field `featureField` gives, which
   the plugin can import once it takes 13.0.
 - **`residues.cells.show` in place of `fill.field`.** A design review proposed

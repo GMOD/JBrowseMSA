@@ -6,8 +6,8 @@ Background on every subsystem below:
   check here and breaks ggmsaview's next build.
 - **Read a retired spelling in `liftSpellings.ts` when a public name changes**
   (`showDomainLegend` to `legend.show`), and list it in `liftedSpellings`, as
-  `liftResidues` and the `settingPaths` do. Property names travel in shared
-  URLs and snapshots, and MST drops an unknown key without a word.
+  `liftResidues` and the `settingPaths` do. Property names travel in shared URLs
+  and snapshots, and MST drops an unknown key without a word.
 - **A spelling change rewrites every producer in the same change**: tutorials,
   screenshot specs, `packages/app/public/data`, ggmsaview. The snapshot reads
   the old spelling only in `liftSpellings`, and `unreadMembers` names it

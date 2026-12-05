@@ -231,7 +231,7 @@ export function StructureLinkedViewer({
           height={height}
           region={focus}
           onModel={m => {
-            m.setShowDomainLegend(false)
+            m.setLegendShown(false)
             setModel(m)
           }}
         />

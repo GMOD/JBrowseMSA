@@ -542,8 +542,8 @@ on-screen overlay a stacking rule, since it is one
 `position: absolute; top: 4; right: 4` box today. `getLegendWidth` and
 `legendHeight` (`renderToSvg.tsx:39-50`) measure across all of them.
 
-The collapse toggle is `legend.show` (12.x's `showDomainLegend`, which the
-lift reads). It sits in `preservedOnReset` and travels in shared URLs.
+The collapse toggle is `legend.show` (12.x's `showDomainLegend`, which the lift
+reads). It sits in `preservedOnReset` and travels in shared URLs.
 
 One day. From here on every scale, on any panel, has a legend without further
 work. Shipped 2026-09-16 as `model.legends`, with `legendRows` behind both

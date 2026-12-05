@@ -96,7 +96,8 @@ function selectsNothing(p: Record<string, unknown>, tests: string[]) {
   const { low, high, empty } = boundsOf(p)
   return empty
     ? `its bounds run from ${low} to ${high}, which no value lies between`
-    : p.valid === false && tests.some(test => test !== 'valid' && test !== 'noneOf')
+    : p.valid === false &&
+        tests.some(test => test !== 'valid' && test !== 'noneOf')
       ? 'valid: false passes only a missing value, which every other test but noneOf fails'
       : undefined
 }
@@ -211,9 +212,14 @@ function passesLists(value: string, p: FieldPredicate) {
   )
 }
 
-function isListed(value: string, listed: readonly (string | number | boolean)[]) {
+function isListed(
+  value: string,
+  listed: readonly (string | number | boolean)[],
+) {
   return listed.some(kept =>
-    typeof kept === 'number' ? numberOf(value) === kept : String(kept) === value,
+    typeof kept === 'number'
+      ? numberOf(value) === kept
+      : String(kept) === value,
   )
 }
 

@@ -8,12 +8,7 @@ import namesPlugin from 'colord/plugins/names'
 
 import { rampSchemes, isRampScheme } from './colorRamp.ts'
 import { namedPalettes, paletteNamed } from './ggplotPalettes.ts'
-import {
-  cssColorOf,
-  fieldChannel,
-  missingColor,
-  scaleKind,
-} from './scales.ts'
+import { cssColorOf, fieldChannel, missingColor, scaleKind } from './scales.ts'
 import { from11, unreadMembers } from './unreadMembers.ts'
 
 import type { ColorSpec } from './scales.ts'

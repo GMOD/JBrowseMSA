@@ -155,7 +155,9 @@ test('--spec prints each mark problem to stderr and still draws', async () => {
   const lines = warn.mock.calls.map(call => String(call[0]))
   warn.mockRestore()
   expect(lines).toEqual([
-    expect.stringMatching(/^marks\[0\]\.height\.band: band is a fraction/),
+    expect.stringMatching(
+      /^marks\[0\]\.mark\.height\.band: band is a fraction/,
+    ),
   ])
   expect(svg).toContain('SH3')
 })

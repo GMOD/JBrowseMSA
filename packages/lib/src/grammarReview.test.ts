@@ -71,11 +71,10 @@ const fieldWithConstant: ColorChannel = {
 }
 
 test('a value or a legend name beside a field is named, as the host names it', () => {
-  expect(
-    colorProblems(fieldWithConstant).map(
-      p => p.rule,
-    ),
-  ).toEqual(['value-beside-field', 'name-beside-field'])
+  expect(colorProblems(fieldWithConstant).map(p => p.rule)).toEqual([
+    'value-beside-field',
+    'name-beside-field',
+  ])
   expect(colorProblems({ value: 'red', name: 'x' })).toEqual([])
 })
 
@@ -192,7 +191,10 @@ test("a snapshot column track's bare color lifts and is listed, and a spec refus
     color: { value: 'red' },
   })
   expect(model.liftedSpellings).toEqual([
-    { from: 'columnTracks[0].color', to: 'columnTracks[0].encoding.color.value' },
+    {
+      from: 'columnTracks[0].color',
+      to: 'columnTracks[0].encoding.color.value',
+    },
   ])
   expect(
     expandSpec({ columnTracks: [{ name: 't', values: [1], color: 'red' }] }),
@@ -237,7 +239,10 @@ test('kind is a feature field, site or domain by its type, which a mark filters 
     's1',
   ])
   expect(
-    model.annotations.map(a => [featureField(a, 'Name'), featureField(a, 'kind')]),
+    model.annotations.map(a => [
+      featureField(a, 'Name'),
+      featureField(a, 'kind'),
+    ]),
   ).toEqual([
     ['e1', 'domain'],
     ['g1', 'domain'],

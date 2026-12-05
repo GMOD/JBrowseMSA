@@ -58,15 +58,13 @@ test('a filter keeps the rows passing every test, a row with no value failing', 
   expect(
     passesFilters({ year: '2015' }, [{ field: 'year', oneOf: [2015] }]),
   ).toBe(true)
-  expect(
-    passesFilters({ year: '2015' }, [{ field: 'year', gte: 2010 }]),
-  ).toBe(true)
-  expect(
-    passesFilters({ year: '2009' }, [{ field: 'year', gte: 2010 }]),
-  ).toBe(false)
-  expect(passesFilters({}, [{ field: 'year', gte: 0 }])).toBe(
+  expect(passesFilters({ year: '2015' }, [{ field: 'year', gte: 2010 }])).toBe(
+    true,
+  )
+  expect(passesFilters({ year: '2009' }, [{ field: 'year', gte: 2010 }])).toBe(
     false,
   )
+  expect(passesFilters({}, [{ field: 'year', gte: 0 }])).toBe(false)
   expect(
     passesFilters({ host: 'duck', year: '2009' }, [
       { field: 'host', oneOf: ['duck'] },

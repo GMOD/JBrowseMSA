@@ -6777,7 +6777,6 @@ function stateModelFactory({
       },
 
       afterCreate() {
-
         const awaitingTree = () => !!self.treeFilehandle && !self.data.tree
 
         // `collapse`, `focus` and `rotate` marks seed `collapsed`, `showOnly`

@@ -60,7 +60,10 @@ test('scroll-zoom off stays out of the snapshot, and an axis travels', () => {
 })
 
 test('12.x scrollZoom: true and its scrollZoomAxis lift into one scrollZoom', () => {
-  const model = loadJsonSnapshot({ scrollZoom: true, scrollZoomAxis: 'vertical' })
+  const model = loadJsonSnapshot({
+    scrollZoom: true,
+    scrollZoomAxis: 'vertical',
+  })
   expect(model.scrollZoom).toBe('vertical')
   expect(model.liftedSpellings).toEqual([
     { from: 'scrollZoom: true', to: 'scrollZoom: "vertical"' },

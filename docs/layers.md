@@ -71,7 +71,7 @@ through unchanged.
 | a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
 | a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
 | a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
-| a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`; beside `encoding.color` the spec throws  |
+| a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`; beside `encoding.color` the spec throws |
 
 Without `query`, the same highlight forms are alignment columns and a single one
 gets no label. `"row": null` on an object entry takes it off the query row onto
@@ -1383,11 +1383,11 @@ Python:
 
 The feature marks the alignment panel draws over its cells, in drawing order.
 Each record is `{mark, filter?, encoding?, position?}`, where `mark` is
-`"features"` or the mark definition `{type: "features", height?}`, and
-draws the spans of the features passing every test of its `filter`, with the
-span mark a `features` panel and a `features` track draw: an arrow where a
-feature carries a strand, a box otherwise. The cells draw first, then each mark
-in list order, then the letters.
+`"features"` or the mark definition `{type: "features", height?}`, and draws the
+spans of the features passing every test of its `filter`, with the span mark a
+`features` panel and a `features` track draw: an arrow where a feature carries a
+strand, a box otherwise. The cells draw first, then each mark in list order,
+then the letters.
 
 Left out, `marks` is one mark over every feature, which is the overlay a view
 without the property draws. `[]` draws no feature in the alignment, and the
@@ -1453,13 +1453,13 @@ reads, and r4 reads a T at the second CpG and carries none there.
 }
 ```
 
-| Field         | Meaning                                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `mark`        | `features`, the mark the alignment panel draws, or its definition `{type: "features", height}`              |
-| `mark.height` | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                                     |
-| `filter`      | a list of field predicates over fields of the features, every test passing, as `rows.filter` takes         |
-| `encoding`    | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes          |
-| `position`    | `overlap`, the default, or `pile`                                                                           |
+| Field         | Meaning                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| `mark`        | `features`, the mark the alignment panel draws, or its definition `{type: "features", height}`     |
+| `mark.height` | pixels, or `{band}`, a fraction of the row height above 0 and at most 1                            |
+| `filter`      | a list of field predicates over fields of the features, every test passing, as `rows.filter` takes |
+| `encoding`    | `{color: {field, scale, legend}, text: {field}}`, or `color: {value}`, as a `features` panel takes |
+| `position`    | `overlap`, the default, or `pile`                                                                  |
 
 The mark definition is jbrowse-components' and Vega-Lite's: the type and the
 members that shape its geometry, with the type alone as shorthand. 12.x wrote
@@ -1473,10 +1473,10 @@ is `site` for a feature type ending in `site` (CDD's `Site`, InterPro's
 `{"field": "kind", "equal": "site"}` keeps the sites. A feature with no value
 for the field fails every test but `noneOf`, and the bounds read numbers. A
 `filter` that is no list draws every feature and is named in `markProblems`. A
-`features` panel takes the same `filter`. A feature passing
-two marks draws in each. A feature passing none is not drawn in the alignment
-and shows no tooltip there. The filter dialog and a click on a legend row take
-features out before any mark reads them.
+`features` panel takes the same `filter`. A feature passing two marks draws in
+each. A feature passing none is not drawn in the alignment and shows no tooltip
+there. The filter dialog and a click on a legend row take features out before
+any mark reads them.
 
 `encoding.color` reads a field of the feature table through a color object, or
 holds one color as `{"value": "#bbbbbb"}`. A mark with no `color` takes the
@@ -1513,19 +1513,20 @@ sub-row layout, as `[{"mark": "features", "position": "pile"}]`, where a mark
 piles. **Show annotations** turns every mark on and off.
 
 `model.markProblems` lists `marks` that is no list, a `mark` other than
-`features`, a `filter` that is no list, a `band` outside 0 to 1, a height of 0 or less, a `position` other
-than `overlap` or `pile`, which draws as `overlap`, a filter naming no field or
-no test, and a member the mark does not read, each with its `record`
-(`marks[1]`), its `slot` and a message. The mark draws with that member left
-out, a record of another mark draws nothing, and `react-msaview-cli export-svg`
-prints each problem to stderr beside the scale problems.
+`features`, a `filter` that is no list, a `band` outside 0 to 1, a height of 0
+or less, a `position` other than `overlap` or `pile`, which draws as `overlap`,
+a filter naming no field or no test, and a member the mark does not read, each
+with its `record` (`marks[1]`), its `slot` and a message. The mark draws with
+that member left out, a record of another mark draws nothing, and
+`react-msaview-cli export-svg` prints each problem to stderr beside the scale
+problems.
 
 A member of the `labels`, `branches`, `nodes` or top-level `encoding` part, of
 `rows.color`, or of a `rowPanels` or `columnTracks` record or its `encoding`,
 that the viewer does not read is listed in `model.dataWarnings` as
 `rowPanels[0]: wide is not read here: the viewer reads mark, encoding, width, name`,
-and a retired member under its 13.0 spelling. A top-level snapshot key no property
-of the view reads is listed the same way, as
+and a retired member under its 13.0 spelling. A top-level snapshot key no
+property of the view reads is listed the same way, as
 `colourScheme is no property of the view, so nothing reads it`. A `show`,
 `lengths`, `align` or `height` of the `labels`, `branches`, `nodes`, `overview`,
 `legend` or `residues.letters` part, or a `residues`, `encoding` or `facet` that
@@ -1835,10 +1836,11 @@ value must pass both; `noneOf` lists the values left out. A number member
 matches the value read as a number, so `1` matches `"1.0"`, and a text member
 matches the value's text. The bounds compare the value as a number. A row with
 no value for the field fails every test but `noneOf` and `valid: false`, which
-keeps exactly those rows, and `valid: true` keeps the rest. 12.x's `range: [min,
-max]` lifts into `gte` and `lte` on load, a `null` end left out, and a `null`
-`oneOf` member, R's NA, leaves the list; `liftedSpellings` lists each `range`. A filter that does not read, such
-as `{field: "year", gte: "2010"}`, is left out and the header names it; a member
+keeps exactly those rows, and `valid: true` keeps the rest. 12.x's
+`range: [min, max]` lifts into `gte` and `lte` on load, a `null` end left out,
+and a `null` `oneOf` member, R's NA, leaves the list; `liftedSpellings` lists
+each `range`. A filter that does not read, such as
+`{field: "year", gte: "2010"}`, is left out and the header names it; a member
 that is not a test beside one that is, such as `label`, is named and the tests
 apply. An `equal` beside `oneOf` applies both and is named too: where `oneOf`
 lists the `equal` value the pair keeps what `equal` alone keeps, and where it

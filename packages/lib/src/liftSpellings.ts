@@ -123,7 +123,8 @@ function rangeEnd(end: unknown) {
 
 /** a 12.x predicate `range`'s two ends, each a number or null, or undefined where it holds no such pair */
 function rangeEnds(range: unknown) {
-  const ends = Array.isArray(range) && range.length === 2 ? range.map(rangeEnd) : []
+  const ends =
+    Array.isArray(range) && range.length === 2 ? range.map(rangeEnd) : []
   const [low, high] = ends
   return ends.length === 2 && low !== undefined && high !== undefined
     ? { low, high }
@@ -148,7 +149,9 @@ function liftRange(filter: Spelled) {
             ? {}
             : {
                 lte:
-                  typeof lte === 'number' ? Math.min(lte, ends.high) : ends.high,
+                  typeof lte === 'number'
+                    ? Math.min(lte, ends.high)
+                    : ends.high,
               }),
         },
         'range',
@@ -538,19 +541,26 @@ function rangeSpellings(filters: unknown, path: string) {
 function recordSpellings(snapshot: Spelled) {
   const rows = isRecord(snapshot.rows) ? snapshot.rows : noMembers
   return [
-    ...rangeSpellings(rows.filter ?? rowTransformOf(snapshot).filter, 'rows.filter'),
+    ...rangeSpellings(
+      rows.filter ?? rowTransformOf(snapshot).filter,
+      'rows.filter',
+    ),
     ...listOf(snapshot.marks).flatMap((mark, i) =>
       isRecord(mark)
         ? [
             ...rangeSpellings(mark.filter, `marks[${i}].filter`),
             ...(markHeight(mark) === mark
               ? []
-              : [{ from: `marks[${i}].height`, to: `marks[${i}].mark.height` }]),
+              : [
+                  { from: `marks[${i}].height`, to: `marks[${i}].mark.height` },
+                ]),
           ]
         : [],
     ),
     ...listOf(snapshot.rowPanels).flatMap((panel, i) =>
-      isRecord(panel) ? rangeSpellings(panel.filter, `rowPanels[${i}].filter`) : [],
+      isRecord(panel)
+        ? rangeSpellings(panel.filter, `rowPanels[${i}].filter`)
+        : [],
     ),
     ...listOf(snapshot.columnTracks).flatMap((track, i) =>
       isRecord(track) &&
