@@ -191,30 +191,28 @@ async function shootAndCommit(page, outName) {
 }
 
 // Read the MSA model state for the assertions, and (when asked) scroll the
-// alignment so the highlighted column is centered; otherwise the figure opens
-// on the N-terminus with the highlighted column off-screen.
-function inspectAndCenter(page, { expectCol, centerCol, queryName, center }) {
+// alignment so the first column-span highlight is centered; otherwise the
+// figure opens on the N-terminus with the highlight off-screen.
+function inspectAndCenter(page, { queryName, center }) {
   return page.evaluate(
-    (expectedCol, centeredCol, query, shouldCenter) => {
+    (query, shouldCenter) => {
       const msa = window.JBrowseRootModel.session.views.find(
         v => v.type === 'MsaView',
       )
       const queryRow = msa.rowSequences.find(r => r[0] === query)?.[1]
-      // center on centerCol (the middle of a highlighted domain band) rather
-      // than the first highlighted column, so a wide band reads centered
-      const col = centeredCol ?? expectedCol
+      const band = msa.resolvedHighlights.find(h => h.startCol !== undefined)
+      // the middle of the band, so a wide one reads centered
+      const col = band
+        ? Math.floor((band.startCol + band.endCol) / 2)
+        : undefined
       if (shouldCenter && col !== undefined) {
         msa.setScrollX(msa.msaAreaWidth / 2 - col * msa.colWidth)
       }
       return {
         connected: !!msa.connectedView,
-        colChar:
-          expectedCol !== undefined ? queryRow?.[expectedCol] : undefined,
-        highlightedColumns: [...(msa.highlightedColumns ?? [])],
+        colChar: band ? queryRow?.[band.startCol] : undefined,
       }
     },
-    expectCol,
-    centerCol,
     queryName,
     center,
   )
@@ -256,21 +254,13 @@ function checkProteinExpectations(fig, result) {
   return problems
 }
 
-function checkExpectations(fig, result, expectCol) {
+function checkExpectations(fig, result) {
   const problems = []
   if (fig.expect?.connected && !result.connected) {
     problems.push('connectedView did not resolve')
   }
   if (fig.expect?.colChar && result.colChar !== fig.expect.colChar) {
     problems.push(`column char ${result.colChar} != ${fig.expect.colChar}`)
-  }
-  if (
-    expectCol !== undefined &&
-    !result.highlightedColumns.includes(expectCol)
-  ) {
-    problems.push(
-      `highlightedColumns [${result.highlightedColumns}] missing ${expectCol}`,
-    )
   }
   return problems
 }
@@ -282,10 +272,6 @@ async function captureFigure(browser, fig, ctx, links) {
     throw new Error(`docs link '${fig.link}' not found in jbrowseLinks.ts`)
   }
   const msaView = decodeSpec(realUrl).views.find(v => v.type === 'MsaView')
-  const highlightCols = msaView?.highlightColumns ?? []
-  const expectCol = highlightCols[0]
-  // for a multi-column domain band, center on its middle column
-  const centerCol = highlightCols[Math.floor(highlightCols.length / 2)]
   const localUrl = localizeUrl(realUrl, ctx)
 
   const page = await browser.newPage()
@@ -305,13 +291,11 @@ async function captureFigure(browser, fig, ctx, links) {
 
     if (fig.expect || fig.centerHighlight) {
       const result = await inspectAndCenter(page, {
-        expectCol,
-        centerCol,
         queryName: msaView?.querySeqName,
         center: !!fig.centerHighlight,
       })
       await delay(1500)
-      const problems = checkExpectations(fig, result, expectCol)
+      const problems = checkExpectations(fig, result)
       if (problems.length > 0) {
         throw new Error(problems.join('; '))
       }
