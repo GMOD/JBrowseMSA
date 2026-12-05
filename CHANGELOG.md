@@ -4,6 +4,24 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.0.0](https://github.com/GMOD/JBrowseMSA/compare/v12.2.0...v13.0.0) (2026-12-05)
+
+### Bug Fixes
+
+- The CLI test and the structure-linked website viewer read the 13.0 spellings, a spec's padded values spread a typed list, and the changed files take oxfmt's format ([5160425](https://github.com/GMOD/JBrowseMSA/commit/51604255fcb55a5d9233f07fe8e0932d93b0cf03))
+- A feature's own kind wins over the derived one; range: [null, null] lifts to valid: true and a range beside a mistyped bound stays to be named; liftedSpellings says what each range and R null became, lists an 11.x mark's height, lists scrollZoomAxis only where scrollZoom: true reads it and names it otherwise, and leaves out a track color the lift drops beside 11.x encoding.fill, which the spec refuses as it refuses one beside encoding.color; and the doc comments say 13.0 ([42c92e8](https://github.com/GMOD/JBrowseMSA/commit/42c92e8e9b245045809e01ce0ac9c5a5b2474c39))
+
+### Documentation
+
+- The README keeps what the viewer is, the two quick starts and a list of the docs, and DEVELOPING.md takes its packages, commands, deployment and release sections; pnpm autogen writes the packages table there from each package.json's name and description, which the hand table's seven packages lacked and which left packages/python and packages/structure out; docs/layers.md drops Upgrading from 11 and its tables of 11.x spellings, so the page describes the 12 grammar alone; packages/lib/docs/refactoring_opportunities.md goes, naming a file and lookups the tree code no longer has; and tests fail when the packages table is stale, a package states no description, DEVELOPING.md names a pnpm script no package.json has, docs/urlparams.md's shorthand table and the generated MsaSpec reference disagree, or docs/ holds a sixth page beside the tutorials ([49481c2](https://github.com/GMOD/JBrowseMSA/commit/49481c2504ce0bfa4a5b5fc3fcebd14631d0b122))
+- Docs/r-package.md is synced from ggmsaview without its list of 0.4 spellings, whose link to this site's removed upgrade tables led nowhere ([de224d3](https://github.com/GMOD/JBrowseMSA/commit/de224d36d52ffd036c389b722ff65edabd9cbb3e))
+- The layers, user guide, tutorials, screenshot specs, showcase and agent docs write the 13.0 spellings, and the grammar note records what the host settled ([561bce0](https://github.com/GMOD/JBrowseMSA/commit/561bce04405cb6462f97ba1aa192b6b282fc64a2))
+- The F12 figure writes highlights, residues and labels in place of highlightColumns, residueColor and labelsAlignRight, and the JBrowse figure driver centers on the first resolved highlight in place of the snapshot's highlightColumns ([5409d85](https://github.com/GMOD/JBrowseMSA/commit/5409d85bc421ff49376a1e37218420e5ca8f7cde))
+
+### Features
+
+- **BREAKING** A predicate is the host's FieldPredicate, with noneOf and 12.x range lifted into gte and lte; the key's collapse is legend.show; scrollZoom is false or the axis a plain wheel zooms; a mark's height lives in its definition, mark: {type, height}; the snapshot's highlightColumns goes; kind is a derived feature field and featureField is exported; a filter that is no list, an unknown residue scheme, a value or name beside a field, a column track's color field and a part of the wrong type are named; handing the cells over keeps a written letters channel; setRowSort reads rows as the viewer does; liftedSpellings lists each 12.x spelling a load read ([f7f564e](https://github.com/GMOD/JBrowseMSA/commit/f7f564e6586ec5e4811b14aa8b435ffe1c4cefb5))
+
 ## [12.2.0](https://github.com/GMOD/JBrowseMSA/compare/v12.1.0...v12.2.0) (2026-12-04)
 
 ### Bug Fixes
