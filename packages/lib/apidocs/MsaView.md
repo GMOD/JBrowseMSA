@@ -233,10 +233,7 @@ draw each `-` gap as a thin line through the middle of its row, the way a genome
 browser draws a deletion in a read; a `.` cell is left as it is
 
 ```ts
-gapsAsLines: stripDefault(
-    types.boolean,
-    defaults.gapsAsLines ?? false,
-  )
+gapsAsLines: stripDefault(types.boolean, defaults.gapsAsLines ?? false)
 ```
 
 #### property: gffFilehandle
