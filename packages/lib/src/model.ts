@@ -77,6 +77,7 @@ import {
   coordinateRulerTicks,
   rulerFontSize,
 } from './components/tracks/rulerTicks.ts'
+import { textPanelPadding } from './components/rowpanels/renderTextPanel.ts'
 import { cladeGutterWidth } from './components/tree/cladeBrackets.ts'
 import { scaleBarLength } from './components/tree/scaleBar.ts'
 import {
@@ -2864,13 +2865,33 @@ function stateModelFactory({
 
       /**
        * #getter
+       * the width of each drawn row panel, a `fit` text panel's the widest of
+       * its texts at the size it draws at most, plus its padding
+       */
+      get rowPanelWidths() {
+        const size = self.textSize('base', labelFitFontSize)
+        return self.drawnRowPanels.map(({ panel }) =>
+          rowPanelWidth(
+            panel,
+            self,
+            ({ encoding }) =>
+              Math.ceil(
+                widestLabel(
+                  [...rowTexts(this.rowData, encoding.text.field).values()],
+                  text => self.measureText(text, size),
+                ),
+              ) +
+              2 * textPanelPadding,
+          ),
+        )
+      },
+      /**
+       * #getter
        * the pixel column the row panels occupy between the tree and the
        * alignment, the sum of each record's width
        */
       get rowPanelsWidth() {
-        return sum(
-          self.drawnRowPanels.map(({ panel }) => rowPanelWidth(panel, self)),
-        )
+        return sum(this.rowPanelWidths)
       },
       /**
        * #getter
@@ -6391,7 +6412,7 @@ function stateModelFactory({
         const scales = this.rowPanelScales
         let offsetX = 0
         return self.drawnRowPanels.map(({ panel, index }, drawn) => {
-          const width = rowPanelWidth(panel, self)
+          const width = self.rowPanelWidths[drawn]!
           const base = { id: `rowpanel-${index}`, width, offsetX }
           offsetX += width
           const scale = scales[drawn]!

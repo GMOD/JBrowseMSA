@@ -7,7 +7,7 @@ import type { ResolvedTextPanel } from '../../types.ts'
 import type { RenderCtx } from '../renderCtx.ts'
 import type { Theme } from '@mui/material'
 
-const padding = 2
+export const textPanelPadding = 2
 
 /**
  * The font a text panel draws at: the rows' font where the widest text fits
@@ -19,7 +19,7 @@ export function textPanelFontSize(
   panel: Pick<ResolvedTextPanel, 'width' | 'widestText'>,
   rowFontSize: number,
 ) {
-  const room = panel.width - 2 * padding
+  const room = panel.width - 2 * textPanelPadding
   const fitting =
     panel.widestText > 0
       ? Math.floor((labelFitFontSize * room) / panel.widestText)
@@ -65,7 +65,7 @@ export function renderTextPanel({
   ctx.font = `${fontSize}px ${model.fontFace.family}`
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  const room = panel.width - 2 * padding
+  const room = panel.width - 2 * textPanelPadding
   const measure = (t: string) => ctx.measureText(t).width
   const cut = measure(ellipsis) <= room ? ellipsis : ''
   for (const leaf of getVisibleLeaves({ model, offsetY, blockSizeY: by })) {
@@ -77,7 +77,7 @@ export function renderTextPanel({
       // fontSize/4 below the row center, the baseline the tree labels share
       ctx.fillText(
         text || (value && cut),
-        padding,
+        textPanelPadding,
         leaf.x! + fontSize / 4,
       )
     }

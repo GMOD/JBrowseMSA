@@ -346,12 +346,13 @@ export interface RowPointSpec extends RowValueSpec {
 /**
  * A `rowData` field printed beside each row in the panel's width, colored
  * through `encoding.color` where one is set. `width` defaults to 80, and
- * `name` to the field.
+ * `name` to the field. A `width` of `fit` takes the width of the widest text
+ * at the size the panel draws at most, plus its padding.
  */
 export interface RowTextSpec {
   mark: 'text'
   encoding: { text: FieldChannel; color?: ColorChannel }
-  width?: number
+  width?: number | 'fit'
   name?: string
 }
 

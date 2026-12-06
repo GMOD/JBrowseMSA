@@ -18,6 +18,7 @@ import type {
   RowFeaturesSpec,
   RowPanelSpan,
   RowPanelSpec,
+  RowTextSpec,
 } from './types.ts'
 
 // the fill of a span under a scale that gives its value no color, such as a
@@ -28,10 +29,6 @@ export const UNSCALED_FEATURE = '#d9d9d9'
 // its own in a `features` panel
 const laneOverlap = 0.1
 
-// a row panel's own width, or a default: the row height, which makes a rect
-// cell square, a gene neighborhood's width for a features panel, and 80 for a
-// bar, point or text panel. The row height is read only when used, so a panel
-// with a width of its own does not recompute on a vertical zoom
 const rowPanelMarks: readonly RowPanelSpec['mark'][] = [
   'rect',
   'features',
@@ -45,18 +42,27 @@ export function drawsRowPanel(panel: RowPanelSpec) {
   return rowPanelMarks.includes(panel.mark)
 }
 
+/**
+ * A row panel's own width, `fitWidth` of a text panel whose width is `fit`, or
+ * a default: the row height, which makes a rect cell square, a gene
+ * neighborhood's width for a features panel, and 80 for a bar, point or text
+ * panel. The row height is read only when used, so a panel with a width of its
+ * own does not recompute on a vertical zoom.
+ */
 export function rowPanelWidth(
   panel: RowPanelSpec,
   view: { rowHeight: number },
+  fitWidth: (panel: RowTextSpec) => number,
 ) {
-  return (
-    panel.width ??
-    (panel.mark === 'features'
-      ? defaultFeaturePanelWidth
-      : panel.mark === 'rect'
-        ? view.rowHeight
-        : defaultValuePanelWidth)
-  )
+  return panel.mark === 'text' && panel.width === 'fit'
+    ? fitWidth(panel)
+    : typeof panel.width === 'number'
+      ? panel.width
+      : panel.mark === 'features'
+        ? defaultFeaturePanelWidth
+        : panel.mark === 'rect'
+          ? view.rowHeight
+          : defaultValuePanelWidth
 }
 
 // one row of the row table as the channels read it. A number or a boolean
