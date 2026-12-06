@@ -49,6 +49,8 @@ export type { RulerTick } from './components/tracks/rulerTicks.ts'
 export {
   type MsaViewDefaults,
   type MsaViewModel,
+  type TextRole,
+  type TextStyle,
   default as MSAModelF,
 } from './model.ts'
 export type { MSAFormat, MSAParserType } from 'msa-parsers'
