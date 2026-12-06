@@ -2246,7 +2246,7 @@ rowPanelsWidth: number
 #### getter: rowPanelWidths
 
 the width of each drawn row panel, a `fit` text panel's the widest of its texts
-at the size it draws at most, plus its padding
+at the size it draws, plus its padding
 
 ```ts
 rowPanelWidths: number[]
