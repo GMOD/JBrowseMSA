@@ -1,8 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import React from 'react'
 
-import { when } from 'mobx'
+import { runInAction, when } from 'mobx'
 
+import { axisFontSize } from './components/axis.ts'
 import { visibleRowRange } from './components/getVisibleLeaves.ts'
 import MinimapSVG from './components/minimap/MinimapSVG.tsx'
 import { rasterApplies, rasterImageHref } from './components/msa/msaRaster.ts'
@@ -20,28 +21,26 @@ import {
 } from './components/rowpanels/headerLayout.ts'
 import { renderRowPanel } from './components/rowpanels/renderRowPanel.ts'
 import { renderAllTracks } from './components/tracks/drawTracks.ts'
-import ScaleBarSVG from './components/tree/ScaleBarSVG.tsx'
+import ScaleBarSVG, {
+  scaleBarFontSize,
+} from './components/tree/ScaleBarSVG.tsx'
 import { cladeLabelBoxes } from './components/tree/cladeBrackets.ts'
 import { ellipsize } from './components/tree/ellipsize.ts'
 import { renderTreeCanvas } from './components/tree/renderTreeCanvas.ts'
 import { renderTreeOverview } from './components/tree/renderTreeOverview.ts'
 import { treeScaleBarHeight } from './constants.ts'
 import {
-  LEGEND_CHAR_W,
-  LEGEND_FONT,
   LEGEND_GRADIENT_H,
   LEGEND_PAD,
-  LEGEND_ROW_H,
-  LEGEND_SWATCH,
-  LEGEND_TEXT_X,
   exportLegendEntries,
   exportPageSize,
   getLayout,
   legendHeight,
   legendLines,
+  legendMetrics,
+  legendRowFont,
   legendRowHeight,
 } from './exportLayout.ts'
-import { measureTextCanvas } from './measureTextCanvas.ts'
 import { renderToStaticMarkup, svgSafeColors } from './renderToStaticMarkup.ts'
 import { outlineColor } from './util.ts'
 
@@ -68,15 +67,25 @@ export async function renderToSvg(model: MsaViewModel, opts: ExportSvgOptions) {
   // The layers register themselves here instead, and their markup is spliced
   // into the page as strings.
   const layers = new Map<string, ContextType>()
-  const markup = renderToStaticMarkup(
-    <MsaSvg
-      model={model}
-      theme={opts.theme}
-      Context={Context}
-      layout={getLayout(model, opts)}
-      layers={layers}
-    />,
-  )
+  const live = model.text
+  // one action, so the view's own text style is back before any reaction or
+  // render sees the export's
+  const markup = runInAction(() => {
+    model.setText(opts.text ?? live)
+    try {
+      return renderToStaticMarkup(
+        <MsaSvg
+          model={model}
+          theme={opts.theme}
+          Context={Context}
+          layout={getLayout(model, opts)}
+          layers={layers}
+        />,
+      )
+    } finally {
+      model.setText(live)
+    }
+  })
   // innerHTML serializes as HTML, and an XML parser rejects its &nbsp;
   return svgSafeColors(
     markup.replaceAll(/<g data-layer="([^"]+)"><\/g>/g, (match, id: string) => {
@@ -123,9 +132,9 @@ function MsaSvg({
       xmlns="http://www.w3.org/2000/svg"
       xmlnsXlink="http://www.w3.org/1999/xlink"
       viewBox={`0 0 ${totalWidth} ${height}`}
-      // the canvas layers name sans-serif on each glyph; the legend, labels
+      // the canvas layers name the family on each glyph; the legend, labels
       // and headers inherit it here instead of an editor's default serif
-      fontFamily="sans-serif"
+      fontFamily={model.fontFace.family}
     >
       {/* every layer below draws in the theme's colors, so the page has to be
           the theme's background too -- a hardcoded white one turns a dark-theme
@@ -232,6 +241,7 @@ function TreeScaleBarSVG({
         marginLeft={marginLeft}
         y={treeOverviewHeight + treeScaleBarHeight}
         color={theme.palette.text.primary}
+        fontSize={model.textSize('small', scaleBarFontSize)}
       />
     </g>
   )
@@ -261,22 +271,24 @@ function RowPanelHeadersSVG({
   layers: LayerMap
 }) {
   const { resolvedRowPanels, effectiveTreeAreaWidth, fontSize, id } = model
+  const { family } = model.fontFace
   const color = theme.palette.text.primary
+  const headerFont = model.textSize('base', headerFontSize(fontSize))
+  const axisFont = { size: model.textSize('small', axisFontSize), family }
   return resolvedRowPanels.length === 0 ? null : (
     <g id="rowpanel-headers">
       {resolvedRowPanels.map((panel, i) => {
         const { axis } = panel
         const left = effectiveTreeAreaWidth + panel.offsetX
         const y = bandHeight - 4 - (axis ? headerAxisHeight : 0)
-        const headerFont = headerFontSize(fontSize)
-        const across = headerRunsAcross(panel, headerFont)
+        const across = headerRunsAcross(panel, headerFont, family)
         const size = across ? headerFont : Math.min(headerFont, panel.width)
         const center = left + panel.width / 2
         const x = across ? center : center + size / 3
         const room = across ? panel.width : y - LEGEND_PAD
         const ctx = axis
           ? drawn(new Context(panel.width, headerAxisHeight), c => {
-              drawHeaderAxis(c, axis, color)
+              drawHeaderAxis(c, axis, color, axisFont)
             })
           : undefined
         return (
@@ -292,7 +304,7 @@ function RowPanelHeadersSVG({
                 fill={color}
               >
                 {
-                  ellipsize(t => measureTextCanvas(t, size), panel.header, room)
+                  ellipsize(t => model.measureText(t, size), panel.header, room)
                     .text
                 }
               </text>
@@ -318,8 +330,8 @@ function RowPanelHeadersSVG({
 // Each bracket's label in the gutter beside its bar, where the live view
 // puts it (see CladeLabels). The canvas layer draws the bar; a label longer
 // than the gutter or the clade is clipped, since text that overruns runs off
-// the figure. cladeGutterWidth sizes the gutter with the same
-// measureTextCanvas, so a label the gutter holds keeps every character.
+// the figure. cladeGutterWidth sizes the gutter with the same measureText,
+// so a label the gutter holds keeps every character.
 function CladeLabelsSVG({
   model,
   theme,
@@ -350,7 +362,7 @@ function CladeLabelsSVG({
           >
             {
               ellipsize(
-                t => measureTextCanvas(t, fontSize),
+                t => model.measureText(t, fontSize),
                 box.label,
                 box.horizontal ? box.width : box.height,
               ).text
@@ -374,15 +386,17 @@ function LegendSVG({
   width: number
 }) {
   const rows = exportLegendEntries(model)
-  const boxHeight = legendHeight(rows, width)
+  const metrics = legendMetrics(model)
+  const { itemFont, rowHeight, swatch, textX, measure } = metrics
+  const boxHeight = legendHeight(rows, width, metrics)
   const ink = theme.palette.text.primary
   // the column is capped at LEGEND_MAX_W, so a name too long for it is
   // clipped here, where it would otherwise run off the figure
-  const clip = (text: string, x: number) =>
-    ellipsize(t => t.length * LEGEND_CHAR_W, text, width - x - LEGEND_PAD).text
+  const clip = (text: string, x: number, size: number) =>
+    ellipsize(t => measure(t, size), text, width - x - LEGEND_PAD).text
   const barWidth = width - 4 - LEGEND_PAD * 2
   const tops = rows.reduce<number[]>(
-    (acc, row, i) => [...acc, acc[i]! + legendRowHeight(row, width)],
+    (acc, row, i) => [...acc, acc[i]! + legendRowHeight(row, width, metrics)],
     [LEGEND_PAD],
   )
   return (
@@ -398,20 +412,16 @@ function LegendSVG({
       />
       {rows.map((row, i) => {
         const y = tops[i]!
-        const baseline = y + LEGEND_SWATCH - 1
-        const barTop = y + (row.label ? LEGEND_ROW_H : 0) + 2
-        const labelY = barTop + LEGEND_GRADIENT_H + LEGEND_FONT
+        const baseline = y + swatch - 1
+        const barTop = y + (row.label ? rowHeight : 0) + 2
+        const labelY = barTop + LEGEND_GRADIENT_H + itemFont
+        const font = legendRowFont(row, metrics)
         const gradientId = `${model.id}-legend-gradient-${i}`
         return row.gradient ? (
           <g key={row.key}>
             {row.label ? (
-              <text
-                x={LEGEND_PAD}
-                y={baseline}
-                fontSize={LEGEND_FONT}
-                fill={ink}
-              >
-                {clip(row.label, LEGEND_PAD)}
+              <text x={LEGEND_PAD} y={baseline} fontSize={font} fill={ink}>
+                {clip(row.label, LEGEND_PAD, font)}
               </text>
             ) : null}
             <defs>
@@ -432,13 +442,13 @@ function LegendSVG({
               height={LEGEND_GRADIENT_H}
               fill={`url(#${gradientId})`}
             />
-            <text x={LEGEND_PAD} y={labelY} fontSize={LEGEND_FONT} fill={ink}>
+            <text x={LEGEND_PAD} y={labelY} fontSize={itemFont} fill={ink}>
               {row.gradient.minLabel}
             </text>
             <text
               x={LEGEND_PAD + barWidth}
               y={labelY}
-              fontSize={LEGEND_FONT}
+              fontSize={itemFont}
               fill={ink}
               textAnchor="end"
             >
@@ -451,23 +461,23 @@ function LegendSVG({
               <rect
                 x={LEGEND_PAD}
                 y={y}
-                width={LEGEND_SWATCH}
-                height={LEGEND_SWATCH}
+                width={swatch}
+                height={swatch}
                 fill={row.color}
                 stroke={outlineColor(row.color)}
               />
             ) : null}
-            {legendLines(row, width).map((line, n) => (
+            {legendLines(row, width, metrics).map((line, n) => (
               <text
                 key={n}
-                x={row.kind === 'swatch' ? LEGEND_TEXT_X : LEGEND_PAD}
-                y={baseline + n * LEGEND_ROW_H}
-                fontSize={LEGEND_FONT}
+                x={row.kind === 'swatch' ? textX : LEGEND_PAD}
+                y={baseline + n * rowHeight}
+                fontSize={font}
                 fontWeight={row.kind === 'title' ? 'bold' : undefined}
                 fontStyle={row.kind === 'note' ? 'italic' : undefined}
                 fill={row.kind === 'note' ? theme.palette.text.secondary : ink}
               >
-                {clip(line, row.kind === 'swatch' ? LEGEND_TEXT_X : LEGEND_PAD)}
+                {clip(line, row.kind === 'swatch' ? textX : LEGEND_PAD, font)}
               </text>
             ))}
           </g>
@@ -676,13 +686,19 @@ function TrackLabelsSVG({
   model: MsaViewModel
   theme: Theme
 }) {
-  const { shownTracks, effectiveTreeAreaWidth, fontSize, labelsShown } = model
-  if (!labelsShown) {
+  const {
+    shownTracks,
+    effectiveTreeAreaWidth,
+    fontSize,
+    labelsShown,
+    trackLabelsShown,
+  } = model
+  if (!labelsShown || !trackLabelsShown) {
     return null
   }
   const labels = shownTracks.map((track, i) => {
     const { id, name, height } = track.model
-    const size = Math.min(height, fontSize)
+    const size = model.textSize('small', Math.min(height, fontSize))
     const top = shownTracks
       .slice(0, i)
       .reduce((acc, t) => acc + t.model.height, 0)

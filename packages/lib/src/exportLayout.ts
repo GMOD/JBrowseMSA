@@ -2,7 +2,7 @@ import { treeScaleBarHeight } from './constants.ts'
 import { legendEntries, withoutHidden } from './legendSpec.ts'
 
 import type { LegendEntry } from './legendSpec.ts'
-import type { MsaViewModel } from './model.ts'
+import type { MsaViewModel, TextStyle } from './model.ts'
 import type { Theme } from '@mui/material'
 
 export interface ExportSvgOptions {
@@ -10,6 +10,8 @@ export interface ExportSvgOptions {
   includeMinimap?: boolean
   includeTracks?: boolean
   exportType: ExportType
+  /** a text style for this export alone, in place of the view's `text` */
+  text?: TextStyle
 }
 
 /**
@@ -28,7 +30,6 @@ export const LEGEND_FONT = 12
 export const LEGEND_CHAR_W = 7
 
 export const LEGEND_MAX_W = 360
-export const LEGEND_TEXT_X = LEGEND_PAD + LEGEND_SWATCH + 6
 export const LEGEND_GRADIENT_W = 120
 export const LEGEND_GRADIENT_H = 10
 
@@ -40,40 +41,75 @@ export function exportLegendEntries(model: MsaViewModel) {
   return legendEntries({ sections: withoutHidden(model.legends) })
 }
 
-function entryWidth(entry: LegendEntry) {
-  const text = entry.label.length * LEGEND_CHAR_W
+/**
+ * The sizes the exported legend draws at and how it measures its text. With
+ * no `text` on the view, the LEGEND_ constants and LEGEND_CHAR_W a character;
+ * under a text style, items at the small role and titles at the base, rows
+ * scaled with the base, and widths measured in its family.
+ */
+export function legendMetrics(
+  model: Pick<MsaViewModel, 'text' | 'textSize' | 'measureText'>,
+) {
+  const itemFont = model.textSize('small', LEGEND_FONT)
+  const titleFont = model.textSize('base', LEGEND_FONT)
+  const rowHeight = Math.ceil((titleFont * LEGEND_ROW_H) / LEGEND_FONT)
+  const swatch = Math.min(LEGEND_SWATCH, rowHeight - 4)
+  return {
+    itemFont,
+    titleFont,
+    rowHeight,
+    swatch,
+    textX: LEGEND_PAD + swatch + 6,
+    measure: model.text
+      ? (text: string, fontSize: number) => model.measureText(text, fontSize)
+      : (text: string) => text.length * LEGEND_CHAR_W,
+  }
+}
+
+export type LegendMetrics = ReturnType<typeof legendMetrics>
+
+/** the size a legend row's text draws at */
+export function legendRowFont(entry: LegendEntry, metrics: LegendMetrics) {
+  return entry.kind === 'title' ? metrics.titleFont : metrics.itemFont
+}
+
+function entryWidth(entry: LegendEntry, metrics: LegendMetrics) {
+  const { measure, itemFont, textX } = metrics
+  const text = measure(entry.label, legendRowFont(entry, metrics))
   const { gradient } = entry
   return gradient
     ? LEGEND_PAD * 2 +
         Math.max(
           LEGEND_GRADIENT_W,
           text,
-          (gradient.minLabel.length + gradient.maxLabel.length + 2) *
-            LEGEND_CHAR_W,
+          measure(`${gradient.minLabel}  ${gradient.maxLabel}`, itemFont),
         )
-    : LEGEND_TEXT_X + LEGEND_PAD + text
+    : textX + LEGEND_PAD + text
 }
 
 // a note wraps to the column the other rows size, rather than widening it
-function getLegendWidth(rows: LegendEntry[]) {
+function getLegendWidth(rows: LegendEntry[], metrics: LegendMetrics) {
   const widest = rows
     .filter(r => r.kind !== 'note')
-    .reduce((a, r) => Math.max(a, entryWidth(r)), 0)
+    .reduce((a, r) => Math.max(a, entryWidth(r, metrics)), 0)
   return Math.min(LEGEND_MAX_W, Math.max(120, widest))
 }
 
 /** the lines a row's text takes in a column `width` wide */
-export function legendLines(entry: LegendEntry, width: number) {
-  const perLine = Math.max(
-    8,
-    Math.floor((width - LEGEND_PAD * 2) / LEGEND_CHAR_W),
-  )
+export function legendLines(
+  entry: LegendEntry,
+  width: number,
+  metrics: LegendMetrics,
+) {
+  const room = Math.max(8 * LEGEND_CHAR_W, width - LEGEND_PAD * 2)
+  const size = legendRowFont(entry, metrics)
   const lines: string[] = []
   if (entry.kind === 'note') {
     for (const word of entry.label.split(' ')) {
       const last = lines.at(-1)
-      if (last !== undefined && last.length + word.length + 1 <= perLine) {
-        lines[lines.length - 1] = `${last} ${word}`
+      const joined = `${last} ${word}`
+      if (last !== undefined && metrics.measure(joined, size) <= room) {
+        lines[lines.length - 1] = joined
       } else {
         lines.push(word)
       }
@@ -88,16 +124,25 @@ export function legendLines(entry: LegendEntry, width: number) {
  * a row's height: a line per line of text, and for a gradient its bar and
  * the end labels under it below the label line
  */
-export function legendRowHeight(entry: LegendEntry, width: number) {
+export function legendRowHeight(
+  entry: LegendEntry,
+  width: number,
+  metrics: LegendMetrics,
+) {
+  const { rowHeight } = metrics
   return entry.gradient
-    ? (entry.label ? LEGEND_ROW_H : 0) + 2 * LEGEND_ROW_H
-    : legendLines(entry, width).length * LEGEND_ROW_H
+    ? (entry.label ? rowHeight : 0) + 2 * rowHeight
+    : legendLines(entry, width, metrics).length * rowHeight
 }
 
-export function legendHeight(rows: LegendEntry[], width: number) {
+export function legendHeight(
+  rows: LegendEntry[],
+  width: number,
+  metrics: LegendMetrics,
+) {
   return (
     LEGEND_PAD * 2 +
-    rows.reduce((sum, row) => sum + legendRowHeight(row, width), 0)
+    rows.reduce((sum, row) => sum + legendRowHeight(row, width, metrics), 0)
   )
 }
 
@@ -146,7 +191,8 @@ export function getLayout(model: MsaViewModel, opts: ExportSvgOptions): Layout {
     !!opts.includeMinimap &&
     showHorizontalScrollbar
   const rows = exportLegendEntries(model)
-  const legendWidth = rows.length > 0 ? getLegendWidth(rows) : 0
+  const legendWidth =
+    rows.length > 0 ? getLegendWidth(rows, legendMetrics(model)) : 0
   const topHeight = Math.max(
     includeMinimap ? minimapHeight : 0,
     rowPanelsHeaderHeight,
@@ -236,7 +282,12 @@ export function exportPageSize(model: MsaViewModel, layout: Layout) {
       legendWidth > 0
         ? Math.max(
             height,
-            topHeight + legendHeight(exportLegendEntries(model), legendWidth),
+            topHeight +
+              legendHeight(
+                exportLegendEntries(model),
+                legendWidth,
+                legendMetrics(model),
+              ),
           )
         : height,
   }

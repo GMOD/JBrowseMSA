@@ -4,7 +4,7 @@ import { useTheme } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { treeScaleBarHeight as h } from '../../constants.ts'
-import ScaleBarSVG from './ScaleBarSVG.tsx'
+import ScaleBarSVG, { scaleBarFontSize } from './ScaleBarSVG.tsx'
 
 import type { MsaViewModel } from '../../model.ts'
 
@@ -29,6 +29,7 @@ const TreeRuler = observer(({ model }: { model: MsaViewModel }) => {
             marginLeft={marginLeft}
             y={h}
             color={theme.palette.text.primary}
+            fontSize={model.textSize('small', scaleBarFontSize)}
           />
         </svg>
       ) : null}
