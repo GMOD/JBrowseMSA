@@ -65,6 +65,20 @@ export function rowPanelWidth(
           : defaultValuePanelWidth
 }
 
+/** the header a row panel's strip draws: its `name`, else its field */
+export function rowPanelHeader(panel: RowPanelSpec) {
+  return (
+    panel.name ??
+    (panel.mark === 'features'
+      ? ''
+      : panel.mark === 'rect'
+        ? panel.encoding.color.field
+        : panel.mark === 'text'
+          ? panel.encoding.text.field
+          : panel.encoding.x.field)
+  )
+}
+
 // one row of the row table as the channels read it. A number or a boolean
 // reads as its string, the way a GFF value does, and null or an object drops
 export function stringFields(row: unknown) {

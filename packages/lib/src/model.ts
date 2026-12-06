@@ -70,6 +70,11 @@ import { valuePosition } from './components/axis.ts'
 import { packDomainLanes } from './components/msa/packDomainLanes.ts'
 import { visibleColRange } from './components/msa/visibleColRange.ts'
 import {
+  headerAxisHeight,
+  headerRunsAcross,
+} from './components/rowpanels/headerLayout.ts'
+import { textPanelPadding } from './components/rowpanels/renderTextPanel.ts'
+import {
   highlightTrackHeight,
   packHighlightBands,
 } from './components/tracks/highlightBands.ts'
@@ -77,7 +82,6 @@ import {
   coordinateRulerTicks,
   rulerFontSize,
 } from './components/tracks/rulerTicks.ts'
-import { textPanelPadding } from './components/rowpanels/renderTextPanel.ts'
 import { cladeGutterWidth } from './components/tree/cladeBrackets.ts'
 import { scaleBarLength } from './components/tree/scaleBar.ts'
 import {
@@ -137,6 +141,7 @@ import {
   featurePanelSpans,
   panelFilterWarnings,
   panelLanes,
+  rowPanelHeader,
   rowPanelWidth,
   stringFields,
 } from './featurePanels.ts'
@@ -2899,7 +2904,32 @@ function stateModelFactory({
        * no row panels and leaves the top area as it was
        */
       get rowPanelsHeaderHeight() {
-        return self.drawnRowPanels.length > 0 ? rowPanelHeaderHeight : 0
+        const { drawnRowPanels, text } = self
+        const size = text?.size
+        const { family } = self.fontFace
+        return drawnRowPanels.length === 0
+          ? 0
+          : size === undefined
+            ? rowPanelHeaderHeight
+            : Math.ceil(
+                Math.max(
+                  ...drawnRowPanels.map(({ panel }, drawn) => {
+                    const header = rowPanelHeader(panel)
+                    return panel.mark === 'bar' || panel.mark === 'point'
+                      ? size * 1.4 + headerAxisHeight
+                      : headerRunsAcross(
+                            { width: this.rowPanelWidths[drawn]!, header },
+                            size,
+                            family,
+                          )
+                        ? size * 1.4
+                        : Math.min(
+                            rowPanelHeaderHeight,
+                            self.measureText(header, size) + 6,
+                          )
+                  }),
+                ),
+              )
       },
       /**
        * #getter
