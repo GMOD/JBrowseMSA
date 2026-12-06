@@ -4,6 +4,20 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.1.0](https://github.com/GMOD/JBrowseMSA/compare/v13.0.0...v13.1.0) (2026-12-06)
+
+### Chores
+
+- The GitHub release body is the version's CHANGELOG.md section, as scripts/release-notes.sh prints it, where --generate-notes found no pull requests to list ([b048ba5](https://github.com/GMOD/JBrowseMSA/commit/b048ba5b5329e27858cd4c8ec5f069787a0a6b3d))
+
+### Documentation
+
+- Regenerate the MsaView API docs for gapsAsLines ([3925436](https://github.com/GMOD/JBrowseMSA/commit/3925436a07c306093ea65988f151967d1d49de2e))
+
+### Features
+
+- GapsAsLines draws each run of - in a row as a thin line through the middle of the row, at every zoom and in the SVG export, and leaves . as it is ([be6c8b8](https://github.com/GMOD/JBrowseMSA/commit/be6c8b875d78526ff0c43cb777b744ba59c3d339))
+
 ## [13.0.0](https://github.com/GMOD/JBrowseMSA/compare/v12.2.0...v13.0.0) (2026-12-05)
 
 ### Bug Fixes

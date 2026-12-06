@@ -1,7 +1,7 @@
 {
   "name": "msa-parsers",
   "description": "Parsers for multiple sequence alignment files: FASTA, Stockholm, Clustal, A3M and EMF",
-  "version": "13.0.0",
+  "version": "13.1.0",
   "license": "MIT",
   "type": "module",
   "repository": {
