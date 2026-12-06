@@ -133,7 +133,16 @@ const MainArea = observer(function ({ model }: { model: MsaViewModel }) {
 
 const View = observer(function ({ model }: { model: MsaViewModel }) {
   return (
-    <div style={{ position: 'relative', fontFamily: model.fontFamily }}>
+    <div
+      style={{
+        position: 'relative',
+        fontFamily: model.fontFamily,
+        // a canvas in the page takes the page's letter spacing, which the
+        // canvas that measures labels off the page does not, so a label
+        // measured to fit would be cut
+        letterSpacing: 'normal',
+      }}
+    >
       <TopArea model={model} />
       <TrackArea model={model} />
       <MainArea model={model} />
