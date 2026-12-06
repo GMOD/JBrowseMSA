@@ -2871,10 +2871,13 @@ function stateModelFactory({
       /**
        * #getter
        * the width of each drawn row panel, a `fit` text panel's the widest of
-       * its texts at the size it draws at most, plus its padding
+       * its texts at the size it draws, plus its padding
        */
       get rowPanelWidths() {
-        const size = self.textSize('base', labelFitFontSize)
+        const size =
+          self.text?.size === undefined
+            ? labelFitFontSize
+            : Math.min(self.textSize('base', labelFitFontSize), self.rowHeight)
         return self.drawnRowPanels.map(({ panel }) =>
           rowPanelWidth(
             panel,

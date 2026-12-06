@@ -102,16 +102,19 @@ test('setText leaves the snapshot as it was', () => {
   expect(getSnapshot(model)).not.toHaveProperty('text')
 })
 
-test('a text panel of width fit takes its widest text plus its padding', () => {
+test('a text panel of width fit takes its widest text at the size it draws, plus its padding', () => {
   const model = viewWith([textPanel])
   const fitAt = (size: number) =>
     Math.ceil(widest * size * CHAR_WIDTH_RATIO) + 4
   expect(model.rowPanelsWidth).toBe(fitAt(labelFitFontSize))
   expect(model.resolvedRowPanels[0]!.width).toBe(fitAt(labelFitFontSize))
 
+  model.setText({ size: 11 })
+  expect(model.rowPanelsWidth).toBe(fitAt(11))
+  expect(model.resolvedRowPanels[0]!.width).toBe(fitAt(11))
+
   model.setText({ size: 20 })
-  expect(model.rowPanelsWidth).toBe(fitAt(20))
-  expect(model.resolvedRowPanels[0]!.width).toBe(fitAt(20))
+  expect(model.rowPanelsWidth).toBe(fitAt(model.rowHeight))
 })
 
 test('the header band takes the height of its headers under a text size', () => {
