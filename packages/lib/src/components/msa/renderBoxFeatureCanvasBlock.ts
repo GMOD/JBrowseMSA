@@ -66,6 +66,7 @@ export function renderBoxFeatureCanvasBlock({
         labelOf: undefined,
         labelDrawn: undefined,
         contrastText,
+        family: model.fontFace.family,
         xMin: offsetX,
         xMax: offsetX + bx,
       })
@@ -74,6 +75,7 @@ export function renderBoxFeatureCanvasBlock({
       ctx,
       ...source,
       contrastText,
+      family: model.fontFace.family,
       xMin: offsetX,
       xMax: offsetX + bx,
     })

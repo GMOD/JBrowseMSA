@@ -4,6 +4,7 @@ import { observer } from 'mobx-react'
 
 import { useCanvasTheme } from '../../darkReader.ts'
 import { useCanvasAutorun } from '../../useCanvasAutorun.ts'
+import { axisFontSize } from '../axis.ts'
 import {
   drawHeaderAxis,
   headerAxisHeight,
@@ -30,7 +31,10 @@ const AxisCanvas = observer(function ({
       ctx.resetTransform()
       ctx.clearRect(0, 0, width * k, headerAxisHeight * k)
       ctx.scale(k, k)
-      drawHeaderAxis(ctx, axis, theme.palette.text.primary)
+      drawHeaderAxis(ctx, axis, theme.palette.text.primary, {
+        size: model.textSize('small', axisFontSize),
+        family: model.fontFace.family,
+      })
     },
     width: width * k,
     height: headerAxisHeight * k,
@@ -57,7 +61,7 @@ const AxisCanvas = observer(function ({
  */
 const RowPanelHeaders = observer(function ({ model }: { model: MsaViewModel }) {
   const { resolvedRowPanels, rowPanelsHeaderHeight, fontSize } = model
-  const headerFont = headerFontSize(fontSize)
+  const headerFont = model.textSize('base', headerFontSize(fontSize))
   return resolvedRowPanels.length > 0 ? (
     <div
       style={{
@@ -69,7 +73,11 @@ const RowPanelHeaders = observer(function ({ model }: { model: MsaViewModel }) {
       }}
     >
       {resolvedRowPanels.map(panel => {
-        const across = headerRunsAcross(panel, headerFont)
+        const across = headerRunsAcross(
+          panel,
+          headerFont,
+          model.fontFace.family,
+        )
         const title = (
           <div
             title={panel.header}

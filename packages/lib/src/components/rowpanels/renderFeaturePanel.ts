@@ -52,6 +52,7 @@ export function renderFeaturePanel({
       getVisibleLeaves({ model, offsetY, blockSizeY: by }),
     ),
     contrastText: contrastTextFn(theme),
+    family: model.fontFace.family,
     xMin: 0,
     xMax: panel.width,
   })

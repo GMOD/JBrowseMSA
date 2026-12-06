@@ -21,11 +21,12 @@ export function headerFontSize(rowFontSize: number) {
 export function headerRunsAcross(
   panel: { width: number; header: string; axis?: PanelAxis },
   fontSize: number,
+  family?: string,
 ) {
   return (
     !!panel.axis ||
     panel.width > rowPanelHeaderHeight ||
-    measureTextCanvas(panel.header, fontSize) <= panel.width - 4
+    measureTextCanvas(panel.header, fontSize, family) <= panel.width - 4
   )
 }
 
@@ -39,9 +40,16 @@ export const headerAxisHeight = axisHeight + 2
  * A panel's axis at the top left of a context `headerAxisHeight` tall, its
  * line along the bottom edge over the panel it measures
  */
-export function drawHeaderAxis(ctx: RenderCtx, axis: PanelAxis, color: string) {
+export function drawHeaderAxis(
+  ctx: RenderCtx,
+  axis: PanelAxis,
+  color: string,
+  text?: { size: number; family?: string },
+) {
   ctx.translate(0, headerAxisHeight - 0.5)
   drawAxis({
+    fontSize: text?.size,
+    family: text?.family,
     ctx,
     scale: axis.scale,
     extent: axis.extent,

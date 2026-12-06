@@ -1,5 +1,3 @@
-import { setFontSize } from './setFontSize.ts'
-
 // Cached across calls, since both createElement and getContext are far more
 // expensive than measureText.
 // `null` records that this environment has no 2d context, so the lookup is not
@@ -24,11 +22,15 @@ function getCtx() {
  */
 export const CHAR_WIDTH_RATIO = 0.6
 
-export function measureTextCanvas(text: string, fontSize: number) {
+export function measureTextCanvas(
+  text: string,
+  fontSize: number,
+  family = 'sans-serif',
+) {
   const ctx = getCtx()
   if (!ctx) {
     return text.length * fontSize * CHAR_WIDTH_RATIO
   }
-  setFontSize(ctx, fontSize)
+  ctx.font = `${fontSize}px ${family}`
   return ctx.measureText(text).width
 }

@@ -190,16 +190,18 @@ export function featureSpanMarks<T extends SpanBand>({
 export function drawFeatureSpans<T extends SpanBand>({
   ctx,
   contrastText,
+  family = 'sans-serif',
   ...source
 }: SpanSource<T> & {
   ctx: RenderCtx
   contrastText: (color: string) => string
+  family?: string
   xMin: number
   xMax: number
 }) {
   let font = ''
   const setFont = (fontSize: number) => {
-    const next = `${fontSize}px sans-serif`
+    const next = `${fontSize}px ${family}`
     if (next !== font) {
       ctx.font = next
       font = next

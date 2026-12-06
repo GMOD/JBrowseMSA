@@ -1,6 +1,6 @@
 import { letterValue } from '../../columnTrackColor.ts'
 import { columnLogoStack } from '../../sequenceLogo.ts'
-import { setFontSize } from '../../setFontSize.ts'
+import { setFontFamily, setFontSize } from '../../setFontSize.ts'
 import { contrastTextFn } from '../../util.ts'
 import { drawFeatureSpans } from '../msa/drawFeatureSpans.ts'
 import { tileColorFn } from '../msa/tileColor.ts'
@@ -264,6 +264,7 @@ function drawColumnRuler({
   trackHeight,
   offsetX,
   blockSize,
+  fontSize = rulerFontSize,
 }: {
   ctx: RenderCtx
   numColumns: number
@@ -274,6 +275,7 @@ function drawColumnRuler({
   trackHeight: number
   offsetX: number
   blockSize: number
+  fontSize?: number
 }) {
   const { xStart, xEnd } = visibleColRange({
     offsetX,
@@ -281,7 +283,7 @@ function drawColumnRuler({
     colWidth,
   })
   const end = Math.min(xEnd, numColumns)
-  setFontSize(ctx, rulerFontSize)
+  setFontSize(ctx, fontSize)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = textColor
@@ -313,6 +315,7 @@ function drawCoordinateRuler({
   trackHeight,
   offsetX,
   blockSize,
+  fontSize = rulerFontSize,
 }: {
   ctx: RenderCtx
   ticks: RulerTick[]
@@ -322,8 +325,9 @@ function drawCoordinateRuler({
   trackHeight: number
   offsetX: number
   blockSize: number
+  fontSize?: number
 }) {
-  setFontSize(ctx, rulerFontSize)
+  setFontSize(ctx, fontSize)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = textColor
@@ -426,6 +430,7 @@ function drawHighlightBrackets({
   offsetX,
   blockSize,
   viewLeft,
+  labelSize = highlightLabelFontSize,
 }: {
   ctx: RenderCtx
   bands: HighlightBand[]
@@ -435,6 +440,7 @@ function drawHighlightBrackets({
   offsetX: number
   blockSize: number
   viewLeft: number
+  labelSize?: number
 }) {
   ctx.textAlign = 'start'
   ctx.textBaseline = 'alphabetic'
@@ -472,7 +478,7 @@ function drawHighlightBrackets({
       ctx.stroke()
     }
     if (label) {
-      setFontSize(ctx, highlightLabelFontSize, isHovered)
+      setFontSize(ctx, labelSize, isHovered)
       const x = highlightLabelX({
         band,
         labelWidth: ctx.measureText(label).width,
@@ -522,6 +528,7 @@ export function drawTrackBlock({
   // an autorun tracks every model read here, so each kind reads only what it
   // draws and a vertical zoom leaves the bar and arc canvases alone
   const { blockSize, colWidth, highResScaleFactor } = model
+  setFontFamily(ctx, model.fontFace.family)
   const {
     id,
     kind,
@@ -592,6 +599,7 @@ export function drawTrackBlock({
           trackHeight,
           offsetX,
           blockSize: blockSizeX,
+          fontSize: model.textSize('small', rulerFontSize),
         })
       } else {
         drawColumnRuler({
@@ -610,6 +618,7 @@ export function drawTrackBlock({
           trackHeight,
           offsetX,
           blockSize: blockSizeX,
+          fontSize: model.textSize('small', rulerFontSize),
         })
       }
       break
@@ -633,6 +642,7 @@ export function drawTrackBlock({
           ctx,
           ...source,
           contrastText: contrastTextFn(theme),
+          family: model.fontFace.family,
           xMin: offsetX,
           xMax: offsetX + blockSizeX,
         })
@@ -645,6 +655,7 @@ export function drawTrackBlock({
         bands: track.model.bands ?? [],
         hovered: hoveredHighlight,
         defaultColor: theme.palette.text.secondary,
+        labelSize: model.textSize('base', highlightLabelFontSize),
         colWidth,
         offsetX,
         blockSize: blockSizeX,

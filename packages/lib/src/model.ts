@@ -6,6 +6,7 @@ import {
   applySnapshot,
   cast,
   getSnapshot,
+  isAlive,
   isStateTreeNode,
   getPropertyMembers,
   types,
@@ -631,10 +632,28 @@ type RowPanelScale =
   | TextPanelScale
 
 /**
+ * The family and base size the labels, headings and ticks take, ggplot2's
+ * `base_family` and `base_size`. Ticks, clade labels, track labels and legend
+ * items draw at 0.8 of the base, and strip headers, bracket labels, text
+ * panels and legend titles at the base. Unset, each keeps its own size and
+ * sans-serif.
+ */
+export interface TextStyle {
+  family?: string
+  size?: number
+}
+
+const TEXT_RATIOS = { small: 0.8, base: 1, large: 1.2 }
+
+export type TextRole = keyof typeof TEXT_RATIOS
+
+/**
  * A composing host's own default for each property named, in place of the
  * library's. See `defaults` on the factory below
  */
 export interface MsaViewDefaults {
+  /** the text style the view starts with, see `setText` */
+  text?: TextStyle
   colWidth?: number
   rowHeight?: number
   /** the side the tip labels align to where a view writes no `labels.align` */
@@ -1097,6 +1116,23 @@ function stateModelFactory({
     .volatile(() => ({
       /**
        * #volatile
+       * the text style, seeded from `defaults.text`; never in a snapshot
+       */
+      text: defaults.text,
+      /**
+       * #volatile
+       * the count of webfont loads finished while `text` names a family, which
+       * `fontFace` reads so the measures and canvases run again
+       */
+      fontLoads: 0,
+      /**
+       * #volatile
+       * whether each track's name and buttons show beside it; a figure
+       * leaves them out
+       */
+      trackLabelsShown: true,
+      /**
+       * #volatile
        */
       headerHeight: 0,
       /**
@@ -1281,6 +1317,12 @@ function stateModelFactory({
       annotations: [] as Annotation[],
     }))
     .actions(self => ({
+      /**
+       * #action
+       */
+      countFontLoad() {
+        self.fontLoads += 1
+      },
       /**
        * #action
        * draw the alignment with positions numbered relative to the given row's
@@ -1792,6 +1834,41 @@ function stateModelFactory({
     }))
 
     .views(self => ({
+      /**
+       * #getter
+       * the family `text` names, which the view root's DOM text takes, or
+       * undefined to inherit the page's
+       */
+      get fontFamily() {
+        return self.text?.family
+      },
+      /**
+       * #getter
+       * the family the canvases and the measures use, sans-serif where `text`
+       * names none, and `fontLoads`, so a reader runs again once a webfont
+       * arrives
+       */
+      get fontFace() {
+        return {
+          family: self.text?.family ?? 'sans-serif',
+          loads: self.fontLoads,
+        }
+      },
+      /**
+       * #method
+       * the size a role takes under `text`, or `legacy` where no size is set
+       */
+      textSize(role: TextRole, legacy: number) {
+        const size = self.text?.size
+        return size === undefined ? legacy : size * TEXT_RATIOS[role]
+      },
+      /**
+       * #method
+       * the width of `text` at `fontSize` in `fontFace`
+       */
+      measureText(text: string, fontSize: number) {
+        return measureTextCanvas(text, fontSize, this.fontFace.family)
+      },
       /**
        * #getter
        * whether the residue letters draw where they fit,
@@ -2510,7 +2587,10 @@ function stateModelFactory({
        * where no clade draws a bar or a label.
        */
       get cladeGutterWidth() {
-        return cladeGutterWidth([...self.clades, ...this.facetClades])
+        const size = self.textSize('small', labelFitFontSize)
+        return cladeGutterWidth([...self.clades, ...this.facetClades], label =>
+          self.measureText(label, size),
+        )
       },
       /**
        * #getter
@@ -2544,7 +2624,7 @@ function stateModelFactory({
       get maxTipLabelWidth() {
         return widestLabel(
           this.treeTips.names.map(name => this.labelOf(name)),
-          labelFitFontSize,
+          label => self.measureText(label, labelFitFontSize),
         )
       },
       /**
@@ -3978,7 +4058,8 @@ function stateModelFactory({
               coordinates,
               colWidth,
               visibleCol: globalCol => this.globalColToVisibleCol(globalCol),
-              measure: text => measureTextCanvas(text, rulerFontSize),
+              measure: text =>
+                self.measureText(text, self.textSize('small', rulerFontSize)),
             })
           : undefined
       },
@@ -6122,7 +6203,9 @@ function stateModelFactory({
               field: text.field,
               header: panel.name ?? text.field,
               texts,
-              widestText: widestLabel([...texts.values()], labelFitFontSize),
+              widestText: widestLabel([...texts.values()], t =>
+                self.measureText(t, self.textSize('base', labelFitFontSize)),
+              ),
               ...colorPart(color),
             }
           } else if (panel.mark === 'features') {
@@ -6478,6 +6561,20 @@ function stateModelFactory({
       },
     }))
     .actions(self => ({
+      /**
+       * #action
+       * the family and base size the labels, headings and ticks take;
+       * undefined gives each its own size back
+       */
+      setText(text?: TextStyle) {
+        self.text = text
+      },
+      /**
+       * #action
+       */
+      setTrackLabelsShown(arg: boolean) {
+        self.trackLabelsShown = arg
+      },
       /**
        * #action
        */
@@ -6853,6 +6950,36 @@ function stateModelFactory({
           addDisposer(self, () => {
             mql.removeEventListener('change', onChange)
           })
+        }
+
+        // a webfont the text style names draws and measures as a fallback face
+        // until it loads, so each finished load runs the readers of fontFace
+        // again
+        if (typeof document !== 'undefined' && 'fonts' in document) {
+          const { fonts } = document
+          const onLoad = () => {
+            if (isAlive(self) && self.text?.family) {
+              self.countFontLoad()
+            }
+          }
+          fonts.addEventListener('loadingdone', onLoad)
+          addDisposer(self, () => {
+            fonts.removeEventListener('loadingdone', onLoad)
+          })
+          addDisposer(
+            self,
+            reaction(
+              () => self.text?.family,
+              family => {
+                if (family) {
+                  fonts.load(`16px ${family}`).then(onLoad, (e: unknown) => {
+                    console.error(e)
+                  })
+                }
+              },
+              { fireImmediately: true },
+            ),
+          )
         }
 
         installFilehandleLoader(self, {

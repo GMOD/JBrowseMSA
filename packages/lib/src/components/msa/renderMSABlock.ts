@@ -1,5 +1,5 @@
 import { zoomFrameMaxLetters } from '../../constants.ts'
-import { setFontSize } from '../../setFontSize.ts'
+import { setFontFamily, setFontSize } from '../../setFontSize.ts'
 import { adjustColorForContrast, contrastTextFn, nonEmpty } from '../../util.ts'
 import { getVisibleLeaves } from '../getVisibleLeaves.ts'
 import { cellFillRect } from '../pixelSnap.ts'
@@ -45,6 +45,7 @@ export function renderMSABlock({
    */
   domains?: boolean
 }) {
+  setFontFamily(ctx, model.fontFace.family)
   const {
     colWidth,
     blockSize,

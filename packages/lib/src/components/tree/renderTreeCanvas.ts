@@ -1,8 +1,9 @@
 import { calcDepthToLeaf, nodeCoveringRows } from '../../hierarchy.ts'
-import { setFontSize } from '../../setFontSize.ts'
+import { setFontFamily, setFontSize } from '../../setFontSize.ts'
 import { getVisibleLeaves } from '../getVisibleLeaves.ts'
 import {
   drawHighlightLabel,
+  highlightLabelFont,
   highlightLabelHeight,
   renderRowWashes,
 } from '../msa/renderHighlights.ts'
@@ -24,7 +25,10 @@ const d = radius * 2
 // collapsed triangle reaches 0.42 rows each way, a tip label an em, and a
 // highlight label its whole box. Five pixels clipped all three at block edges.
 function blockPad(model: MsaViewModel) {
-  return Math.max(model.rowHeight, highlightLabelHeight)
+  return Math.max(
+    model.rowHeight,
+    highlightLabelHeight(highlightLabelFont(model)),
+  )
 }
 
 // whether a node's row-center y falls within the block being drawn, padded so
@@ -611,6 +615,7 @@ function renderRowHighlights({
     model,
   )
   const placed: LabelBox[] = []
+  const font = highlightLabelFont(model)
   for (const { rowIndices, label } of resolvedHighlights) {
     const first = rowRuns(rowIndices)[0]?.[0]
     if (
@@ -627,6 +632,7 @@ function renderRowHighlights({
         spanWidth: effectiveTreeAreaWidth,
         bounds: { min: -marginLeft, max: effectiveTreeAreaWidth - marginLeft },
         placed,
+        font,
       })
     }
   }
@@ -672,6 +678,7 @@ export function renderTreeCanvas({
   ctx.translate(marginLeft, -offsetY)
 
   setFontSize(ctx, fontSize)
+  setFontFamily(ctx, model.fontFace.family)
 
   // memoized on the model and shared across the tree/bubble/label passes (and
   // across all tree blocks) rather than re-traversing the hierarchy in each

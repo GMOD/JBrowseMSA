@@ -11,16 +11,21 @@ import { legendEntries } from '../../legendSpec.ts'
 import type { LegendGradient } from '../../legendSpec.ts'
 import type { MsaViewModel } from '../../model.ts'
 
-const textStyle = { fontSize: 10, lineHeight: 1.4 }
+const legendFontSize = 10
 
 function GradientRow({
   label,
   gradient,
+  fontSize,
+  fontFamily,
 }: {
   label: string
   gradient: LegendGradient
+  fontSize: number
+  fontFamily?: string
 }) {
   const { stops, minLabel, maxLabel } = gradient
+  const textStyle = { fontSize, fontFamily, lineHeight: 1.4 }
   return (
     <div style={{ width: 120, padding: '1px 0' }}>
       {label ? (
@@ -51,8 +56,10 @@ const AnnotationLegend = observer(function ({
 }: {
   model: MsaViewModel
 }) {
-  const { legends, legendShown: expanded } = model
+  const { legends, legendShown: expanded, fontFamily } = model
   const rows = legendEntries({ sections: legends })
+  const itemFont = model.textSize('small', legendFontSize)
+  const titleFont = model.textSize('base', legendFontSize)
   const ExpandIcon = expanded ? ExpandLess : ExpandMore
 
   return rows.length > 0 ? (
@@ -93,7 +100,12 @@ const AnnotationLegend = observer(function ({
               style={{ marginRight: i === 0 ? 18 : 0, pointerEvents: 'auto' }}
             >
               {row.gradient ? (
-                <GradientRow label={row.label} gradient={row.gradient} />
+                <GradientRow
+                  label={row.label}
+                  gradient={row.gradient}
+                  fontSize={itemFont}
+                  fontFamily={fontFamily}
+                />
               ) : (
                 <div
                   role={row.toggle ? 'button' : undefined}
@@ -133,7 +145,9 @@ const AnnotationLegend = observer(function ({
                         : []),
                     ].join(': ')}
                     style={{
-                      ...textStyle,
+                      fontSize: row.kind === 'title' ? titleFont : itemFont,
+                      fontFamily,
+                      lineHeight: 1.4,
                       fontWeight: row.kind === 'title' ? 'bold' : undefined,
                       fontStyle: row.kind === 'note' ? 'italic' : undefined,
                       textDecoration: row.hidden ? 'line-through' : undefined,

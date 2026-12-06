@@ -1,5 +1,3 @@
-import { measureTextCanvas } from './measureTextCanvas.ts'
-
 import type { NodeWithIds } from './types.ts'
 
 // A label's width follows its length closely enough that the widest one is
@@ -26,8 +24,11 @@ export function treeTips(tree: NodeWithIds) {
   return { names, depth }
 }
 
-/** the width of the widest label at `fontSize`, measuring the longest few */
-export function widestLabel(labels: string[], fontSize: number) {
+/** the width of the widest label as `measure` measures it, of the longest few */
+export function widestLabel(
+  labels: string[],
+  measure: (label: string) => number,
+) {
   const counts: number[] = []
   for (const label of labels) {
     counts[label.length] = (counts[label.length] ?? 0) + 1
@@ -44,7 +45,7 @@ export function widestLabel(labels: string[], fontSize: number) {
       label.length > shortest ||
       (label.length === shortest && ties++ < measuredLabels)
     ) {
-      widest = Math.max(widest, measureTextCanvas(label, fontSize))
+      widest = Math.max(widest, measure(label))
     }
   }
   return widest

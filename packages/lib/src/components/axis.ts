@@ -151,6 +151,7 @@ export function drawAxis({
   color,
   format = valueLabel,
   fontSize = axisFontSize,
+  family = 'sans-serif',
 }: {
   ctx: RenderCtx
   scale: ValueScale
@@ -159,11 +160,12 @@ export function drawAxis({
   color: string
   format?: TickFormat
   fontSize?: number
+  family?: string
 }) {
   const [start, end] = extent
   const length = Math.abs(end - start)
   const at = valuePosition(scale, extent)
-  ctx.font = `${fontSize}px sans-serif`
+  ctx.font = `${fontSize}px ${family}`
   const labelsOf = ({ values, step }: { values: number[]; step: number }) =>
     values.map(value => {
       const text = format(value, scale.type === 'log' ? value : step)

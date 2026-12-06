@@ -133,7 +133,7 @@ const MainArea = observer(function ({ model }: { model: MsaViewModel }) {
 
 const View = observer(function ({ model }: { model: MsaViewModel }) {
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', fontFamily: model.fontFamily }}>
       <TopArea model={model} />
       <TrackArea model={model} />
       <MainArea model={model} />

@@ -1,4 +1,4 @@
-import { setFontSize } from '../../setFontSize.ts'
+import { setFontFamily, setFontSize } from '../../setFontSize.ts'
 import {
   highlightHoverWash,
   referenceColor,
@@ -21,9 +21,24 @@ const highlightRowFill = 'rgba(255,140,0,0.18)'
 
 const labelFontSize = 11
 const labelPad = 3
-// the label box above a highlight band; tree blocks also check rows this far
-// outside themselves
-export const highlightLabelHeight = labelFontSize + labelPad * 2
+
+/** the size and family a highlight's label draws in, the base role */
+export function highlightLabelFont(
+  model: Pick<MsaViewModel, 'textSize' | 'fontFace'>,
+) {
+  return {
+    size: model.textSize('base', labelFontSize),
+    family: model.fontFace.family,
+  }
+}
+
+/**
+ * the label box above a highlight band; tree blocks also check rows this far
+ * outside themselves
+ */
+export function highlightLabelHeight(font: { size: number }) {
+  return font.size + labelPad * 2
+}
 
 export interface LabelBox {
   left: number
@@ -49,9 +64,11 @@ export function drawHighlightLabel({
   spanWidth,
   bounds,
   placed,
+  font,
 }: {
   ctx: RenderCtx
   theme: Theme
+  font: { size: number; family: string }
   label: string
   x: number
   y: number
@@ -59,10 +76,11 @@ export function drawHighlightLabel({
   bounds?: { min: number; max: number }
   placed?: LabelBox[]
 }) {
-  setFontSize(ctx, labelFontSize)
+  setFontSize(ctx, font.size)
+  setFontFamily(ctx, font.family)
   ctx.textAlign = 'start'
   const boxWidth = ctx.measureText(label).width + labelPad * 2
-  const boxHeight = highlightLabelHeight
+  const boxHeight = highlightLabelHeight(font)
   let left = boxWidth <= spanWidth ? x : x + spanWidth + 2
   if (bounds) {
     left = Math.max(bounds.min, Math.min(left, bounds.max - boxWidth))
@@ -82,7 +100,7 @@ export function drawHighlightLabel({
   ctx.fillStyle = theme.palette.background.paper
   ctx.fillRect(left, top, boxWidth, boxHeight)
   ctx.fillStyle = theme.palette.text.primary
-  ctx.fillText(label, left + labelPad, top + labelPad + labelFontSize - 2)
+  ctx.fillText(label, left + labelPad, top + labelPad + font.size - 2)
 }
 
 // whether the highlight strip draws the bracket-mark highlights' labels, so
@@ -185,6 +203,7 @@ export function renderHighlights({
   }
   renderRowWashes(area, model, { reference: false })
   const placed: LabelBox[] = []
+  const font = highlightLabelFont(model)
   const bandHeight = Math.min(height, numRows * rowHeight - offsetY)
   for (const {
     startCol,
@@ -230,6 +249,7 @@ export function renderHighlights({
         spanWidth,
         bounds: { min: 0, max: width },
         placed,
+        font,
       })
     }
   }

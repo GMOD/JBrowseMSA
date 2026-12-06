@@ -53,13 +53,16 @@ export function renderTextPanel({
   highResScaleFactorOverride?: number
 }) {
   const { blockSize, highResScaleFactor } = model
-  const fontSize = textPanelFontSize(panel, model.fontSize)
+  const fontSize =
+    model.text?.size === undefined
+      ? textPanelFontSize(panel, model.fontSize)
+      : Math.min(model.textSize('base', labelFitFontSize), model.rowHeight)
   const by = blockSizeYOverride ?? blockSize
   const k = highResScaleFactorOverride ?? highResScaleFactor
   ctx.resetTransform()
   ctx.scale(k, k)
   ctx.translate(0, -offsetY)
-  ctx.font = `${fontSize}px sans-serif`
+  ctx.font = `${fontSize}px ${model.fontFace.family}`
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   const room = panel.width - 2 * padding
@@ -72,7 +75,11 @@ export function renderTextPanel({
       const { text } = ellipsize(measure, value, room)
       ctx.fillStyle = panel.colors.get(name) ?? theme.palette.text.primary
       // fontSize/4 below the row center, the baseline the tree labels share
-      ctx.fillText(text || (value && cut), padding, leaf.x! + fontSize / 4)
+      ctx.fillText(
+        text || (value && cut),
+        padding,
+        leaf.x! + fontSize / 4,
+      )
     }
   }
 }

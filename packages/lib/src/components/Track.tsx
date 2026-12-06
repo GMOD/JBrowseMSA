@@ -54,7 +54,7 @@ const TrackLabel = observer(function TrackLabel({
   const trackLabelHeight = Math.min(height, fontSize)
   const closeSize = Math.min(height, Math.max(fontSize, 16))
 
-  return (
+  return model.trackLabelsShown ? (
     // a flex row, not inline text: zooming in grows fontSize against a tree
     // area the leaf labels sized, and a name that wrapped took its menu button
     // onto a second line, under the next track's button
@@ -67,7 +67,7 @@ const TrackLabel = observer(function TrackLabel({
         alignItems: 'flex-start',
         justifyContent: 'flex-end',
         gap: 2,
-        fontSize: trackLabelHeight,
+        fontSize: model.textSize('small', trackLabelHeight),
       }}
     >
       <span
@@ -138,6 +138,8 @@ const TrackLabel = observer(function TrackLabel({
         </Menu>
       ) : null}
     </div>
+  ) : (
+    <div style={{ width, height, flexShrink: 0 }} />
   )
 })
 

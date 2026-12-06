@@ -18,3 +18,8 @@ export function setFontSize(
     `${bold ? 'bold ' : ''}${fontSize}px`,
   )
 }
+
+// Replace the family of a canvas font string, keeping its size and weight
+export function setFontFamily(ctx: { font: string }, family = 'sans-serif') {
+  ctx.font = ctx.font.replace(/px .*$/, `px ${family}`)
+}

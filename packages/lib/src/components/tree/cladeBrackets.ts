@@ -1,5 +1,4 @@
 import { labelFitFontSize } from '../../constants.ts'
-import { measureTextCanvas } from '../../measureTextCanvas.ts'
 
 import type { MsaViewModel } from '../../model.ts'
 import type { Clade, ResolvedClade } from '../../types.ts'
@@ -43,20 +42,21 @@ function cladeLabelOffset(clade: Pick<Clade, 'mark'>) {
 
 /**
  * The gutter the bracket mark needs at the right of the tree area: the bar plus
- * the widest label read across at labelFitFontSize, zero where no clade draws
- * there, and at most maxCladeGutterWidth. The records size it, so a zoom, a
- * collapse or a focus leaves it as it is, and a renderer clips a label that
- * outgrows it.
+ * the widest label read across as `measure` measures it, at the size the
+ * labels draw at most, zero where no clade draws there, and at most
+ * maxCladeGutterWidth. The records size it, so a zoom, a collapse or a focus
+ * leaves it as it is, and a renderer clips a label that outgrows it.
  */
-export function cladeGutterWidth(clades: Pick<Clade, 'mark' | 'label'>[]) {
+export function cladeGutterWidth(
+  clades: Pick<Clade, 'mark' | 'label'>[],
+  measure: (label: string) => number,
+) {
   let widest = 0
   for (const clade of clades) {
     if (!cladeInGutter(clade)) {
       continue
     }
-    const text = clade.label
-      ? measureTextCanvas(clade.label, labelFitFontSize)
-      : 0
+    const text = clade.label ? measure(clade.label) : 0
     widest = Math.max(widest, cladeLabelOffset(clade) + text + bracketGap)
   }
   // a whole pixel, so the room the renderers measure against covers the label
@@ -69,7 +69,8 @@ export function cladeGutterWidth(clades: Pick<Clade, 'mark' | 'label'>[]) {
  * label's column to the right edge of the gutter, across the clade's rows. The
  * live view sets DOM text in it, and the SVG export a `<text>`. The label
  * draws at the rows' font up to labelFitFontSize, the size cladeGutterWidth
- * measured it at, so taller rows leave it whole.
+ * measured it at, so taller rows leave it whole. Under a text size it draws
+ * at the small role, and a clade too short for that at its height less 2px.
  */
 export function cladeLabelBoxes(
   model: Pick<
@@ -79,6 +80,8 @@ export function cladeLabelBoxes(
     | 'rowHeight'
     | 'effectiveTreeAreaWidth'
     | 'fontSize'
+    | 'textSize'
+    | 'text'
   >,
 ) {
   const {
@@ -89,7 +92,10 @@ export function cladeLabelBoxes(
     fontSize,
   } = model
   const gutterLeft = effectiveTreeAreaWidth - gutterWidth
-  const labelFontSize = Math.min(fontSize, labelFitFontSize)
+  const labelFontSize = model.textSize(
+    'small',
+    Math.min(fontSize, labelFitFontSize),
+  )
   return gutterWidth === 0
     ? []
     : resolvedClades.flatMap((clade, index) => {
@@ -98,6 +104,11 @@ export function cladeLabelBoxes(
           return []
         }
         const left = gutterLeft + cladeLabelOffset(clade)
+        const height = cladeHeight(clade, rowHeight)
+        const size =
+          model.text?.size === undefined
+            ? labelFontSize
+            : Math.min(labelFontSize, height - 2)
         return [
           {
             key: `${rows[0]}-${rows[1]}-${index}`,
@@ -106,9 +117,9 @@ export function cladeLabelBoxes(
             left,
             top: rows[0] * rowHeight,
             width: effectiveTreeAreaWidth - left - bracketGap,
-            height: cladeHeight(clade, rowHeight),
-            fontSize: labelFontSize,
-            horizontal: cladeLabelHorizontal(clade, rowHeight, labelFontSize),
+            height,
+            fontSize: size,
+            horizontal: cladeLabelHorizontal(clade, rowHeight, size),
           },
         ]
       })
