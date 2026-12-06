@@ -114,6 +114,9 @@ comment. A type name refers to a section under Types.
 - `keepReferenceColumns`: `boolean`, default `false` — hiding gappy columns
   keeps every column the `relativeTo` row has a residue in, so only columns the
   reference lacks, such as rare insertions, are hidden
+- `gapsAsLines`: `boolean`, default `false` — draw each `-` gap as a thin line
+  through the middle of its row, the way a genome browser draws a deletion in a
+  read; a `.` cell is left as it is
 - `highlights`: `Highlight[]`, default `[]` — labeled highlights in 1-based
   inclusive coordinates: a column span `{start, end}`, a residue span
   `{row, start, end}` of a named row, or a row set `{rows}`, each with an

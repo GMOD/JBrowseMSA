@@ -227,6 +227,18 @@ row, drawn with the GFF's annotations. Persists in the snapshot and the URL.
 features: stripDefault(types.array(types.frozen<Feature>()), [])
 ```
 
+#### property: gapsAsLines
+
+draw each `-` gap as a thin line through the middle of its row, the way a genome
+browser draws a deletion in a read; a `.` cell is left as it is
+
+```ts
+gapsAsLines: stripDefault(
+    types.boolean,
+    defaults.gapsAsLines ?? false,
+  )
+```
+
 #### property: gffFilehandle
 
 filehandle object for a GFF file of overlay annotations
@@ -3284,6 +3296,12 @@ default is recorded; see `turnedOffFeatures`
 
 ```ts
 setFilter: (accession: string, shown: boolean) => void
+```
+
+#### action: setGapsAsLines
+
+```ts
+setGapsAsLines: (arg: boolean) => void
 ```
 
 #### action: setGFF

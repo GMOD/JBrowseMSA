@@ -483,6 +483,7 @@ export const preservedOnReset = new Set([
   'embeddedMode',
   'consensusInGaps',
   'keepReferenceColumns',
+  'gapsAsLines',
 ])
 
 // shared empty results, so observers don't see a fresh [] as a change
@@ -643,6 +644,7 @@ export interface MsaViewDefaults {
   tracks?: Record<string, { show?: boolean }>
   consensusInGaps?: boolean
   keepReferenceColumns?: boolean
+  gapsAsLines?: boolean
 }
 
 /**
@@ -939,6 +941,13 @@ function stateModelFactory({
           types.boolean,
           defaults.keepReferenceColumns ?? false,
         ),
+        /**
+         * #property
+         * draw each `-` gap as a thin line through the middle of its row, the
+         * way a genome browser draws a deletion in a read; a `.` cell is left
+         * as it is
+         */
+        gapsAsLines: stripDefault(types.boolean, defaults.gapsAsLines ?? false),
         /**
          * #property
          * labeled highlights in 1-based inclusive coordinates: a column span
@@ -1291,6 +1300,12 @@ function stateModelFactory({
        */
       setKeepReferenceColumns(arg: boolean) {
         self.keepReferenceColumns = arg
+      },
+      /**
+       * #action
+       */
+      setGapsAsLines(arg: boolean) {
+        self.gapsAsLines = arg
       },
       /**
        * #action

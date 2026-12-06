@@ -554,6 +554,11 @@
       "type": "boolean",
       "default": false
     },
+    "gapsAsLines": {
+      "description": "draw each `-` gap as a thin line through the middle of its row, the\nway a genome browser draws a deletion in a read; a `.` cell is left\nas it is",
+      "type": "boolean",
+      "default": false
+    },
     "highlights": {
       "description": "labeled highlights in 1-based inclusive coordinates: a column span\n`{start, end}`, a residue span `{row, start, end}` of a named row,\nor a row set `{rows}`, each with an optional `label` and `color`.\nA span's `mark` is `band` (the default) or `bracket`, a labeled\nbracket in the strip above the alignment. Persists in the snapshot\nand the URL.",
       "anyOf": [

@@ -97,8 +97,8 @@ export function renderMSABlock({
       (!model.wheelZooming ||
         (bx * by) / (colWidth * rowHeight) <= zoomFrameMaxLetters),
   }
+  drawTilesAndText({ ...cells, pass: 'tiles' })
   if (domains) {
-    drawTilesAndText({ ...cells, pass: 'tiles' })
     renderBoxFeatureCanvasBlock({
       model,
       theme,
@@ -110,10 +110,9 @@ export function renderMSABlock({
       blockSizeYOverride,
     })
     setup()
-    drawTilesAndText({ ...cells, pass: 'letters' })
-  } else {
-    drawTilesAndText({ ...cells, pass: 'both' })
   }
+  drawGapLines(cells)
+  drawTilesAndText({ ...cells, pass: 'letters' })
   drawInsertionIndicators({
     model,
     ctx,
@@ -147,16 +146,16 @@ function drawTilesAndText({
   drawTiles: boolean
   rasterTiles?: boolean
   letters: boolean
-  pass: 'tiles' | 'letters' | 'both'
+  pass: 'tiles' | 'letters'
 }) {
   const { cellsFilledBy, columns, colWidth, rowHeight, fontSize, relativeTo } =
     model
-  const { gapConsensus } = model
+  const { gapConsensus, gapsAsLines } = model
 
   const fillsCells = cellsFilledBy !== 'none'
   const tiles = drawTiles && fillsCells
-  const paintTiles = tiles && !rasterTiles && pass !== 'letters'
-  const letters = lettersOn && pass !== 'tiles'
+  const paintTiles = tiles && !rasterTiles && pass === 'tiles'
+  const letters = lettersOn && pass === 'letters'
   if (paintTiles || letters) {
     const tileColor = tileColorFn(model, 'fill')
     const letterColor = model.resolvedResidues.color
@@ -222,7 +221,7 @@ function drawTilesAndText({
             fillCell(x, tileY, colWidth, rowHeight)
           }
 
-          if (letters) {
+          if (letters && !(gapsAsLines && letter === '-')) {
             const covering = spanFillAt(col)
             const ink = nonEmpty(letterColor?.(col, letter))
             ctx.fillStyle = covering
@@ -255,6 +254,42 @@ function drawTilesAndText({
               textY,
             )
           }
+        }
+      }
+    }
+  }
+}
+
+function drawGapLines({
+  model,
+  ctx,
+  theme,
+  visibleLeaves,
+  xStart,
+  xEnd,
+}: {
+  model: MsaViewModel
+  ctx: RenderCtx
+  theme: Theme
+  visibleLeaves: HierarchyNode[]
+  xStart: number
+  xEnd: number
+}) {
+  const { columns, colWidth, rowHeight, gapsAsLines } = model
+  if (gapsAsLines) {
+    const fillCell = cellFillRect(ctx)
+    ctx.fillStyle = theme.palette.text.secondary
+    for (const node of visibleLeaves) {
+      const str = columns.get(node.data.name)?.slice(xStart, xEnd)
+      if (str) {
+        const lineY = node.x! - rowHeight / 2 - 0.5
+        for (const run of str.matchAll(/-+/g)) {
+          fillCell(
+            (xStart + run.index) * colWidth,
+            lineY,
+            run[0].length * colWidth,
+            1,
+          )
         }
       }
     }

@@ -510,6 +510,12 @@ Two settings read the columns where the reference row has a gap:
 
 jbrowse-plugin-tview turns both on, through the host `defaults` of `MSAModelF`.
 
+`gapsAsLines` draws each run of `-` in a row as a thin line through the middle
+of the row, the way a genome browser draws a deletion in a read, at every zoom
+and in the SVG export. A `.` cell keeps its glyph, so an alignment of reads can
+write `-` for a deletion inside a read and `.` for the columns the read does not
+cover.
+
 The pinned track's id is `reference-row`, so
 `"tracks": { "reference-row": { "show": false } }` keeps the dots and drops the
 copy. In the shorthand, `query` sets `relativeTo` and also names the row whose

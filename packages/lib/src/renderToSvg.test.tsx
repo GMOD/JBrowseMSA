@@ -137,3 +137,16 @@ test('the panel ids do not vary with the model id', async () => {
   expect(clips).toContain('url(#tree-viewer-a)')
   expect(idsOf(b, 'clip-path')).not.toEqual(clips)
 })
+
+test('gapsAsLines exports each run of gaps as one line', async () => {
+  const msa = '>a\nAC--GT\n>b\nACGTGT\n'
+  const lines = async (gapsAsLines: boolean) => {
+    const svg = await renderToSvg(
+      createTestModel({ data: { msa }, gapsAsLines }),
+      { theme: createJBrowseTheme(), exportType: 'entire' },
+    )
+    return svg.match(/<rect[^>]*height="1"[^>]*>/g) ?? []
+  }
+  expect(await lines(false)).toEqual([])
+  expect(await lines(true)).toHaveLength(1)
+})
