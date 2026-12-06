@@ -64,6 +64,7 @@ const AnnotationLegend = observer(function ({
 
   return rows.length > 0 ? (
     <Paper
+      data-testid="annotation-legend"
       elevation={3}
       style={{
         position: 'absolute',
