@@ -10,7 +10,7 @@ import { renderMSABlock } from './renderMSABlock.ts'
 installSvgTestEnv()
 
 const theme = createJBrowseTheme()
-const lineColor = theme.palette.text.secondary
+const lineColor = theme.palette.text.disabled
 const rowHeight = 20
 
 const msa = ['>ref\nAC--GT', '>read\nA--.GT', '>dots\n..ACGT'].join('\n')

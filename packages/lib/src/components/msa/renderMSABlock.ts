@@ -278,7 +278,7 @@ function drawGapLines({
   const { columns, colWidth, rowHeight, gapsAsLines } = model
   if (gapsAsLines) {
     const fillCell = cellFillRect(ctx)
-    ctx.fillStyle = theme.palette.text.secondary
+    ctx.fillStyle = theme.palette.text.disabled
     for (const node of visibleLeaves) {
       const str = columns.get(node.data.name)?.slice(xStart, xEnd)
       if (str) {
