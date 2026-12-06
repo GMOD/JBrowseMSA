@@ -1422,19 +1422,19 @@
                 "type": "string"
               }
             },
+            "label": {
+              "type": "string"
+            },
             "mark": {
               "$ref": "#/$defs/HighlightMark"
             },
             "color": {
               "type": "string"
             },
-            "label": {
-              "type": "string"
-            },
-            "start": {
+            "end": {
               "type": "number"
             },
-            "end": {
+            "start": {
               "type": "number"
             },
             "row": {
@@ -1644,17 +1644,17 @@
         {
           "type": "object",
           "properties": {
-            "start": {
+            "end": {
               "type": "number"
             },
-            "end": {
+            "start": {
               "type": "number"
             },
             "row": {
               "type": "string"
             }
           },
-          "required": ["start", "end"],
+          "required": ["end", "start"],
           "additionalProperties": false
         }
       ]
@@ -2033,7 +2033,7 @@
       "additionalProperties": false
     },
     "RowTextSpec": {
-      "description": "A `rowData` field printed beside each row in the panel's width, colored\nthrough `encoding.color` where one is set. `width` defaults to 80, and\n`name` to the field.",
+      "description": "A `rowData` field printed beside each row in the panel's width, colored\nthrough `encoding.color` where one is set. `width` defaults to 80, and\n`name` to the field. A `width` of `fit` takes the width of the widest text\nat the size the panel draws at most, plus its padding.",
       "type": "object",
       "properties": {
         "mark": {
@@ -2053,7 +2053,14 @@
           "additionalProperties": false
         },
         "width": {
-          "type": "number"
+          "anyOf": [
+            {
+              "enum": ["fit"]
+            },
+            {
+              "type": "number"
+            }
+          ]
         },
         "name": {
           "type": "string"

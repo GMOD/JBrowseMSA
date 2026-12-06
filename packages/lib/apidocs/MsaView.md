@@ -624,6 +624,15 @@ dismissedWarnings: [] as string[]
 error: undefined as unknown
 ```
 
+#### volatile: fontLoads
+
+the count of webfont loads finished while `text` names a family, which
+`fontFace` reads so the measures and canvases run again
+
+```ts
+fontLoads: 0
+```
+
 #### volatile: headerHeight
 
 ```ts
@@ -797,6 +806,22 @@ settingsOpen: false
 
 ```ts
 status: undefined as { msg: string; onCancel?: () => void } | undefined
+```
+
+#### volatile: text
+
+the text style, seeded from `defaults.text`; never in a snapshot
+
+```ts
+text: defaults.text
+```
+
+#### volatile: trackLabelsShown
+
+whether each track's name and buttons show beside it; a figure leaves them out
+
+```ts
+trackLabelsShown: true
 ```
 
 #### volatile: transientHighlights
@@ -1405,6 +1430,24 @@ keeps minTreeWidth and the renderer ellipsizes the labels
 
 ```ts
 fittedTreeAreaWidth: number
+```
+
+#### getter: fontFace
+
+the family the canvases and the measures use, sans-serif where `text` names
+none, and `fontLoads`, so a reader runs again once a webfont arrives
+
+```ts
+fontFace: { family: string; loads: number; }
+```
+
+#### getter: fontFamily
+
+the family `text` names, which the view root's DOM text takes, or undefined to
+inherit the page's
+
+```ts
+fontFamily: string | undefined
 ```
 
 #### getter: fontSize
@@ -2188,7 +2231,7 @@ height of the band the row panel headers draw in, which is zero with no row
 panels and leaves the top area as it was
 
 ```ts
-rowPanelsHeaderHeight: 0 | 56
+rowPanelsHeaderHeight: number
 ```
 
 #### getter: rowPanelsWidth
@@ -2198,6 +2241,15 @@ sum of each record's width
 
 ```ts
 rowPanelsWidth: number
+```
+
+#### getter: rowPanelWidths
+
+the width of each drawn row panel, a `fit` text panel's the widest of its texts
+at the size it draws at most, plus its padding
+
+```ts
+rowPanelWidths: number[]
 ```
 
 #### getter: rowSequences
@@ -2745,6 +2797,14 @@ the text a row's tip label draws: its `labelField` value, else the row name
 labelOf: (name: string) => string
 ```
 
+#### method: measureText
+
+the width of `text` at `fontSize` in `fontFace`
+
+```ts
+measureText: (text: string, fontSize: number) => number
+```
+
 #### method: partColorScale
 
 a part's color with its scale resolved against the values its field takes in
@@ -2858,6 +2918,14 @@ helpers above are 0-based.
 
 ```ts
 structureResidue: (rowName: string, seqPos: number, structureId?: string | undefined) => StructureResidue | undefined
+```
+
+#### method: textSize
+
+the size a role takes under `text`, or `legacy` where no size is set
+
+```ts
+textSize: (role: "base" | "large" | "small", legacy: number) => number
 ```
 
 #### method: trackHeight
@@ -3009,6 +3077,12 @@ clearSelection: () => void
 
 ```ts
 clearWarnings: () => void
+```
+
+#### action: countFontLoad
+
+```ts
+countFontLoad: () => void
 ```
 
 #### action: doScrollX
@@ -3683,12 +3757,27 @@ setShowOnly: (node?: string | undefined) => void
 setStatus: (status?: { msg: string; onCancel?: (() => void) | undefined; } | undefined) => void
 ```
 
+#### action: setText
+
+the family and base size the labels, headings and ticks take; undefined gives
+each its own size back
+
+```ts
+setText: (text?: TextStyle | undefined) => void
+```
+
 #### action: setTrackHeight
 
 set the height of the track `id`; see `tracks`
 
 ```ts
 setTrackHeight: (id: string, height: number) => void
+```
+
+#### action: setTrackLabelsShown
+
+```ts
+setTrackLabelsShown: (arg: boolean) => void
 ```
 
 #### action: setTracksShown

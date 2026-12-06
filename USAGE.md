@@ -302,11 +302,11 @@ model.clearHighlight('protein3d')
 ```
 
 A host that composes `MSAModelF` into its own model can set its own default for
-`colWidth`, `rowHeight`, `labels.align`, `residues`, and which tracks start
-shown. The snapshot leaves out a value equal to the host's default and keeps any
-other, the library's default included, so a session that sets `rowHeight: 16`
-reopens at 16. `resetZoom`, `fit` and the wheel zoom's stop at the default cell
-size use the host's numbers.
+`colWidth`, `rowHeight`, `labels.align`, `residues`, `text`, and which tracks
+start shown. The snapshot leaves out a value equal to the host's default and
+keeps any other, the library's default included, so a session that sets
+`rowHeight: 16` reopens at 16. `resetZoom`, `fit` and the wheel zoom's stop at
+the default cell size use the host's numbers.
 
 ```ts
 const TView = types.compose(
@@ -337,6 +337,31 @@ a channel naming no `scheme` takes the scheme it names. A view on that host
 writes `residues: {encoding: {fill: {}}}` to hand the cells to the feature
 marks, as the library's default does. Read `model.resolvedResidues` for the
 channels in effect.
+
+### Text style
+
+`text` sets the family and base size of the view's labels, headings and ticks,
+as ggplot2's `base_family` and `base_size` do:
+
+```ts
+MSAModelF({ defaults: { text: { family: 'Inter, sans-serif', size: 12 } } })
+```
+
+The ruler and axis ticks, the clade labels, the track labels and the legend
+items draw at 0.8 of `size`. The row panel headers, the highlight labels, the
+text panels and the legend titles draw at `size`. The tip labels and the residue
+letters keep the size the row height gives them and take the family. Under a
+`size`, the row panel header band is as tall as its headers need. With `text`
+unset, every label draws at its own size in sans-serif.
+
+`text` lives on the model and stays out of the snapshot, so a shared link opens
+in the host's style. `model.setText(text)` changes it, and `undefined` restores
+the library's sizes. `model.exportSVG({..., text})` and `renderToSvg` take a
+`text` that applies to that export alone. Where the page loads a webfont, the
+view measures and draws again once `document.fonts` reports it loaded.
+
+A text row panel with `width: 'fit'` takes the width of its widest text at the
+size it draws at most, plus its padding.
 
 ## Using react-msaview in a plain HTML file with UMD bundle
 

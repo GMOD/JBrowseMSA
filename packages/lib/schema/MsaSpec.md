@@ -59,8 +59,8 @@ the same name there.
 
 ### HighlightShorthand
 
-`string | number | {rows, mark, color, label, start, end, row}`
+`string | number | {rows, label, mark, color, end, start, row}`
 
 ### RegionShorthand
 
-`string | {start, end, row}`
+`string | {end, start, row}`

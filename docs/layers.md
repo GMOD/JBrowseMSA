@@ -1584,12 +1584,12 @@ its residue colors.
 }
 ```
 
-| Field      | Meaning                                                                                      |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `mark`     | `rect`, `features`, `bar`, `point` or `text`                                                 |
-| `encoding` | a rect's `{color: {field, scale, legend}}`, [the color object](#the-color-object)            |
-| `width`    | the column's pixel width: a row height for a rect, 200 for features, 80 for bar, point, text |
-| `name`     | the name drawn above the column, defaulting to the field a rect, bar, point or text reads    |
+| Field      | Meaning                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| `mark`     | `rect`, `features`, `bar`, `point` or `text`                                                                          |
+| `encoding` | a rect's `{color: {field, scale, legend}}`, [the color object](#the-color-object)                                     |
+| `width`    | the column's pixel width: a row height for a rect, 200 for features, 80 for bar, point, text; `"fit"` on a text panel |
+| `name`     | the name drawn above the column, defaulting to the field a rect, bar, point or text reads                             |
 
 A rect's `color` reads a `rowData` field, and its `legend.title` names the
 legend its values list under, defaulting to the field. A rect over a numeric
@@ -1794,6 +1794,11 @@ as the rect panels and the parts, so a bar colored by `host` and a rect over
 bar, dot or text takes the color its field names. A bar or point with no
 `encoding.color` draws grey, and a text with none draws in the theme's text
 color.
+
+A text panel with `width: "fit"` takes the width of its widest text at the size
+it draws at most, plus 2px of padding each side. That size is the font of a 16px
+row, or the base size of the view's text style where one is set (see
+`USAGE.md`).
 
 `model.scaleProblems` lists a value scale's contradictions under
 `rowPanels[i].encoding.x`: a `domainMax` below its `domainMin`, a log scale's

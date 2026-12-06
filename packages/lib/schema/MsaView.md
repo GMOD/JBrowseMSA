@@ -802,11 +802,12 @@ a sort key over a `rowData` field, ascending unless `order` says not
 
 A `rowData` field printed beside each row in the panel's width, colored through
 `encoding.color` where one is set. `width` defaults to 80, and `name` to the
-field.
+field. A `width` of `fit` takes the width of the widest text at the size the
+panel draws at most, plus its padding.
 
 - `mark` (required): `"text"`
 - `encoding` (required): `{text, color}`
-- `width`: `number`
+- `width`: `"fit" | number`
 - `name`: `string`
 
 ### RowTree
