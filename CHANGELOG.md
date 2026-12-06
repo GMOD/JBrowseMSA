@@ -4,6 +4,32 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.2.0](https://github.com/GMOD/JBrowseMSA/compare/v13.1.0...v13.2.0) (2026-12-06)
+
+### Bug Fixes
+
+- GapsAsLines draws its gap line in the theme's disabled text colour, lighter than the letters around it ([bdc53e7](https://github.com/GMOD/JBrowseMSA/commit/bdc53e7c375340de0c22705dc624836fa239cae1))
+- A fit text panel takes the width of its texts at the size they draw, which a short row caps ([5169b0d](https://github.com/GMOD/JBrowseMSA/commit/5169b0d2b19585dfa55afc20e332ec3ce63c53e3))
+- The view's canvases draw at normal letter spacing, which the label measures assume, so a label measured to fit is not cut ([254eca2](https://github.com/GMOD/JBrowseMSA/commit/254eca2844ef7c6c27813474fe280e7dae4b359f))
+
+### Documentation
+
+- The text style and width: "fit" in USAGE and layers, and the regenerated schema and API docs ([a65cb50](https://github.com/GMOD/JBrowseMSA/commit/a65cb507f3b1edc6ef357aeed1bd470f8f5599c9))
+- Regenerate the MsaView API docs for the fit width at the drawn size ([b5364c3](https://github.com/GMOD/JBrowseMSA/commit/b5364c3e65c4e43ad9ed3697b4b7309d0a173430))
+
+### Features
+
+- A text style sets the family and base size of the labels, headings and ticks ([2dc1fb4](https://github.com/GMOD/JBrowseMSA/commit/2dc1fb426ce1401026805b1e1010284d1554895c))
+- The SVG export draws in the view's text style, or one given for the export alone ([601f057](https://github.com/GMOD/JBrowseMSA/commit/601f0576e5c301ed730430caa340f254b2905fcb))
+- A text row panel with `width: "fit"` takes the width of its widest text ([c9f8ada](https://github.com/GMOD/JBrowseMSA/commit/c9f8adaf283509d9cdb92148f464fbc2e634556f))
+- Under a text size the row panel header band is as tall as its headers ([62d6e53](https://github.com/GMOD/JBrowseMSA/commit/62d6e5391846aa89210f6485144fb93acad2d996))
+- The on-screen legend carries data-testid="annotation-legend", so a figure harness can leave it out ([fbb65a2](https://github.com/GMOD/JBrowseMSA/commit/fbb65a2109ffe6fdf468518f36e8d0c7e37d9fa5))
+- Export the TextStyle and TextRole types from the package entry, so a host's inferred model type can name them ([349bc4e](https://github.com/GMOD/JBrowseMSA/commit/349bc4e22783cb9997d7c9e48271e88514e0665c))
+
+### Tests
+
+- The text style's host default, snapshot, fit width, header band, legend and exports ([3fc1e46](https://github.com/GMOD/JBrowseMSA/commit/3fc1e46ee7e828e95e22ebdbdf9870c1cb254f4b))
+
 ## [13.1.0](https://github.com/GMOD/JBrowseMSA/compare/v13.0.0...v13.1.0) (2026-12-06)
 
 ### Chores
