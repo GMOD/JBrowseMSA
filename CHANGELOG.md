@@ -4,6 +4,20 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.4.0](https://github.com/GMOD/JBrowseMSA/compare/v13.3.0...v13.4.0) (2026-12-07)
+
+### Bug Fixes
+
+- A label running up takes a 1.2em line, so its parentheses and descenders are not clipped; document listing "" in a facet sort ([086e3de](https://github.com/GMOD/JBrowseMSA/commit/086e3de07bc6dc7a7462ee36f1b68637803cc1c4))
+
+### Features
+
+- LabelDirection "up" runs a clade's or a facet band's label up its bar, centred, so the gutter holds one line instead of the widest label ([d489348](https://github.com/GMOD/JBrowseMSA/commit/d4893482e6895ef407ddecb27cfacf186f819190))
+
+### Other Changes
+
+- @jbrowse/autogen moves to 2.0.0 and TypeScript to the 7.1.1-rc release candidate, so the typescript6 alias goes: autogen's snapshot-schema and state-model-docs generators now read types through TypeScript 7.1's API. scripts/autogen/schema.ts imports liftedKeys from src/liftSpellings.ts in place of parsing that file with TypeScript 6's compiler API, and pnpm-workspace.yaml exempts typescript@7.1.1-rc and its @typescript/typescript-* native binaries from the release-age quarantine. The regenerated packages/lib/schema files list union members and the members of mapped types in TypeScript 7's order, with the same content otherwise. ([8763c8b](https://github.com/GMOD/JBrowseMSA/commit/8763c8b8faaab76f68fab076289754dd65075b5b))
+
 ## [13.3.0](https://github.com/GMOD/JBrowseMSA/compare/v13.2.0...v13.3.0) (2026-12-07)
 
 ### Bug Fixes
