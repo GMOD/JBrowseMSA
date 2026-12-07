@@ -58,10 +58,13 @@ export interface LegendSpec {
 }
 
 /**
- * the rows a section lists before a `+N more` line stands for the rest, where
- * the legend has no room for more
+ * the rows a section of the exported legend lists before a `+N more` line
+ * stands for the rest, where the page has no room for more
  */
 export const MIN_LEGEND_ITEMS = 20
+
+// the hidden values a `+N more` line names in its hint
+const moreHintItems = 40
 
 /**
  * One row as both renderings stack it: a section's `title`, its `note`, a
@@ -120,7 +123,8 @@ export function withoutHidden(sections: LegendSection[]) {
  * The sections flattened into the rows both the overlay and the export stack
  * top to bottom. A title row separates one section from the next, and a lone
  * section needs none, so its ramp bar carries its title instead. A section
- * past `limit` rows lists that many and a `+N more` line.
+ * past `limit` rows lists that many and a `+N more` line, whose `hint` names
+ * the first of the rest.
  */
 export function legendEntries(
   { title, sections }: LegendSpec,
@@ -160,6 +164,12 @@ export function legendEntries(
                 key: `${id}:more`,
                 kind: 'note' as const,
                 label: `+${more} more`,
+                hint: [
+                  ...items
+                    .slice(limit, limit + moreHintItems)
+                    .map(item => item.label),
+                  ...(more > moreHintItems ? ['…'] : []),
+                ].join(', '),
               },
             ]
           : []),
@@ -172,16 +182,17 @@ export function legendEntries(
  * The entries at the largest per-section `limit` whose rows `fits` accepts,
  * found by doubling the step and then halving it. A section shorter than the
  * limit lists whole, so the longest sections lose rows first. The limit is
- * never below MIN_LEGEND_ITEMS, and a legend that outgrows its room there
- * scrolls on screen and lengthens the exported page.
+ * never below `minimum`, and a legend that outgrows its room there scrolls on
+ * screen and lengthens the exported page.
  */
 export function fittedLegendEntries(
   spec: LegendSpec,
   fits: (entries: LegendEntry[]) => boolean,
+  minimum = MIN_LEGEND_ITEMS,
 ) {
   const longest = Math.max(0, ...spec.sections.map(s => s.items.length))
   const fitsAt = (limit: number) => fits(legendEntries(spec, limit))
-  let good = MIN_LEGEND_ITEMS
+  let good = minimum
   let step = 1
   while (good < longest && fitsAt(Math.min(longest, good + step))) {
     good = Math.min(longest, good + step)

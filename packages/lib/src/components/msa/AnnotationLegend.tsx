@@ -12,20 +12,28 @@ import type { LegendEntry, LegendGradient } from '../../legendSpec.ts'
 import type { MsaViewModel } from '../../model.ts'
 
 const legendFontSize = 10
+const legendMaxWidth = 220
 const lineHeight = 1.4
 const gradientBarHeight = 9
-const listPadding = { top: 2, bottom: 4 }
+const listPadding = { top: 2, bottom: 4, sides: 6 }
 // the share of the alignment area's height the key covers at most
 const legendRoom = 0.6
 
-/** the px a row of the list takes, three lines for a ramp's label and bar */
+/**
+ * the px a row of the list takes: three lines for a ramp's label and bar, and
+ * for a note the lines it wraps to at 0.6em a character, wider than the
+ * average of a sans-serif face
+ */
 function entryHeight(entry: LegendEntry, itemFont: number, titleFont: number) {
   const line = itemFont * lineHeight
+  const noteWidth = legendMaxWidth - listPadding.sides * 2
   return entry.kind === 'gradient'
     ? (entry.label ? line : 0) + gradientBarHeight + 2 + line
     : entry.kind === 'title'
       ? titleFont * lineHeight
-      : line
+      : entry.kind === 'note'
+        ? line * Math.ceil((entry.label.length * itemFont * 0.6) / noteWidth)
+        : line
 }
 
 function GradientRow({
@@ -83,6 +91,7 @@ const AnnotationLegend = observer(function ({
         (sum, entry) => sum + entryHeight(entry, itemFont, titleFont),
         0,
       ) <= room,
+    1,
   )
   const ExpandIcon = expanded ? ExpandLess : ExpandMore
 
@@ -95,7 +104,7 @@ const AnnotationLegend = observer(function ({
         top: 4,
         right: 4,
         zIndex: legendZIndex,
-        maxWidth: 220,
+        maxWidth: legendMaxWidth,
         maxHeight,
         display: 'flex',
         flexDirection: 'column',
@@ -121,7 +130,7 @@ const AnnotationLegend = observer(function ({
         <div
           style={{
             overflow: 'auto',
-            padding: `${listPadding.top}px 6px ${listPadding.bottom}px`,
+            padding: `${listPadding.top}px ${listPadding.sides}px ${listPadding.bottom}px`,
           }}
         >
           {rows.map((row, i) => (

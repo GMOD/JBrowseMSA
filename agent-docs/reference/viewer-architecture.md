@@ -203,12 +203,12 @@ The color object, its scales and their legends and axes are in
   or a ramp `{label, gradient}`. `legendEntries` flattens the sections into
   title, note, swatch and gradient rows, giving each section a title row once
   there is more than one and capping a section at `limit` rows plus a `+N more`
-  line. `fittedLegendEntries` picks the largest limit, at least 20, whose rows
-  fit the room the overlay or the export measures. The domain overlay, the part
-  colors (`labels`, `rows.color`, `branches`), the row panels and the shown
-  column tracks are its producers, each keyed by its scale's declaration
-  (`resolvedScales`), so a matrix of strips naming one `legend.title` lists one
-  legend.
+  line. `fittedLegendEntries` picks the largest limit whose rows fit the room
+  the overlay or the export measures, at least one row on screen and 20 in the
+  export. The domain overlay, the part colors (`labels`, `rows.color`,
+  `branches`), the row panels and the shown column tracks are its producers,
+  each keyed by its scale's declaration (`resolvedScales`), so a matrix of
+  strips naming one `legend.title` lists one legend.
 - A gradient row is a CSS `linear-gradient` on screen and a `<linearGradient>`
   in `<defs>` in the export, which the React half of `renderToSvg.tsx` emits, so
   `packages/svgcanvas` draws no gradient.

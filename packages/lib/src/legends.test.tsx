@@ -222,12 +222,28 @@ const clades: LegendSection = {
   })),
 }
 
-function cladeModel({ height, rows }: { height: number; rows: number }) {
+const regions: LegendSection = {
+  id: 'region',
+  title: 'region',
+  items: ['Africa', 'Asia', 'Europe', 'NA', 'North America', 'Oceania'].map(
+    label => ({ value: label, label, color: '#888888' }),
+  ),
+}
+
+function cladeModel({
+  height,
+  rows,
+  sections = [clades],
+}: {
+  height: number
+  rows: number
+  sections?: LegendSection[]
+}) {
   const msa = Array.from({ length: rows }, (_, i) => `>s${i}\nACDE`).join('\n')
   const model = MSAModelF()
     .views(() => ({
       get legends() {
-        return [clades]
+        return sections
       },
     }))
     .create({ type: 'MsaView', msaFormat: 'fasta', height, data: { msa } })
@@ -245,9 +261,22 @@ test('the overlay lists every row that fits in the alignment area', () => {
   const short = renderToStaticMarkup(
     <AnnotationLegend model={cladeModel({ height: 300, rows: 2 })} />,
   )
-  expect(short).toContain('>clade 19</span>')
-  expect(short).not.toContain('>clade 20</span>')
-  expect(short).toContain('>+3 more</span>')
+  expect(short).not.toContain('>clade 19</span>')
+  expect(short).toMatch(/title="\+\d+ more \([^"]*clade 22\)"/)
+})
+
+// each row the overlay lists is one Typography line of 14px, inside 6px of
+// padding, so a list longer than the box would scroll its last rows out of a
+// static capture with no `+N more` standing for them
+test('the overlay list fits its box, every section whole or ending in a count', () => {
+  for (const height of [300, 500, 700, 900]) {
+    const model = cladeModel({ height, rows: 2, sections: [clades, regions] })
+    const html = renderToStaticMarkup(<AnnotationLegend model={model} />)
+    const maxHeight = Math.round(model.msaAreaHeight * 0.6)
+    const lines = html.match(/<span class="MuiTypography-root/g)!.length
+    expect(lines * 14 + 6).toBeLessThanOrEqual(maxHeight)
+    expect(html).toMatch(/>(Oceania|\+\d+ more)<\/span><\/div><\/div><\/div>/)
+  }
 })
 
 test('the export lists every row that fits beside the alignment', async () => {

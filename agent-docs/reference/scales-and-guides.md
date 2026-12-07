@@ -190,10 +190,14 @@ in `<defs>` and a `<rect>` filled by it, which the React half of
 `fittedLegendEntries` lists as many rows as fit in the room each rendering
 measures: 60% of `msaAreaHeight` for the overlay, and the alignment and tracks
 beside the export's column. Past that it cuts the longest sections to one shared
-per-section limit and adds a `+N more` note to each. The limit never drops below
-`MIN_LEGEND_ITEMS`, 20, which is jbrowse-components' fixed `MAX_LEGEND_ITEMS`,
-so a short view lists what jbrowse-components does. A fixed 20 hid the last
-three of 23 RSV clades in a figure with room for all of them.
+per-section limit and adds a `+N more` note to each, its `hint` naming the first
+40 values cut, which the overlay shows as the note's tooltip. The overlay's
+limit goes down to one row, so its list never outgrows its box: a list that
+scrolls inside the box loses its last rows from a static capture with no
+`+N more` standing for them. The export's limit stops at `MIN_LEGEND_ITEMS`, 20,
+jbrowse-components' fixed `MAX_LEGEND_ITEMS`, and the page grows to hold the
+rest. A fixed 20 hid the last three of 23 RSV clades in a figure with room for
+all of them.
 
 Every scale from a color object lists one legend section keyed by its
 declaration and titled by `legend.title`, else by `field`. The domain overlay's
