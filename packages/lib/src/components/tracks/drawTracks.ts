@@ -291,12 +291,6 @@ function drawColumnRuler({
   blockSize: number
   fontSize?: number
 }) {
-  const { xStart, xEnd } = visibleColRange({
-    offsetX,
-    blockWidth: blockSize,
-    colWidth,
-  })
-  const end = Math.min(xEnd, numColumns)
   setFontSize(ctx, fontSize)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
@@ -304,7 +298,22 @@ function drawColumnRuler({
   ctx.strokeStyle = textColor
   ctx.lineWidth = 1
 
-  for (const col of rulerCols(xStart, end, colWidth, fileColumn)) {
+  // the columns whose label reaches into the block, so a label straddling two
+  // blocks draws whole across them; no label is wider than the last column's
+  // file number
+  const { xStart, xEnd } = visibleColRange({
+    offsetX,
+    blockWidth: blockSize,
+    colWidth,
+  })
+  const widest = ctx.measureText(
+    `${fileColumn(Math.max(0, numColumns - 1))}`,
+  ).width
+  const reachCols = Math.ceil(widest / 2 / colWidth)
+  const start = Math.max(0, xStart - reachCols)
+  const end = Math.min(xEnd + reachCols, numColumns)
+
+  for (const col of rulerCols(start, end, colWidth, fileColumn)) {
     const text = label(col)
     if (text === undefined) {
       continue

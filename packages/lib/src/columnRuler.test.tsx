@@ -5,7 +5,7 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { beforeAll, expect, test } from 'vitest'
 
-import { rulerCols } from './components/tracks/drawTracks.ts'
+import { drawTrackBlock, rulerCols } from './components/tracks/drawTracks.ts'
 import { rulerStep } from './components/tracks/rulerTicks.ts'
 import { renderToSvg } from './renderToSvg.tsx'
 import { createTestModel, installSvgTestEnv } from './svgTestUtil.ts'
@@ -83,6 +83,32 @@ test('a hidden run labels the first column past each multiple it skips', () => {
   // after column 1 and goes unlabeled
   const skipping = (col: number) => (col < 2 ? col + 1 : col + 39)
   expect(rulerCols(0, 12, 12, skipping)).toEqual([0, 6, 11])
+})
+
+test('a label straddling two blocks draws in both', async () => {
+  // at 10px a column the step is 10, so column 50's tick sits at 495px and
+  // its label reaches past the 500px edge of the first block
+  const model = makeModel()
+  model.setColWidth(10)
+  const ruler = model.shownTracks.find(t => t.model.id === 'position-ruler')!
+  const { Context } = await import('@jbrowse/svgcanvas')
+  const drawn = (offsetX: number) => {
+    const ctx = new Context(model.blockSize, 30)
+    drawTrackBlock({
+      model,
+      ctx,
+      track: ruler,
+      offsetX,
+      theme: createJBrowseTheme(),
+      highResScaleFactorOverride: 1,
+    })
+    return [...ctx.getSvg().innerHTML.matchAll(/>(\d+)<\/text>/g)].map(
+      m => m[1],
+    )
+  }
+  expect(model.blockSize).toBe(500)
+  expect(drawn(0)).toContain('50')
+  expect(drawn(500)).toContain('50')
 })
 
 test('the step grows as the columns shrink', () => {
