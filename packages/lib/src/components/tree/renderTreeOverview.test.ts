@@ -139,19 +139,25 @@ function recordingCtx() {
   const fills: { color: string; x: number; y: number; w: number; h: number }[] =
     []
   let right = 0
+  let fillStyle = ''
   const reach = (x: number) => {
     right = Math.max(right, x)
   }
   const ctx = {
-    fillStyle: '',
+    get fillStyle() {
+      return fillStyle
+    },
+    set fillStyle(color: string) {
+      fillStyle = color
+    },
     strokeStyle: '',
     beginPath: () => {},
     stroke: () => {},
     strokeRect: () => {},
     moveTo: reach,
     lineTo: reach,
-    fillRect(x: number, y: number, w: number, h: number) {
-      fills.push({ color: String(this.fillStyle), x, y, w, h })
+    fillRect: (x: number, y: number, w: number, h: number) => {
+      fills.push({ color: fillStyle, x, y, w, h })
     },
   } as unknown as RenderCtx
   return { ctx, fills, right: () => right }
