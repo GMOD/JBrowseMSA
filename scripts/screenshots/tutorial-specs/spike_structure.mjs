@@ -210,6 +210,9 @@ export const specs = [
       columnTracks: [coverage],
       highlights: layers.highlights,
       residueMappings: [mapping],
+      // the O/U/N key would cover the right-hand rows, and the text above the
+      // figure names the three colors
+      legend: { show: false },
     }),
     actions: closeStructure,
     settle: 2500,
