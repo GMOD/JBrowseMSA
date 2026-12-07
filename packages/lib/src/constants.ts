@@ -104,9 +104,16 @@ export function fontSizeFor(rowHeight: number) {
 // A larger font ellipsizes the labels.
 export const labelFitFontSize = fontSizeFor(defaultRowHeight)
 
-// the line a label turned on its side takes across the gutter, in ems, which
-// holds the parentheses and descenders a 1em line clips
-export const rotatedLineHeight = 1.2
+// the line a label takes, in ems, which holds the parentheses and descenders a
+// 1em line clips: across the gutter for one turned on its side, and down a
+// track for a track's name
+export const labelLineHeight = 1.2
+
+// A track's name draws at the tip labels' size, shrunk to fit its line in a
+// track shorter than that
+export function trackLabelSize(trackHeight: number, fontSize: number) {
+  return Math.min(fontSize, trackHeight / labelLineHeight)
+}
 
 // Zoom limits, px per cell. maxCellSize caps both smooth zoom and the stepwise
 // zoom-in buttons (which otherwise grow unbounded). minColWidth/minRowHeight are

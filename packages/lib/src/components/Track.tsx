@@ -7,6 +7,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { IconButton, Menu, MenuItem } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { labelLineHeight, trackLabelSize } from '../constants.ts'
 import { useWheelScroll } from '../useWheelScroll.ts'
 import { onMsaKey } from './msa/msaKeys.ts'
 import TrackBlocks from './tracks/TrackBlocks.tsx'
@@ -73,7 +74,7 @@ const TrackLabel = observer(function TrackLabel({
     model: { name, height },
   } = track
   const { classes } = useStyles()
-  const trackLabelHeight = Math.min(height, fontSize)
+  const labelSize = trackLabelSize(height, fontSize)
   const closeSize = Math.min(height, Math.max(fontSize, 16))
 
   return model.trackLabelsShown ? (
@@ -90,8 +91,8 @@ const TrackLabel = observer(function TrackLabel({
         alignItems: 'center',
         justifyContent: 'flex-end',
         gap: 2,
-        fontSize: trackLabelHeight,
-        lineHeight: `${trackLabelHeight}px`,
+        fontSize: labelSize,
+        lineHeight: labelLineHeight,
         fontFamily: model.fontFace.family,
       }}
     >

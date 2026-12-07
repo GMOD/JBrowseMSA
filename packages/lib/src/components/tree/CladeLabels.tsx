@@ -3,7 +3,7 @@ import React from 'react'
 import { useTheme } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { rotatedLineHeight } from '../../constants.ts'
+import { labelLineHeight } from '../../constants.ts'
 import { cladeLabelBoxes } from './cladeBrackets.ts'
 
 import type { MsaViewModel } from '../../model.ts'
@@ -44,7 +44,7 @@ const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
                   writingMode: 'vertical-rl',
                   transform: 'rotate(180deg)',
                   justifyContent: 'center',
-                  lineHeight: rotatedLineHeight,
+                  lineHeight: labelLineHeight,
                 }),
           }}
         >

@@ -45,3 +45,24 @@ test('a track name shares one unwrappable line with its menu button', () => {
   expect(row.style.display).toBe('flex')
   expect(row.querySelector('button')).toBe(container.querySelector('button'))
 })
+
+test('a name in a track shorter than its line shrinks to fit, descenders and all', () => {
+  const model = createTestModel({
+    id: 'track-label-short',
+    data: { msa: syntheticProteinMsa(4, 20) },
+    rowHeight: 20,
+  })
+  model.setTrackHeight('conservation', 12)
+  const track = model.allTracks.find(t => t.model.id === 'conservation')!
+  const container = document.createElement('div')
+  document.body.append(container)
+  act(() => {
+    createRoot(container).render(<Track model={model} track={track} />)
+  })
+
+  const row =
+    container.querySelector<HTMLElement>('span[title]')!.parentElement!
+  expect(model.fontSize).toBeGreaterThan(10)
+  expect(row.style.fontSize).toBe('10px')
+  expect(row.style.lineHeight).toBe('1.2')
+})

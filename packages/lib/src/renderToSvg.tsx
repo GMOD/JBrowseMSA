@@ -28,7 +28,7 @@ import { cladeLabelBoxes } from './components/tree/cladeBrackets.ts'
 import { ellipsize } from './components/tree/ellipsize.ts'
 import { renderTreeCanvas } from './components/tree/renderTreeCanvas.ts'
 import { renderTreeOverview } from './components/tree/renderTreeOverview.ts'
-import { treeScaleBarHeight } from './constants.ts'
+import { trackLabelSize, treeScaleBarHeight } from './constants.ts'
 import {
   LEGEND_GRADIENT_H,
   LEGEND_PAD,
@@ -699,7 +699,7 @@ function TrackLabelsSVG({
   }
   const labels = shownTracks.map((track, i) => {
     const { id, name, height } = track.model
-    const size = Math.min(height, fontSize)
+    const size = trackLabelSize(height, fontSize)
     const top = shownTracks
       .slice(0, i)
       .reduce((acc, t) => acc + t.model.height, 0)
