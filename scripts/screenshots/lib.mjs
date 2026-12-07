@@ -46,12 +46,16 @@ export const tmpShot = (name, suffix = '') =>
   path.join(os.tmpdir(), `msa-shot-${process.pid}-${name}${suffix}.png`)
 
 // Puppeteer launch args shared by every capture: no sandbox (runs as root/CI),
-// hidden scrollbars (clean frames). Phases that need more (e.g. jbrowse-web's
-// cross-origin config + swiftshader webgl) spread this and append.
+// hidden scrollbars (clean frames), and a mouse for a pointer. Headless Chrome
+// otherwise matches `(hover: none)`, and a figure would show the touch layout,
+// where a track label's buttons take room from its name. Phases that need more
+// (e.g. jbrowse-web's cross-origin config + swiftshader webgl) spread this and
+// append.
 export const BROWSER_ARGS = [
   '--no-sandbox',
   '--disable-setuid-sandbox',
   '--hide-scrollbars',
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
 ]
 
 export const flag = name => args.includes(`--${name}`)
