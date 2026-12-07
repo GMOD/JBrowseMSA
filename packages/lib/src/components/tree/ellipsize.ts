@@ -26,36 +26,48 @@ function trimEndSeparators(text: string) {
   return text.slice(0, end)
 }
 
+// A middle cut landing a character or two into a segment moves to the
+// separator before or after that segment, so neither side of the ellipsis
+// ends on a stray letter
+function snapHeadEnd(text: string, headEnd: number) {
+  let end = headEnd
+  if (headEnd < text.length && !separator.test(text[headEnd]!)) {
+    for (let i = headEnd - 1; i >= headEnd - 1 - maxFragment; i--) {
+      if (i > 0 && separator.test(text[i]!)) {
+        end = i
+        break
+      }
+    }
+  }
+  return end
+}
+
+function snapTailStart(text: string, tailStart: number) {
+  let start = tailStart
+  if (tailStart > 0 && !separator.test(text[tailStart - 1]!)) {
+    for (let i = tailStart; i <= tailStart + maxFragment; i++) {
+      if (i < text.length && separator.test(text[i]!)) {
+        start = i
+        break
+      }
+    }
+  }
+  return start
+}
+
+// every character that fits, since a start snapped back to a separator can
+// leave two rows reading the same, SRC_HUMAN and SRC_MOUSE both as SRC…
 function cutEnd(text: string, kept: number) {
   return trimEndSeparators(text.slice(0, kept)) + ellipsis
 }
 
 /**
- * The first and last characters of `text`, `kept` in all, around an ellipsis.
- * A cut landing a character or two into a segment moves to the separator
- * before or after that segment, so neither side ends on a stray letter, and
- * the separators beside the ellipsis go.
+ * The first and last characters of `text`, `kept` in all, around an
+ * ellipsis, with the separators beside it dropped
  */
 function cutMiddle(text: string, kept: number) {
-  const tailLength = Math.floor(kept / 2)
-  let tailStart = text.length - tailLength
-  if (!separator.test(text[tailStart - 1]!)) {
-    for (let i = tailStart; i <= tailStart + maxFragment; i++) {
-      if (i < text.length && separator.test(text[i]!)) {
-        tailStart = i
-        break
-      }
-    }
-  }
-  let headEnd = kept - (text.length - tailStart)
-  if (!separator.test(text[headEnd]!)) {
-    for (let i = headEnd - 1; i >= headEnd - 1 - maxFragment; i--) {
-      if (i > 0 && separator.test(text[i]!)) {
-        headEnd = i
-        break
-      }
-    }
-  }
+  const tailStart = snapTailStart(text, text.length - Math.floor(kept / 2))
+  const headEnd = snapHeadEnd(text, kept - (text.length - tailStart))
   return (
     trimEndSeparators(text.slice(0, headEnd)) +
     ellipsis +
