@@ -1,6 +1,7 @@
 import { clickColor, hoverColor, multiRowHoverColor } from '../overlayColors.ts'
 import { fillRowRuns, rowRuns } from '../rowBands.ts'
 import {
+  alignmentExtent,
   renderPersistentHighlights,
   renderSelection,
 } from './renderHighlights.ts'
@@ -20,8 +21,8 @@ export function renderMouseover({
   const {
     mouseCol,
     colWidth,
-    msaCanvasWidth: width,
-    msaAreaHeight: height,
+    msaCanvasWidth,
+    msaAreaHeight,
     rowHeight,
     scrollX,
     scrollY,
@@ -32,8 +33,19 @@ export function renderMouseover({
     hoveredRowIndices,
   } = model
   ctx.resetTransform()
-  ctx.clearRect(0, 0, width * highResScaleFactor, height * highResScaleFactor)
+  ctx.clearRect(
+    0,
+    0,
+    msaCanvasWidth * highResScaleFactor,
+    msaAreaHeight * highResScaleFactor,
+  )
   ctx.scale(highResScaleFactor, highResScaleFactor)
+  const { width, height } = alignmentExtent(model, {
+    offsetX: -scrollX,
+    offsetY: -scrollY,
+    width: msaCanvasWidth,
+    height: msaAreaHeight,
+  })
 
   const area = {
     ctx,

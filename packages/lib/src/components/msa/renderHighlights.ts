@@ -315,6 +315,29 @@ export function renderSelection({
 }
 
 /**
+ * The part of a canvas the alignment covers, so a band across rows or columns
+ * stops at the last column and the last row rather than running on into the
+ * empty canvas past them
+ */
+export function alignmentExtent(
+  model: Pick<MsaViewModel, 'totalWidth' | 'numRows' | 'rowHeight'>,
+  {
+    offsetX,
+    offsetY,
+    width,
+    height,
+  }: { offsetX: number; offsetY: number; width: number; height: number },
+) {
+  return {
+    width: Math.max(0, Math.min(width, model.totalWidth - offsetX)),
+    height: Math.max(
+      0,
+      Math.min(height, model.numRows * model.rowHeight - offsetY),
+    ),
+  }
+}
+
+/**
  * The overlay parts that come from the snapshot: a bordered band per run of
  * highlighted columns, then renderHighlights. The
  * live overlay draws these under the selected block and its hover and click
@@ -326,8 +349,8 @@ export function renderPersistentHighlights({
   theme,
   offsetX,
   offsetY,
-  width,
-  height,
+  width: canvasWidth,
+  height: canvasHeight,
   stripShown = highlightStripShown(model),
   hoveredHighlight,
 }: {
@@ -343,6 +366,12 @@ export function renderPersistentHighlights({
   hoveredHighlight?: string
 }) {
   const { colWidth, rowHeight, highlightedColumnRuns } = model
+  const { width, height } = alignmentExtent(model, {
+    offsetX,
+    offsetY,
+    width: canvasWidth,
+    height: canvasHeight,
+  })
   outlineReferenceRow(
     { ctx, rowHeight, top: -offsetY, x: 0, width, yMin: 0, yMax: height },
     model,

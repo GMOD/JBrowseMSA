@@ -116,6 +116,20 @@ test('highlighted columns and the reference row export as they draw', async () =
   }
 })
 
+test('the reference rules stop at the last column of a view wider than the alignment', async () => {
+  const { model } = await exportWith([], { relativeTo: 'seq2' })
+  const svg = await renderToSvg(model, {
+    theme: createJBrowseTheme(),
+    exportType: 'viewport',
+  })
+  const { totalWidth, msaAreaWidth } = model
+  expect(msaAreaWidth).toBeGreaterThan(totalWidth)
+  const widths = rects(svg)
+    .filter(r => r.includes('#0080ff') && r.includes('height="1"'))
+    .map(r => /width="([^"]+)"/.exec(r)?.[1])
+  expect(widths).toEqual([`${totalWidth}`, `${totalWidth}`])
+})
+
 test('a band across every column keeps the letters under it', async () => {
   const { model, svg } = await exportWith([{ start: 1, end: 10 }])
   expect(model.showMsaLetters).toBe(true)
