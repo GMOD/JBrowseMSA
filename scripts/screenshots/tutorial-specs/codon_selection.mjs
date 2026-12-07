@@ -208,6 +208,9 @@ export const specs = [
       columnTracks: [dndsTrack],
       highlights,
       scrollX: -30 * 3,
+      // the dN/dS key would cover the right of the B-box; the dN/dS figure
+      // above gives the bar colors
+      legend: { show: false },
     }),
     viewportWidth: 1400,
     settle: 2000,

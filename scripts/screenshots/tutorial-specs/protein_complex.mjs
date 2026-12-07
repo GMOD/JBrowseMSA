@@ -248,6 +248,9 @@ export const specs = [
           label: `alpha ${variable.start - alphaMapping.segments[0].rowStart + 1}`,
         },
       ],
+      // the residue-class key would cover the right-hand rows, and the figure
+      // reads one column's letters
+      legend: { show: false },
     }),
     settle: 2500,
     clip: 'viewer',
