@@ -254,6 +254,20 @@ export function rulerCols(
 
 const TICK_HEIGHT = 4
 
+/**
+ * Where a ruler label centred on its tick draws, moved in from the alignment's
+ * edge where it would run off the first or last column
+ */
+function rulerLabelX(
+  ctx: RenderCtx,
+  label: string,
+  x: number,
+  alignmentWidth: number,
+) {
+  const half = ctx.measureText(label).width / 2
+  return Math.max(half, Math.min(x, alignmentWidth - half))
+}
+
 function drawColumnRuler({
   ctx,
   numColumns,
@@ -296,7 +310,11 @@ function drawColumnRuler({
       continue
     }
     const x = (col + 0.5) * colWidth
-    ctx.fillText(text, x, trackHeight - TICK_HEIGHT - 2)
+    ctx.fillText(
+      text,
+      rulerLabelX(ctx, text, x, numColumns * colWidth),
+      trackHeight - TICK_HEIGHT - 2,
+    )
     ctx.beginPath()
     ctx.moveTo(x, trackHeight - TICK_HEIGHT)
     ctx.lineTo(x, trackHeight)
@@ -334,12 +352,9 @@ function drawCoordinateRuler({
   ctx.strokeStyle = textColor
   ctx.lineWidth = 1
   const reach = labelWidth / 2
-  for (const { col, label } of ticks) {
+  for (const { col, label, labelX } of ticks) {
     const x = (col + 0.5) * colWidth
-    if (x + reach >= offsetX && x - reach <= offsetX + blockSize) {
-      // a label over the first columns starts at the alignment's left edge
-      // rather than running off it
-      const labelX = Math.max(x, ctx.measureText(label).width / 2)
+    if (labelX + reach >= offsetX && labelX - reach <= offsetX + blockSize) {
       ctx.fillText(label, labelX, trackHeight - TICK_HEIGHT - 2)
       ctx.beginPath()
       ctx.moveTo(x, trackHeight - TICK_HEIGHT)

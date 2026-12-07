@@ -89,12 +89,45 @@ test('the ruler ticks round positions of the reference row, over their residues'
   )
 })
 
+test('a label over the last column moves in from the right edge, and its tick stays', async () => {
+  // the reference's last base, its 44th residue in column 47, is 146,993,580
+  const model = makeModel([{ ...chrX, start: 146993537 }])
+  model.setColWidth(30)
+  const { colWidth, totalWidth } = model
+  const ticks = await exportedTicks(model)
+  const last = ticks.at(-1)
+  expect(last?.label).toBe('146,993,580')
+  expect(last?.x).toBeLessThan(46.5 * colWidth)
+  expect(last?.x).toBeLessThan(totalWidth - 20)
+})
+
+test('a label moved in from the right edge stays, and the one it crowds is left out', () => {
+  // 50 residues a column each, 6px a character: the step is 10, and the label
+  // of residue 50 at column 49 moves in to 467px, 72px from 146,993,570's,
+  // short of the 78 a label and its gap take
+  const { ticks } = coordinateRulerTicks({
+    residueColumns: Array.from({ length: 50 }, (_, i) => i),
+    coordinates: chrX,
+    colWidth: 10,
+    alignmentWidth: 500,
+    visibleCol: col => col,
+    measure: text => text.length * 6,
+  })
+  expect(ticks.map(t => [t.label, t.labelX])).toEqual([
+    ['146,993,540', 95],
+    ['146,993,550', 195],
+    ['146,993,560', 295],
+    ['146,993,580', 467],
+  ])
+})
+
 test('the step widens until a nine-digit label clears the next', () => {
   const ticks = (colWidth: number) =>
     coordinateRulerTicks({
       residueColumns: Array.from({ length: 2000 }, (_, i) => i),
       coordinates: chrX,
       colWidth,
+      alignmentWidth: 2000 * colWidth,
       visibleCol: col => col,
       measure: text => text.length * 6,
     }).ticks.map(t => t.label)
@@ -120,6 +153,7 @@ test('a tick that hidden columns pack against the last label is left out', () =>
     residueColumns,
     coordinates: chrX,
     colWidth: 10,
+    alignmentWidth: 1950,
     visibleCol,
     measure: text => text.length * 6,
   })

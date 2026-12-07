@@ -4115,6 +4115,7 @@ function stateModelFactory({
               residueColumns,
               coordinates,
               colWidth,
+              alignmentWidth: self.totalWidth,
               visibleCol: globalCol => this.globalColToVisibleCol(globalCol),
               measure: text =>
                 self.measureText(text, self.textSize('small', rulerFontSize)),

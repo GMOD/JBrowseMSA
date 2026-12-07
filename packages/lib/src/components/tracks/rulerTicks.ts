@@ -20,25 +20,32 @@ const labelGap = 12
 export interface RulerTick {
   col: number
   label: string
+  labelX: number
 }
 
 /**
  * The ticks of a ruler numbered in a row's coordinates: each position that is
  * a multiple of a 1/2/5 x 10^n step, over the visible column its residue
- * occupies. The step leaves the widest label `labelGap` px clear of the next
- * where each residue has a column of its own. Hidden columns pack residues
- * closer, so a tick nearer the last labeled one than that is left out.
+ * occupies. A label centres on its tick, moved in from the alignment's edge
+ * where it would run off the first or last column. The step leaves the widest
+ * label `labelGap` px clear of the next where each residue has a column of its
+ * own. Hidden columns pack residues closer, so a tick whose label lands nearer
+ * the last one than that is left out. A label moved in from the right edge
+ * keeps its place instead, and the ticks before it that it crowds are left
+ * out, so the ruler still names the alignment's last stretch.
  */
 export function coordinateRulerTicks({
   residueColumns,
   coordinates,
   colWidth,
+  alignmentWidth,
   visibleCol,
   measure,
 }: {
   residueColumns: ArrayLike<number>
   coordinates: RowCoordinates
   colWidth: number
+  alignmentWidth: number
   visibleCol: (globalCol: number) => number | undefined
   measure: (text: string) => number
 }) {
@@ -54,7 +61,11 @@ export function coordinateRulerTicks({
   const step = rulerStep(colWidth, spacing)
   const { start } = coordinates
   const ticks: RulerTick[] = []
-  let lastX = -Infinity
+  const rightmost = alignmentWidth - labelWidth / 2
+  const crowds = (labelX: number) => {
+    const last = ticks.at(-1)
+    return last !== undefined && labelX - last.labelX < spacing
+  }
   for (
     let position = Math.ceil(start / step) * step;
     position < start + residues;
@@ -64,9 +75,15 @@ export function coordinateRulerTicks({
     const col = visibleCol(residueColumns[residue - 1]!)
     if (col !== undefined) {
       const x = (col + 0.5) * colWidth
-      if (x - lastX >= spacing) {
-        ticks.push({ col, label: formatPosition(coordinates, residue) })
-        lastX = x
+      const labelX = Math.max(labelWidth / 2, Math.min(x, rightmost))
+      const tick = { col, label: formatPosition(coordinates, residue), labelX }
+      if (x > rightmost) {
+        while (crowds(labelX)) {
+          ticks.pop()
+        }
+        ticks.push(tick)
+      } else if (!crowds(labelX)) {
+        ticks.push(tick)
       }
     }
   }
