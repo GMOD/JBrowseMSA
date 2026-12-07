@@ -4,6 +4,61 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.5.0](https://github.com/GMOD/JBrowseMSA/compare/v13.4.0...v13.5.0) (2026-12-07)
+
+### Bug Fixes
+
+- The row washes, clade bands, reference outline, column highlights and hover bands over the alignment stop at its last column and row instead of running on across the empty canvas ([80614bc](https://github.com/GMOD/JBrowseMSA/commit/80614bca7065eb320c7ecd215f655f38effbbcbe))
+- A ruler label over the last columns ends at the alignment's right edge, and a coordinate label it would crowd is left out, so the ruler still names the alignment's end ([0c9405d](https://github.com/GMOD/JBrowseMSA/commit/0c9405d352b8374aa10cd2af54226d0ede704922))
+- A clade label cut short shows whole in its tooltip, which pointer-events: none had kept from showing ([1cc1f01](https://github.com/GMOD/JBrowseMSA/commit/1cc1f01915de5185d50e542121ad0fc04f1797b8))
+- A column ruler label straddling two canvas blocks draws whole across both, where the block past its tick cut it in half ([1abf425](https://github.com/GMOD/JBrowseMSA/commit/1abf425d316e42a53c43154c9883d72804297fb5))
+- A tree drawn without its branches has no scale bar however wide its area, where the bar had stayed off only because such an area was too narrow for one ([2e080d9](https://github.com/GMOD/JBrowseMSA/commit/2e080d92cd5e615fc4fcdc6ab5d825e429285e10))
+- A track's name takes a 1.2em line and shrinks to fit a track shorter than that, so its descenders and underscores are not clipped ([0531f7e](https://github.com/GMOD/JBrowseMSA/commit/0531f7e0fc07e78404fde5bf0606784933abdf7b))
+- The minimap's trapezoid reaches the foot of the band above the panels, so strip headers or a tree overview taller than the 32px minimap no longer leave a blank gap between it and the alignment ([ed90787](https://github.com/GMOD/JBrowseMSA/commit/ed90787bfbb5f94ee87ccfe13b6e146a9e626a1a))
+- A label cut to fit keeps both ends only when it is a segmented name long enough to read on each side, cut between its segments; a single word or a deep cut keeps its start (Zebr… where it read Ze…sh), and a number keeps none of its digits ([3d575d0](https://github.com/GMOD/JBrowseMSA/commit/3d575d05651ef7de78b200b57404ef6c0899c00b))
+- A legend lists every row that fits in 60% of the alignment area on screen and beside the alignment in the export, cutting its longest section to no fewer than 20 rows where they do not, so the 23 RSV clades list whole ([3867ebe](https://github.com/GMOD/JBrowseMSA/commit/3867ebe81a81194d4e0a1eb2212071e288cd36f0))
+- The tree overview draws a bracket clade's bar in a column at its right edge, in the bracket's color, as the tree panel's gutter does, so the Idaho and California brackets show in the H5N1 overview again ([a02ec86](https://github.com/GMOD/JBrowseMSA/commit/a02ec86862ad844e5dc1f2cd5be3a74ffc2a324f))
+- A middle cut grows a side to the whole segment it lands a letter or two into instead of dropping that fragment, so IL2RA keeps its I and the CN/2016 and HK/2016 strains no longer both read GII.P16…2016 ([94f4eb7](https://github.com/GMOD/JBrowseMSA/commit/94f4eb7b91d06317e5fe3f7b88ca956f0b44e16d))
+- The on-screen legend cuts its longest section below 20 rows where the list would outgrow its box, so a capture never loses a section's last rows to the scroll, and a `+N more` line names the rest in its tooltip ([b8c6ad8](https://github.com/GMOD/JBrowseMSA/commit/b8c6ad82bf5abcb4725625d87b0db2b5ec6ebfbb))
+- A highlight bracket whose label would run into the next bracket takes a lane of its own, up to four lanes at the current zoom, so Ambler 238, 240 and 265 keep their labels beside 240, 244 and 276 ([3d6ea45](https://github.com/GMOD/JBrowseMSA/commit/3d6ea4526ae797508192039be0188ce13c8ed754))
+- Export the LabelIndex type from the package entry, so a host's inferred model type can name the tip label index ([60b7ffb](https://github.com/GMOD/JBrowseMSA/commit/60b7ffb04933ce330f3560b52a22823bc3dfdf3f))
+- A cut showing where a label differs ends at its last whole segment, …V8320… where it read …V8320/200… ([29fbad3](https://github.com/GMOD/JBrowseMSA/commit/29fbad37769713771a544dfee08910e67fe14026))
+- A middle cut that cannot grow to a whole segment drops the letter or two before its separator, ground_squi…european where it read ground_squ…l_european, now that a tip label's cut is checked against the other tips ([cd26451](https://github.com/GMOD/JBrowseMSA/commit/cd2645149b156dfa5d491ed56897db18f6b5dfc7))
+- A tip label whose usual cut reads as another first tries its start without a last segment of a letter or two, OK649659… where it read OK649659|A… ([5ebab80](https://github.com/GMOD/JBrowseMSA/commit/5ebab80ab8f9fe7386d94629f97912911da87c0a))
+
+### Documentation
+
+- The row-panel figure's residue strips take colors none of the phenotype strip's share, so E no longer reads as extended-spectrum ([e4910b7](https://github.com/GMOD/JBrowseMSA/commit/e4910b737c56fb1e573ec1d42a08f4bd36566e24))
+- The figure captures run with a mouse for a pointer, so a figure shows the desktop layout, where a track's name has the whole width and its buttons wait for hover ([95cd5d2](https://github.com/GMOD/JBrowseMSA/commit/95cd5d226001038ce73d6923226e80d8e2bee55b))
+- The column-track figure's Chain key lists the four chains without the gap character, the row-panel and column-track live links follow their specs, and the norovirus crossover callout points at its column with an arrow now that the column band stops at the last row ([0804c40](https://github.com/GMOD/JBrowseMSA/commit/0804c402581cb637f37b10d406cd20814768477d))
+- Regenerate 142 figures for the changes since the Nov 5 regen, captured with a mouse for a pointer ([e6a68bf](https://github.com/GMOD/JBrowseMSA/commit/e6a68bfe97c22b89ce99f80b67014158666e8cda))
+- The kinase gatekeeper figures start one row above the boxed rows, so the T315 callout sits beside the column in that row instead of over the minimap ([93ddc0e](https://github.com/GMOD/JBrowseMSA/commit/93ddc0eb783d89252d7b88e81faa4dfee25cf6d0))
+- The TEM allele figures mark the eight Ambler positions as brackets in a strip above the rows, which a 4.2px band over the overview hid among the residue colors ([dca42e2](https://github.com/GMOD/JBrowseMSA/commit/dca42e257b9d77a9ccbc6012b8127cb4da43bfe1))
+- The hemoglobin alpha 111 and TRIM5 RING/B-box figures collapse the key that column tracks' color scales put over the top-right rows ([36f6e8f](https://github.com/GMOD/JBrowseMSA/commit/36f6e8ff8c452e4f9e46a9ddee47956540c49ea6))
+- The flu drift, spike and protease figures let the viewer fit the tree area at 16px and 22px rows and pin a wider one at 18px and 20px, so "Changes between consecutive strains", "Disulfide bonds (chymotrypsinogen)" and Chymotrypsinogen read whole, and the share links drop their 150px pin ([3a8a484](https://github.com/GMOD/JBrowseMSA/commit/3a8a4841284d52faf28ff857d6e00f4ce269bdef))
+- The spike S1/S2 loop figure collapses the O/U/N key that covered its right-hand rows, and its link is the spec's snapshot again ([13f2db5](https://github.com/GMOD/JBrowseMSA/commit/13f2db52bc61b4038581b2c2ae2d84e46682f147))
+- The protease domains figure, with no tree, pins its tree area at 165px, the width its row names and track names need at 18px rows ([a0e540f](https://github.com/GMOD/JBrowseMSA/commit/a0e540f1dac545e0f3b9a6f07cb7f8b327d5fef8))
+- The RSV shared-link figure is 840px tall, so its key lists all 23 clades and 7 regions, A.D.3 among them ([d45f57c](https://github.com/GMOD/JBrowseMSA/commit/d45f57c095d1ef2901484147d294c2cefdf76846))
+- Regenerate 98 figures for the label cuts, the legend fit, the stacked highlight labels, the overview's brackets and the figure spec fixes, and the README protein figure for the new label cuts ([fffdeac](https://github.com/GMOD/JBrowseMSA/commit/fffdeace35b83f7ce3396139e89302532fe43b0c))
+- The TEM allele tip labels declare the phenotype strip's scale, so a phenotype takes one color in both and the key lists it once, and the whole-figure capture is 160px wider so the key sits right of Ambler 276 ([1b5a33b](https://github.com/GMOD/JBrowseMSA/commit/1b5a33be7e3e2dfd4dd4f5f6e7b7738160335b9e))
+- The TEM allele phenotypes take dark blue, crimson, dark green and violet, so TEM-1's label reads on the reference row's wash and a phenotype cell stands apart from the lighter residue strips, which take the layers page's letter palette in the web and R figures alike ([e33e2c8](https://github.com/GMOD/JBrowseMSA/commit/e33e2c851c84384ede94ac28168cac735cc1668f))
+- The layers page's TEM figures take the TEM tutorial's darker phenotype palette, which reads on a row wash, and the cephalosporin wash turns amber, a hue no phenotype shares ([2864976](https://github.com/GMOD/JBrowseMSA/commit/2864976269908ef3ed9501847e7ebc571d063a7c))
+- Regenerate 80 figures for the set-aware label cuts, the TEM palettes on the tutorial and layers pages, and the R TEM figure, and the README protein figure for the new label cuts ([ddce527](https://github.com/GMOD/JBrowseMSA/commit/ddce52783327fceeca826d05916c8a3e36259007))
+
+### Features
+
+- A track's resize handle is a hairline until pointed at or dragged, and where the pointer can hover a track label's buttons sit over the end of its name, so the name has the whole width ([b7ebc7a](https://github.com/GMOD/JBrowseMSA/commit/b7ebc7aff1d1d21be4078d7140a8b7c7d70be2be))
+- A fitted tree area is as wide as the widest shown track name, so beside short row names and no tree "Conservation" and "Property conservation" read whole ([153b0d3](https://github.com/GMOD/JBrowseMSA/commit/153b0d344676ac9a04198a07ba56d602077f9a11))
+- A tip label cut to fit is checked against the other tip labels, and where its usual cut reads as another it keeps more of its start, more of its end, or the stretch where it differs, so RSV-A/BID-V8320/2002|A|2002 reads …V8320… where five strains read RSV-A…2002 ([82a280d](https://github.com/GMOD/JBrowseMSA/commit/82a280d2b83356ee453e2a15961125b3c40dfd98))
+
+### Refactoring
+
+- The middle cut's segment snapping is two named helpers, and an end cut keeps every character that fits so SRC_HUMAN and SRC_MOUSE stay apart ([2f08735](https://github.com/GMOD/JBrowseMSA/commit/2f0873507fd19e2fab51baef980b8cebc1a55f60))
+
+### Tests
+
+- The overview's recording context keeps its fill color in a closure, which the typecheck reads where it rejected this on an object literal ([155e4a9](https://github.com/GMOD/JBrowseMSA/commit/155e4a9678937c9916384eff97860402d1cf0c21))
+
 ## [13.4.0](https://github.com/GMOD/JBrowseMSA/compare/v13.3.0...v13.4.0) (2026-12-07)
 
 ### Bug Fixes

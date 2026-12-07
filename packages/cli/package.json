@@ -1,7 +1,7 @@
 {
   "name": "react-msaview-cli",
   "description": "Annotate a multiple sequence alignment with domain or exon GFFs, and render it to SVG, PNG or PDF with no browser",
-  "version": "13.4.0",
+  "version": "13.5.0",
   "license": "MIT",
   "type": "module",
   "repository": {
