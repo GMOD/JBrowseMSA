@@ -15,7 +15,7 @@ import {
 import type { MsaViewModel } from '../../model.ts'
 
 const Minimap = observer(function ({ model }: { model: MsaViewModel }) {
-  const { minimapHeight, msaCanvasWidth, highResScaleFactor } = model
+  const { topBandHeight, msaCanvasWidth, highResScaleFactor } = model
   const theme = useCanvasTheme()
   const { unit, s, w, polygonHeight, polygonPoints } = getMinimapLayout(model)
 
@@ -69,7 +69,7 @@ const Minimap = observer(function ({ model }: { model: MsaViewModel }) {
     <div
       style={{
         position: 'relative',
-        height: minimapHeight,
+        height: topBandHeight,
         width: msaCanvasWidth,
         flexShrink: 0,
       }}

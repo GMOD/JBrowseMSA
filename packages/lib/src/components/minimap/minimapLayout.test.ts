@@ -45,11 +45,38 @@ test('the rectangle tracks scrollX and the trapezoid spans the bar', () => {
   const { msaCanvasWidth: width } = model
   const { s, polygonHeight, polygonPoints } = getMinimapLayout(model)
   expect(s).toBeCloseTo((300 / model.totalWidth) * width)
-  expect(polygonHeight).toBe(model.minimapHeight - MINIMAP_BAR_HEIGHT)
+  expect(polygonHeight).toBe(model.topBandHeight - MINIMAP_BAR_HEIGHT)
   // bottom edge spans the full minimap, top edge is the viewport rectangle
   expect(
     polygonPoints.endsWith(`0,${polygonHeight} ${width},${polygonHeight}`),
   ).toBe(true)
+})
+
+test('the trapezoid reaches the foot of a band strip headers make taller', () => {
+  const names = Array.from({ length: 60 }, (_, i) => `s${i}`)
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    height: 400,
+    data: {
+      msa: names.map(n => `>${n}\n${'ACGT'.repeat(50)}`).join('\n'),
+      treeMetadata: JSON.stringify(
+        Object.fromEntries(names.map((n, i) => [n, { year: 2000 + i }])),
+      ),
+    },
+    rowPanels: [
+      {
+        mark: 'rect',
+        encoding: { color: { field: 'year' } },
+        name: 'collection year, as sampled',
+      },
+    ],
+  })
+  model.setWidth(1000)
+  expect(model.topBandHeight).toBeGreaterThan(model.minimapHeight)
+  expect(getMinimapLayout(model).polygonHeight).toBe(
+    model.topBandHeight - MINIMAP_BAR_HEIGHT,
+  )
 })
 
 test('an alignment that already fits never overflows the bar', () => {

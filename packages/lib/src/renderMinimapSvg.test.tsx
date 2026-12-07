@@ -45,7 +45,7 @@ test('the exported minimap spans the exported alignment column', async () => {
   const polygon = /<polygon[^>]*points="([^"]*)"/.exec(svg)?.[1]
   expect(polygon).toBeDefined()
   // bottom edge of the trapezoid reaches the full width it was given
-  expect(polygon!.endsWith(`${minimapWidth},${model.minimapHeight - 12}`)).toBe(
+  expect(polygon!.endsWith(`${minimapWidth},${model.topBandHeight - 12}`)).toBe(
     true,
   )
   // and the bar outline is drawn to the same width
