@@ -22,6 +22,14 @@ const useStyles = makeStyles()(theme => ({
   button: {
     padding: 0,
   },
+  // the hide and menu buttons stay out of sight until the label is pointed
+  // at or tabbed into, so a stack of tracks reads as a column of names
+  label: {
+    '@media (hover: hover)': {
+      '& button': { opacity: 0 },
+      '&:hover button, &:focus-within button': { opacity: 1 },
+    },
+  },
   // a hairline under every track but the last, across the labels as well as
   // the alignment. The divider a track's resize handle draws covers only the
   // alignment, and tracks sharing a height have no handle between them. Inset,
@@ -59,15 +67,18 @@ const TrackLabel = observer(function TrackLabel({
     // area the leaf labels sized, and a name that wrapped took its menu button
     // onto a second line, under the next track's button
     <div
+      className={classes.label}
       style={{
         width,
         height,
         flexShrink: 0,
         display: 'flex',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'flex-end',
         gap: 2,
-        fontSize: model.textSize('small', trackLabelHeight),
+        fontSize: trackLabelHeight,
+        lineHeight: `${trackLabelHeight}px`,
+        fontFamily: model.fontFace.family,
       }}
     >
       <span
@@ -94,16 +105,12 @@ const TrackLabel = observer(function TrackLabel({
       <IconButton
         className={classes.button}
         aria-label={`${name} track menu`}
-        style={{
-          width: trackLabelHeight,
-          height: trackLabelHeight,
-          flexShrink: 0,
-        }}
+        style={{ width: closeSize, height: closeSize, flexShrink: 0 }}
         onClick={event => {
           setAnchorEl(event.currentTarget)
         }}
       >
-        <ArrowDropDownIcon />
+        <ArrowDropDownIcon style={{ fontSize: closeSize }} />
       </IconButton>
       {anchorEl ? (
         <Menu

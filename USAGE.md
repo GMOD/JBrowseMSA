@@ -347,9 +347,9 @@ as ggplot2's `base_family` and `base_size` do:
 MSAModelF({ defaults: { text: { family: 'Inter, sans-serif', size: 12 } } })
 ```
 
-The ruler and axis ticks, the clade labels, the track labels and the legend
-items draw at 0.8 of `size`. The row panel headers, the highlight labels, the
-text panels and the legend titles draw at `size`. The tip labels and the residue
+The ruler and axis ticks, the clade labels and the legend items draw at 0.8 of
+`size`. The row panel headers, the highlight labels, the text panels and the
+legend titles draw at `size`. The tip labels, the track labels and the residue
 letters keep the size the row height gives them and take the family. Under a
 `size`, the row panel header band is as tall as its headers need. With `text`
 unset, every label draws at its own size in sans-serif.

@@ -639,10 +639,11 @@ type RowPanelScale =
 
 /**
  * The family and base size the labels, headings and ticks take, ggplot2's
- * `base_family` and `base_size`. Ticks, clade labels, track labels and legend
- * items draw at 0.8 of the base, and strip headers, bracket labels, text
- * panels and legend titles at the base. Unset, each keeps its own size and
- * sans-serif.
+ * `base_family` and `base_size`. Ticks, clade labels and legend items draw
+ * at 0.8 of the base, and strip headers, bracket labels, text panels and
+ * legend titles at the base. Unset, each keeps its own size and sans-serif.
+ * Track labels take the family and the tip labels' size, so the names above
+ * the rows read as the names of more rows.
  */
 export interface TextStyle {
   family?: string

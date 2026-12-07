@@ -698,12 +698,12 @@ function TrackLabelsSVG({
   }
   const labels = shownTracks.map((track, i) => {
     const { id, name, height } = track.model
-    const size = model.textSize('small', Math.min(height, fontSize))
+    const size = Math.min(height, fontSize)
     const top = shownTracks
       .slice(0, i)
       .reduce((acc, t) => acc + t.model.height, 0)
-    // pinned to the top of the track, as the live view's flex row pins it
-    return { id, name, size, baseline: top + size * 0.8 }
+    // centred on the track, as the live view's flex row centres it
+    return { id, name, size, baseline: top + height / 2 + size * 0.35 }
   })
   return (
     <>
