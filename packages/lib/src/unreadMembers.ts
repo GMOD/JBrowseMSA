@@ -249,7 +249,7 @@ const partMembers: Readonly<Record<string, readonly string[]>> = {
   rows: ['filter', 'sort', 'color', 'tree'],
   'rows.tree': ['order', 'root'],
   'rows.color': colorMembers,
-  facet: ['field', 'sort'],
+  facet: ['field', 'sort', 'labelDirection'],
   overview: ['show', 'height'],
   legend: ['show'],
   branches: ['show', 'lengths', 'encoding'],
@@ -300,6 +300,11 @@ const aSide: MemberType = {
   is: '"left" or "right"',
 }
 
+const aDirection: MemberType = {
+  reads: value => value === 'up',
+  is: '"up"',
+}
+
 const aString: MemberType = {
   reads: value => typeof value === 'string' && value !== '',
   is: 'a field name',
@@ -318,7 +323,7 @@ const partMemberTypes: Readonly<
   residues: {},
   'residues.letters': { show: aBoolean },
   encoding: {},
-  facet: { field: aString },
+  facet: { field: aString, labelDirection: aDirection },
 }
 
 /** a part or member of the wrong type, which the viewer reads as its default */
@@ -375,7 +380,16 @@ export function residueFieldWarnings(residues: unknown) {
   })
 }
 
-const cladeMembers = ['mrca', 'range', 'tips', 'mark', 'op', 'color', 'label']
+const cladeMembers = [
+  'mrca',
+  'range',
+  'tips',
+  'mark',
+  'op',
+  'color',
+  'label',
+  'labelDirection',
+]
 
 const cladeMarks = ['band', 'bracket']
 
@@ -387,7 +401,7 @@ function isOneOf(value: unknown, values: readonly string[]) {
 
 /** why a clade's `mark` or `op` draws nothing, if it does not */
 function cladeValueLines(clade: Record<string, unknown>) {
-  const { mark, op } = clade
+  const { mark, op, labelDirection } = clade
   return [
     ...(mark === undefined || isOneOf(mark, cladeMarks)
       ? []
@@ -400,6 +414,11 @@ function cladeValueLines(clade: Record<string, unknown>) {
       ? []
       : [
           `op is ${JSON.stringify(op)}, and a clade's op is one of ${cladeOps.join(', ')}`,
+        ]),
+    ...(labelDirection === undefined || aDirection.reads(labelDirection)
+      ? []
+      : [
+          `labelDirection is ${JSON.stringify(labelDirection)}, and labelDirection is ${aDirection.is}, so the label reads across`,
         ]),
     ...(op !== undefined && clade.mrca === undefined
       ? ['op needs mrca, so a range record takes only a mark']

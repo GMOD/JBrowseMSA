@@ -659,8 +659,10 @@ the first row panel or the alignment, as wide as the bar plus the widest label
 at the font of a 16px row, to a limit of 140px, past which a label is cut with
 an ellipsis. A label draws at the tree font up to that size, so taller rows keep
 it whole. A label reads across the rows where they are taller than its font, and
-runs up the bar where they are not. A `band` record carrying a `label` draws it
-the same way, with no bar.
+runs up the bar where they are not. `labelDirection: "up"` runs it up the bar,
+centred, at any height, and the gutter then holds one line of text instead of
+the widest label; a clade shorter than its label cuts it with an ellipsis. A
+`band` record carrying a `label` draws it the same way, with no bar.
 
 The `collapse`, `focus` and `rotate` ops seed the viewer's own `collapsed`,
 `showOnly` and `rotated` lists when the tree resolves, so `hideGaps` counts the
@@ -1838,7 +1840,7 @@ sets the tree's order and root, as [rows.tree](#rowstree) describes, and
 | `rows.sort`   | row names, which lead in the order listed wherever they sit among the keys, and `{field, order}` keys, `order` `ascending` or `descending` |
 | `rows.color`  | a color object over a `rowData` field, or `{value}`, washing each row; see [rows.color](#rowscolor)                                        |
 | `rows.tree`   | `{order, root}`, the tree's child order and root; see [rows.tree](#rowstree)                                                               |
-| `facet`       | `{field, sort}`, where `sort` lists the values whose bands come first; a field name is `{field}`                                           |
+| `facet`       | `{field, sort, labelDirection}`, where `sort` lists the values whose bands come first; a field name is `{field}`                           |
 
 A predicate is jbrowse-components' field predicate: a `field` and any of
 `equal`, `oneOf`, `noneOf`, `lt`, `lte`, `gt`, `gte` and `valid`, every one
@@ -1877,8 +1879,10 @@ A facet stacks the bands the values `sort` lists first, then the other values in
 natural order, and the rows with no value last, under no label. Each band keeps
 the order `rows.sort` gives its rows, so a named row leads its band. A band's
 label draws in the gutter the `bracket` clade mark uses, beside a bar over the
-band's rows, and exports with the figure the same way. `"facet": "host"` is
-shorthand for `{"field": "host"}`, and the snapshot stores the object.
+band's rows, and exports with the figure the same way. `labelDirection: "up"`
+runs each label up its bar, centred, as a `clades` record's does, which suits
+tall bands with long names. `"facet": "host"` is shorthand for
+`{"field": "host"}`, and the snapshot stores the object.
 
 With a tree, the tree sets the row order:
 

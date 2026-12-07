@@ -274,6 +274,7 @@ export function facetClades(
       tips: tips.length,
       mark: 'bracket' as const,
       label: value,
+      ...(facet.labelDirection ? { labelDirection: facet.labelDirection } : {}),
     }
   })
 }

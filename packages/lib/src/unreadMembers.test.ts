@@ -63,7 +63,7 @@ test("a clade's unread member, unknown mark or op, and 11.x op mark are named", 
     ]),
   ).toEqual([
     'clades[0]: mark is "circle", and a clade\'s mark is one of band, bracket',
-    'clades[1]: colour is not read here: the viewer reads mrca, range, tips, mark, op, color, label',
+    'clades[1]: colour is not read here: the viewer reads mrca, range, tips, mark, op, color, label, labelDirection',
     'clades[1]: op is "hide", and a clade\'s op is one of collapse, focus, rotate',
     'clades[2]: mark "focus" is the 11.x spelling of op, which the viewer reads in its place',
   ])

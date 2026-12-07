@@ -149,6 +149,24 @@ test('a clade shorter than the font turns its label on its side', async () => {
   expect(labels(tall.svg)[0]!.attrs).not.toContain('rotate')
 })
 
+test('a label running up turns on its side at any height, centred on the bar', async () => {
+  const { svg, model } = await exportWith([
+    {
+      mrca: ['C', 'D'],
+      tips: 2,
+      mark: 'bracket',
+      label: 'clade II',
+      labelDirection: 'up',
+    },
+  ])
+  const { attrs } = labels(svg)[0]!
+  expect(attrs).toContain('rotate(-90')
+  expect(attrs).toContain('text-anchor="middle"')
+  expect(Number(/ y="([\d.]+)"/.exec(attrs)?.[1])).toBeCloseTo(
+    3 * model.rowHeight,
+  )
+})
+
 test('a band carrying a label draws the label and no bar', async () => {
   const { svg } = await exportWith([
     {

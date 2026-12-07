@@ -350,12 +350,13 @@ function CladeLabelsSVG({
         const x = box.horizontal ? box.left : box.left + fontSize
         const y = box.horizontal
           ? top + box.height / 2 + fontSize / 3
-          : top + box.height
+          : top + box.height / 2
         return (
           <text
             key={box.key}
             x={x}
             y={y}
+            textAnchor={box.horizontal ? undefined : 'middle'}
             transform={box.horizontal ? undefined : `rotate(-90 ${x} ${y})`}
             fontSize={fontSize}
             fill={box.color ?? theme.palette.text.primary}

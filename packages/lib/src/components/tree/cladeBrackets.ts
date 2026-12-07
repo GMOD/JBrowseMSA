@@ -23,14 +23,16 @@ function cladeHeight(clade: ResolvedClade, rowHeight: number) {
 
 /**
  * Whether a label reads across the rows. It does where they are taller than the
- * font, and runs up the bar where they are not.
+ * font, and runs up the bar where they are not or the clade says `up`.
  */
 function cladeLabelHorizontal(
   clade: ResolvedClade,
   rowHeight: number,
   fontSize: number,
 ) {
-  return cladeHeight(clade, rowHeight) >= fontSize
+  return (
+    clade.labelDirection !== 'up' && cladeHeight(clade, rowHeight) >= fontSize
+  )
 }
 
 /** the px between the left edge of the gutter and the label's own column */
@@ -42,21 +44,27 @@ function cladeLabelOffset(clade: Pick<Clade, 'mark'>) {
 
 /**
  * The gutter the bracket mark needs at the right of the tree area: the bar plus
- * the widest label read across as `measure` measures it, at the size the
- * labels draw at most, zero where no clade draws there, and at most
+ * the widest label read across as `measure` measures it, or `lineHeight` for
+ * one that runs `up`, at the size the labels draw at most, zero where no clade
+ * draws there, and at most
  * maxCladeGutterWidth. The records size it, so a zoom, a collapse or a focus
  * leaves it as it is, and a renderer clips a label that outgrows it.
  */
 export function cladeGutterWidth(
-  clades: Pick<Clade, 'mark' | 'label'>[],
+  clades: Pick<Clade, 'mark' | 'label' | 'labelDirection'>[],
   measure: (label: string) => number,
+  lineHeight: number,
 ) {
   let widest = 0
   for (const clade of clades) {
     if (!cladeInGutter(clade)) {
       continue
     }
-    const text = clade.label ? measure(clade.label) : 0
+    const text = !clade.label
+      ? 0
+      : clade.labelDirection === 'up'
+        ? lineHeight
+        : measure(clade.label)
     widest = Math.max(widest, cladeLabelOffset(clade) + text + bracketGap)
   }
   // a whole pixel, so the room the renderers measure against covers the label

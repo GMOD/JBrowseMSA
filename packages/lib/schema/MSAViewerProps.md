@@ -174,9 +174,10 @@ A clade of the tree, the mark drawn over it and the op applied to its node.
 the first and last tip of a run in display order, in either order. `tips` is the
 leaf count the producer measured, and a clade that resolves to a different count
 is dropped. `label` names the clade beside a bracket, and a band carrying one
-draws the label without the bar. An `op` needs the node an `mrca` names, so a
-`range` record takes only a `mark`. A record may carry both, which draws the
-mark over the clade the op changes. See docs/layers.md
+draws the label without the bar, and `labelDirection` says which way it reads.
+An `op` needs the node an `mrca` names, so a `range` record takes only a `mark`.
+A record may carry both, which draws the mark over the clade the op changes. See
+docs/layers.md
 
 - `mrca`: `string[]`
 - `range`: `[string, string]`
@@ -185,6 +186,7 @@ mark over the clade the op changes. See docs/layers.md
 - `op`: `CladeOp`
 - `color`: `string`
 - `label`: `string`
+- `labelDirection`: `"up"`
 
 ### CladeMark
 
@@ -581,10 +583,12 @@ other value. See docs/layers.md
 ### RowFacet
 
 Bands of rows by a `rowData` field, each labelled with its value. `sort` lists
-the values whose bands come first.
+the values whose bands come first, and `labelDirection` which way the labels
+read, as a clade's does.
 
 - `field` (required): `string`
 - `sort`: `string[]`
+- `labelDirection`: `"up"`
 
 ### RowFeaturesSpec
 

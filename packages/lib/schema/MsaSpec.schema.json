@@ -851,7 +851,7 @@
       "additionalProperties": false
     },
     "Clade": {
-      "description": "A clade of the tree, the mark drawn over it and the op applied to its node.\n`mrca` names tips whose most recent common ancestor is the clade; `range`\nnames the first and last tip of a run in display order, in either order.\n`tips` is the leaf count the producer measured, and a clade that resolves to\na different count is dropped. `label` names the clade beside a bracket, and\na band carrying one draws the label without the bar. An `op` needs the node\nan `mrca` names, so a `range` record takes only a `mark`. A record may carry\nboth, which draws the mark over the clade the op changes. See docs/layers.md",
+      "description": "A clade of the tree, the mark drawn over it and the op applied to its node.\n`mrca` names tips whose most recent common ancestor is the clade; `range`\nnames the first and last tip of a run in display order, in either order.\n`tips` is the leaf count the producer measured, and a clade that resolves to\na different count is dropped. `label` names the clade beside a bracket, and\na band carrying one draws the label without the bar, and `labelDirection`\nsays which way it reads. An `op` needs the node\nan `mrca` names, so a `range` record takes only a `mark`. A record may carry\nboth, which draws the mark over the clade the op changes. See docs/layers.md",
       "type": "object",
       "properties": {
         "mrca": {
@@ -887,6 +887,9 @@
         },
         "label": {
           "type": "string"
+        },
+        "labelDirection": {
+          "const": "up"
         }
       },
       "required": ["tips"],
@@ -1847,7 +1850,7 @@
       "additionalProperties": false
     },
     "RowFacet": {
-      "description": "Bands of rows by a `rowData` field, each labelled with its value. `sort`\nlists the values whose bands come first.",
+      "description": "Bands of rows by a `rowData` field, each labelled with its value. `sort`\nlists the values whose bands come first, and `labelDirection` which way the\nlabels read, as a clade's does.",
       "type": "object",
       "properties": {
         "field": {
@@ -1858,6 +1861,9 @@
           "items": {
             "type": "string"
           }
+        },
+        "labelDirection": {
+          "const": "up"
         }
       },
       "required": ["field"],

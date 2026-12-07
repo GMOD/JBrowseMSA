@@ -153,6 +153,18 @@ test('without a tree, a filter drops rows and a facet stacks the rest in labelle
   expect(model.dataWarnings).toEqual([])
 })
 
+test('a facet whose labels run up passes the direction to its bands and narrows the gutter', () => {
+  const across = makeModel({ facet: 'host' })
+  const up = makeModel({ facet: { field: 'host', labelDirection: 'up' } })
+  expect(up.resolvedClades.map(c => c.labelDirection)).toEqual([
+    'up',
+    'up',
+    'up',
+  ])
+  expect(up.cladeGutterWidth).toBeLessThan(across.cladeGutterWidth)
+  expect(up.dataWarnings).toEqual([])
+})
+
 test('the rows with no value for the facet field sit last with no label', () => {
   const model = makeModel({ facet: { field: 'clade' } })
   expect(model.rowNames).toEqual(['B', 'D', 'A', 'C', 'E'])

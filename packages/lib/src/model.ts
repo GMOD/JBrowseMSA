@@ -2595,8 +2595,10 @@ function stateModelFactory({
        */
       get cladeGutterWidth() {
         const size = self.textSize('small', labelFitFontSize)
-        return cladeGutterWidth([...self.clades, ...this.facetClades], label =>
-          self.measureText(label, size),
+        return cladeGutterWidth(
+          [...self.clades, ...this.facetClades],
+          label => self.measureText(label, size),
+          size,
         )
       },
       /**

@@ -138,6 +138,7 @@ export function resolveClades(
             ),
             markColor: clade.color,
             label: clade.label,
+            labelDirection: clade.labelDirection,
           },
         ]
       : []

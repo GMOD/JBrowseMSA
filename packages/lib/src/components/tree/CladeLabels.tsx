@@ -9,9 +9,10 @@ import type { MsaViewModel } from '../../model.ts'
 
 /**
  * The label of each bracket, in the gutter beside its bar, where the canvas
- * draws the bar itself. The text is DOM text, turned on its side for a clade
- * shorter than the font, the way the strip headers are; the SVG export draws
- * the same labels with a `rotate(-90)`.
+ * draws the bar itself. The text is DOM text, turned on its side and centred
+ * along the bar for a clade shorter than the font or one whose label runs
+ * `up`, the way the strip headers are; the SVG export draws the same labels
+ * with a `rotate(-90)`.
  */
 const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
   const theme = useTheme()
@@ -32,17 +33,29 @@ const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
             color: box.color ?? theme.palette.text.primary,
             fontSize: box.fontSize,
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             pointerEvents: 'none',
             // vertical-rl reads top to bottom, and the half turn makes it
             // read upwards, which is what rotate(-90) exports
             ...(box.horizontal
               ? {}
-              : { writingMode: 'vertical-rl', transform: 'rotate(180deg)' }),
+              : {
+                  writingMode: 'vertical-rl',
+                  transform: 'rotate(180deg)',
+                  justifyContent: 'center',
+                  lineHeight: 1,
+                }),
           }}
         >
-          {box.label}
+          <span
+            style={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxInlineSize: '100%',
+            }}
+          >
+            {box.label}
+          </span>
         </div>
       ))}
     </>

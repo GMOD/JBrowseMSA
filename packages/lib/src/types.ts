@@ -627,6 +627,14 @@ export interface Feature extends SpanSpec {
 export type CladeMark = 'band' | 'bracket'
 
 /**
+ * Which way a clade's label reads. Unset, it reads across the rows and turns
+ * on its side only on a clade shorter than the font; `up` runs it up the bar
+ * at any height, so the gutter holds one line of text rather than the widest
+ * label.
+ */
+export type LabelDirection = 'up'
+
+/**
  * What the viewer does to a clade's node at load: `collapse` adds it to the
  * collapsed list, `focus` makes it the subtree in focus, and `rotate` adds it
  * to the rotated nodes.
@@ -659,7 +667,8 @@ export type TreeRoot = 'midpoint' | { outgroup: string[] }
  * names the first and last tip of a run in display order, in either order.
  * `tips` is the leaf count the producer measured, and a clade that resolves to
  * a different count is dropped. `label` names the clade beside a bracket, and
- * a band carrying one draws the label without the bar. An `op` needs the node
+ * a band carrying one draws the label without the bar, and `labelDirection`
+ * says which way it reads. An `op` needs the node
  * an `mrca` names, so a `range` record takes only a `mark`. A record may carry
  * both, which draws the mark over the clade the op changes. See docs/layers.md
  */
@@ -671,6 +680,7 @@ export interface Clade {
   op?: CladeOp
   color?: string
   label?: string
+  labelDirection?: LabelDirection
 }
 
 /** A test a row's `rowData` field passes; see `FieldPredicate` */
@@ -690,11 +700,13 @@ export type RowSort = string | RowSortKey
 
 /**
  * Bands of rows by a `rowData` field, each labelled with its value. `sort`
- * lists the values whose bands come first.
+ * lists the values whose bands come first, and `labelDirection` which way the
+ * labels read, as a clade's does.
  */
 export interface RowFacet {
   field: string
   sort?: string[]
+  labelDirection?: LabelDirection
 }
 
 /** `facet` as written, where a field name is shorthand for `{ field }` */
@@ -733,6 +745,7 @@ export interface ResolvedClade {
   color: string
   markColor?: string
   label?: string
+  labelDirection?: LabelDirection
   nodeId?: string
 }
 

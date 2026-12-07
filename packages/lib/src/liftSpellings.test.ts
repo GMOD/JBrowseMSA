@@ -733,7 +733,7 @@ test('a rows, rows.tree or facet member the viewer does not read is named', () =
   expect(model.dataWarnings).toEqual([
     'rows: facet is not read here: the viewer reads filter, sort, color, tree',
     'rows.tree: reroot is not read here: the viewer reads order, root',
-    'facet: order is not read here: the viewer reads field, sort',
+    'facet: order is not read here: the viewer reads field, sort, labelDirection',
   ])
 })
 
