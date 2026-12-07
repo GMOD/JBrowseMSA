@@ -46,6 +46,7 @@ export { useMsaSvgFigure } from './useMsaSvgFigure.ts'
 export type { MsaSvgFigure } from './useMsaSvgFigure.ts'
 export type { MountedViewer } from './mount.tsx'
 export type { RulerTick } from './components/tracks/rulerTicks.ts'
+export type { LabelIndex } from './components/tree/labelIndex.ts'
 export {
   type MsaViewDefaults,
   type MsaViewModel,
