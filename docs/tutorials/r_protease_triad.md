@@ -153,7 +153,7 @@ writeXStringSet(aln, "proteases.aln")
 alignment: 14 rows x 297 columns
 ```
 
-[![](../media/r-protease-domains.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A440%2C%22treeAreaWidth%22%3A270%2C%22colWidth%22%3A3.4%2C%22rowHeight%22%3A18%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fproteases%2Fproteases.aln%22%7D%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%7D%7D%7D%7D)
+[![](../media/r-protease-domains.png)](https://gmod.org/JBrowseMSA/demo/#data=%7B%22msaview%22%3A%7B%22type%22%3A%22MsaView%22%2C%22height%22%3A440%2C%22treeAreaWidth%22%3A165%2C%22colWidth%22%3A3.4%2C%22rowHeight%22%3A18%2C%22msaFilehandle%22%3A%7B%22uri%22%3A%22data%2Fproteases%2Fproteases.aln%22%7D%2C%22residues%22%3A%7B%22encoding%22%3A%7B%22fill%22%3A%7B%22scale%22%3A%7B%22scheme%22%3A%22clustalx_protein_dynamic%22%7D%7D%7D%7D%7D%7D)
 
 The fourteen domains after `AlignSeqs` in accession-table order, the nine active
 peptidases above the five without a charge-relay system. The gaps fall in the

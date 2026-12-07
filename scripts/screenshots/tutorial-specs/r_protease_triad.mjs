@@ -67,6 +67,7 @@ export const specs = [
       ...base,
       height: 440,
       treeFilehandle: undefined,
+      treeAreaWidth: 165,
     }),
     viewportWidth: 1400,
     settle: 2500,
