@@ -84,6 +84,7 @@ import {
   rulerFontSize,
 } from './components/tracks/rulerTicks.ts'
 import { cladeGutterWidth } from './components/tree/cladeBrackets.ts'
+import { labelIndex } from './components/tree/labelIndex.ts'
 import { scaleBarLength } from './components/tree/scaleBar.ts'
 import { computedTracks } from './computedTracks.ts'
 import {
@@ -2627,6 +2628,14 @@ function stateModelFactory({
        */
       get treeHierarchy() {
         return hierarchy(this.tree, d => d.children)
+      },
+      /**
+       * #getter
+       * the tip labels sorted once, so a label cut to fit keeps what tells it
+       * from the rest
+       */
+      get tipLabelIndex() {
+        return labelIndex(this.treeTips.names.map(name => this.labelOf(name)))
       },
       /**
        * #getter

@@ -1,3 +1,7 @@
+import { readsAsAnother, sharedPrefix } from './labelIndex.ts'
+
+import type { LabelIndex } from './labelIndex.ts'
+
 export const ellipsis = '…'
 
 const separator = /[\s|/_\-.:;,]/
@@ -55,26 +59,106 @@ function snapTailStart(text: string, tailStart: number) {
   return start
 }
 
+/** a cut, and how many characters of the label's start and end it shows */
+interface Cut {
+  text: string
+  head: number
+  tail: number
+}
+
+function joinCut(head: string, tail: string): Cut {
+  const shownHead = trimEndSeparators(head)
+  const shownTail = trimStartSeparators(tail)
+  return {
+    text: shownHead + ellipsis + shownTail,
+    head: shownHead.length,
+    tail: shownTail.length,
+  }
+}
+
 // every character that fits, since a start snapped back to a separator can
 // leave two rows reading the same, SRC_HUMAN and SRC_MOUSE both as SRC…
 function cutEnd(text: string, kept: number) {
-  return trimEndSeparators(text.slice(0, kept)) + ellipsis
+  return joinCut(text.slice(0, kept), '')
 }
 
 /**
  * The first and last characters of `text`, `kept` in all, around an
- * ellipsis, with the separators beside it dropped
+ * ellipsis, with the separators beside it dropped; `tailLength` of them from
+ * the end, half by default
  */
-function cutMiddle(text: string, kept: number) {
-  const tailStart = snapTailStart(text, text.length - Math.floor(kept / 2))
-  const headEnd = Math.min(
-    tailStart,
-    snapHeadEnd(text, kept - (text.length - tailStart)),
+function cutMiddle(
+  text: string,
+  kept: number,
+  tailLength = Math.floor(kept / 2),
+) {
+  const tailStart = snapTailStart(text, text.length - tailLength)
+  const headEnd = Math.max(
+    0,
+    Math.min(tailStart, snapHeadEnd(text, kept - (text.length - tailStart))),
   )
+  return joinCut(text.slice(0, headEnd), text.slice(tailStart))
+}
+
+/**
+ * `kept` characters of `text` from the segment holding `at`, between
+ * ellipses, for a label whose start and end it shares with others
+ */
+function cutWindow(text: string, kept: number, at: number) {
+  let start = Math.min(at, text.length)
+  while (
+    start > 0 &&
+    at - start < kept / 2 &&
+    !separator.test(text[start - 1]!)
+  ) {
+    start--
+  }
+  let end = Math.min(text.length, start + kept)
+  if (end < text.length && !separator.test(text[end]!)) {
+    for (let i = end - 1; i >= end - 1 - maxFragment && i > at; i--) {
+      if (separator.test(text[i]!)) {
+        end = i
+        break
+      }
+    }
+  }
+  const shown = trimEndSeparators(trimStartSeparators(text.slice(start, end)))
+  return {
+    text:
+      (start > 0 ? ellipsis : '') + shown + (end < text.length ? ellipsis : ''),
+    head: start === 0 ? shown.length : 0,
+    tail: end === text.length ? shown.length : 0,
+  }
+}
+
+// the start a cut keeps short when it gives its room to the end
+const shortHead = 4
+
+/**
+ * The cut to draw at `kept` characters: the usual one where no other label of
+ * the set reads the same, else one keeping more of its start, one keeping
+ * more of its end, or the stretch where it first differs from the label
+ * sharing most of its start
+ */
+function distinctCut(
+  text: string,
+  kept: number,
+  usual: Cut,
+  others: LabelIndex,
+) {
+  const tellsApart = (cut: Cut) =>
+    !readsAsAnother(
+      others,
+      text,
+      text.slice(0, cut.head),
+      text.slice(text.length - cut.tail),
+    )
   return (
-    trimEndSeparators(text.slice(0, headEnd)) +
-    ellipsis +
-    trimStartSeparators(text.slice(tailStart))
+    [
+      usual,
+      cutEnd(text, kept),
+      cutMiddle(text, kept, Math.max(0, kept - shortHead)),
+    ].find(tellsApart) ?? cutWindow(text, kept - 1, sharedPrefix(others, text))
   )
 }
 
@@ -85,11 +169,17 @@ function cutMiddle(text: string, kept: number) {
  * word, or a cut too deep to leave a readable start and end, keeps the start:
  * `Zebrafish` reads `Zebr…`, where a middle cut left `Ze…sh`. A number keeps
  * none of its digits, since any part of it reads as another number.
+ *
+ * Given the set the label belongs to, the cut keeps it apart from the others:
+ * where both ends are shared, as in `RSV-A/BID-V8320/2002|A|2002` beside
+ * `RSV-A/BID-V7345/2002|A|2002`, it shows where they differ, `…V8320…`,
+ * rather than two `RSV-A…2002`.
  */
 export function ellipsize(
   measure: (text: string) => number,
   text: string,
   room: number,
+  others?: LabelIndex,
 ) {
   const width = measure(text)
   if (width <= room) {
@@ -104,11 +194,15 @@ export function ellipsize(
     n >= 0;
     n--
   ) {
-    const truncated =
+    const usual =
       segmented && n >= minMiddleCut ? cutMiddle(text, n) : cutEnd(text, n)
-    const truncatedWidth = measure(truncated)
-    if (truncatedWidth <= room) {
-      return { text: truncated, width: truncatedWidth }
+    const usualWidth = measure(usual.text)
+    if (usualWidth <= room) {
+      const cut = others && n > 0 ? distinctCut(text, n, usual, others) : usual
+      const cutWidth = cut === usual ? usualWidth : measure(cut.text)
+      return cutWidth <= room
+        ? { text: cut.text, width: cutWidth }
+        : { text: usual.text, width: usualWidth }
     }
   }
   return { text: '', width: 0 }

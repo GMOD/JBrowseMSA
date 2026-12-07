@@ -389,6 +389,7 @@ function renderTreeLabels({
     treeAreaWidthMinusMargin,
     marginLeft,
     noTree,
+    tipLabelIndex,
   } = model
   const treeDrawn = drawTree && !noTree
   const by = blockSizeYOverride ?? blockSize
@@ -422,7 +423,12 @@ function renderTreeLabels({
         ? (getNodeX(node, showBranchLen, tipX, maxDepthToLeaf) ?? 0)
         : 0
       const fit = (room: number) =>
-        ellipsize(text => ctx.measureText(text).width, displayName, room)
+        ellipsize(
+          text => ctx.measureText(text).width,
+          displayName,
+          room,
+          tipLabelIndex,
+        )
       // a label cut to nothing still gets a click box the font size wide
       const boxWidth = (width: number) => Math.max(width, fontSize)
 

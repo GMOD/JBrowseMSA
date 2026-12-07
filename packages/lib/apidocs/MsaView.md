@@ -2422,6 +2422,15 @@ showTreeText: boolean
 showVerticalScrollbar: boolean
 ```
 
+#### getter: tipLabelIndex
+
+the tip labels sorted once, so a label cut to fit keeps what tells it from the
+rest
+
+```ts
+tipLabelIndex: LabelIndex
+```
+
 #### getter: topBandHeight
 
 the band across the top: the minimap over the alignment, the row panel headers,
