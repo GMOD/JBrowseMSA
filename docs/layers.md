@@ -1219,8 +1219,10 @@ toggles. Python: the `nodes` trait. A reset keeps `show` and `labels`.
 ## overview
 
 The whole tree drawn small above the tree panel, with the focused subtree boxed.
-`show: true` draws it, and `height` sets its band's height in px, 120 where
-unset. A click on it focuses the subtree under the pointer.
+A `clades` band fills its rows there, and a bracket draws its bar in a column at
+the band's right edge. `show: true` draws it, and `height` sets its band's
+height in px, 120 where unset. A click on it focuses the subtree under the
+pointer.
 
 ```json
 { "overview": { "show": true, "height": 80 } }

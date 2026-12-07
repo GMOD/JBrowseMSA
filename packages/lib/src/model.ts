@@ -2861,14 +2861,15 @@ function stateModelFactory({
 
       /**
        * #getter
-       * the `clades` bands in the overview's own row space, which the
-       * focus does not narrow
+       * the `clades` bands and brackets in the overview's own row space,
+       * which the focus does not narrow. A record with only an `op` draws
+       * nothing there
        */
       get treeOverviewClades(): ResolvedClade[] {
         const layout = this.treeOverviewLayout
-        const bands = self.clades.filter(clade => clade.mark === 'band')
-        return layout && bands.length > 0
-          ? resolveClades(bands, this.treeHierarchy, layout.root)
+        const marked = self.clades.filter(clade => clade.mark !== undefined)
+        return layout && marked.length > 0
+          ? resolveClades(marked, this.treeHierarchy, layout.root)
           : noClades
       },
 

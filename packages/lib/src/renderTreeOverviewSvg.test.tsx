@@ -76,3 +76,12 @@ test('a clade band is a rectangle on it', async () => {
   const drawn = rects(group(svg)!)
   expect(drawn.some(rect => rect.includes('fill="#010203"'))).toBe(true)
 })
+
+test('a colored bracket is a bar of its color on it', async () => {
+  const clades: Clade[] = [
+    { mrca: ['A', 'B'], tips: 2, mark: 'bracket', color: '#040506' },
+  ]
+  const { svg } = await exportWith({ overview: { show: true }, clades })
+  const bar = rects(group(svg)!).find(rect => rect.includes('fill="#040506"'))
+  expect(bar).toContain('width="3"')
+})

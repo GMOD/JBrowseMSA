@@ -2537,8 +2537,8 @@ treeOrder: TreeOrder
 
 #### getter: treeOverviewClades
 
-the `clades` bands in the overview's own row space, which the focus does not
-narrow
+the `clades` bands and brackets in the overview's own row space, which the focus
+does not narrow. A record with only an `op` draws nothing there
 
 ```ts
 treeOverviewClades: ResolvedClade[]

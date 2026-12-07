@@ -8,7 +8,9 @@ import type { RenderCtx } from '../renderCtx.ts'
 import type { Theme } from '@mui/material'
 
 const theme = {
-  palette: { text: { primary: '#000000', secondary: '#888888' } },
+  palette: {
+    text: { primary: '#000000', secondary: '#888888', disabled: '#bbbbbb' },
+  },
 } as Theme
 
 beforeAll(() => {
@@ -132,15 +134,56 @@ test('a branch inside the pixel its parent covers is not drawn', () => {
   expect(calls.moveTo).toBeLessThan(5000)
 })
 
-test('a clade band draws behind the tree, and a bracket or an op draws nothing there', () => {
+// records each fill with its color, and the right-most x a branch reaches
+function recordingCtx() {
+  const fills: { color: string; x: number; y: number; w: number; h: number }[] =
+    []
+  let right = 0
+  const reach = (x: number) => {
+    right = Math.max(right, x)
+  }
+  const ctx = {
+    fillStyle: '',
+    strokeStyle: '',
+    beginPath: () => {},
+    stroke: () => {},
+    strokeRect: () => {},
+    moveTo: reach,
+    lineTo: reach,
+    fillRect(x: number, y: number, w: number, h: number) {
+      fills.push({ color: String(this.fillStyle), x, y, w, h })
+    },
+  } as unknown as RenderCtx
+  return { ctx, fills, right: () => right }
+}
+
+test('a clade band fills its rows behind the tree, and an op draws nothing', () => {
   const model = makeModel('((A,B),(C,D));')
   model.setClades([
-    { mrca: ['C', 'D'], tips: 2, mark: 'band' },
-    { mrca: ['A', 'B'], tips: 2, mark: 'bracket', label: 'I' },
+    { mrca: ['C', 'D'], tips: 2, mark: 'band', color: '#ff0000' },
     { mrca: ['A', 'B'], tips: 2, op: 'rotate' },
   ])
 
-  const { ctx, calls } = countingCtx()
+  const { ctx, fills, right } = recordingCtx()
   drawTreeOverview({ model, ctx, theme, width: 400, height: 120 })
-  expect(calls.fillRect).toBe(1)
+  expect(fills).toHaveLength(1)
+  expect(fills[0]).toMatchObject({ x: 0, w: 400 })
+  expect(fills[0]!.y).toBeGreaterThanOrEqual(59)
+  expect(right()).toBeCloseTo(399)
+})
+
+test('a bracket draws its bar in a column at the right, beside the tree', () => {
+  const model = makeModel('((A,B),(C,D));')
+  model.setClades([
+    { mrca: ['A', 'B'], tips: 2, mark: 'bracket', color: '#1d4ed8' },
+    { mrca: ['C', 'D'], tips: 2, mark: 'bracket', label: 'II' },
+  ])
+
+  const { ctx, fills, right } = recordingCtx()
+  drawTreeOverview({ model, ctx, theme, width: 400, height: 120 })
+  expect(fills).toEqual([
+    { color: '#1d4ed8', x: 392, y: 1, w: 3, h: 59 },
+    { color: '#bbbbbb', x: 392, y: 60, w: 3, h: 59 },
+  ])
+  expect(right()).toBeLessThanOrEqual(392 - 4)
 })

@@ -288,9 +288,9 @@ bottom of the amber rectangle, which shortens the NP 119V bar by 31 rows.
 
 ## 8. Focus a subtree under the overview band
 
-`showTreeOverview` draws the whole tree in a band above the tree panel and boxes
-the rows in view. A `focus` op seeds the view with one subtree, so the alignment
-shows 138 of the 204 rows:
+`showTreeOverview` draws the whole tree in a band above the tree panel, with the
+`clades` bands and bracket bars, and boxes the focused subtree. A `focus` op
+seeds the view with one subtree, so the alignment shows 138 of the 204 rows:
 
 ```json
 {

@@ -1,5 +1,6 @@
 import { descendants } from '../../hierarchy.ts'
 import { makeOffscreenCanvas } from '../msa/msaRaster.ts'
+import { bracketBarWidth, bracketGap } from './cladeBrackets.ts'
 import { getNodeX } from './renderTreeCanvas.ts'
 
 import type { HierarchyNode } from '../../hierarchy.ts'
@@ -11,6 +12,10 @@ import type { Theme } from '@mui/material'
 // the tree draws this far inside the band, so a box around the first or the
 // last row keeps both of its edges
 const pad = 1
+
+// the column at the right of the band the bracket bars take, with the gap the
+// tree panel's gutter leaves on either side of a bar
+const bracketColumn = bracketGap + bracketBarWidth + bracketGap
 
 interface OverviewArgs {
   model: MsaViewModel
@@ -27,7 +32,9 @@ function rowScale(numTips: number, height: number) {
 
 /**
  * The whole tree at the size of the overview band, with the clade bands
- * under it.
+ * under it and the bracket bars in a column at its right, the gutter the tree
+ * panel draws them in. A bracket with no color draws in the disabled text
+ * grey, as it does there.
  *
  * A branch that moves less than a pixel on both axes is dropped. The 230k-tip
  * COVID tree has 460k of them over a 120px band, and the ones landing on the
@@ -46,14 +53,28 @@ export function drawTreeOverview({
     return
   }
   const { root, numTips, maxDepthToLeaf, showBranchLen } = layout
-  const innerWidth = width - pad * 2
+  const clades = model.treeOverviewClades
+  const brackets = clades.filter(clade => clade.mark === 'bracket')
+  const innerWidth = width - pad * 2 - (brackets.length > 0 ? bracketColumn : 0)
   const rowY = rowScale(numTips, height)
   const nodeX = (node: HierarchyNode) =>
     pad + (getNodeX(node, showBranchLen, 1, maxDepthToLeaf) ?? 0) * innerWidth
 
-  for (const { rows, color } of model.treeOverviewClades) {
-    ctx.fillStyle = color
-    ctx.fillRect(0, rowY(rows[0]), width, rowY(rows[1] + 1) - rowY(rows[0]))
+  for (const { rows, mark, color } of clades) {
+    if (mark === 'band') {
+      ctx.fillStyle = color
+      ctx.fillRect(0, rowY(rows[0]), width, rowY(rows[1] + 1) - rowY(rows[0]))
+    }
+  }
+  for (const { rows, markColor } of brackets) {
+    const top = rowY(rows[0])
+    ctx.fillStyle = markColor ?? theme.palette.text.disabled
+    ctx.fillRect(
+      width - pad - bracketGap - bracketBarWidth,
+      top,
+      bracketBarWidth,
+      Math.max(1, rowY(rows[1] + 1) - top),
+    )
   }
 
   ctx.strokeStyle = theme.palette.text.primary
@@ -105,8 +126,9 @@ export function drawTreeOverviewBox({
 
 /**
  * The overview as the figure carries it: the tree, the clade bands and
- * the focus box. The SVG export draws it straight onto a svgcanvas Context,
- * and the live canvas blits `treeOverviewImage` in place of the first two.
+ * brackets, and the focus box. The SVG export draws it straight onto a
+ * svgcanvas Context, and the live canvas blits `treeOverviewImage` in place of
+ * all but the box.
  */
 export function renderTreeOverview(args: OverviewArgs) {
   drawTreeOverview(args)
@@ -162,6 +184,7 @@ function overviewKeys({
     height,
     scale,
     theme.palette.text.primary,
+    theme.palette.text.disabled,
   ]
 }
 
@@ -175,7 +198,7 @@ function canStroke(ctx: unknown): ctx is CanvasRenderingContext2D {
 }
 
 /**
- * The tree and its clade highlights on an offscreen canvas, drawn once per
+ * The tree and its clade marks on an offscreen canvas, drawn once per
  * change of anything they depend on and blitted every frame after that. A
  * 230k-branch tree takes hundreds of milliseconds to walk and cannot be redrawn
  * as the focus box follows the pointer.

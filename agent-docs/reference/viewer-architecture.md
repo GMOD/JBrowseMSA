@@ -171,8 +171,8 @@ The color object, its scales and their legends and axes are in
   `showTreeOverview`. It draws `get tree()` rather than `root`, so the whole
   tree stays on screen while the view shows one subtree, and its height joins
   the `Math.max` of the top band in `msaAreaHeight`. `treeOverviewImage` caches
-  the tree and the clade rectangles on an offscreen canvas, since a 230k-branch
-  tree cannot be redrawn as the focus box follows the pointer.
+  the tree and the clade marks on an offscreen canvas, since a 230k-branch tree
+  cannot be redrawn as the focus box follows the pointer.
 - A `clades` record's `mark` picks what it draws and its `op` what it does to
   the node. `band` fills the rows, `bracket` draws a bar with the record's
   `label`, and the `collapse`, `focus` and `rotate` ops seed `collapsed`,

@@ -421,11 +421,14 @@ and a click on the overview sets `showOnly` to the deepest node whose tip range
 contains the click.
 
 The overview draws `get tree()` at small scale, never the filtered `root`, so
-the focused clade shows inside the whole. It draws the clade rectangles from
-step 7 as well, since the inset in the paper shows them. A 230k-branch tree
-cannot be redrawn per frame, so the overview renders once to an offscreen canvas
-keyed on `data.tree` and `collapsed`, the way `msaRaster.ts` keys its tiles, and
-each frame blits it and strokes the `showOnly` box on top.
+the focused clade shows inside the whole. It draws the clade marks from step 7
+as well, since the inset in the paper shows them: a `band` across its rows, and
+a `bracket` as its bar in a column at the right edge, where the tree panel's
+gutter puts it. A record with only an `op` draws nothing there, since the
+`focus` op's rows are already the box. A 230k-branch tree cannot be redrawn per
+frame, so the overview renders once to an offscreen canvas keyed on `data.tree`
+and `collapsed`, the way `msaRaster.ts` keys its tiles, and each frame blits it
+and strokes the `showOnly` box on top.
 
 An earlier draft deferred a two-dimensional column overview because a figure is
 an `entire` export and the overview would be chrome absent from the output it
@@ -685,7 +688,7 @@ tip-index space from `tree` with the collapses applied and the focus left out,
 so one layout serves any band size, and `treeOverviewHit(y)` reads the tip rows
 under a pixel and returns the deepest subtree covering them, lifting off a tip
 so a click never leaves one row on screen. `treeOverviewImage` holds the tree
-and the clade rectangles on an offscreen canvas keyed on the values behind the
+and the clade marks on an offscreen canvas keyed on the values behind the
 layout, and each frame blits it and strokes the focus box and the hovered
 candidate on top. `drawTreeOverview` drops a branch that moves less than a pixel
 on both axes: of the 524286 branches in a 262k-tip tree, about 510 are drawn
