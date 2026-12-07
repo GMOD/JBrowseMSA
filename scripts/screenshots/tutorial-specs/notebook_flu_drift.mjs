@@ -31,7 +31,6 @@ const startColumn = label => referenceColumn(band(label).start)
 
 const base = {
   height: 560,
-  treeAreaWidth: 210,
   colWidth: 2.2,
   rowHeight: 16,
   residues: {
@@ -52,7 +51,9 @@ function closeup({ fromResidue, colWidth = 13, ...rest }) {
     colWidth,
     rowHeight: 20,
     treeFilehandle: undefined,
-    treeAreaWidth: 210,
+    // the viewer fits the area to names drawn at a 16px row's size, so at 20px
+    // the drift track's name needs a wider one
+    treeAreaWidth: 300,
     scrollX: -referenceColumn(fromResidue) * colWidth,
     ...rest,
   }
@@ -67,7 +68,6 @@ export const specs = [
       ...base,
       height: 640,
       treeFilehandle: undefined,
-      treeAreaWidth: 210,
     }),
     viewportWidth: 1400,
     settle: 2500,

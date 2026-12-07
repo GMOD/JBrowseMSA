@@ -67,7 +67,6 @@ const files = {
 const domains = { gffFilehandle: { uri: 'data/spike/spike-domains.gff' } }
 const wide = {
   height: 400,
-  treeAreaWidth: 170,
   colWidth: 0.8,
   rowHeight: 22,
   residues: {
@@ -81,7 +80,6 @@ const wide = {
 // context
 const closeUp = (startCol, colWidth) => ({
   height: 500,
-  treeAreaWidth: 170,
   colWidth,
   rowHeight: 22,
   scrollX: -startCol * colWidth,

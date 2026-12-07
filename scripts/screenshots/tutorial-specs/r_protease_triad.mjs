@@ -38,9 +38,11 @@ const track = id => layers.columnTracks.find(t => t.id === id)
 const band = label => layers.highlights.find(h => h.label === label)
 const column = label => referenceColumn(band(label).start)
 
+// The viewer fits the tree area to names drawn at a 16px row's size, so at 18px
+// and 20px rows the disulfide track's name and Chymotrypsinogen need a wider one.
 const base = {
   height: 520,
-  treeAreaWidth: 200,
+  treeAreaWidth: 270,
   colWidth: 3.4,
   rowHeight: 18,
   residues: {
@@ -65,7 +67,6 @@ export const specs = [
       ...base,
       height: 440,
       treeFilehandle: undefined,
-      treeAreaWidth: 150,
     }),
     viewportWidth: 1400,
     settle: 2500,

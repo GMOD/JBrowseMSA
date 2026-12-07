@@ -197,7 +197,6 @@ snapshot = {
     "msaview": {
         "type": "MsaView",
         "height": 560,
-        "treeAreaWidth": 150,
         "colWidth": 2.2,
         "rowHeight": 16,
         "residues": {"encoding": {"fill": {"scale": {"scheme": "clustalx_protein_dynamic"}}}},

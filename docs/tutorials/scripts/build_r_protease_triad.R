@@ -199,7 +199,6 @@ snapshot <- list(msaview = c(
   list(
     type = "MsaView",
     height = 560,
-    treeAreaWidth = 150,
     residues = list(encoding = list(fill = list(
       scale = list(scheme = "clustalx_protein_dynamic")
     ))),
