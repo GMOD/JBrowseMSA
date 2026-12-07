@@ -121,11 +121,14 @@ const positionStrips = positions.map(p => ({
 }))
 const MATRIX = [phenotypeStrip, ...positionStrips]
 
+// a bracket labels each one-column position in the strip above the rows, where
+// a band 4.2px wide is lost among the residue colors of the overview
 const HIGHLIGHTS = [...ESBL, ...INHIBITOR, CONTROL].map(p => ({
   start: amblerColumn[p] + 1,
   end: amblerColumn[p] + 1,
   label: `Ambler ${p}`,
-  color: p === CONTROL ? 'rgba(120,120,120,0.35)' : 'rgba(225,87,89,0.35)',
+  color: p === CONTROL ? '#787878' : '#e15759',
+  mark: 'bracket',
 }))
 
 // 46 rows at 16px beside a tree wide enough for the allele names, and tall
