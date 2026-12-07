@@ -22,19 +22,33 @@ const useStyles = makeStyles()(theme => ({
   button: {
     padding: 0,
   },
-  // the hide and menu buttons stay out of sight until the label is pointed
-  // at or tabbed into, so a stack of tracks reads as a column of names
+  // where the pointer can hover, the hide and menu buttons stay out of sight
+  // until the label is pointed at or tabbed into or their menu is open, and
+  // then sit over the end of the name, above the hairline under it, so a stack
+  // of tracks reads as a column of names and each name has the whole width
   label: {
+    position: 'relative',
     '@media (hover: hover)': {
-      '& button': { opacity: 0 },
-      '&:hover button, &:focus-within button': { opacity: 1 },
+      '& [data-track-controls]': {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 1,
+        opacity: 0,
+        background: theme.palette.background.paper,
+      },
+      '&:hover [data-track-controls], &:focus-within [data-track-controls], & [data-track-controls][data-menu-open]':
+        {
+          opacity: 1,
+        },
     },
   },
   // a hairline under every track but the last, across the labels as well as
-  // the alignment. The divider a track's resize handle draws covers only the
-  // alignment, and tracks sharing a height have no handle between them. Inset,
-  // so the line costs no layout height: totalTrackAreaHeight sums the model's
-  // heights, and the column indicator is drawn against that sum
+  // the alignment. A resizable track's handle draws the same line again over
+  // its canvas, which paints over this one, and tracks sharing a height have
+  // no handle between them. Inset, so the line costs no layout height:
+  // totalTrackAreaHeight sums the model's heights, and the column indicator is
+  // drawn against that sum
   row: {
     display: 'flex',
     '&:not(:last-child)': {
@@ -91,27 +105,38 @@ const TrackLabel = observer(function TrackLabel({
       >
         {labelsShown ? name : ''}
       </span>
-      <IconButton
-        className={classes.button}
-        aria-label={`Hide ${name} track`}
-        title="Hide track"
-        style={{ width: closeSize, height: closeSize, flexShrink: 0 }}
-        onClick={() => {
-          model.toggleTrack(track.model.id)
+      <span
+        data-track-controls
+        data-menu-open={anchorEl ? '' : undefined}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          flexShrink: 0,
         }}
       >
-        <CloseIcon style={{ fontSize: closeSize * 0.8 }} />
-      </IconButton>
-      <IconButton
-        className={classes.button}
-        aria-label={`${name} track menu`}
-        style={{ width: closeSize, height: closeSize, flexShrink: 0 }}
-        onClick={event => {
-          setAnchorEl(event.currentTarget)
-        }}
-      >
-        <ArrowDropDownIcon style={{ fontSize: closeSize }} />
-      </IconButton>
+        <IconButton
+          className={classes.button}
+          aria-label={`Hide ${name} track`}
+          title="Hide track"
+          style={{ width: closeSize, height: closeSize }}
+          onClick={() => {
+            model.toggleTrack(track.model.id)
+          }}
+        >
+          <CloseIcon style={{ fontSize: closeSize * 0.8 }} />
+        </IconButton>
+        <IconButton
+          className={classes.button}
+          aria-label={`${name} track menu`}
+          style={{ width: closeSize, height: closeSize }}
+          onClick={event => {
+            setAnchorEl(event.currentTarget)
+          }}
+        >
+          <ArrowDropDownIcon style={{ fontSize: closeSize }} />
+        </IconButton>
+      </span>
       {anchorEl ? (
         <Menu
           anchorEl={anchorEl}

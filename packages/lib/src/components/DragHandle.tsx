@@ -15,9 +15,19 @@ const hitSlop = 4
 // The scroll thumbs (minimap, vertical scrollbar) and the resize dividers are
 // one widget -- press, drag along an axis, report the pixel delta -- differing
 // only in the affordance they present, so the variant carries the whole
-// difference rather than a second copy of the drag wiring.
+// difference rather than a second copy of the drag wiring. A track's divider
+// is a `hoverResizer`: a hairline along its bottom edge, over the track's
+// canvas, filled only under the pointer or while dragged. The divider color is
+// translucent, so it lies over the background color, and the line matches the
+// one under the track's label wherever the canvas is.
+function resizerHoveredFill(theme: Theme) {
+  return theme.palette.mode === 'dark'
+    ? theme.palette.grey[600]
+    : 'rgba(150,150,150)'
+}
+
 const variants: Record<
-  'thumb' | 'resizer',
+  'thumb' | 'resizer' | 'hoverResizer',
   {
     fill: (theme: Theme) => string
     fillHovered: (theme: Theme) => string
@@ -38,10 +48,16 @@ const variants: Record<
       theme.palette.mode === 'dark'
         ? theme.palette.grey[800]
         : 'rgba(200,200,200)',
-    fillHovered: theme =>
-      theme.palette.mode === 'dark'
-        ? theme.palette.grey[600]
-        : 'rgba(150,150,150)',
+    fillHovered: resizerHoveredFill,
+    cursor: axis => (axis === 'x' ? 'ew-resize' : 'ns-resize'),
+    position: 'relative',
+  },
+  hoverResizer: {
+    fill: theme =>
+      [theme.palette.divider, theme.palette.background.paper]
+        .map(color => `linear-gradient(to top, ${color} 1px, transparent 1px)`)
+        .join(', '),
+    fillHovered: resizerHoveredFill,
     cursor: axis => (axis === 'x' ? 'ew-resize' : 'ns-resize'),
     position: 'relative',
   },
@@ -70,12 +86,13 @@ export default function DragHandle({
 }) {
   const theme = useTheme()
   const [hovered, setHovered] = useState(false)
-  const { startDrag } = useDragScroll(axis, onDrag)
+  const { dragging, startDrag } = useDragScroll(axis, onDrag)
   const { fill, fillHovered, cursor, position, zIndex } = variants[variant]
+  const resizer = variant !== 'thumb'
 
   return (
     <div
-      {...(variant === 'resizer' && {
+      {...(resizer && {
         role: 'separator',
         'aria-orientation': axis === 'x' ? 'vertical' : 'horizontal',
       })}
@@ -93,11 +110,11 @@ export default function DragHandle({
         touchAction: 'none',
         zIndex,
         cursor: cursor(axis),
-        background: hovered ? fillHovered(theme) : fill(theme),
+        background: hovered || dragging ? fillHovered(theme) : fill(theme),
         ...style,
       }}
     >
-      {variant === 'resizer' ? (
+      {resizer ? (
         <div
           style={{
             position: 'absolute',

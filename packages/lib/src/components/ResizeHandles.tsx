@@ -75,7 +75,7 @@ export const TrackResizeHandle = observer(function ({
   return resizable ? (
     <DragHandle
       axis="y"
-      variant="resizer"
+      variant="hoverResizer"
       getStart={() => height}
       onDrag={onDrag}
       style={{
