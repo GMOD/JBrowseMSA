@@ -231,7 +231,8 @@ const PHENOTYPE_COLORS = {
       'inhibitor-resistant broad-spectrum',
       'inhibitor-resistant extended-spectrum',
     ],
-    range: ['#4e79a7', '#e15759', '#59a14f', '#b07aa1'],
+    // the TEM allele tutorial's palette, dark enough to read on a row wash
+    range: ['#1e3a8a', '#be185d', '#166534', '#9333ea'],
   },
 }
 const temAmblerPositions = Object.keys(temRowData['TEM-1'])
@@ -489,7 +490,7 @@ export const specs = [
       rows: {
         color: {
           field: 'subclass',
-          scale: { domain: ['CEPHALOSPORIN'], range: ['#e15759'], unknown: '' },
+          scale: { domain: ['CEPHALOSPORIN'], range: ['#f59e0b'], unknown: '' },
         },
       },
     }),
