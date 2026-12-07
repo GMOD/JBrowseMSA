@@ -39,8 +39,12 @@ test('the cut never drops the characters that tell two rows apart', () => {
   expect(cut('GII.P16-GII.4/CN/2016', 13)).toBe('GII…CN/2016')
 })
 
+test('a cut a long word away from a separator drops the stray letters before it', () => {
+  expect(cut('ground_squirrel_european', 20)).toBe('ground_squi…european')
+})
+
 test('the cut drops the spaces beside the ellipsis', () => {
-  expect(cut('ab cdefg hijkl mn', 12)).toBe('ab cd…kl mn')
+  expect(cut('ab cdefg hijkl mn', 12)).toBe('ab…hijkl mn')
 })
 
 test('a number keeps none of its digits, and a dotted clade name is no number', () => {

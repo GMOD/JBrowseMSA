@@ -10,7 +10,8 @@ const separator = /[\s|/_\-.:;,]/
 // read, so it keeps the start instead
 const minMiddleCut = 10
 
-// the most characters a middle cut adds to a side to keep a segment whole
+// the most characters a middle cut adds to a side to keep a segment whole, or
+// drops from it to end on a separator
 const maxFragment = 2
 
 function trimStartSeparators(text: string) {
@@ -29,34 +30,54 @@ function trimEndSeparators(text: string) {
   return text.slice(0, end)
 }
 
-// A middle cut landing a character or two short of a segment's end, or past
-// its start, grows to take the whole segment, so IL2RA_HUMAN keeps its I and
-// CN/2016 its C. It never drops characters to reach a separator: those are
-// often what tells two rows apart. The fit then shortens the other side.
+const isSeparator = (text: string, i: number) =>
+  i >= 0 && i < text.length && separator.test(text[i]!)
+
+// the first of `positions` where `found` holds, else `fallback`
+function firstWhere(
+  positions: number[],
+  found: (i: number) => boolean,
+  fallback: number,
+) {
+  return positions.find(found) ?? fallback
+}
+
+const steps = (from: number, step: number, count = maxFragment) =>
+  Array.from({ length: count }, (_, k) => from + step * k)
+
+// A middle cut landing a character or two into a segment moves to that
+// segment's edge: it grows to take the whole segment where that costs a
+// character or two, so IL2RA_HUMAN keeps its I and CN/2016 its C, and
+// otherwise drops the stray letters, so ground_squirrel_european does not
+// read l_european. The fit shortens the other side to pay for a growth, and a
+// tip label's cut is checked against the other tips, so a dropped letter
+// never leaves two rows reading the same.
 function snapHeadEnd(text: string, headEnd: number) {
-  let end = headEnd
-  if (headEnd < text.length && !separator.test(text[headEnd]!)) {
-    for (let i = headEnd + 1; i <= headEnd + maxFragment; i++) {
-      if (i < text.length && separator.test(text[i]!)) {
-        end = i
-        break
-      }
-    }
-  }
-  return end
+  return headEnd >= text.length || isSeparator(text, headEnd)
+    ? headEnd
+    : firstWhere(
+        steps(headEnd + 1, 1),
+        i => isSeparator(text, i),
+        firstWhere(
+          steps(headEnd - 1, -1, maxFragment + 1),
+          i => isSeparator(text, i),
+          headEnd,
+        ),
+      )
 }
 
 function snapTailStart(text: string, tailStart: number) {
-  let start = tailStart
-  if (tailStart > 0 && !separator.test(text[tailStart - 1]!)) {
-    for (let i = tailStart - 1; i >= tailStart - maxFragment; i--) {
-      if (i > 0 && separator.test(text[i - 1]!)) {
-        start = i
-        break
-      }
-    }
-  }
-  return start
+  return tailStart <= 0 || isSeparator(text, tailStart - 1)
+    ? tailStart
+    : firstWhere(
+        steps(tailStart - 1, -1),
+        i => i > 0 && isSeparator(text, i - 1),
+        firstWhere(
+          steps(tailStart, 1, maxFragment + 1),
+          i => isSeparator(text, i),
+          tailStart,
+        ),
+      )
 }
 
 /** a cut, and how many characters of the label's start and end it shows */
