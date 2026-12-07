@@ -337,7 +337,10 @@ function drawCoordinateRuler({
   for (const { col, label } of ticks) {
     const x = (col + 0.5) * colWidth
     if (x + reach >= offsetX && x - reach <= offsetX + blockSize) {
-      ctx.fillText(label, x, trackHeight - TICK_HEIGHT - 2)
+      // a label over the first columns starts at the alignment's left edge
+      // rather than running off it
+      const labelX = Math.max(x, ctx.measureText(label).width / 2)
+      ctx.fillText(label, labelX, trackHeight - TICK_HEIGHT - 2)
       ctx.beginPath()
       ctx.moveTo(x, trackHeight - TICK_HEIGHT)
       ctx.lineTo(x, trackHeight)
