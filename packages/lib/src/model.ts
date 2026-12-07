@@ -4319,10 +4319,12 @@ function stateModelFactory({
        * area is too narrow for one
        */
       get treeScaleBar() {
-        return scaleBarLength(
-          self.pxPerBranchLength,
-          self.effectiveTreeAreaWidth - self.marginLeft * 2,
-        )
+        return self.treeDrawn
+          ? scaleBarLength(
+              self.pxPerBranchLength,
+              self.effectiveTreeAreaWidth - self.marginLeft * 2,
+            )
+          : undefined
       },
       /**
        * #getter
