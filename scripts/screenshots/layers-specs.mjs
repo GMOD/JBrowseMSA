@@ -96,8 +96,9 @@ const insulinTracks = [
     encoding: {
       color: {
         scale: {
-          domain: [...CHAINS.map(c => c.char), '.'],
-          range: [...CHAINS.map(c => c.color), '#fafafa'],
+          domain: CHAINS.map(c => c.char),
+          range: CHAINS.map(c => c.color),
+          unknown: '',
         },
       },
     },
