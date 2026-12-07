@@ -160,9 +160,9 @@ export const specs = [
     // the small threonine gatekeeper the drug's methylpiperazine arm reaches
     // past to a back pocket only a small gatekeeper leaves open.
     viewportWidth: 1100,
-    viewportHeight: 380,
+    viewportHeight: 426,
     url: fileSnap({
-      height: 280,
+      height: 326,
       treeAreaWidth: 160,
       colWidth: 34,
       rowHeight: 46,
@@ -180,8 +180,9 @@ export const specs = [
       scrollX: -(GATEKEEPER - 8) * 34,
       // ABL1/ABL2 are rows 101/102 of the 474-leaf FastTree order (found by
       // reading window.MSAVIEW_MODEL.leaves in a render; the app's tip order
-      // is neither the input file's nor alphabetical)
-      scrollY: -101 * 46,
+      // is neither the input file's nor alphabetical). The frame starts one
+      // row above them, where the callout sits clear of the minimap.
+      scrollY: -100 * 46,
       ...FILES,
     }),
     settle: 2000,
@@ -197,7 +198,14 @@ export const specs = [
         text: 'T315 (ABL1 numbering)',
         color: '#e3242b',
         fontSize: 18,
-        anchor: { col: GATEKEEPER, rowLabel: 'ABL1', alignY: 'top', dy: -18 },
+        anchor: {
+          col: GATEKEEPER,
+          rowLabel: 'ABL1',
+          alignX: 'right',
+          alignY: 'top',
+          dx: 6,
+          dy: -23,
+        },
       },
     ],
   },
@@ -208,9 +216,9 @@ export const specs = [
     // phenylalanine here is a structural reason why: it fills the pocket a
     // small gatekeeper leaves open.
     viewportWidth: 1100,
-    viewportHeight: 420,
+    viewportHeight: 466,
     url: fileSnap({
-      height: 320,
+      height: 366,
       treeAreaWidth: 160,
       colWidth: 34,
       rowHeight: 46,
@@ -225,8 +233,9 @@ export const specs = [
       },
       scrollX: -(GATEKEEPER - 8) * 34,
       // CDK2/CDK3/CDK1 are rows 261-263, adjacent in that order (not
-      // numeric order) in the FastTree tip layout
-      scrollY: -261 * 46,
+      // numeric order) in the FastTree tip layout, and the frame starts one
+      // row above them for the callout
+      scrollY: -260 * 46,
       ...FILES,
     }),
     settle: 2000,
@@ -242,7 +251,14 @@ export const specs = [
         text: 'T315 column (ABL1 numbering)',
         color: '#e3242b',
         fontSize: 18,
-        anchor: { col: GATEKEEPER, rowLabel: 'CDK2', alignY: 'top', dy: -18 },
+        anchor: {
+          col: GATEKEEPER,
+          rowLabel: 'CDK2',
+          alignX: 'right',
+          alignY: 'top',
+          dx: 6,
+          dy: -23,
+        },
       },
     ],
   },
