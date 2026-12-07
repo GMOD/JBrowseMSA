@@ -238,22 +238,23 @@ const temAmblerPositions = Object.keys(temRowData['TEM-1'])
   .map(field => field.slice(7))
 
 // one color per residue letter, shared by the eight position strips, so the
-// matrix carries one key
+// matrix carries one key. None is a phenotype color, so a residue never reads
+// as the phenotype strip beside it.
 const LETTER_PALETTE = [
-  '#4e79a7',
   '#f28e2b',
-  '#e15759',
-  '#76b7b2',
-  '#59a14f',
   '#edc948',
-  '#b07aa1',
+  '#76b7b2',
   '#ff9da7',
   '#9c755f',
   '#bab0ac',
-  '#86bcb6',
   '#d37295',
   '#a0cbe8',
   '#8cd17d',
+  '#ffbe7d',
+  '#b6992d',
+  '#499894',
+  '#d4a6c8',
+  '#79706e',
 ]
 const temLetters = [
   ...new Set(
