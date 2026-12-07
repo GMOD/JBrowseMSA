@@ -2,7 +2,7 @@
   "name": "react-msaview",
   "description": "A React component that draws a multiple sequence alignment beside its phylogenetic tree",
   "author": "Colin",
-  "version": "13.2.0",
+  "version": "13.3.0",
   "license": "MIT",
   "type": "module",
   "repository": {

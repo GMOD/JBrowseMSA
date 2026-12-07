@@ -4,6 +4,19 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.3.0](https://github.com/GMOD/JBrowseMSA/compare/v13.2.0...v13.3.0) (2026-12-07)
+
+### Bug Fixes
+
+- A coordinate ruler label over the first columns starts at the alignment's left edge instead of being cut off ([818966e](https://github.com/GMOD/JBrowseMSA/commit/818966ee85323f2abe6f63f37d32a34ec1803b65))
+
+### Features
+
+- Track labels take the tip labels' size and family and centre on their track, and their hide and menu buttons show on hover or focus where the pointer can hover ([6c698aa](https://github.com/GMOD/JBrowseMSA/commit/6c698aaf25574fd8bc3424d7357c7c4d2d495818))
+- The reference row is outlined over the alignment instead of washed, so its residues are the colours the reference track draws ([4d3c72d](https://github.com/GMOD/JBrowseMSA/commit/4d3c72d04df96ac889c893e26b2a63805cfa6b66))
+- The minimap is 32px tall, so its trapezoid takes less of the band above the rows ([50fe633](https://github.com/GMOD/JBrowseMSA/commit/50fe6336896e81817523fe2713e0761178a752dd))
+- A bracket with no colour of its own, such as a facet band's, draws in the disabled text grey rather than black ([8f1f9c5](https://github.com/GMOD/JBrowseMSA/commit/8f1f9c57b9ef12e70581ea57cd5afff98560881c))
+
 ## [13.2.0](https://github.com/GMOD/JBrowseMSA/compare/v13.1.0...v13.2.0) (2026-12-06)
 
 ### Bug Fixes
