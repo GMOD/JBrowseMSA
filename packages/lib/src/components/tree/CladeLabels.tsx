@@ -13,7 +13,8 @@ import type { MsaViewModel } from '../../model.ts'
  * draws the bar itself. The text is DOM text, turned on its side and centred
  * along the bar for a clade shorter than the font or one whose label runs
  * `up`, the way the strip headers are; the SVG export draws the same labels
- * with a `rotate(-90)`.
+ * with a `rotate(-90)`. The text alone takes the pointer, so a label cut short
+ * shows whole in its tooltip and the rest of the gutter stays the tree's.
  */
 const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
   const theme = useTheme()
@@ -22,7 +23,6 @@ const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
       {cladeLabelBoxes(model).map(box => (
         <div
           key={box.key}
-          title={box.label}
           style={{
             position: 'absolute',
             left: box.left,
@@ -49,10 +49,12 @@ const CladeLabels = observer(function ({ model }: { model: MsaViewModel }) {
           }}
         >
           <span
+            title={box.label}
             style={{
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               maxInlineSize: '100%',
+              pointerEvents: 'auto',
             }}
           >
             {box.label}
