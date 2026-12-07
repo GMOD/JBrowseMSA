@@ -568,7 +568,7 @@ function renderCladeBrackets({
     if (mark !== 'bracket' || bottom < offsetY || top > offsetY + by) {
       continue
     }
-    ctx.strokeStyle = markColor ?? theme.palette.text.primary
+    ctx.strokeStyle = markColor ?? theme.palette.text.disabled
     ctx.beginPath()
     ctx.moveTo(x, top)
     ctx.lineTo(x, bottom)
