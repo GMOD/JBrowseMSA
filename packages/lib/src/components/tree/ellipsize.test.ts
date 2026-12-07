@@ -25,17 +25,22 @@ test('a cut too deep for both ends keeps the start of a segmented name', () => {
   expect(cut('SRC_HUMAN', 7)).toBe('SRC_HU…')
 })
 
-test('a long segmented name keeps both ends, cut between segments', () => {
-  expect(cut('UniProt|P01589|IL2RA_HUMAN', 15)).toBe('UniProt…HUMAN')
-  expect(cut('GII.P16-GII.4/US/2016', 13)).toBe('GII.P16…2016')
-})
-
-test('a cut already between segments keeps a short last segment', () => {
+test('a long segmented name keeps both ends, growing a side to a whole segment', () => {
+  expect(cut('UniProt|P01589|IL2RA_HUMAN', 20)).toBe('UniProt…IL2RA_HUMAN')
   expect(cut('GII.P16-GII.4/US/2016', 16)).toBe('GII.P16…US/2016')
 })
 
-test('the cut keeps whole words and drops the spaces beside the ellipsis', () => {
-  expect(cut('ab cdefg hijkl mn', 12)).toBe('ab cdefg…mn')
+test('the cut never drops the characters that tell two rows apart', () => {
+  const pair = ['GII.P16-GII.4/CN/2016', 'GII.P16-GII.4/HK/2016']
+  for (const chars of [11, 13, 16, 20]) {
+    const [a, b] = pair.map(name => cut(name, chars))
+    expect(a).not.toBe(b)
+  }
+  expect(cut('GII.P16-GII.4/CN/2016', 13)).toBe('GII…CN/2016')
+})
+
+test('the cut drops the spaces beside the ellipsis', () => {
+  expect(cut('ab cdefg hijkl mn', 12)).toBe('ab cd…kl mn')
 })
 
 test('a number keeps none of its digits, and a dotted clade name is no number', () => {
