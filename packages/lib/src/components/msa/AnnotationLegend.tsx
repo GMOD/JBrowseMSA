@@ -6,12 +6,27 @@ import { IconButton, Paper, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { legendZIndex } from '../../constants.ts'
-import { legendEntries } from '../../legendSpec.ts'
+import { fittedLegendEntries } from '../../legendSpec.ts'
 
-import type { LegendGradient } from '../../legendSpec.ts'
+import type { LegendEntry, LegendGradient } from '../../legendSpec.ts'
 import type { MsaViewModel } from '../../model.ts'
 
 const legendFontSize = 10
+const lineHeight = 1.4
+const gradientBarHeight = 9
+const listPadding = { top: 2, bottom: 4 }
+// the share of the alignment area's height the key covers at most
+const legendRoom = 0.6
+
+/** the px a row of the list takes, three lines for a ramp's label and bar */
+function entryHeight(entry: LegendEntry, itemFont: number, titleFont: number) {
+  const line = itemFont * lineHeight
+  return entry.kind === 'gradient'
+    ? (entry.label ? line : 0) + gradientBarHeight + 2 + line
+    : entry.kind === 'title'
+      ? titleFont * lineHeight
+      : line
+}
 
 function GradientRow({
   label,
@@ -25,7 +40,7 @@ function GradientRow({
   fontFamily?: string
 }) {
   const { stops, minLabel, maxLabel } = gradient
-  const textStyle = { fontSize, fontFamily, lineHeight: 1.4 }
+  const textStyle = { fontSize, fontFamily, lineHeight }
   return (
     <div style={{ width: 120, padding: '1px 0' }}>
       {label ? (
@@ -35,7 +50,7 @@ function GradientRow({
       ) : null}
       <div
         style={{
-          height: 9,
+          height: gradientBarHeight,
           background: `linear-gradient(to right, ${stops.map(s => `${s.color} ${s.offset * 100}%`).join(', ')})`,
         }}
       />
@@ -56,10 +71,19 @@ const AnnotationLegend = observer(function ({
 }: {
   model: MsaViewModel
 }) {
-  const { legends, legendShown: expanded, fontFamily } = model
-  const rows = legendEntries({ sections: legends })
+  const { legends, legendShown: expanded, fontFamily, msaAreaHeight } = model
   const itemFont = model.textSize('small', legendFontSize)
   const titleFont = model.textSize('base', legendFontSize)
+  const maxHeight = Math.round(msaAreaHeight * legendRoom)
+  const room = maxHeight - listPadding.top - listPadding.bottom
+  const rows = fittedLegendEntries(
+    { sections: legends },
+    entries =>
+      entries.reduce(
+        (sum, entry) => sum + entryHeight(entry, itemFont, titleFont),
+        0,
+      ) <= room,
+  )
   const ExpandIcon = expanded ? ExpandLess : ExpandMore
 
   return rows.length > 0 ? (
@@ -72,7 +96,7 @@ const AnnotationLegend = observer(function ({
         right: 4,
         zIndex: legendZIndex,
         maxWidth: 220,
-        maxHeight: '60%',
+        maxHeight,
         display: 'flex',
         flexDirection: 'column',
         opacity: 0.95,
@@ -94,7 +118,12 @@ const AnnotationLegend = observer(function ({
         <ExpandIcon style={{ fontSize: 14 }} />
       </IconButton>
       {expanded ? (
-        <div style={{ overflow: 'auto', padding: '2px 6px 4px' }}>
+        <div
+          style={{
+            overflow: 'auto',
+            padding: `${listPadding.top}px 6px ${listPadding.bottom}px`,
+          }}
+        >
           {rows.map((row, i) => (
             <div
               key={row.key}
@@ -148,7 +177,7 @@ const AnnotationLegend = observer(function ({
                     style={{
                       fontSize: row.kind === 'title' ? titleFont : itemFont,
                       fontFamily,
-                      lineHeight: 1.4,
+                      lineHeight,
                       fontWeight: row.kind === 'title' ? 'bold' : undefined,
                       fontStyle: row.kind === 'note' ? 'italic' : undefined,
                       textDecoration: row.hidden ? 'line-through' : undefined,

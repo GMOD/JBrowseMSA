@@ -927,7 +927,10 @@ color at its place in legend order.
 Every scale a part reads carries a legend, titled by `legend.title` or else the
 field name, drawn by the overlay on screen and reserved as a column in the SVG
 export. Two parts declaring the same members over one field list it once. A
-legend lists at most 20 rows, then a `+N more` line counting the rest.
+legend lists every row that fits in 60% of the alignment area's height on
+screen, and beside the alignment and its tracks in the export. Where the rows do
+not fit, the longest section lists fewer, never fewer than 20, and a `+N more`
+line counts the rest.
 
 A `{value}` lists no legend until `name` names it. A `{value, name}` lists one
 row of its color under `name`, in a section titled by `legend.title`, or else by

@@ -32,7 +32,6 @@ import { trackLabelSize, treeScaleBarHeight } from './constants.ts'
 import {
   LEGEND_GRADIENT_H,
   LEGEND_PAD,
-  exportLegendEntries,
   exportPageSize,
   getLayout,
   legendHeight,
@@ -45,6 +44,7 @@ import { renderToStaticMarkup, svgSafeColors } from './renderToStaticMarkup.ts'
 import { outlineColor } from './util.ts'
 
 import type { ExportSvgOptions, Layout } from './exportLayout.ts'
+import type { LegendEntry } from './legendSpec.ts'
 import type { MsaViewModel } from './model.ts'
 import type { Context as ContextType } from '@jbrowse/svgcanvas'
 import type { Theme } from '@mui/material'
@@ -177,7 +177,12 @@ function MsaSvg({
       )}
       {legendWidth > 0 ? (
         <g id="legend-panel" transform={`translate(${width} ${legendTop})`}>
-          <LegendSVG model={model} theme={theme} width={legendWidth} />
+          <LegendSVG
+            model={model}
+            theme={theme}
+            rows={layout.legendRows}
+            width={legendWidth}
+          />
         </g>
       ) : null}
     </svg>
@@ -380,13 +385,14 @@ function CladeLabelsSVG({
 function LegendSVG({
   model,
   theme,
+  rows,
   width,
 }: {
   model: MsaViewModel
   theme: Theme
+  rows: LegendEntry[]
   width: number
 }) {
-  const rows = exportLegendEntries(model)
   const metrics = legendMetrics(model)
   const { itemFont, rowHeight, swatch, textX, measure } = metrics
   const boxHeight = legendHeight(rows, width, metrics)

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { quantileExtent, rampMidT } from './colorRamp.ts'
-import { MAX_LEGEND_ITEMS, legendEntries } from './legendSpec.ts'
+import { MIN_LEGEND_ITEMS, legendEntries } from './legendSpec.ts'
 import { colorProblems } from './scaleProblems.ts'
 import {
   missingColor,
@@ -246,7 +246,7 @@ test('a section past twenty rows lists twenty and counts the rest', () => {
       { id: 's', title: 'many', items: resolveScale(undefined, values).items },
     ],
   })
-  expect(entries).toHaveLength(MAX_LEGEND_ITEMS + 1)
+  expect(entries).toHaveLength(MIN_LEGEND_ITEMS + 1)
   expect(entries.at(-1)).toMatchObject({ kind: 'note', label: '+5 more' })
 })
 

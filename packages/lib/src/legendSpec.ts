@@ -57,8 +57,11 @@ export interface LegendSpec {
   sections: LegendSection[]
 }
 
-/** how many rows a section lists before a `+N more` line stands for the rest */
-export const MAX_LEGEND_ITEMS = 20
+/**
+ * the rows a section lists before a `+N more` line stands for the rest, where
+ * the legend has no room for more
+ */
+export const MIN_LEGEND_ITEMS = 20
 
 /**
  * One row as both renderings stack it: a section's `title`, its `note`, a
@@ -117,9 +120,12 @@ export function withoutHidden(sections: LegendSection[]) {
  * The sections flattened into the rows both the overlay and the export stack
  * top to bottom. A title row separates one section from the next, and a lone
  * section needs none, so its ramp bar carries its title instead. A section
- * past MAX_LEGEND_ITEMS rows lists that many and a `+N more` line.
+ * past `limit` rows lists that many and a `+N more` line.
  */
-export function legendEntries({ title, sections }: LegendSpec): LegendEntry[] {
+export function legendEntries(
+  { title, sections }: LegendSpec,
+  limit = MIN_LEGEND_ITEMS,
+): LegendEntry[] {
   const drawn = sections.filter(s => s.items.length > 0)
   const titled = drawn.length > 1
   return [
@@ -128,7 +134,7 @@ export function legendEntries({ title, sections }: LegendSpec): LegendEntry[] {
       : []),
     ...drawn.flatMap(section => {
       const { id, items } = section
-      const more = items.length - MAX_LEGEND_ITEMS
+      const more = items.length - limit
       const lone = titled ? undefined : section.title
       return [
         ...(titled && section.title
@@ -146,7 +152,7 @@ export function legendEntries({ title, sections }: LegendSpec): LegendEntry[] {
               { key: `${id}:note`, kind: 'note' as const, label: section.note },
             ]),
         ...items
-          .slice(0, MAX_LEGEND_ITEMS)
+          .slice(0, limit)
           .map((item, i) => entryOf(item, `${id}:${i}`, lone, section.hides)),
         ...(more > 0
           ? [
@@ -160,4 +166,35 @@ export function legendEntries({ title, sections }: LegendSpec): LegendEntry[] {
       ]
     }),
   ]
+}
+
+/**
+ * The entries at the largest per-section `limit` whose rows `fits` accepts,
+ * found by doubling the step and then halving it. A section shorter than the
+ * limit lists whole, so the longest sections lose rows first. The limit is
+ * never below MIN_LEGEND_ITEMS, and a legend that outgrows its room there
+ * scrolls on screen and lengthens the exported page.
+ */
+export function fittedLegendEntries(
+  spec: LegendSpec,
+  fits: (entries: LegendEntry[]) => boolean,
+) {
+  const longest = Math.max(0, ...spec.sections.map(s => s.items.length))
+  const fitsAt = (limit: number) => fits(legendEntries(spec, limit))
+  let good = MIN_LEGEND_ITEMS
+  let step = 1
+  while (good < longest && fitsAt(Math.min(longest, good + step))) {
+    good = Math.min(longest, good + step)
+    step *= 2
+  }
+  let bad = Math.min(longest, good + step)
+  while (bad - good > 1) {
+    const mid = Math.floor((good + bad) / 2)
+    if (fitsAt(mid)) {
+      good = mid
+    } else {
+      bad = mid
+    }
+  }
+  return legendEntries(spec, good)
 }

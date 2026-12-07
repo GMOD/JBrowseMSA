@@ -211,3 +211,52 @@ test('the export dialog quotes the size the export draws', async () => {
     Math.round(size.height),
   )
 })
+
+const clades: LegendSection = {
+  id: 'clade',
+  title: 'clade',
+  items: Array.from({ length: 23 }, (_, i) => ({
+    value: `c${i}`,
+    label: `clade ${i}`,
+    color: '#888888',
+  })),
+}
+
+function cladeModel({ height, rows }: { height: number; rows: number }) {
+  const msa = Array.from({ length: rows }, (_, i) => `>s${i}\nACDE`).join('\n')
+  const model = MSAModelF()
+    .views(() => ({
+      get legends() {
+        return [clades]
+      },
+    }))
+    .create({ type: 'MsaView', msaFormat: 'fasta', height, data: { msa } })
+  model.setWidth(800)
+  return model
+}
+
+test('the overlay lists every row that fits in the alignment area', () => {
+  const tall = renderToStaticMarkup(
+    <AnnotationLegend model={cladeModel({ height: 900, rows: 2 })} />,
+  )
+  expect(tall).toContain('>clade 22</span>')
+  expect(tall).not.toContain(' more<')
+
+  const short = renderToStaticMarkup(
+    <AnnotationLegend model={cladeModel({ height: 300, rows: 2 })} />,
+  )
+  expect(short).toContain('>clade 19</span>')
+  expect(short).not.toContain('>clade 20</span>')
+  expect(short).toContain('>+3 more</span>')
+})
+
+test('the export lists every row that fits beside the alignment', async () => {
+  const tall = await exportEntire(cladeModel({ height: 300, rows: 40 }))
+  expect(tall).toContain('>clade 22</text>')
+  expect(tall).not.toContain(' more</text>')
+
+  const short = await exportEntire(cladeModel({ height: 900, rows: 2 }))
+  expect(short).toContain('>clade 19</text>')
+  expect(short).not.toContain('>clade 20</text>')
+  expect(short).toContain('>+3 more</text>')
+})

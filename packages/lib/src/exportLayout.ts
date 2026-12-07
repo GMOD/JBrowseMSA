@@ -1,5 +1,5 @@
 import { treeScaleBarHeight } from './constants.ts'
-import { legendEntries, withoutHidden } from './legendSpec.ts'
+import { fittedLegendEntries, withoutHidden } from './legendSpec.ts'
 
 import type { LegendEntry } from './legendSpec.ts'
 import type { MsaViewModel, TextStyle } from './model.ts'
@@ -35,10 +35,14 @@ export const LEGEND_GRADIENT_H = 10
 
 /**
  * the rows the export draws: the model's legends flattened, less the rows the
- * reader hid, which the figure does not draw
+ * reader hid, which the figure does not draw, and as many as fit in `room` px
  */
-export function exportLegendEntries(model: MsaViewModel) {
-  return legendEntries({ sections: withoutHidden(model.legends) })
+export function exportLegendEntries(model: MsaViewModel, room: number) {
+  const metrics = legendMetrics(model)
+  return fittedLegendEntries(
+    { sections: withoutHidden(model.legends) },
+    rows => legendHeight(rows, getLegendWidth(rows, metrics), metrics) <= room,
+  )
 }
 
 /**
@@ -162,6 +166,8 @@ export interface Layout {
   offsetY: number
   includeMinimap: boolean
   legendWidth: number
+  // the legend's rows, as many as fit beside the alignment and its tracks
+  legendRows: LegendEntry[]
 }
 
 export function getLayout(model: MsaViewModel, opts: ExportSvgOptions): Layout {
@@ -190,9 +196,6 @@ export function getLayout(model: MsaViewModel, opts: ExportSvgOptions): Layout {
     opts.exportType === 'viewport' &&
     !!opts.includeMinimap &&
     showHorizontalScrollbar
-  const rows = exportLegendEntries(model)
-  const legendWidth =
-    rows.length > 0 ? getLegendWidth(rows, legendMetrics(model)) : 0
   const topHeight = Math.max(
     includeMinimap ? minimapHeight : 0,
     rowPanelsHeaderHeight,
@@ -221,6 +224,9 @@ export function getLayout(model: MsaViewModel, opts: ExportSvgOptions): Layout {
           offsetX: 0,
           offsetY: 0,
         })
+  const legendRows = exportLegendEntries(model, area.height + trackHeight)
+  const legendWidth =
+    legendRows.length > 0 ? getLegendWidth(legendRows, legendMetrics(model)) : 0
   return {
     width: area.width + gutterWidth,
     msaAreaWidth: area.width,
@@ -232,6 +238,7 @@ export function getLayout(model: MsaViewModel, opts: ExportSvgOptions): Layout {
     offsetY: area.offsetY,
     includeMinimap,
     legendWidth,
+    legendRows,
   }
 }
 
@@ -275,7 +282,7 @@ export function selectionBlock(model: MsaViewModel) {
  * the legend where the key outgrows a short alignment
  */
 export function exportPageSize(model: MsaViewModel, layout: Layout) {
-  const { width, height, legendWidth, topHeight } = layout
+  const { width, height, legendWidth, legendRows, topHeight } = layout
   return {
     width: width + legendWidth,
     height:
@@ -283,11 +290,7 @@ export function exportPageSize(model: MsaViewModel, layout: Layout) {
         ? Math.max(
             height,
             topHeight +
-              legendHeight(
-                exportLegendEntries(model),
-                legendWidth,
-                legendMetrics(model),
-              ),
+              legendHeight(legendRows, legendWidth, legendMetrics(model)),
           )
         : height,
   }

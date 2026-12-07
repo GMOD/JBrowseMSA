@@ -185,9 +185,15 @@ in the comment, under the rule below.
 `LegendSVG`, with a gradient row and a note row. On screen a gradient row is a
 CSS `linear-gradient` over the stops; in the export it is a `<linearGradient>`
 in `<defs>` and a `<rect>` filled by it, which the React half of
-`renderToSvg.tsx` emits, so `packages/svgcanvas` still draws no gradient. A
-legend past twenty rows lists the twenty and a `+N more` note,
-jbrowse-components' `MAX_LEGEND_ITEMS`.
+`renderToSvg.tsx` emits, so `packages/svgcanvas` still draws no gradient.
+
+`fittedLegendEntries` lists as many rows as fit in the room each rendering
+measures: 60% of `msaAreaHeight` for the overlay, and the alignment and tracks
+beside the export's column. Past that it cuts the longest sections to one shared
+per-section limit and adds a `+N more` note to each. The limit never drops below
+`MIN_LEGEND_ITEMS`, 20, which is jbrowse-components' fixed `MAX_LEGEND_ITEMS`,
+so a short view lists what jbrowse-components does. A fixed 20 hid the last
+three of 23 RSV clades in a figure with room for all of them.
 
 Every scale from a color object lists one legend section keyed by its
 declaration and titled by `legend.title`, else by `field`. The domain overlay's
