@@ -332,9 +332,12 @@ export const specs = [
     // region field so it carries a second legend, the A.D.3 rectangle, and a
     // box around the one row the page checks against the Nextstrain JSON
     viewportWidth: 1300,
-    viewportHeight: 760,
+    viewportHeight: 900,
     url: fileSnap({
       ...READABLE,
+      // tall enough that the key lists all 23 clades and 7 regions, A.D.3
+      // among them
+      height: 840,
       labels: { encoding: { color: byClade } },
       rows: { color: { field: 'region' } },
       clades: [AD3],
