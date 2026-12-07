@@ -43,6 +43,12 @@ test('names sharing both ends are cut where they differ, so no two read alike', 
   expect(ellipsize(measure, rsv[0]!, 110, index).text).toBe('…V8320…')
 })
 
+test('a start kept to tell a label apart ends at a separator, not a stray letter', () => {
+  const labels = ['OK649659|A|1995', 'OK649663|A|1995', 'OK649670|A|1995']
+  const index = labelIndex(labels)
+  expect(ellipsize(measure, labels[0]!, 110, index).text).toBe('OK649659…')
+})
+
 test('a cut that already tells a label apart is left as it is', () => {
   const labels = ['GII.P16-GII.4/CN/2016', 'GII.P16-GII.4/HK/2016']
   const index = labelIndex(labels)

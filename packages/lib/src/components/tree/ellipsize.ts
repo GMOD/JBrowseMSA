@@ -103,6 +103,19 @@ function cutEnd(text: string, kept: number) {
   return joinCut(text.slice(0, kept), '')
 }
 
+// the start without a last segment of a letter or two, OK649659… where it
+// read OK649659|A…, for a tip label whose cut is checked against the other
+// tips
+function cutEndAtSegment(text: string, kept: number) {
+  const start = trimEndSeparators(text.slice(0, kept))
+  const end = firstWhere(
+    steps(start.length - 1, -1, maxFragment + 1),
+    i => i > 0 && isSeparator(start, i),
+    start.length,
+  )
+  return joinCut(start.slice(0, end), '')
+}
+
 /**
  * The first and last characters of `text`, `kept` in all, around an
  * ellipsis, with the separators beside it dropped; `tailLength` of them from
@@ -178,6 +191,7 @@ function distinctCut(
   return (
     [
       usual,
+      cutEndAtSegment(text, kept),
       cutEnd(text, kept),
       cutMiddle(text, kept, Math.max(0, kept - shortHead)),
     ].find(tellsApart) ?? cutWindow(text, kept - 1, sharedPrefix(others, text))
