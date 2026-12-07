@@ -101,8 +101,9 @@ function cutMiddle(
 }
 
 /**
- * `kept` characters of `text` from the segment holding `at`, between
- * ellipses, for a label whose start and end it shares with others
+ * At most `kept` characters of `text` from the segment holding `at`, ending
+ * at the last whole segment, between ellipses, for a label whose start and
+ * end it shares with others
  */
 function cutWindow(text: string, kept: number, at: number) {
   let start = Math.min(at, text.length)
@@ -115,7 +116,7 @@ function cutWindow(text: string, kept: number, at: number) {
   }
   let end = Math.min(text.length, start + kept)
   if (end < text.length && !separator.test(text[end]!)) {
-    for (let i = end - 1; i >= end - 1 - maxFragment && i > at; i--) {
+    for (let i = end - 1; i > at; i--) {
       if (separator.test(text[i]!)) {
         end = i
         break

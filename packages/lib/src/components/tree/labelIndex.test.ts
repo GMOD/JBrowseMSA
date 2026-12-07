@@ -39,6 +39,8 @@ test('names sharing both ends are cut where they differ, so no two read alike', 
     }
   }
   expect(ellipsize(measure, rsv[0]!, 90, index).text).toBe('…V8320…')
+  expect(ellipsize(measure, rsv[0]!, 120, index).text).toBe('…V8320/2002…')
+  expect(ellipsize(measure, rsv[0]!, 110, index).text).toBe('…V8320…')
 })
 
 test('a cut that already tells a label apart is left as it is', () => {
