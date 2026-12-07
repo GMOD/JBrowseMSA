@@ -144,3 +144,76 @@ test('collapsing or focusing a clade leaves the tree area where it is', () => {
   model.toggleCollapsed(clade)
   expect(model.effectiveTreeAreaWidth).toBe(fitted)
 })
+
+const birds = ['chicken', 'goose', 'duck', 'emu']
+const birdMsa = birds.map(n => `>${n}\nMKAANSE`).join('\n')
+
+function makeTreelessModel(snapshot: Record<string, unknown> = {}) {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    data: { msa: birdMsa },
+    ...snapshot,
+  })
+  model.setWidth(1200)
+  return model
+}
+
+test('with short row names and no tree, the fit holds the widest track name', () => {
+  const model = makeTreelessModel()
+  expect(model.shownTrackNames).toContain('Property conservation')
+  expect(model.effectiveTreeAreaWidth).toBe(
+    Math.ceil('Property conservation'.length * charWidth + 6),
+  )
+  expect(model.effectiveTreeAreaWidth).toBeGreaterThan(
+    model.marginLeft + model.labelColumnWidth,
+  )
+})
+
+test('hiding a track or the track labels fits the area to what is left', () => {
+  const model = makeTreelessModel()
+  model.toggleTrack('property-conservation')
+  expect(model.effectiveTreeAreaWidth).toBe(
+    Math.ceil('Conservation'.length * charWidth + 6),
+  )
+  model.setTrackLabelsShown(false)
+  expect(model.effectiveTreeAreaWidth).toBe(
+    Math.ceil(model.marginLeft + model.labelColumnWidth),
+  )
+})
+
+test('with the labels off, the track names take no width', () => {
+  const model = makeTreelessModel({ labels: { show: false } })
+  expect(model.trackLabelWidth).toBe(0)
+})
+
+test('the shown track names are the names of the shown tracks', () => {
+  const stockholm = `# STOCKHOLM 1.0
+#=GC SS_cons <<..>>
+#=GC RF      xxxxxx
+a  ACGUAC
+b  ACGUAC
+//
+`
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    data: { msa: stockholm },
+    relativeTo: 'b',
+    highlights: [{ start: 2, end: 4, label: 'stem', mark: 'bracket' }],
+    columnTracks: [
+      {
+        id: 'score',
+        name: 'A long column track name',
+        mark: 'bar',
+        values: [1, 2, 3, 4, 5, 6],
+      },
+    ],
+    tracks: { 'sequence-logo': { show: true }, conservation: { show: false } },
+  })
+  const trackNames = model.shownTracks.map(t => t.model.name)
+  expect(trackNames).toEqual(
+    expect.arrayContaining(['Base pairs', 'b', 'Highlights', 'Sequence logo']),
+  )
+  expect(trackNames).not.toContain('Conservation')
+  expect(model.shownTrackNames).toEqual(trackNames)
+})

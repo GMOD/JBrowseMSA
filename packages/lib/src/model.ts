@@ -84,6 +84,7 @@ import {
 } from './components/tracks/rulerTicks.ts'
 import { cladeGutterWidth } from './components/tree/cladeBrackets.ts'
 import { scaleBarLength } from './components/tree/scaleBar.ts'
+import { computedTracks } from './computedTracks.ts'
 import {
   defaultAllowedGappyness,
   defaultColWidth,
@@ -2650,11 +2651,53 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * the names of the tracks `tracks` shows, read from what each track is
+       * made from. A secondary structure counts before its arcs are resolved,
+       * and a bracket highlight before its bands
+       */
+      get shownTrackNames() {
+        const { MSA } = this
+        const { relativeTo } = self
+        const brackets = [
+          ...self.highlights,
+          ...Object.values(self.transientHighlights).flat(),
+        ].some(h => h.mark === 'bracket')
+        return [
+          ...(MSA?.tracks ?? []).filter(t => !!t.data),
+          ...(MSA?.secondaryStructureConsensus
+            ? [{ id: 'base-pairs', name: 'Base pairs' }]
+            : []),
+          ...self.columnTracks,
+          ...(this.numColumns > 0 ? computedTracks(this.sequenceType) : []),
+          ...(relativeTo !== undefined && this.columns.has(relativeTo)
+            ? [{ id: 'reference-row', name: relativeTo }]
+            : []),
+          ...(brackets
+            ? [{ id: 'highlight-brackets', name: 'Highlights' }]
+            : []),
+        ]
+          .filter(track => trackShown(self.tracks, track.id))
+          .map(track => track.name)
+      },
+      /**
+       * #getter
+       * the px the widest shown track name takes at labelFitFontSize and the
+       * gap before it, or 0 with the track labels or their names off
+       */
+      get trackLabelWidth() {
+        return self.trackLabelsShown && self.labelsShown
+          ? widestLabel(this.shownTrackNames, name =>
+              self.measureText(name, labelFitFontSize),
+            ) + 6
+          : 0
+      },
+      /**
+       * #getter
        * the tree area width while treeAreaWidth is undefined: the label column
-       * beside a tree that widens with its depth, up to maxTreeAreaShare of the
-       * view, or the room the row panels leave where there is no alignment.
-       * Where that binds, the tree keeps minTreeWidth and the renderer
-       * ellipsizes the labels
+       * beside a tree that widens with its depth, or the widest track name
+       * where that is wider, up to maxTreeAreaShare of the view, or the room
+       * the row panels leave where there is no alignment. Where that binds,
+       * the tree keeps minTreeWidth and the renderer ellipsizes the labels
        */
       get fittedTreeAreaWidth() {
         const chrome = self.marginLeft + this.cladeGutterWidth
@@ -2666,7 +2709,10 @@ function stateModelFactory({
               maxFitTreeWidth,
             ))
           : 0
-        const fit = chrome + tree + this.labelColumnWidth
+        const fit = Math.max(
+          chrome + tree + this.labelColumnWidth,
+          this.trackLabelWidth,
+        )
         const room = self.viewInitialized
           ? this.numColumns > 0
             ? self.width * maxTreeAreaShare
@@ -3720,35 +3766,7 @@ function stateModelFactory({
        * and the alphabet, not on zoom
        */
       get computedTrackModels(): BasicTrack[] {
-        return [
-          {
-            id: 'conservation',
-            name: 'Conservation',
-            kind: 'bar' as const,
-            barColor: 'gray',
-          },
-          ...(self.sequenceType === 'amino'
-            ? [
-                {
-                  id: 'property-conservation',
-                  name: 'Property conservation',
-                  kind: 'bar' as const,
-                  barColor: '#6a51a3',
-                },
-              ]
-            : []),
-          {
-            id: 'sequence-logo',
-            name: 'Sequence logo',
-            kind: 'logo' as const,
-          },
-          // last, so it sits against the alignment it numbers
-          {
-            id: 'position-ruler',
-            name: 'Position',
-            kind: 'ruler' as const,
-          },
-        ].map(model => ({
+        return computedTracks(self.sequenceType).map(model => ({
           model: {
             ...model,
             resizable: resizableKinds.has(model.kind),

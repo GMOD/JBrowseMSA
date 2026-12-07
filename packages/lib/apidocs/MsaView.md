@@ -1424,9 +1424,10 @@ filteredTree: NodeWithIds | undefined
 #### getter: fittedTreeAreaWidth
 
 the tree area width while treeAreaWidth is undefined: the label column beside a
-tree that widens with its depth, up to maxTreeAreaShare of the view, or the room
-the row panels leave where there is no alignment. Where that binds, the tree
-keeps minTreeWidth and the renderer ellipsizes the labels
+tree that widens with its depth, or the widest track name where that is wider,
+up to maxTreeAreaShare of the view, or the room the row panels leave where there
+is no alignment. Where that binds, the tree keeps minTreeWidth and the renderer
+ellipsizes the labels
 
 ```ts
 fittedTreeAreaWidth: number
@@ -2390,6 +2391,16 @@ showHorizontalScrollbar: boolean
 showMsaLetters: boolean
 ```
 
+#### getter: shownTrackNames
+
+the names of the tracks `tracks` shows, read from what each track is made from.
+A secondary structure counts before its arcs are resolved, and a bracket
+highlight before its bands
+
+```ts
+shownTrackNames: string[]
+```
+
 #### getter: shownTracks
 
 the tracks `allTracks` offers that `tracks` or their default shows
@@ -2438,6 +2449,15 @@ totalTrackAreaHeight: number
 
 ```ts
 totalWidth: number
+```
+
+#### getter: trackLabelWidth
+
+the px the widest shown track name takes at labelFitFontSize and the gap before
+it, or 0 with the track labels or their names off
+
+```ts
+trackLabelWidth: number
 ```
 
 #### getter: tree
