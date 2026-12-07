@@ -98,6 +98,7 @@ import {
   domainFills,
   fontSizeFor,
   labelFitFontSize,
+  rotatedLineHeight,
   maxCellSize,
   maxFitTreeWidth,
   maxTreeAreaShare,
@@ -2598,7 +2599,7 @@ function stateModelFactory({
         return cladeGutterWidth(
           [...self.clades, ...this.facetClades],
           label => self.measureText(label, size),
-          size,
+          size * rotatedLineHeight,
         )
       },
       /**

@@ -1876,13 +1876,14 @@ further key orders the rows the keys before it leave tied, and rows tied on
 every key keep the file's order. Rows with no value sort last in either order.
 
 A facet stacks the bands the values `sort` lists first, then the other values in
-natural order, and the rows with no value last, under no label. Each band keeps
-the order `rows.sort` gives its rows, so a named row leads its band. A band's
-label draws in the gutter the `bracket` clade mark uses, beside a bar over the
-band's rows, and exports with the figure the same way. `labelDirection: "up"`
-runs each label up its bar, centred, as a `clades` record's does, which suits
-tall bands with long names. `"facet": "host"` is shorthand for
-`{"field": "host"}`, and the snapshot stores the object.
+natural order, and the rows with no value last, under no label. Listing `""` in
+`sort` moves the rows with no value to that place instead. Each band keeps the
+order `rows.sort` gives its rows, so a named row leads its band. A band's label
+draws in the gutter the `bracket` clade mark uses, beside a bar over the band's
+rows, and exports with the figure the same way. `labelDirection: "up"` runs each
+label up its bar, centred, as a `clades` record's does, which suits tall bands
+with long names. `"facet": "host"` is shorthand for `{"field": "host"}`, and the
+snapshot stores the object.
 
 With a tree, the tree sets the row order:
 

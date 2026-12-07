@@ -418,7 +418,7 @@ function cladeValueLines(clade: Record<string, unknown>) {
     ...(labelDirection === undefined || aDirection.reads(labelDirection)
       ? []
       : [
-          `labelDirection is ${JSON.stringify(labelDirection)}, and labelDirection is ${aDirection.is}, so the label reads across`,
+          `labelDirection is ${JSON.stringify(labelDirection)}, and labelDirection is ${aDirection.is}, so the label reads as if it were unset`,
         ]),
     ...(op !== undefined && clade.mrca === undefined
       ? ['op needs mrca, so a range record takes only a mark']
