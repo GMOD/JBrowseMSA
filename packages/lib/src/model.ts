@@ -75,6 +75,7 @@ import {
 } from './components/rowpanels/headerLayout.ts'
 import { textPanelPadding } from './components/rowpanels/renderTextPanel.ts'
 import {
+  highlightLabelFontSize,
   highlightTrackHeight,
   packHighlightBands,
 } from './components/tracks/highlightBands.ts'
@@ -3883,10 +3884,16 @@ function stateModelFactory({
       /**
        * #getter
        * the column-span highlights as labeled brackets, last so they sit
-       * against the alignment their bands cross
+       * against the alignment their bands cross, in as many lanes as their
+       * labels need at the current `colWidth`
        */
       get highlightTrackModels(): BasicTrack[] {
-        const bands = packHighlightBands(this.resolvedHighlights)
+        const labelSize = self.textSize('base', highlightLabelFontSize)
+        const bands = packHighlightBands(
+          this.resolvedHighlights,
+          self.colWidth,
+          label => self.measureText(label, labelSize),
+        )
         return bands.length === 0
           ? []
           : [

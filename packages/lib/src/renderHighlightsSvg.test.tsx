@@ -230,3 +230,33 @@ test('a bracket exported without its strip draws as a labeled band', async () =>
   expect(band).toContain(`width="${3 * model.colWidth}"`)
   expect(svg).toContain('>motif<')
 })
+
+test('brackets two columns apart each export their label, a lane apart', async () => {
+  const model = MSAModelF().create({
+    id: 'highlight-bracket-lanes-test',
+    type: 'MsaView',
+    height: 400,
+    msaFormat: 'fasta',
+    colWidth: 4,
+    data: { msa: `>seq1\n${'ACDEFGHIKL'.repeat(10)}` },
+    highlights: [38, 40, 44].map(p => ({
+      start: p,
+      end: p,
+      label: `Ambler ${p}`,
+      mark: 'bracket' as const,
+    })),
+  })
+  model.setWidth(800)
+  const svg = await renderToSvg(model, {
+    theme: createJBrowseTheme(),
+    exportType: 'entire',
+    includeTracks: true,
+  })
+  const drawn = labels(svg).filter(l => l.text.startsWith('Ambler'))
+  expect(drawn.map(l => l.text)).toEqual([
+    'Ambler 38',
+    'Ambler 40',
+    'Ambler 44',
+  ])
+  expect(new Set(drawn.map(l => l.y)).size).toBe(3)
+})

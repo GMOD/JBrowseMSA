@@ -1522,7 +1522,8 @@ highlightedColumnRuns: { start: number; end: number; }[]
 #### getter: highlightTrackModels
 
 the column-span highlights as labeled brackets, last so they sit against the
-alignment their bands cross
+alignment their bands cross, in as many lanes as their labels need at the
+current `colWidth`
 
 ```ts
 highlightTrackModels: BasicTrack[]

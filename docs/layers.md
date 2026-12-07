@@ -392,7 +392,9 @@ names that match no row.
 `"mark": "bracket"` draws a range as an outline over the alignment, which keeps
 the residue and domain colors under it, plus a labeled bracket in a Highlights
 strip above the first row. Nested and overlapping brackets stack into lanes, and
-a single residue draws as a triangle. Hovering a bracket outlines its columns; a
+a single residue draws as a triangle. A bracket whose label would run into the
+next one takes a lane of its own, up to four lanes, so the strip is taller where
+the zoom puts labels close together. Hovering a bracket outlines its columns; a
 click selects them and a double click zooms to them. The default, `"band"`,
 fills the range and labels it at the top. Hovering a cell lists every range
 covering it, with its residues and its alignment columns, for either mark.
@@ -413,10 +415,10 @@ or a genome browser, call `model.applyHighlight(owner, list)` and
 `model.clearHighlight(owner)`. They take the same shape, draw over the persisted
 highlights, and stay out of the snapshot. `clearHighlight(owner)` removes only
 that owner's highlights, so two sources can highlight at once. A transient
-`"mark": "bracket"` joins the Highlights strip, which grows a lane where it
-overlaps another, so a highlight that follows the pointer is better left a band.
-A host that rebuilds its brackets on every load passes them this way to keep
-them out of the shared link.
+`"mark": "bracket"` joins the Highlights strip, which grows a lane where it or
+its label overlaps another, so a highlight that follows the pointer is better
+left a band. A host that rebuilds its brackets on every load passes them this
+way to keep them out of the shared link.
 
 `region` takes the same coordinates and names where the view opens:
 `{"row": "Human", "start": 170, "end": 290}` zooms onto those residues and

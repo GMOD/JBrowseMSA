@@ -1,7 +1,5 @@
 import { colord } from 'colord'
 
-import { packDomainLanes } from '../msa/packDomainLanes.ts'
-
 import type { HighlightBand, ResolvedHighlight } from '../../types.ts'
 
 export const highlightLaneHeight = 18
@@ -9,6 +7,11 @@ export const highlightLabelFontSize = 11
 const labelInset = 4
 // half the width of the triangle a single-residue highlight draws as
 export const highlightMarkerHalfWidth = 4
+// the lanes a label may open; past them a bracket packs by its span alone and
+// a label that would run into the next bracket is left to the tooltip
+export const maxHighlightLabelLanes = 4
+// the share a label widens by when hovered, which draws it bold
+const boldWidening = 1.1
 
 export function highlightTrackHeight(bands: HighlightBand[]) {
   const lanes = Math.max(0, ...bands.map(b => b.lane + 1))
@@ -25,30 +28,91 @@ export function opaqueColor(color: string) {
 }
 
 /**
- * The bracket-mark highlights as bands packed into lanes by their
- * spans alone, so the strip keeps its height at every zoom. A label that does
- * not fit before the next bracket in its lane is left to the tooltip.
+ * The px a bracket covers at `colWidth`: its marker or bar, and with
+ * `labelWidth` the label where highlightLabelX puts it unscrolled, which is
+ * as far right as it ever draws
  */
-export function packHighlightBands(highlights: ResolvedHighlight[]) {
+function bandExtent(
+  band: Omit<HighlightBand, 'lane'>,
+  colWidth: number,
+  labelWidth?: number,
+) {
+  const { startCol, endCol } = band
+  const single = startCol === endCol
+  const pad = single ? highlightMarkerHalfWidth : 0
+  const left = startCol * colWidth - pad
+  const right = (endCol + 1) * colWidth + pad
+  const labelX =
+    labelWidth === undefined
+      ? undefined
+      : highlightLabelX({
+          band: { ...band, nextStartCol: undefined, lane: 0 },
+          labelWidth,
+          colWidth,
+          viewLeft: -Infinity,
+        })
+  return {
+    left,
+    right:
+      labelX === undefined || labelWidth === undefined
+        ? right
+        : Math.max(right, labelX + labelWidth + labelInset),
+  }
+}
+
+/**
+ * The bracket-mark highlights as bands packed into lanes at `colWidth`, left
+ * to right, each in the first lane where it and its label clear the bracket
+ * before. A label that clears no lane opens one, up to
+ * maxHighlightLabelLanes; past that the bracket packs by its span alone, and
+ * its label, if it would run into the next bracket, is left to the tooltip.
+ * The strip's height follows the zoom, since a label keeps its width in px as
+ * the columns narrow. `labelWidth` measures a label at the strip's font.
+ */
+export function packHighlightBands(
+  highlights: ResolvedHighlight[],
+  colWidth: number,
+  labelWidth: (label: string) => number,
+) {
   const spans = highlights.flatMap(
     ({ startCol, endCol, label, color, mark, key }) =>
       startCol === undefined || endCol === undefined || mark !== 'bracket'
         ? []
-        : [{ key, startCol, endCol: endCol + 1, label, color }],
+        : [{ key, startCol, endCol, label, color }],
   )
-  const packed = packDomainLanes(spans)
-  return packed.map(({ key, startCol, endCol, lane, label, color }) => {
-    const next = packed
-      .filter(b => b.lane === lane && b.startCol >= endCol)
+  const laneEnds: number[] = []
+  const laneSpanEnds: number[] = []
+  const lanes = new Array<number>(spans.length)
+  const byStart = spans
+    .map((_, i) => i)
+    .toSorted((a, b) => spans[a]!.startCol - spans[b]!.startCol)
+  for (const i of byStart) {
+    const span = spans[i]!
+    const labeled = bandExtent(
+      span,
+      colWidth,
+      span.label ? labelWidth(span.label) * boldWidening : undefined,
+    )
+    const bare = bandExtent(span, colWidth)
+    const withLabel = laneEnds.findIndex(end => end <= labeled.left)
+    const withoutLabel = laneSpanEnds.findIndex(end => end <= bare.left)
+    const labelFits =
+      withLabel !== -1 || laneEnds.length < maxHighlightLabelLanes
+    const found = labelFits ? withLabel : withoutLabel
+    const lane = found === -1 ? laneEnds.length : found
+    laneEnds[lane] = labeled.right
+    laneSpanEnds[lane] = bare.right
+    lanes[i] = lane
+  }
+  return spans.map((span, i) => {
+    const lane = lanes[i]!
+    const next = spans
+      .filter((b, j) => lanes[j] === lane && b.startCol > span.endCol)
       .map(b => b.startCol)
     return {
-      key,
-      startCol,
-      endCol: endCol - 1,
+      ...span,
       lane,
       nextStartCol: next.length > 0 ? Math.min(...next) : undefined,
-      label,
-      color,
     }
   })
 }

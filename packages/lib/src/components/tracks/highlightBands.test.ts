@@ -4,6 +4,7 @@ import {
   bandAt,
   highlightLabelX,
   highlightMarkerHalfWidth,
+  maxHighlightLabelLanes,
   opaqueColor,
   packHighlightBands,
 } from './highlightBands.ts'
@@ -29,11 +30,11 @@ function span(
 }
 
 test('a nested bracket takes the next lane, and adjacent ones share a lane', () => {
-  const bands = packHighlightBands([
-    span('RBD', 10, 50),
-    span('RBM', 20, 30),
-    span('S2', 51, 90),
-  ])
+  const bands = packHighlightBands(
+    [span('RBD', 10, 50), span('RBM', 20, 30), span('S2', 51, 90)],
+    10,
+    measure,
+  )
   expect(bands.map(b => [b.key, b.lane])).toEqual([
     ['RBD', 0],
     ['RBM', 1],
@@ -44,11 +45,64 @@ test('a nested bracket takes the next lane, and adjacent ones share a lane', () 
 })
 
 test('bands stay out of the strip', () => {
-  const bands = packHighlightBands([
-    span('band', 0, 5, { mark: 'band' }),
-    span('kept', 0, 5),
-  ])
+  const bands = packHighlightBands(
+    [span('band', 0, 5, { mark: 'band' }), span('kept', 0, 5)],
+    10,
+    measure,
+  )
   expect(bands.map(b => b.key)).toEqual(['kept'])
+})
+
+// a label 7px a character, the width the strip's 11px font gives near enough
+const measure = (label: string) => label.length * 7
+
+// Ambler 238, 240 and 244 as TEM-1 aligns them, one column each at 4.2px
+const ambler = [
+  span('Ambler 238', 237, 237),
+  span('Ambler 240', 239, 239),
+  span('Ambler 244', 243, 243),
+  span('Ambler 276', 275, 275),
+]
+
+test('a label that would run into the next bracket moves it to a lane of its own', () => {
+  const bands = packHighlightBands(ambler, 4.2, measure)
+  expect(bands.map(b => [b.key, b.lane])).toEqual([
+    ['Ambler 238', 0],
+    ['Ambler 240', 1],
+    ['Ambler 244', 2],
+    ['Ambler 276', 0],
+  ])
+  for (const band of bands) {
+    expect(
+      highlightLabelX({
+        band,
+        labelWidth: measure(band.label!) * 1.1,
+        colWidth: 4.2,
+        viewLeft: 0,
+      }),
+    ).toBeDefined()
+  }
+})
+
+test('zoomed in, the labels clear each other in one lane', () => {
+  const bands = packHighlightBands(ambler, 70, measure)
+  expect(bands.map(b => b.lane)).toEqual([0, 0, 0, 0])
+})
+
+test('past the label lanes a bracket packs by its span, and the label before it is left to the tooltip', () => {
+  const crowded = Array.from({ length: maxHighlightLabelLanes + 1 }, (_, i) =>
+    span(`p${i} long label`, i * 3, i * 3),
+  )
+  const bands = packHighlightBands(crowded, 4, measure)
+  expect(bands.map(b => b.lane)).toEqual([0, 1, 2, 3, 0])
+  expect(
+    highlightLabelX({
+      band: bands[0]!,
+      labelWidth: measure(bands[0]!.label!),
+      colWidth: 4,
+      viewLeft: 0,
+    }),
+  ).toBeUndefined()
 })
 
 test('a label holds to the visible left edge and stops at the bracket end', () => {
