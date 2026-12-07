@@ -1273,7 +1273,7 @@ function stateModelFactory({
       /**
        * #volatile
        */
-      minimapHeight: 56,
+      minimapHeight: 32,
 
       /**
        * #volatile

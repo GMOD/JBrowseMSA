@@ -740,7 +740,7 @@ marginLeft: 20
 #### volatile: minimapHeight
 
 ```ts
-minimapHeight: 56
+minimapHeight: 32
 ```
 
 #### volatile: mouseClickCol
