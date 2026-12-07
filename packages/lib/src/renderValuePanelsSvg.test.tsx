@@ -162,8 +162,9 @@ test('a narrow text panel keeps its numbers on rows taller than 16px', async () 
   const texts = [
     ...group(svg, 'rowpanel-0').matchAll(/<text[^>]*>([^<]*)<\/text>/g),
   ].map(m => m[1])
-  // the value too long for the panel at the smallest font it takes is cut
-  expect(texts).toEqual(['123', '2…0', '30'])
+  // the value too long for the panel at the smallest font it takes keeps none
+  // of its digits, which would read as another number
+  expect(texts).toEqual(['123', '…', '30'])
   const header = /<text([^>]*)>n<\/text>/.exec(svg)
   expect(header![1]).not.toContain('rotate')
   expect(header![1]).toContain('font-size="13"')
