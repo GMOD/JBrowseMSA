@@ -60,30 +60,34 @@ const FILES = {
 }
 const TABLE = { treeMetadataFilehandle: { uri: 'data/tem/tem-rowdata.json' } }
 
+// dark enough to read on the light-blue wash behind the TEM-1 reference row,
+// and apart under deuteranopia and protanopia
 const PHENOTYPE_COLORS = domainRange({
-  'broad-spectrum': '#4e79a7',
-  'extended-spectrum': '#e15759',
-  'inhibitor-resistant broad-spectrum': '#59a14f',
-  'inhibitor-resistant extended-spectrum': '#b07aa1',
+  'broad-spectrum': '#1e3a8a',
+  'extended-spectrum': '#be185d',
+  'inhibitor-resistant broad-spectrum': '#166534',
+  'inhibitor-resistant extended-spectrum': '#9333ea',
 })
 
 // one color per residue letter, shared by the eight position strips, so a
-// letter keeps its color across the matrix and the strips list one legend
+// letter keeps its color across the matrix and the strips list one legend.
+// These are lighter than the phenotype colors, so a residue cell never reads
+// as the phenotype strip beside it.
 const PALETTE = [
-  '#4e79a7',
   '#f28e2b',
-  '#e15759',
-  '#76b7b2',
-  '#59a14f',
   '#edc948',
-  '#b07aa1',
+  '#76b7b2',
   '#ff9da7',
   '#9c755f',
   '#bab0ac',
-  '#86bcb6',
   '#d37295',
   '#a0cbe8',
   '#8cd17d',
+  '#ffbe7d',
+  '#b6992d',
+  '#499894',
+  '#d4a6c8',
+  '#79706e',
 ]
 const letters = [
   ...new Set(
