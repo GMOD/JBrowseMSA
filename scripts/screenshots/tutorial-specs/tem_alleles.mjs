@@ -99,9 +99,12 @@ const RESIDUE_COLORS = {
   },
 }
 
+const PHENOTYPE = { field: 'phenotype', ...PHENOTYPE_COLORS }
+const LABELS = { encoding: { color: PHENOTYPE } }
+
 const phenotypeStrip = {
   mark: 'rect',
-  encoding: { color: { field: 'phenotype', ...PHENOTYPE_COLORS } },
+  encoding: { color: PHENOTYPE },
   width: 14,
   name: 'phenotype',
 }
@@ -191,7 +194,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
     }),
     settle: 2500,
     clip: 'viewer',
@@ -246,7 +249,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
       rowPanels: MATRIX,
     }),
     settle: 3000,
@@ -269,7 +272,7 @@ export const specs = [
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       legend: { show: false },
@@ -285,7 +288,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(238),
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       legend: { show: false },
@@ -321,7 +324,7 @@ export const specs = [
     url: fileSnap({
       ...closeUp(CONTROL),
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
       highlights: HIGHLIGHTS,
       // the collapsed key leaves the rightmost highlight labels readable
       legend: { show: false },
@@ -351,13 +354,14 @@ export const specs = [
   {
     name: 'tem_alleles-final',
     // the whole figure: the tip labels and the strips from the table, the
-    // bands over the eight columns, the alignment behind them
-    viewportWidth: 1600,
+    // brackets over the eight columns, the alignment behind them, and the key
+    // in the 240px right of the last column, clear of Ambler 276
+    viewportWidth: 1760,
     viewportHeight: 1060,
     url: fileSnap({
       ...WIDE,
       ...TABLE,
-      labels: { encoding: { color: { field: 'phenotype' } } },
+      labels: LABELS,
       rowPanels: MATRIX,
       highlights: HIGHLIGHTS,
     }),
