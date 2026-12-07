@@ -1,6 +1,7 @@
 import { setFontFamily, setFontSize } from '../../setFontSize.ts'
 import {
   highlightHoverWash,
+  referenceBorder,
   referenceColor,
   selectionBorder,
   selectionFill,
@@ -110,7 +111,7 @@ export function highlightStripShown(model: MsaViewModel) {
   return model.shownTracks.some(t => t.model.kind === 'highlights')
 }
 
-export function renderReferenceRow(area: RowBandArea, model: MsaViewModel) {
+function renderReferenceRow(area: RowBandArea, model: MsaViewModel) {
   const { referenceRowIndex } = model
   if (referenceRowIndex !== undefined) {
     area.ctx.fillStyle = referenceColor
@@ -119,11 +120,32 @@ export function renderReferenceRow(area: RowBandArea, model: MsaViewModel) {
 }
 
 /**
+ * A rule along the top and bottom of the reference row, which over the
+ * alignment leaves its residues the colors the reference track draws them in,
+ * where a wash would tint them apart
+ */
+export function outlineReferenceRow(area: RowBandArea, model: MsaViewModel) {
+  const { referenceRowIndex } = model
+  const { ctx, rowHeight, top, x, width, yMin, yMax } = area
+  if (referenceRowIndex !== undefined) {
+    ctx.fillStyle = referenceBorder
+    for (const y of [
+      top + referenceRowIndex * rowHeight,
+      top + (referenceRowIndex + 1) * rowHeight - 1,
+    ]) {
+      if (y >= yMin && y < yMax) {
+        ctx.fillRect(x, y, width, 1)
+      }
+    }
+  }
+}
+
+/**
  * The washes across whole rows of a panel: `rows.color`, the
  * reference row and the row sets of `highlights`. The alignment and the tree
  * area each pass their own extent, and only the rows the area shows are drawn.
- * The alignment draws its reference row first, under the column bands, so it
- * passes `reference: false`.
+ * The alignment outlines its reference row instead, so it passes
+ * `reference: false`.
  */
 export function renderRowWashes(
   area: RowBandArea,
@@ -321,7 +343,7 @@ export function renderPersistentHighlights({
   hoveredHighlight?: string
 }) {
   const { colWidth, rowHeight, highlightedColumnRuns } = model
-  renderReferenceRow(
+  outlineReferenceRow(
     { ctx, rowHeight, top: -offsetY, x: 0, width, yMin: 0, yMax: height },
     model,
   )

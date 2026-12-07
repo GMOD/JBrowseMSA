@@ -1,9 +1,11 @@
 // Shared highlight colors for the MSA/tree hover and selection overlay canvases.
-// Kept in one place so the reference-row color (drawn identically over both the
-// tree and the alignment) can't drift between the two surfaces.
+// Kept in one place so the reference row's wash behind its label and its
+// outline over the alignment stay one hue.
 
-// reference (relativeTo) row, drawn over both the tree and the alignment
+// reference (relativeTo) row, washed across the tree area
 export const referenceColor = 'rgba(0,128,255,0.3)'
+// and outlined over the alignment, where a wash would tint its residues
+export const referenceBorder = 'rgba(0,128,255,0.8)'
 
 // tree-node descendant rows highlighted on hover. The alpha differs by surface
 // intentionally: the tree background is plain so it can take a stronger wash,

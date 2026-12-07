@@ -104,11 +104,16 @@ test('highlighted columns and the reference row export as they draw', async () =
   expect(band).toContain(`width="${2 * colWidth}"`)
   expect(band).toContain(`height="${totalHeight}"`)
 
-  const referenceTint = rects(svg).find(
+  const referenceRules = rects(svg).filter(
     r => r.includes('#0080ff') && r.includes(`width="${totalWidth}"`),
   )
-  expect(referenceTint).toContain(`y="${rowHeight}"`)
-  expect(referenceTint).toContain(`height="${rowHeight}"`)
+  expect(referenceRules.map(r => / y="([^"]+)"/.exec(r)?.[1])).toEqual([
+    `${rowHeight}`,
+    `${2 * rowHeight - 1}`,
+  ])
+  for (const rule of referenceRules) {
+    expect(rule).toContain('height="1"')
+  }
 })
 
 test('a band across every column keeps the letters under it', async () => {
