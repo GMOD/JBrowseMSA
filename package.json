@@ -52,7 +52,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@emotion/react": "^11.14.0",
-    "@jbrowse/autogen": "^1.2.1",
+    "@jbrowse/autogen": "^2.0.0",
     "@jbrowse/core": "^5.0.0-beta.21",
     "@jbrowse/mobx-state-tree": "^6.10.0",
     "@mui/icons-material": "^9.5.0",
@@ -78,8 +78,7 @@
     "serve-handler": "^6.1.8",
     "tsrs": "0.24.0-ts7.1.0-beta",
     "tss-react": "^4.9.21",
-    "typescript": "^7.0.2",
-    "typescript6": "npm:typescript@^6.0.3",
+    "typescript": "7.1.1-rc",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
   }

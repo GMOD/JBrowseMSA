@@ -17,15 +17,6 @@ comment. A type name refers to a section under Types.
 ## Members
 
 - `type` (required): `"MsaView"` — hardcoded view type
-- `treeAreaWidth`: `number` — width of the area the tree and its labels draw in,
-  px. Undefined fits the area to the labels and the tree;
-  `effectiveTreeAreaWidth` reads the width either way
-- `treeWidth`: `number` — width of the tree within the tree area, px. Undefined
-  gives the tree the area less the labels; `effectiveTreeWidth` reads the width
-  either way
-- `overview`: `Overview` — the whole tree drawn small above the tree panel, with
-  the focused subtree boxed: `show` draws it, and `height` is its band's height
-  in px. A click on it focuses the subtree under the pointer
 - `residues`: `Residues`, default `{}` — the residues,
   `{encoding: {fill, color}}`: `fill` paints each cell and `color` each letter,
   each the letter through a scheme or a `domain` and `range`. A `fill` reading
@@ -37,6 +28,15 @@ comment. A type name refers to a section under Types.
 - `msaFormat`: `MSAFormat` — force the MSA data to be parsed as a specific
   format instead of relying on auto-detection (which is ambiguous between e.g.
   fasta and a3m)
+- `treeAreaWidth`: `number` — width of the area the tree and its labels draw in,
+  px. Undefined fits the area to the labels and the tree;
+  `effectiveTreeAreaWidth` reads the width either way
+- `treeWidth`: `number` — width of the tree within the tree area, px. Undefined
+  gives the tree the area less the labels; `effectiveTreeWidth` reads the width
+  either way
+- `overview`: `Overview` — the whole tree drawn small above the tree panel, with
+  the focused subtree boxed: `show` draws it, and `height` is its band's height
+  in px. A click on it focuses the subtree under the pointer
 - `id`: `string` — id of view, randomly generated if not provided
 - `showDomains`: `boolean`, default `true`
 - `legend`: `Legend` — the key floating over the top-right of the alignment,
@@ -60,17 +60,17 @@ comment. A type name refers to a section under Types.
 - `scrollX`: `number`, default `0` — scroll position, X-offset, px
 - `colWidth`: `number`, default `12` — width of columns, px
 - `treeFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for the tree
 - `msaFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for the MSA (which could contain a tree e.g. with
   stockholm files)
 - `treeMetadataFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for tree metadata
 - `gffFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for a GFF file of overlay annotations
 - `currentAlignment`: `number`, default `0`
 - `collapsed`: `string[]`, default `[]` — array of tree parent nodes that are
@@ -414,7 +414,7 @@ letters. A features track reads `color` and `text` off its spans' fields.
 
 - `id` (required): `string`
 - `name` (required): `string`
-- `mark` (required): `"link" | "text" | "features" | "rect" | "bar"`
+- `mark` (required): `"bar" | "features" | "link" | "rect" | "text"`
 - `values`: `string | number[]`
 - `arcs`: `ArcSpec[]`
 - `features`: `SpanSpec[]`
@@ -439,7 +439,7 @@ column the top-level `encoding.color` and `encoding.text` can read.
 - `description`: `string`
 - `type`: `string` — a GFF feature type; `exon`, `CDS` and the UTRs draw as
   numbered segments
-- `strand`: `"-" | "+"`
+- `strand`: `"+" | "-"`
 - `color`: `string`
 
 ### FeatureCoordinates
@@ -568,7 +568,7 @@ the key over the alignment: `show: false` collapses it to its button
 - `id` (required): `string`
 - `kind`: `"experimental" | "predicted"`
 - `asymId`: `string`
-- `asymIdKind`: `"label" | "auth"` — which id `asymId` is, the file's
+- `asymIdKind`: `"auth" | "label"` — which id `asymId` is, the file's
   `label_asym_id` or the author's `auth_asym_id`. Unset reads as either, label
   first, which is right for the common entry whose two ids agree and wrong where
   they collide.
@@ -580,11 +580,11 @@ How an alignment mark's spans share a row: `overlap` draws each over the row,
 longest first, and `pile` packs overlapping spans into sub-rows, one set of
 lanes between every piled mark of the row
 
-`"pile" | "overlap"`
+`"overlap" | "pile"`
 
 ### MSAFormat
 
-`"stockholm" | "a3m" | "fasta" | "emf" | "clustal"`
+`"a3m" | "clustal" | "emf" | "fasta" | "stockholm"`
 
 ### MsaSelection
 
@@ -649,7 +649,7 @@ cell the color of the feature mark covering it and leaves a cell no mark covers
 plain, and colors by the letter through `scale` while no mark draws a feature.
 `color` reads the letter whatever its `field`.
 
-- `field`: `"letter" | "feature"`
+- `field`: `"feature" | "letter"`
 - `scale`: `ResidueScale`
 
 ### ResidueMapping
@@ -751,7 +751,7 @@ positions on one linear scale, so a genome with no alignment has an x.
 A panel left of the alignment on the row scale, the counterpart of
 ColumnTrackSpec on the column scale. See docs/layers.md
 
-`RowRectSpec | RowFeaturesSpec | RowBarSpec | RowPointSpec | RowTextSpec`
+`RowBarSpec | RowFeaturesSpec | RowPointSpec | RowRectSpec | RowTextSpec`
 
 ### RowPointSpec
 
@@ -823,7 +823,7 @@ the tree beside the rows: the order its children draw in, and its root
 
 ### ScaleType
 
-`"linear" | "log" | "ordinal" | "threshold" | "identity"`
+`"identity" | "linear" | "log" | "ordinal" | "threshold"`
 
 ### SpanSpec
 
@@ -838,7 +838,7 @@ and `end` is one the track's encoding can read.
 - `description`: `string`
 - `type`: `string` — a GFF feature type; `exon`, `CDS` and the UTRs draw as
   numbered segments
-- `strand`: `"-" | "+"`
+- `strand`: `"+" | "-"`
 - `color`: `string`
 
 ### TreeOrder

@@ -2,49 +2,18 @@
 // snapshot, the spec shorthand and the MSAViewer props, from their types and
 // doc comments
 
-import fs from 'node:fs'
-
 import { formatter, writeFiles } from '@jbrowse/autogen'
 import {
   generateSchemas,
   schemaMarkdown,
 } from '@jbrowse/autogen/snapshot-schema'
-import * as ts from 'typescript6'
+
+import { liftedKeys } from '../../packages/lib/src/liftSpellings.ts'
 
 const OUT_DIR = 'packages/lib/schema'
 
-function liftedKeys() {
-  const file = 'packages/lib/src/liftSpellings.ts'
-  const source = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const keys: string[] = []
-  const visit = (node: ts.Node) => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === 'liftedKeys'
-    ) {
-      const collect = (inner: ts.Node) => {
-        if (ts.isStringLiteral(inner)) {
-          keys.push(inner.text)
-        }
-        ts.forEachChild(inner, collect)
-      }
-      collect(node)
-    } else {
-      ts.forEachChild(node, visit)
-    }
-  }
-  visit(source)
-  return keys
-}
-
 const retiredKeys = Object.fromEntries(
-  liftedKeys().map(key => [
+  [...liftedKeys].map(key => [
     key,
     'A retired 11.x or 12.x spelling: the model reads it into its 13.0 key on load, and `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key.',
   ]),

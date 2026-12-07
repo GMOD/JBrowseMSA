@@ -172,7 +172,7 @@
       "description": "'light' (default), 'dark', or MUI theme options (palette, typography)\nmerged over the JBrowse theme",
       "anyOf": [
         {
-          "enum": ["light", "dark"]
+          "enum": ["dark", "light"]
         },
         {
           "title": "ThemeOptions"
@@ -251,17 +251,17 @@
     "BlobLocation": {
       "type": "object",
       "properties": {
+        "blobId": {
+          "type": "string"
+        },
         "locationType": {
           "const": "BlobLocation"
         },
         "name": {
           "type": "string"
-        },
-        "blobId": {
-          "type": "string"
         }
       },
-      "required": ["locationType", "name", "blobId"],
+      "required": ["blobId", "locationType", "name"],
       "additionalProperties": false
     },
     "Branches": {
@@ -509,7 +509,7 @@
           "type": "string"
         },
         "mark": {
-          "enum": ["link", "text", "features", "rect", "bar"]
+          "enum": ["bar", "features", "link", "rect", "text"]
         },
         "values": {
           "anyOf": [
@@ -588,7 +588,7 @@
           "type": "string"
         },
         "strand": {
-          "enum": ["-", "+"]
+          "enum": ["+", "-"]
         },
         "color": {
           "type": "string"
@@ -747,32 +747,32 @@
     "FileHandleLocation": {
       "type": "object",
       "properties": {
+        "handleId": {
+          "type": "string"
+        },
         "locationType": {
           "const": "FileHandleLocation"
         },
         "name": {
           "type": "string"
-        },
-        "handleId": {
-          "type": "string"
         }
       },
-      "required": ["locationType", "name", "handleId"],
+      "required": ["handleId", "locationType", "name"],
       "additionalProperties": false
     },
     "FileLocation": {
       "anyOf": [
         {
-          "$ref": "#/$defs/LocalPathLocation"
-        },
-        {
-          "$ref": "#/$defs/UriLocation"
-        },
-        {
           "$ref": "#/$defs/BlobLocation"
         },
         {
           "$ref": "#/$defs/FileHandleLocation"
+        },
+        {
+          "$ref": "#/$defs/LocalPathLocation"
+        },
+        {
+          "$ref": "#/$defs/UriLocation"
         }
       ]
     },
@@ -842,14 +842,14 @@
     "LocalPathLocation": {
       "type": "object",
       "properties": {
-        "locationType": {
-          "const": "LocalPathLocation"
-        },
         "localPath": {
           "type": "string"
+        },
+        "locationType": {
+          "const": "LocalPathLocation"
         }
       },
-      "required": ["locationType", "localPath"],
+      "required": ["localPath", "locationType"],
       "additionalProperties": false
     },
     "MappedStructure": {
@@ -866,7 +866,7 @@
         },
         "asymIdKind": {
           "description": "which id `asymId` is, the file's `label_asym_id` or the author's\n`auth_asym_id`. Unset reads as either, label first, which is right for the\ncommon entry whose two ids agree and wrong where they collide.",
-          "enum": ["label", "auth"]
+          "enum": ["auth", "label"]
         },
         "url": {
           "type": "string"
@@ -877,7 +877,7 @@
     },
     "MarkPosition": {
       "description": "How an alignment mark's spans share a row: `overlap` draws each over the\nrow, longest first, and `pile` packs overlapping spans into sub-rows, one\nset of lanes between every piled mark of the row",
-      "enum": ["pile", "overlap"]
+      "enum": ["overlap", "pile"]
     },
     "MsaSelection": {
       "description": "A block of the alignment the reader selected: columns `start` to `end` of the\nfile, 1-based and inclusive like a Highlight without a row, across the rows\n`rows` names, or across every row where `rows` is absent.",
@@ -975,7 +975,7 @@
       "type": "object",
       "properties": {
         "field": {
-          "enum": ["letter", "feature"]
+          "enum": ["feature", "letter"]
         },
         "scale": {
           "$ref": "#/$defs/ResidueScale"
@@ -1240,16 +1240,16 @@
       "description": "A panel left of the alignment on the row scale, the counterpart of\nColumnTrackSpec on the column scale. See docs/layers.md",
       "anyOf": [
         {
-          "$ref": "#/$defs/RowRectSpec"
+          "$ref": "#/$defs/RowBarSpec"
         },
         {
           "$ref": "#/$defs/RowFeaturesSpec"
         },
         {
-          "$ref": "#/$defs/RowBarSpec"
+          "$ref": "#/$defs/RowPointSpec"
         },
         {
-          "$ref": "#/$defs/RowPointSpec"
+          "$ref": "#/$defs/RowRectSpec"
         },
         {
           "$ref": "#/$defs/RowTextSpec"
@@ -1417,7 +1417,7 @@
       "additionalProperties": false
     },
     "ScaleType": {
-      "enum": ["linear", "log", "ordinal", "threshold", "identity"]
+      "enum": ["identity", "linear", "log", "ordinal", "threshold"]
     },
     "SpanSpec": {
       "description": "One span of a features track, in the snapshot's own coordinates: 1-based and\ninclusive, alignment columns unless the track names a `row`. A `strand` draws\nit as an arrow, its own `color` wins over any scale, and every field but\n`start` and `end` is one the track's encoding can read.",
@@ -1440,7 +1440,7 @@
           "type": "string"
         },
         "strand": {
-          "enum": ["-", "+"]
+          "enum": ["+", "-"]
         },
         "color": {
           "type": "string"

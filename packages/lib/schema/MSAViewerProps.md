@@ -115,7 +115,7 @@ comment. A type name refers to a section under Types.
   false)
 - `hideHeader`: `boolean` — leave out the toolbar, for a page drawing its own
   controls
-- `theme`: `"light" | "dark" | ThemeOptions` — 'light' (default), 'dark', or MUI
+- `theme`: `"dark" | "light" | ThemeOptions` — 'light' (default), 'dark', or MUI
   theme options (palette, typography) merged over the JBrowse theme
 
 ## Types
@@ -153,9 +153,9 @@ that feature. Only `coordinates: "sequence"` reads it.
 
 ### BlobLocation
 
+- `blobId` (required): `string`
 - `locationType` (required): `"BlobLocation"`
 - `name` (required): `string`
-- `blobId` (required): `string`
 
 ### Branches
 
@@ -280,7 +280,7 @@ letters. A features track reads `color` and `text` off its spans' fields.
 
 - `id` (required): `string`
 - `name` (required): `string`
-- `mark` (required): `"link" | "text" | "features" | "rect" | "bar"`
+- `mark` (required): `"bar" | "features" | "link" | "rect" | "text"`
 - `values`: `string | number[]`
 - `arcs`: `ArcSpec[]`
 - `features`: `SpanSpec[]`
@@ -311,7 +311,7 @@ column the top-level `encoding.color` and `encoding.text` can read.
 - `description`: `string`
 - `type`: `string` — a GFF feature type; `exon`, `CDS` and the UTRs draw as
   numbered segments
-- `strand`: `"-" | "+"`
+- `strand`: `"+" | "-"`
 - `color`: `string`
 
 ### FeatureCoordinates
@@ -377,13 +377,13 @@ rest, `noneOf` passes one, and every other test fails one.
 
 ### FileHandleLocation
 
+- `handleId` (required): `string`
 - `locationType` (required): `"FileHandleLocation"`
 - `name` (required): `string`
-- `handleId` (required): `string`
 
 ### FileLocation
 
-`LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation`
+`BlobLocation | FileHandleLocation | LocalPathLocation | UriLocation`
 
 ### Highlight
 
@@ -424,15 +424,15 @@ alignment, `encoding.color` paints each label and `encoding.text` names the
 
 ### LocalPathLocation
 
-- `locationType` (required): `"LocalPathLocation"`
 - `localPath` (required): `string`
+- `locationType` (required): `"LocalPathLocation"`
 
 ### MappedStructure
 
 - `id` (required): `string`
 - `kind`: `"experimental" | "predicted"`
 - `asymId`: `string`
-- `asymIdKind`: `"label" | "auth"` — which id `asymId` is, the file's
+- `asymIdKind`: `"auth" | "label"` — which id `asymId` is, the file's
   `label_asym_id` or the author's `auth_asym_id`. Unset reads as either, label
   first, which is right for the common entry whose two ids agree and wrong where
   they collide.
@@ -444,7 +444,7 @@ How an alignment mark's spans share a row: `overlap` draws each over the row,
 longest first, and `pile` packs overlapping spans into sub-rows, one set of
 lanes between every piled mark of the row
 
-`"pile" | "overlap"`
+`"overlap" | "pile"`
 
 ### MsaSelection
 
@@ -502,7 +502,7 @@ cell the color of the feature mark covering it and leaves a cell no mark covers
 plain, and colors by the letter through `scale` while no mark draws a feature.
 `color` reads the letter whatever its `field`.
 
-- `field`: `"letter" | "feature"`
+- `field`: `"feature" | "letter"`
 - `scale`: `ResidueScale`
 
 ### ResidueMapping
@@ -612,7 +612,7 @@ positions on one linear scale, so a genome with no alignment has an x.
 A panel left of the alignment on the row scale, the counterpart of
 ColumnTrackSpec on the column scale. See docs/layers.md
 
-`RowRectSpec | RowFeaturesSpec | RowBarSpec | RowPointSpec | RowTextSpec`
+`RowBarSpec | RowFeaturesSpec | RowPointSpec | RowRectSpec | RowTextSpec`
 
 ### RowPointSpec
 
@@ -684,7 +684,7 @@ the tree beside the rows: the order its children draw in, and its root
 
 ### ScaleType
 
-`"linear" | "log" | "ordinal" | "threshold" | "identity"`
+`"identity" | "linear" | "log" | "ordinal" | "threshold"`
 
 ### SpanSpec
 
@@ -699,7 +699,7 @@ and `end` is one the track's encoding can read.
 - `description`: `string`
 - `type`: `string` — a GFF feature type; `exon`, `CDS` and the UTRs draw as
   numbered segments
-- `strand`: `"-" | "+"`
+- `strand`: `"+" | "-"`
 - `color`: `string`
 
 ### TreeOrder

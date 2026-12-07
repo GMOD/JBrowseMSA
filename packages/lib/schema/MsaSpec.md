@@ -43,24 +43,24 @@ the same name there.
 ### ColumnTrackShorthand
 
 - `name` (required): `string`
-- `height`: `number`
-- `features`: `SpanSpec[]`
-- `encoding`: `ColumnTrackEncoding`
 - `values`: `string | number[]`
 - `arcs`: `ArcSpec[]`
+- `features`: `SpanSpec[]`
+- `encoding`: `ColumnTrackEncoding`
 - `position`: `FeaturePosition` — how a features track's overlapping spans share
   its height
+- `height`: `number`
 - `row`: `string`
 - `id`: `string`
-- `mark`: `"link" | "text" | "features" | "rect" | "bar"`
+- `mark`: `"bar" | "features" | "link" | "rect" | "text"`
 - `start`: `number` — the 1-based position `values` begins at
 - `color`: `string` — one color, shorthand for `encoding.color.value`, which a
   track writing `encoding.color` too refuses
 
 ### HighlightShorthand
 
-`string | number | {rows, label, mark, color, end, start, row}`
+`string | number | {rows, start, end, label, color, mark, row}`
 
 ### RegionShorthand
 
-`string | {end, start, row}`
+`string | {start, end, row}`

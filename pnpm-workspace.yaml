@@ -17,6 +17,11 @@ minimumReleaseAgeExclude:
   - '@tsrs/*'
   - oxlint
   - '@oxlint/*'
+  # The TypeScript 7.1 release candidate, for its JavaScript API; its native
+  # binaries come in @typescript/typescript-<platform> packages of the same
+  # version, which a name pattern cannot pin
+  - typescript@7.1.1-rc
+  - '@typescript/typescript-*'
   # our own package, bumped minutes after release; drop once the version in use ages past the window
   - p2s_mapper
 allowBuilds:
