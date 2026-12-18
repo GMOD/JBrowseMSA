@@ -47,6 +47,27 @@ has the architecture notes; the core state model is `packages/lib/src/model.ts`
 (MobX-state-tree), and `observer`-wrapped components re-render when observed
 model properties change.
 
+## Before landing
+
+- Format TypeScript and JSON with `pnpm exec oxfmt <files>`. Prettier collapses
+  the multi-line unions oxfmt writes, which fails `pnpm format:check` and
+  `pnpm autogen --check`, since the apidocs copy `model.ts` declarations
+  verbatim.
+- A fresh worktree has no `packages/lib/dist`, so `packages/app` tests fail with
+  `Failed to resolve import "react-msaview"` until `pnpm build:lib` runs.
+- The Deploy docs site workflow runs on every push to `main` without waiting for
+  CI, and it runs `hyperlink --check-anchors` on the built site, which no local
+  gate runs. A README the site renders as a page breaks it with a relative
+  `../../docs/x.md` link. Check with
+  `pnpm build:pages && mkdir -p _linkcheck/JBrowseMSA && cp -r pages-dist/. _linkcheck/JBrowseMSA/ && hyperlink _linkcheck/ --check-anchors`,
+  and after pushing read both runs in `gh run list --branch main`.
+- Link the examples page without a `#fragment`. `ExampleBrowser` reads the hash
+  as a client-side route, so no element carries the id and the anchor check
+  fails. Name the example in the prose.
+- Stop the docs dev server with `pnpm --filter website exec astro dev stop`, and
+  vite by the pid `ss -ltnp` lists for its port. `pkill -f` with the server's
+  command line also matches the shell that runs it.
+
 ## Generated files
 
 - `pnpm autogen` writes `packages/lib/schema/` and `packages/lib/apidocs/` from

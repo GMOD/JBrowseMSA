@@ -16,6 +16,15 @@ Background on every subsystem below:
   or an `MSAViewerProps` member, or editing a model doc comment.** `schema/` and
   `apidocs/` are generated from those types and comments, and
   `pnpm autogen --check` fails CI on a stale file.
+- **Keep `packages/lib` defaults right for any host.** Other people's websites
+  embed the library, so a change to its layout, props or slots reaches their
+  pages. App-only choices (example cards, site copy) go in `packages/app`.
+- **Land a new `MSAViewer` prop in Python and R in the same change**, or list it
+  in `notExposed` with a reason. `embedApiParity.test.ts` checks the Python
+  trait here. The R half is in ggmsaview: run `node scripts/build-js.mjs` there,
+  add the argument, its `props$` line, `@param` and a layer, then
+  `roxygen2::roxygenise()`; its `test-props.R` and `test-layer-coverage.R` fail
+  otherwise, and nothing here fails while the R side lags.
 - Read `effectiveTreeAreaWidth` and `effectiveTreeWidth`; `treeAreaWidth` and
   `treeWidth` are undefined until something sets them.
 - Test for a per-column scheme with `resolvedResidues.fill.dynamic` (or

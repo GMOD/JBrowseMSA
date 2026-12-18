@@ -38,6 +38,21 @@ runs it) fails on a file no page does. Dropping a figure from a page therefore
 means deleting the file and the spec that makes it, in the same commit; a spec
 left behind regenerates its figure on the next run with nothing to notice.
 
+After a regen, check what the gate kept and what it wrote:
+
+- The 0.5% gate keeps a figure whose real change is small, such as a recolor of
+  thin bars or a chrome change (0.1-0.5% of pixels), while run-to-run noise is
+  under 0.02%. Grep the log for `(kept` on every figure whose meaning changed,
+  or rerun `node scripts/screenshots/generate.mjs --diff-threshold=0.0003`; the
+  orchestrator does not pass that flag through. Tutorial captures are the `app`
+  phase, and `--only=figures` skips them.
+- `assertViewerRendered` passes a capture that lost its tree and residues, so
+  rank the changed files by size against `git cat-file -s` or `media.lock` and
+  open any that shrank sharply. A lost panel halves the file; two good renders
+  differ by under 6%.
+- A text-dense capture can differ by up to 1% on glyph rasterization alone, and
+  `--check` reports it as FLAKY. Give that spec a `diffThreshold`.
+
 | Phase     | Command                    | What it makes                                                   | Browser?          |
 | --------- | -------------------------- | --------------------------------------------------------------- | ----------------- |
 | `figures` | `pnpm figures`             | the SVG README figures, via the viewer's own SVG export (jsdom) | no                |

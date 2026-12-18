@@ -79,6 +79,17 @@ gate that a manifest line's blob was really uploaded: it verifies every file
 against the sha256 on the line and fails loudly on a mismatch, so a `media.lock`
 committed without its `media:push` turns the build red.
 
+## Traps
+
+- `media:push` uploads every file in that checkout's `docs/media` that differs
+  from `media.lock`. A rebase updates `media.lock` and leaves the gitignored
+  bytes, so a worktree whose media predates a newer push would upload the old
+  figures back. Push from one checkout: copy the regenerated files into it by
+  name and confirm `pnpm media:status` lists only those.
+- When every docs page under `astro dev` returns a bare 500 `ImageNotFound`,
+  `docs/media` lags `media.lock`. Run `pnpm media:pull`, then restart the dev
+  server; the running one keeps the broken state.
+
 ## Nine figures stay in git
 
 The root README and the `lib`, `cli` and `python` package READMEs link them by
