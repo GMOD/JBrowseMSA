@@ -93,8 +93,9 @@ Edit [`specs.mjs`](specs.mjs), or for a tutorial's figures add a module under
 
 `data({...})` spreads its argument into the `MsaView` snapshot, so any model
 property is deep-linkable. Header menu buttons expose stable test ids
-(`file_menu`, `edit_menu`, `view_menu`, `tools_menu`, `help_menu`); menu items /
-dialog text are reached with puppeteer's `::-p-text(...)` selector.
+(`file_menu`, `view_menu`, `tools_menu`, `help_menu`), and a snapshot with
+`embeddedMode: true` has the one `main_menu` in their place; menu items / dialog
+text are reached with puppeteer's `::-p-text(...)` selector.
 
 ---
 
