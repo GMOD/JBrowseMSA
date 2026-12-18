@@ -46,16 +46,19 @@ const ZoomControls = observer(function ZoomControls({
           <FitScreen />
         </IconButton>
       </Tooltip>
-      <Tooltip title="Reset zoom to the default cell size (0)">
-        <IconButton
-          aria-label="Reset zoom"
-          onClick={() => {
-            model.resetZoom()
-          }}
-        >
-          <RestartAlt />
-        </IconButton>
-      </Tooltip>
+      {/* View → Zoom and the 0 key reset the zoom where the toolbar is short */}
+      {model.embeddedMode ? null : (
+        <Tooltip title="Reset zoom to the default cell size (0)">
+          <IconButton
+            aria-label="Reset zoom"
+            onClick={() => {
+              model.resetZoom()
+            }}
+          >
+            <RestartAlt />
+          </IconButton>
+        </Tooltip>
+      )}
     </>
   )
 })

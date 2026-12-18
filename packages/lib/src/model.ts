@@ -774,8 +774,9 @@ function stateModelFactory({
 
         /**
          * #property
-         * draws the toolbar's menus and Settings as icons without text, for a
-         * host with little room, such as a JBrowse view
+         * shortens the toolbar for a host with little room, such as a JBrowse
+         * view: File, View, Tools and Help become one menu, Settings an icon,
+         * and reset zoom and zoom on scroll stay in View → Zoom
          */
         embeddedMode: stripDefault(types.boolean, false),
 

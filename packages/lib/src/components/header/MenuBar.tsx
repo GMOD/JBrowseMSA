@@ -1,10 +1,7 @@
 import React from 'react'
 
 import CascadingMenuButton from '@jbrowse/core/ui/CascadingMenuButton'
-import Build from '@mui/icons-material/Build'
-import Help from '@mui/icons-material/Help'
-import InsertDriveFile from '@mui/icons-material/InsertDriveFile'
-import Visibility from '@mui/icons-material/Visibility'
+import MoreVert from '@mui/icons-material/MoreVert'
 import { Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -29,18 +26,32 @@ const menuButtonSx: SxProps<Theme> = {
   py: 0.5,
 }
 
-const menus: [string, (model: MsaViewModel) => MenuItem[], React.ReactNode][] =
-  [
-    ['File', fileMenuItems, <InsertDriveFile key="file" />],
-    ['View', viewMenuItems, <Visibility key="view" />],
-    ['Tools', toolsMenuItems, <Build key="tools" />],
-    ['Help', helpMenuItems, <Help key="help" />],
-  ]
+const menus: [string, (model: MsaViewModel) => MenuItem[]][] = [
+  ['File', fileMenuItems],
+  ['View', viewMenuItems],
+  ['Tools', toolsMenuItems],
+  ['Help', helpMenuItems],
+]
 
+// a host with little room gets the four menus as submenus of one button, in
+// the grey of the toolbar's other icons
 const MenuBar = observer(function ({ model }: { model: MsaViewModel }) {
-  const { embeddedMode } = model
-  return menus.map(([name, items, icon]) => {
-    const button = (
+  return model.embeddedMode ? (
+    <Tooltip title="Menu">
+      <CascadingMenuButton
+        data-testid="main_menu"
+        aria-label="Menu"
+        menuItems={menus.map(([label, items]) => ({
+          label,
+          type: 'subMenu' as const,
+          subMenu: items(model),
+        }))}
+      >
+        <MoreVert />
+      </CascadingMenuButton>
+    </Tooltip>
+  ) : (
+    menus.map(([name, items]) => (
       <CascadingMenuButton
         key={name}
         data-testid={`${name.toLowerCase()}_menu`}
@@ -48,17 +59,10 @@ const MenuBar = observer(function ({ model }: { model: MsaViewModel }) {
         menuItems={items(model)}
         sx={menuButtonSx}
       >
-        {embeddedMode ? icon : name}
+        {name}
       </CascadingMenuButton>
-    )
-    return embeddedMode ? (
-      <Tooltip key={name} title={name}>
-        {button}
-      </Tooltip>
-    ) : (
-      button
-    )
-  })
+    ))
+  )
 })
 
 export default MenuBar

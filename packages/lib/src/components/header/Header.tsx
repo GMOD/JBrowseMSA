@@ -58,7 +58,7 @@ const Header = observer(function ({
             <IconButton
               data-testid="settings_button"
               aria-label="Settings"
-              color={model.settingsOpen ? 'primary' : 'inherit'}
+              color={model.settingsOpen ? 'primary' : 'default'}
               onClick={() => {
                 model.setSettingsOpen(!model.settingsOpen)
               }}
@@ -82,7 +82,8 @@ const Header = observer(function ({
           </Button>
         )}
         <ZoomControls model={model} />
-        <ScrollZoomCheckbox model={model} />
+        {/* View → Zoom holds the toggle where the toolbar is icons only */}
+        {model.embeddedMode ? null : <ScrollZoomCheckbox model={model} />}
         <HiddenColumnsChip model={model} />
         <div style={{ paddingLeft: 20, margin: 'auto' }}>
           <MultiAlignmentSelector model={model} />

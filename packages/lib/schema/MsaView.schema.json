@@ -60,7 +60,7 @@
       "default": 100
     },
     "embeddedMode": {
-      "description": "draws the toolbar's menus and Settings as icons without text, for a\nhost with little room, such as a JBrowse view",
+      "description": "shortens the toolbar for a host with little room, such as a JBrowse\nview: File, View, Tools and Help become one menu, Settings an icon,\nand reset zoom and zoom on scroll stay in View → Zoom",
       "type": "boolean",
       "default": false
     },

@@ -47,9 +47,10 @@ comment. A type name refers to a section under Types.
   `selection`, the way `hideGaps` hides the gappy ones. Without a selection
   every column shows.
 - `allowedGappyness`: `number`, default `100`
-- `embeddedMode`: `boolean`, default `false` — draws the toolbar's menus and
-  Settings as icons without text, for a host with little room, such as a JBrowse
-  view
+- `embeddedMode`: `boolean`, default `false` — shortens the toolbar for a host
+  with little room, such as a JBrowse view: File, View, Tools and Help become
+  one menu, Settings an icon, and reset zoom and zoom on scroll stay in View →
+  Zoom
 - `scrollZoom`: `"both" | "horizontal" | "vertical" | false`, default `false` —
   what a plain mouse wheel does without ctrl held: `false` scrolls, and an axis,
   `both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which

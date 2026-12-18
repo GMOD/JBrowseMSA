@@ -140,17 +140,23 @@ test('the menu bar reads File, View, Tools, Help', () => {
   ).toEqual(['File', 'View', 'Tools', 'Help'])
 })
 
-test('embedded mode drops the menu and settings text', () => {
+test('embedded mode folds the four menus into one and keeps five controls', async () => {
   mount({ msa })
   act(() => {
     model.setEmbeddedMode(true)
   })
-  for (const n of ['file', 'view', 'tools', 'help']) {
-    expect(testId(`${n}_menu`)?.textContent).toBe('')
-    expect(testId(`${n}_menu`)?.getAttribute('aria-label')).toBeTruthy()
-  }
+  expect(testId('file_menu')).toBeNull()
+  expect(testId('scroll-zoom-toggle')).toBeNull()
   expect(testId('settings_button')?.textContent).toBe('')
-  expect(testId('scroll-zoom-toggle')?.textContent).toBe('')
+  expect(
+    [...container.querySelectorAll('header button')].map(b =>
+      b.getAttribute('aria-label'),
+    ),
+  ).toEqual(['Menu', 'Settings', 'Zoom in', 'Zoom out', 'Fit to window'])
+  await click(testId('main_menu') ?? undefined)
+  expect(
+    ['File', 'View', 'Tools', 'Help'].map(n => menuItem(n)?.textContent),
+  ).toEqual(['File', 'View', 'Tools', 'Help'])
 })
 
 test('the settings panel docks beside the alignment and narrows it', async () => {
