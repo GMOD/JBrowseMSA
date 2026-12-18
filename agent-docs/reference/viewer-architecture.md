@@ -301,9 +301,6 @@ The color object, its scales and their legends and axes are in
 
 ## Downstream: jbrowse-plugin-msaview
 
-- `~/src/jbrowse-plugin-msaview` launches views, connects them to a genome view
-  and runs them inside jbrowse-web. Search it before concluding that a
-  JBrowseMSA launch, view-placement or session-spec feature is missing.
 - `@jbrowse/core` is an external in the downstream jbrowse-plugin-msaview
   bundle, resolved at runtime against the core the host jbrowse-web ships, which
   can be older than this workspace's. A freshly added core export typechecks and
