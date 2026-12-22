@@ -18,7 +18,8 @@ pnpm add msa-parsers
 - **Stockholm** - Stockholm format (used by Pfam, Rfam)
 - **FASTA** - Aligned FASTA format
 - **Clustal** - ClustalW/ClustalX format
-- **A3M** - A3M format (used by HHsuite)
+- **A3M** - A3M format (used by HHsuite), with its `ss_pred`, `ss_conf`,
+  `ss_dssp`, `sa_dssp` and `aa_dssp` records as text tracks
 - **EMF** - Ensembl Multi Format
 
 ### Other formats

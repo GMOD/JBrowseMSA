@@ -377,11 +377,13 @@ track.
 - **Secondary structure** and the other annotation rows a Stockholm file carries
   inline for the whole alignment appear as text tracks, colored by the active
   scheme. Every `#=GC` line gets one: `SS_cons`, `seq_cons`, Rfam's `RF` and
-  motif lines. A `#=GR` line describes one row, so it draws on that row like a
-  domain: an active-site line as a mark on each flagged residue (`pAS`), and a
-  structure line as **SS helix**, **SS strand** or, for RNA, **SS paired**. They
-  start hidden, since an Rfam family carries a structure line for every row with
-  a PDB entry; **Settings → Annotations** lists each type to turn on.
+  motif lines. So does each structure record HH-suite writes in an A3M file
+  (`ss_pred`, `ss_conf`, `ss_dssp`, `sa_dssp`, `aa_dssp`). A `#=GR` line
+  describes one row, so it draws on that row like a domain: an active-site line
+  as a mark on each flagged residue (`pAS`), and a structure line as **SS
+  helix**, **SS strand** or, for RNA, **SS paired**. They start hidden, since an
+  Rfam family carries a structure line for every row with a PDB entry;
+  **Settings → Annotations** lists each type to turn on.
 - **Base pairs**: the same `#=GC SS_cons` annotation drawn as arcs joining the
   columns that pair, shown whenever a Stockholm file carries one. Pseudoknot
   pairs get their own color. WUSS writes those pairs as `A`/`a` because they

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import A3mMSA from './A3mMSA.ts'
 import { splitFastaRecords } from './fastaRecords.ts'
+import { parseMSA } from './index.ts'
 
 // A3M format rules (see https://yanglab.qd.sdu.edu.cn/trRosetta/msa_format.html):
 //
@@ -401,5 +402,43 @@ ACDEF`
 
       expect(msa.getHeader()).toEqual({})
     })
+  })
+})
+
+describe('HH-suite structure records', () => {
+  const text = [
+    '>ss_pred PSIPRED predicted secondary structure',
+    'CCHHHHCC',
+    '>ss_conf PSIPRED confidence values',
+    '98765432',
+    '>q',
+    'MKWLAAGG',
+    '>h1',
+    'MKWLaaAAGG',
+    '>h2',
+    'MK-LAAGG',
+  ].join('\n')
+
+  test('the rows stay in register, and the records become tracks over them', () => {
+    const msa = parseMSA(text)
+    expect(msa.getNames().map(n => [n, msa.getRow(n)])).toEqual([
+      ['q', 'MKWL..AAGG'],
+      ['h1', 'MKWLAAAAGG'],
+      ['h2', 'MK-L..AAGG'],
+    ])
+    expect(msa.tracks.map(t => [t.name, t.data])).toEqual([
+      ['ss_pred', 'CCHH..HHCC'],
+      ['ss_conf', '9876..5432'],
+    ])
+  })
+
+  test('a file with no insert is read the same way', () => {
+    const msa = parseMSA('>ss_pred\nCCHH\n>q\nMKWL\n>h2\nMK-L')
+    expect(msa.getNames()).toEqual(['q', 'h2'])
+    expect(msa.tracks.map(t => t.data)).toEqual(['CCHH'])
+  })
+
+  test('an A3M without them has no tracks', () => {
+    expect(new A3mMSA('>q\nMKWL\n>h\nMKaWL').tracks).toEqual([])
   })
 })

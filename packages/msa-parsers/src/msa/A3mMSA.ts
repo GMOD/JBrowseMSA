@@ -1,6 +1,7 @@
 import BaseMSA from './BaseMSA.ts'
 import { fastaSniff, toRecords } from './fastaRecords.ts'
 
+import type { MSATrack } from '../types.ts'
 import type { FastaRecord } from './fastaRecords.ts'
 
 /**
@@ -68,11 +69,38 @@ function parseRow(seq: string): ParsedRow {
   return { matches, inserts }
 }
 
+// The records HH-suite's addss.pl and hhblits write ahead of the query: a
+// structure state, a confidence or a DSSP letter for each match column
+const structureRecord = /^(ss_pred|ss_conf|ss_dssp|sa_dssp|aa_dssp)$/
+
+const helixAndStrand = { H: '#f4a6a6', E: '#f7d774' }
+
+function splitStructure(records: FastaRecord[]) {
+  return {
+    sequences: records.filter(r => !structureRecord.test(r.id)),
+    structure: records.filter(r => structureRecord.test(r.id)),
+  }
+}
+
 export default class A3mMSA extends BaseMSA {
+  private structureTracks: MSATrack[]
+
   constructor(input: string | FastaRecord[]) {
-    const records = toRecords(input)
-    const expanded = expandA3M(records.map(r => r.seq))
-    super(records.map((r, i) => [r.id, expanded[i]!]))
+    const { sequences, structure } = splitStructure(toRecords(input))
+    const { rows, matchColumns, width } = expandA3M(sequences.map(r => r.seq))
+    super(sequences.map((r, i) => [r.id, rows[i]!]))
+    this.structureTracks = structure.map(({ id, seq }) => ({
+      id: `a3m-${id}`,
+      name: id,
+      data: spreadOverMatches(seq, matchColumns, width),
+      customColorScheme:
+        id === 'ss_pred' || id === 'ss_dssp' ? helixAndStrand : {},
+    }))
+  }
+
+  /** one text track per HH-suite structure record */
+  get tracks() {
+    return this.structureTracks
   }
 
   static sniff(input: string | FastaRecord[]): boolean {
@@ -80,9 +108,13 @@ export default class A3mMSA extends BaseMSA {
       return false
     }
 
-    const seqs = toRecords(input)
-      .map(r => r.seq)
-      .filter(s => !!s)
+    const { sequences, structure } = splitStructure(toRecords(input))
+    const seqs = sequences.map(r => r.seq).filter(s => !!s)
+
+    // HH-suite's structure records are written in A3M alone
+    if (structure.length > 0) {
+      return seqs.length > 0
+    }
 
     if (seqs.length < 2) {
       return false
@@ -121,27 +153,38 @@ export default class A3mMSA extends BaseMSA {
 /**
  * Expand A3M rows into a rectangular alignment: every insert slot is widened to
  * the longest insert any row places there, and rows without one are padded with
- * '.' so all rows stay in register.
+ * '.' so all rows stay in register. `matchColumns` holds the column each match
+ * position lands in.
  */
-function expandA3M(rawSeqs: string[]): string[] {
-  const rows = rawSeqs.map(parseRow)
+function expandA3M(rawSeqs: string[]) {
+  const parsed = rawSeqs.map(parseRow)
   // a loop, not Math.max(...): an a3m from an hhblits search routinely carries
   // six figures of hits, and spreading one argument per row throws
   // "Maximum call stack size exceeded" somewhere past ~125k of them
   let numPositions = 0
-  for (const { matches } of rows) {
+  for (const { matches } of parsed) {
     numPositions = Math.max(numPositions, matches.length)
   }
 
   // one insert slot before each match column, plus one trailing slot
   const maxInserts = new Array<number>(numPositions + 1).fill(0)
-  for (const { inserts } of rows) {
+  for (const { inserts } of parsed) {
     for (const [pos, ins] of inserts.entries()) {
       maxInserts[pos] = Math.max(maxInserts[pos]!, ins.length)
     }
   }
 
-  return rows.map(({ matches, inserts }) => {
+  const matchColumns: number[] = []
+  let width = 0
+  for (const [pos, slot] of maxInserts.entries()) {
+    width += slot
+    if (pos < numPositions) {
+      matchColumns.push(width)
+      width++
+    }
+  }
+
+  const rows = parsed.map(({ matches, inserts }) => {
     const result: string[] = []
     for (let pos = 0; pos <= numPositions; pos++) {
       const ins = inserts[pos] ?? ''
@@ -153,4 +196,23 @@ function expandA3M(rawSeqs: string[]): string[] {
     }
     return result.join('')
   })
+  return { rows, matchColumns, width }
+}
+
+/** a structure record's characters in the columns its match positions take */
+function spreadOverMatches(
+  text: string,
+  matchColumns: number[],
+  width: number,
+) {
+  const result = new Array<string>(width).fill('.')
+  let pos = 0
+  for (const ch of text) {
+    // the query's inserts are lowercase in its structure records too
+    if (!isLower(ch.charCodeAt(0)) && pos < matchColumns.length) {
+      result[matchColumns[pos]!] = ch
+      pos++
+    }
+  }
+  return result.join('')
 }
