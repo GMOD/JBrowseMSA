@@ -13,6 +13,7 @@
     "watch": "pnpm -r --parallel --filter svgcanvas --filter msa-coordinates --filter msa-parsers --filter react-msaview --filter app run '/^(watch|dev)$/'",
     "build": "pnpm --filter svgcanvas build && pnpm --filter msa-coordinates build && pnpm --filter msa-parsers build && pnpm --filter react-msaview build && pnpm --filter react-msaview-cli build",
     "check:pack": "node scripts/check-pack.mjs",
+    "check:plugins": "node scripts/check-plugins.mjs",
     "check:media": "pnpm media:pull && node scripts/check-media-refs.mjs",
     "check:data": "node scripts/check-data-refs.mjs",
     "check:guide-links": "node scripts/screenshots/genGuideLinks.mjs --check",

@@ -89,6 +89,23 @@ jobs:
       - name: Install the tarballs and run them
         run: pnpm smoke:npm
 
+  # jbrowse-plugin-msaview and jbrowse-plugin-tview compose this model, and
+  # their own CI sees a change here only once it is released. A deliberate
+  # break fails this until the plugin follows, so it does not hold a release
+  plugins:
+    name: JBrowse plugins against this build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+
+      - name: Build all packages
+        run: pnpm build
+
+      - name: Typecheck and test both plugins
+        run: pnpm check:plugins
+
   lint:
     name: Lint and Format
     runs-on: ubuntu-latest
