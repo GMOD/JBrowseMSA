@@ -5,11 +5,15 @@ multiple sequence alignment beside its phylogenetic tree, in JupyterLab, Jupyter
 Notebook, VS Code and any other host [anywidget](https://anywidget.dev)
 supports. The distribution and the import are both `jbrowsemsa`.
 
-![The globin alignment and tree](../../docs/media/python-quickstart.png)
+![The globin alignment and tree](https://gmod.org/JBrowseMSA/media/python-quickstart.png)
 
 ## Install
 
-The wheel ships the widget's JavaScript, which a checkout builds first:
+```sh
+pip install jbrowsemsa
+```
+
+To install from a checkout, build the widget's JavaScript first:
 
 ```sh
 pnpm install
@@ -136,7 +140,7 @@ draws per-column Shannon entropy as a bar track, highlights the columns above an
 ipywidgets slider's threshold, and prints the letter each row has at a clicked
 column.
 
-![Entropy track and highlighted columns](../../docs/media/python-entropy-and-clicks.png)
+![Entropy track and highlighted columns](https://gmod.org/JBrowseMSA/media/python-entropy-and-clicks.png)
 
 [Influenza drift in a notebook](https://gmod.org/JBrowseMSA/tutorials/notebook_flu_drift)
 is the long version: 25 H3N2 vaccine strains from NCBI, aligned, with a

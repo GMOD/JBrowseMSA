@@ -82,6 +82,9 @@ model properties change.
 
 Run `scripts/release.js` to create and push a new git tag. We use npm trusted
 publishing, so pushing a tag to GitHub launches the npm release automatically.
+The same workflow publishes `jbrowsemsa` to PyPI through PyPI's trusted
+publishing, which names this repository, `publish.yml` and the `pypi`
+environment. The PyPI project can belong to any account or organization.
 
 `scripts/release.js` also writes the release's [CHANGELOG](CHANGELOG.md) section
 from its commits, with [git-cliff](https://git-cliff.org) and the groups in

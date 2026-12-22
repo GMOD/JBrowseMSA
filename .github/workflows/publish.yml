@@ -31,6 +31,33 @@ jobs:
       - run: pnpm check:pack
       - run: pnpm publish -r --access public --no-git-checks --provenance
 
+  # pypi.org lists this repository, this workflow file and the `pypi`
+  # environment as jbrowsemsa's trusted publisher, so no API token is stored.
+  # No other job needs this one: npm and the GitHub release go out if it fails.
+  pypi:
+    name: Publish jbrowsemsa to PyPI
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build the widget bundle
+        run: pnpm --filter jbrowsemsa build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the sdist and wheel
+        run: |
+          pip install build
+          python -m build --outdir dist packages/python
+          unzip -l dist/*.whl | grep jbrowsemsa/static/widget.js
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
   release:
     name: Create GitHub release
     needs: publish
