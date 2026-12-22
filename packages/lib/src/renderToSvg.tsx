@@ -569,8 +569,10 @@ function CoreRendering({ model, theme, layout, Context, layers }: LayerProps) {
         height={contentHeight}
         ctx={treeCtx}
         layers={layers}
+        overlay={
+          <CladeLabelsSVG model={model} theme={theme} offsetY={offsetY} />
+        }
       />
-      <CladeLabelsSVG model={model} theme={theme} offsetY={offsetY} />
       {rowPanelCtxs.map(({ panel, ctx }, i) => (
         <ClipGroup
           key={panel.id}
@@ -724,7 +726,13 @@ function TrackLabelsSVG({
             textAnchor="end"
             fill={theme.palette.text.primary}
           >
-            {name}
+            {
+              ellipsize(
+                t => model.measureText(t, size),
+                name,
+                effectiveTreeAreaWidth - 4,
+              ).text
+            }
           </text>
         )
       })}
@@ -734,7 +742,8 @@ function TrackLabelsSVG({
 
 // Clips a svgcanvas Context to its box and leaves a placeholder for renderToSvg
 // to splice the layer's own markup into. `underlay` draws beneath that markup,
-// inside the same clip, for the parts of a layer React emits directly.
+// and `overlay` above it, inside the same clip, for the parts of a layer React
+// emits directly.
 //
 // `panelId` names the spliced group in the output, the same name in every
 // export, so a figure can be taken apart in Illustrator or svgutils. `clipId`
@@ -748,6 +757,7 @@ function ClipGroup({
   ctx,
   layers,
   underlay,
+  overlay,
 }: {
   panelId: string
   clipId: string
@@ -757,6 +767,7 @@ function ClipGroup({
   ctx: ContextType
   layers: LayerMap
   underlay?: React.ReactNode
+  overlay?: React.ReactNode
 }) {
   layers.set(panelId, ctx)
   return (
@@ -769,6 +780,7 @@ function ClipGroup({
       <g clipPath={`url(#${clipId})`} transform={transform}>
         {underlay}
         <g data-layer={panelId} />
+        {overlay}
       </g>
     </>
   )

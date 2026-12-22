@@ -223,3 +223,25 @@ test('taller rows leave a label the gutter holds whole', async () => {
   const { svg } = await exportWith([clade], 12)
   expect(labels(svg)[0]!.attrs).toContain('font-size="9"')
 })
+
+test('a label scrolled out of the viewport is clipped with its bar', async () => {
+  const model = createTestModel({
+    data: { msa, tree },
+    clades: [{ mrca: ['A', 'B'], tips: 2, mark: 'bracket', label: 'clade I' }],
+    height: 120,
+  })
+  model.setRowHeight(80)
+  model.setScrollY(model.maxScrollY)
+  const svg = await renderToSvg(model, {
+    theme: createJBrowseTheme(),
+    exportType: 'viewport',
+  })
+  // the clip path of the group around the labels is the tree panel's own
+  const group = svg.indexOf('<g id="clade-labels">')
+  const clipped = svg.lastIndexOf('<g clip-path=', group)
+  expect(group).toBeGreaterThan(0)
+  expect(svg.slice(clipped, group)).toContain('id="tree-panel"')
+  const { length: opened } = svg.slice(clipped, group).match(/<g[ >]/g) ?? []
+  const { length: closed } = svg.slice(clipped, group).match(/<\/g>/g) ?? []
+  expect(opened).toBeGreaterThan(closed)
+})
