@@ -7,7 +7,7 @@ import {
 } from 'msa-parsers'
 
 import { runEbiInterProScan } from './ebi-api.ts'
-import { runInterProScanBackend } from './runner.ts'
+import { DEFAULT_DOCKER_IMAGE, runInterProScanBackend } from './runner.ts'
 
 import type { Backend } from './runner.ts'
 import type { MSAFormat } from 'msa-parsers'
@@ -27,7 +27,65 @@ export interface InterProScanOptions {
   format?: MSAFormat
 }
 
+/**
+ * The run on this machine the flags ask for, or undefined for the EBI API.
+ * Throws where an option of a local run comes without its flag, which would
+ * send the sequences to EBI.
+ */
+export function chooseBackend(
+  options: Pick<
+    InterProScanOptions,
+    | 'useLocal'
+    | 'useDocker'
+    | 'useSingularity'
+    | 'singularityImage'
+    | 'dockerImage'
+    | 'interproscanPath'
+    | 'dataDir'
+  >,
+): Backend | undefined {
+  if (options.useSingularity) {
+    return 'singularity'
+  }
+  if (options.useDocker) {
+    return 'docker'
+  }
+  if (options.useLocal) {
+    return 'local'
+  }
+  const localOptions = [
+    {
+      option: '--interproscan-data',
+      given: options.dataDir !== undefined,
+      flags: '--docker or --singularity',
+    },
+    {
+      option: '--docker-image',
+      given: options.dockerImage !== DEFAULT_DOCKER_IMAGE,
+      flags: '--docker',
+    },
+    {
+      option: '--singularity-image',
+      given: options.singularityImage !== `docker://${DEFAULT_DOCKER_IMAGE}`,
+      flags: '--singularity',
+    },
+    {
+      option: '--interproscan-path',
+      given: options.interproscanPath !== 'interproscan.sh',
+      flags: '--local',
+    },
+  ]
+  const stray = localOptions.find(({ given }) => given)
+  if (stray) {
+    throw new Error(
+      `${stray.option} needs ${stray.flags}. Without it the sequences go to the EBI API; leave out ${stray.option} to send them there`,
+    )
+  }
+  return undefined
+}
+
 export async function runInterProScan(options: InterProScanOptions) {
+  const backend = chooseBackend(options)
   const { inputFile, outputFile, programs, email, format } = options
 
   console.log(`Reading MSA from ${inputFile}...`)
@@ -41,14 +99,6 @@ export async function runInterProScan(options: InterProScanOptions) {
     .filter(s => s.seq.length > 0)
 
   console.log(`Processing ${sequences.length} non-empty sequences...`)
-
-  const backend: Backend | undefined = options.useSingularity
-    ? 'singularity'
-    : options.useDocker
-      ? 'docker'
-      : options.useLocal
-        ? 'local'
-        : undefined
 
   const allResults = backend
     ? await runInterProScanBackend({

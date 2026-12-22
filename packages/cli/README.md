@@ -293,9 +293,10 @@ react-msaview-cli interproscan <input-msa> [options]
 <!-- /options -->
 
 By default (no backend flag) the CLI submits sequences to the EBI InterProScan
-REST API one at a time. `--local`, `--docker`, and `--singularity` run
-InterProScan on the whole alignment locally, which is much faster for large
-datasets.
+REST API one at a time. An option of a local run, such as `--interproscan-data`,
+stops with an error where its backend flag is missing, before any sequence is
+sent. `--local`, `--docker`, and `--singularity` run InterProScan on the whole
+alignment locally, which is much faster for large datasets.
 
 #### Choosing a backend
 
