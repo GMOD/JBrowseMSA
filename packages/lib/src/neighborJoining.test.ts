@@ -196,3 +196,53 @@ describe('the row cap', () => {
     expect(model.data.tree).toBeFalsy()
   })
 })
+
+describe('nucleotide alignments', () => {
+  const lengths = (newick: string) =>
+    [...newick.matchAll(/:(-?[\d.]+)/g)].map(m => Number(m[1]))
+
+  test('identical RNA rows are 0 apart whatever their bases', () => {
+    const pair: [string, string][] = [
+      ['a', 'UUUUUUUU'],
+      ['b', 'UUUUUUUU'],
+    ]
+    expect(lengths(calculateNeighborJoiningTree(pair, 'rna'))).toEqual([0, 0])
+  })
+
+  test('the distance is Jukes-Cantor over the columns both rows fill', () => {
+    // 1 of 8 differs; the gap, the N and the case count for nothing
+    const pair: [string, string][] = [
+      ['a', 'ACGTACGT-A'],
+      ['b', 'acgtacgaCN'],
+    ]
+    const expected = -0.75 * Math.log(1 - (4 / 3) * (1 / 8))
+    const [left, right] = lengths(calculateNeighborJoiningTree(pair, 'dna'))
+    expect(left! + right!).toBeCloseTo(expected, 5)
+  })
+
+  test('U and T are one base, and every substitution counts the same', () => {
+    const between = (a: string, b: string) =>
+      lengths(
+        calculateNeighborJoiningTree(
+          [
+            ['a', a],
+            ['b', b],
+          ],
+          'dna',
+        ),
+      )
+    expect(between('ACGU', 'ACGT')).toEqual([0, 0])
+    expect(between('AAAA', 'AAAC')).toEqual(between('GGGG', 'GGGT'))
+  })
+
+  test('the model reads the type off the alignment', () => {
+    const model = MSAModelF().create({
+      type: 'MsaView',
+      msaFormat: 'fasta',
+      data: { msa: '>a\nUUUUUUGA\n>b\nUUUUUUGA\n>c\nUUCUUAGA' },
+    })
+    expect(model.sequenceType).toBe('rna')
+    model.calculateNeighborJoiningTreeFromMSA()
+    expect(Math.max(...lengths(model.data.tree!))).toBeLessThan(0.5)
+  })
+})

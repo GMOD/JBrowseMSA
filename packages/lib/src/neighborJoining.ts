@@ -1,4 +1,5 @@
-// Neighbor Joining tree construction using BLOSUM62 distances
+// Neighbor Joining tree construction, on BLOSUM62 distances between proteins
+// and Jukes-Cantor distances between nucleotide sequences
 // Based on Saitou & Nei (1987) "The neighbor-joining method"
 
 import { BLOSUM62, NUM_SYMBOLS, symbolOfCode } from './blosum62.ts'
@@ -23,7 +24,7 @@ function blosumScore(a: number, b: number) {
   return a < 0 || b < 0 ? -4 : BLOSUM62[a * NUM_SYMBOLS + b]!
 }
 
-function computePairwiseDistance(seq1: string, seq2: string) {
+function proteinDistance(seq1: string, seq2: string) {
   // a3m and hand-edited fasta produce short rows; past its end a row counts as
   // gapped, as in the model's `blanks` getter
   const len = Math.max(seq1.length, seq2.length)
@@ -65,7 +66,46 @@ function computePairwiseDistance(seq1: string, seq2: string) {
   return -Math.log(clampedScore)
 }
 
-function computeDistanceMatrix(rows: readonly [string, string][]) {
+// A, C, G and T as 0 to 3 in either case, U as T, and -1 for a gap or an
+// ambiguity code
+const baseOfCode = new Int8Array(128).fill(-1)
+for (const [i, letters] of ['Aa', 'Cc', 'Gg', 'TtUu'].entries()) {
+  for (const letter of letters) {
+    baseOfCode[letter.charCodeAt(0)] = i
+  }
+}
+
+function baseAt(seq: string, i: number) {
+  const code = seq.charCodeAt(i)
+  return code < 128 ? baseOfCode[code]! : -1
+}
+
+// the Jukes-Cantor distance over the columns where both rows hold a base
+function nucleotideDistance(seq1: string, seq2: string) {
+  const len = Math.min(seq1.length, seq2.length)
+  let compared = 0
+  let differing = 0
+  for (let i = 0; i < len; i++) {
+    const a = baseAt(seq1, i)
+    const b = baseAt(seq2, i)
+    if (a >= 0 && b >= 0) {
+      compared++
+      if (a !== b) {
+        differing++
+      }
+    }
+  }
+  // the correction is infinite where three bases in four differ, as they do
+  // between unrelated sequences
+  return compared === 0
+    ? 1
+    : -0.75 * Math.log(Math.max(0.01, 1 - (4 * differing) / (3 * compared)))
+}
+
+function computeDistanceMatrix(
+  rows: readonly [string, string][],
+  distance: (seq1: string, seq2: string) => number,
+) {
   const n = rows.length
   const distances: number[][] = []
 
@@ -77,7 +117,7 @@ function computeDistanceMatrix(rows: readonly [string, string][]) {
       } else if (j < i) {
         distances[i]![j] = distances[j]![i]!
       } else {
-        distances[i]![j] = computePairwiseDistance(rows[i]![1], rows[j]![1])
+        distances[i]![j] = distance(rows[i]![1], rows[j]![1])
       }
     }
   }
@@ -248,13 +288,17 @@ function nodeToNewick(root: NJNode): string {
 
 export function calculateNeighborJoiningTree(
   rows: readonly [string, string][],
+  sequenceType: 'dna' | 'rna' | 'amino' = 'amino',
 ) {
   if (rows.length < 2) {
     throw new Error('Need at least 2 sequences to build a tree')
   }
 
   const names = rows.map(r => r[0])
-  const distances = computeDistanceMatrix(rows)
+  const distances = computeDistanceMatrix(
+    rows,
+    sequenceType === 'amino' ? proteinDistance : nucleotideDistance,
+  )
   const tree = neighborJoining(distances, names)
 
   return nodeToNewick(tree) + ';'

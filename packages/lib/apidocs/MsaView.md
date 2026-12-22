@@ -3088,9 +3088,10 @@ applyHighlight: (owner: string, highlights: Highlight[]) => void
 
 #### action: calculateNeighborJoiningTreeFromMSA
 
-Calculate a neighbor joining tree from the current MSA using BLOSUM62 distances.
-Throws above `maxNeighborJoiningRows`: the join loop is cubic and runs on the
-main thread, and 800 rows freeze the tab for ten seconds with no cancel.
+Calculate a neighbor joining tree from the current MSA, on BLOSUM62 distances
+for a protein alignment and Jukes-Cantor distances for a DNA or RNA one. Throws
+above `maxNeighborJoiningRows`: the join loop is cubic and runs on the main
+thread, and 800 rows freeze the tab for ten seconds with no cancel.
 
 ```ts
 calculateNeighborJoiningTreeFromMSA: () => void

@@ -174,11 +174,12 @@ the scale of its branches.
 
 **Settings → Tree** draws the tree as a **Phylogram**, with branches to scale, a
 **Cladogram**, or **Labels only**, and sets the child order, the root and the
-labels. **Tools → Build neighbor joining tree** builds a quick BLOSUM62 distance
-tree for an alignment of up to 500 rows. On a larger alignment the calculation
-would freeze the page for several seconds or more, so the menu item explains the
-limit and does not run. Build a tree that size with FastTree or IQ-TREE and open
-it beside the alignment; the
+labels. **Tools → Build neighbor joining tree** builds a quick distance tree for
+an alignment of up to 500 rows, on BLOSUM62 distances for a protein alignment
+and Jukes-Cantor distances for a DNA or RNA one. On a larger alignment the
+calculation would freeze the page for several seconds or more, so the menu item
+explains the limit and does not run. Build a tree that size with FastTree or
+IQ-TREE and open it beside the alignment; the
 [protein family tutorial](https://gmod.org/JBrowseMSA/tutorials/protein_family)
 covers the whole path.
 

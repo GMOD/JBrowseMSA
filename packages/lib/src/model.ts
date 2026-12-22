@@ -4866,8 +4866,9 @@ function stateModelFactory({
 
       /**
        * #action
-       * Calculate a neighbor joining tree from the current MSA using BLOSUM62
-       * distances. Throws above `maxNeighborJoiningRows`: the join loop is
+       * Calculate a neighbor joining tree from the current MSA, on BLOSUM62
+       * distances for a protein alignment and Jukes-Cantor distances for a DNA
+       * or RNA one. Throws above `maxNeighborJoiningRows`: the join loop is
        * cubic and runs on the main thread, and 800 rows freeze the tab for ten
        * seconds with no cancel.
        */
@@ -4882,7 +4883,7 @@ function stateModelFactory({
             `Neighbor joining here is capped at ${maxNeighborJoiningRows} sequences and this alignment has ${rows.length}. Build the tree with FastTree or IQ-TREE and open it alongside the alignment: https://gmod.org/JBrowseMSA/tutorials/protein_family`,
           )
         }
-        this.replaceTree(calculateNeighborJoiningTree(rows))
+        this.replaceTree(calculateNeighborJoiningTree(rows, self.sequenceType))
       },
 
       /**
