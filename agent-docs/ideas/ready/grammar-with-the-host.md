@@ -1,8 +1,7 @@
 ---
 name: grammar-with-the-host
 description:
-  What is still open after react-msaview 12.0 took jbrowse-components' grammar:
-  the spellings jbrowse-plugin-msaview and jbrowse-plugin-tview owe, and the gaps left.
+  What is still open after react-msaview 12.0 took jbrowse-components' grammar.
 ---
 
 # Grammar with the host
@@ -28,42 +27,8 @@ one a load read. What is left, by value over cost:
 
 - **Rebuild ggmsaview's bundle from the `v12.0.0` tag once it is published.**
   The R package takes the 12.0 spellings and ships the bundle it was built with.
-- **jbrowse-plugin-msaview takes 12.0.** The launch API in
-  `src/LaunchMsaViewExtensionPoint/index.ts` imports `Encoding` and
-  `ResidueColor`, which 12.0 drops, and types `residueColor`, `drawNodeBubbles`,
-  `labelsAlignRight`, `showBranchLen`, `encodings` and `trackHeights`; it takes
-  `residues`, `nodes`, `labels`, `branches`, the parts and `tracks` keyed by
-  track id. The view lifts each 11.x key, so a saved session opens as before.
-  `runLaunch.ts` and its tests read and write `self.rows` as `[name, sequence]`
-  pairs (now `rowSequences`). `launchConnectedView.ts` and
-  `PreLoadedMSADataPanel.tsx` write `drawNodeBubbles` (now `nodes: {show}`); the
-  panel also writes `labelsAlignRight: true` and
-  `residueColor: {scale: {scheme: "percent_identity_dynamic"}}`, now
-  `labels: {align: "right"}` and
-  `residues: {encoding: {fill: {scale: {scheme}}}}` with no `field`; and
-  `LaunchMsaViewExtensionPoint/index.test.ts` writes a column track's
-  `kind: 'bar'`. This repo's `website/src/lib/jbrowseLinks.ts` and
-  `scripts/screenshots/f12-combined-figure.mjs` write `colorSchemeName` and
-  `labelsAlignRight` into plugin sessions, and move with the plugin.
-- **jbrowse-plugin-tview takes 12.0.** `src/TViewPanel/model.ts` passes
-  `MSAModelF({defaults})` the 11.x `labelsAlignRight`,
-  `residueColor: ResidueColorDefault` and `turnedOffTracks`, which become
-  `labels: {align: "right"}`,
-  `residues: {encoding: {fill: {field: "letter", scale: {scheme: "jbrowse_dna"}}}}`
-  and `tracks: {"position-ruler": {show: true}, conservation: {show: false}}`;
-  the three stop compiling against 12.0. The lift reads `defaults.labels.align`
-  to lift a saved `labelsAlignRight: false` into `labels: {align: "left"}`, so
-  the defaults name it. It imports `RowTransform` and calls
-  `setRowTransform({facet, sort})`, now `setRows({sort})` and `setFacet(facet)`;
-  its row panels write `kind` and `header`, now `mark` and `name`, and the
-  strip's `encoding.fill`, now `encoding.color`.
-  `src/TViewPanel/modifications.ts` writes `MODIFICATION_MARK` with `kind` and
-  `encoding.fill`, and the Base modifications menu reads
-  `resolvedResidueColor.field` and calls
-  `setResidueColor({...residueColor, field})`: "Over base colors" is
-  `setCellsFilledBy('residues')`, "Without base colors" is
-  `setCellsFilledBy('marks')`, and the check reads
-  `resolvedResidues.fill?.field === 'feature'`.
+- **`website/src/lib/jbrowseLinks.ts`** writes `colorSchemeName` and
+  `labelsAlignRight` into a plugin session, which the view lifts.
 - **jbrowse-components' website specs** write `turnedOffTracks` into MsaView
   sessions; the view lifts it, and the specs take `tracks` when they next move.
 - **A features track takes `filter`.** A row panel and an alignment mark filter
@@ -75,12 +40,6 @@ one a load read. What is left, by value over cost:
   constant color (`ColorSlots.name`). Of the categorical schemes, `set1`,
   `dark2`, `okabeito` and `tableau10` are the host's names; `hue`, the default,
   is this viewer's own.
-- **`connectedDomains` sends what the alignment draws** (jbrowse-plugin-msaview,
-  `src/MsaViewPanel/connectedDomains.ts`). Its contract becomes
-  `{features, colors}`, with `colors.accession` and one ordinal color object per
-  field a mark colors by, pinned to the colors the alignment dealt. Its
-  `ConnectedDomain.kind` is the derived `kind` field `featureField` gives, which
-  the plugin can import once it takes 13.0.
 - **`residues.cells.show` in place of `fill.field`.** A design review proposed
   `residues: {cells: {show}}`, with `field` always `letter`: `show: true` paints
   every cell, `false` none, and `show` left out hides the cells while a feature
