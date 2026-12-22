@@ -390,9 +390,9 @@ track.
 [![](media/sequence-logo.png)][live-sequence-logo]
 
 The sequence logo over the IL2RA alignment. Tall single letters mark the columns
-the family holds constant, short stacks mark the columns that vary, and the
-gap-only stretch in the middle is blank, matching the run of `-` in the rows
-below it.
+the family holds constant, and short stacks mark the columns that vary. The file
+has 12 columns holding only gaps, which the viewer hides and the chip in the
+header counts.
 
 Check "Include tracks?" in the export dialog to include tracks in an SVG export.
 
@@ -421,9 +421,9 @@ effect shows as it changes.
   Annotations and Tracks. Color offers **Domains** while annotations are loaded,
   then lists the common residue schemes for the alignment's alphabet, with the
   rest under **More schemes**, and ends on **Color the letters, not the cells**.
-  Alignment's Gappy columns hides each column where at least 50%, 90% or a
-  custom share of the rows has a gap, and a chip in the header counts the hidden
-  columns; its × shows them again.
+  Alignment's Gappy columns hides the columns holding only gaps by default, or
+  each column where at least 90%, 50% or a custom share of the rows has a gap,
+  and a chip in the header counts the hidden columns; its × shows them again.
 - **Tools** builds a neighbor joining tree.
 - **Help** lists the mouse and keyboard controls and links the tutorials and the
   credits.

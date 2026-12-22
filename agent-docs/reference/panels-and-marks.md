@@ -408,8 +408,8 @@ is that setting with no option.
 
 `op: "collapse"` and `op: "focus"` seed the existing `collapsed` array and
 `showOnly` once in `afterCreate`. A parallel collapse list would miss
-`hideGapsEffective` (`model.ts:940`), `get root()` and
-`renderCollapsedTriangles`, all of which read `collapsed`.
+`get root()`, which `gappyColumns` reads its rows through, and
+`renderCollapsedTriangles`, both of which read `collapsed`.
 
 ### The tree overview is a brush on the row scale
 

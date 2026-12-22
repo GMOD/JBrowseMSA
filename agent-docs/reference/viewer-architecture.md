@@ -177,10 +177,10 @@ The color object, its scales and their legends and axes are in
   the node. `band` fills the rows, `bracket` draws a bar with the record's
   `label`, and the `collapse`, `focus` and `rotate` ops seed `collapsed`,
   `showOnly` and `rotated` once in `afterCreate`, so the collapse the tree,
-  `hideGapsEffective` and the alignment all read is the one the branch menu
-  writes. `cladeGutterWidth` in `components/tree/cladeBrackets.ts` is the column
-  the bracket takes out of the right of the tree area. The canvas draws the bar
-  and the label is DOM text (`CladeLabels.tsx`) on screen and a `<text>` in the
+  `gappyColumns` and the alignment all read is the one the branch menu writes.
+  `cladeGutterWidth` in `components/tree/cladeBrackets.ts` is the column the
+  bracket takes out of the right of the tree area. The canvas draws the bar and
+  the label is DOM text (`CladeLabels.tsx`) on screen and a `<text>` in the
   export, since the canvas layer has no rotation.
 - `nodes.encoding.color` reads a third table, the tree's internal nodes, whose
   one field `support` is the Newick label msa-parsers keeps as the node's name;

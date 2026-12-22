@@ -198,8 +198,9 @@ function removeTip(tip: HierarchyNode, root: HierarchyNode) {
  * The tree with the display transforms applied: leaf counts summed, children
  * put in `order`, then rotated towards the tips `lead` names, and each
  * `rotated` node's reversed, `showOnly` taken as the new root, and each
- * `collapsed` clade folded and `collapsed` tip taken out. The overview builds the same tree without the
- * focus, so it shows the focused subtree inside the whole.
+ * `collapsed` clade folded and `collapsed` tip taken out. The overview builds
+ * the same tree without the focus, so it shows the focused subtree inside the
+ * whole.
  */
 export function buildTreeRoot(
   tree: NodeWithIds,
