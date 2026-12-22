@@ -206,3 +206,17 @@ test('shareLink names a document the snapshot dropped', async () => {
   const link = await shareLink(app, href)
   expect(link.problem).toMatch(/^The alignment \(1001 kB\) came from/)
 })
+
+test('a link cut short opens on an error saying so, wherever the cut falls', async () => {
+  const view = { type: 'MsaView', labels: 'café α' }
+  const plain = `#data=${encodeURIComponent(JSON.stringify(view))}`
+  const zipped = `#data=${await encodeParam(view)}`
+  for (const hash of [plain, zipped]) {
+    for (let end = '#data='.length + 4; end < hash.length; end++) {
+      const app = await open(
+        linkParam({ hash: hash.slice(0, end), search: '' }),
+      )
+      expect(String(app.msaview.error)).toMatch(/the link may be cut short/)
+    }
+  }
+})

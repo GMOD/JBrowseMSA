@@ -18,6 +18,14 @@ export const maxLinkLength = 1_000_000
 
 const gzipPrefix = 'z.'
 
+// decodeURIComponent throws on a link cut partway through a letter such as é,
+// which is two escapes. URLSearchParams reads the same escapes and never
+// throws, so what is left reaches createApp, which reports it.
+function decodePercents(text: string) {
+  const value = text.replaceAll('&', '%26').replaceAll('+', '%2B')
+  return new URLSearchParams(`data=${value}`).get('data')
+}
+
 const dataHash = /^#data=(?={|%7b)/i
 
 /**
@@ -29,9 +37,7 @@ const dataHash = /^#data=(?={|%7b)/i
 export function linkParam({ hash, search }: { hash: string; search: string }) {
   const json = dataHash.exec(hash)
   return json
-    ? decodeURIComponent(
-        hash.slice(json[0].length).replaceAll(/%(?![\da-f]{2})/gi, '%25'),
-      )
+    ? decodePercents(hash.slice(json[0].length))
     : (new URLSearchParams(hash.slice(1)).get('data') ??
         new URLSearchParams(search).get('data'))
 }
@@ -180,8 +186,17 @@ function isMsaSpec(value: object): value is MsaSpec {
   )
 }
 
-function toSnapshot(param: string): SnapshotIn<typeof App> {
-  const parsed: unknown = JSON.parse(param)
+async function readParam(param: string): Promise<unknown> {
+  try {
+    return JSON.parse(await decodeParam(param))
+  } catch (cause) {
+    throw new Error('it does not read as JSON, so the link may be cut short', {
+      cause,
+    })
+  }
+}
+
+function toSnapshot(parsed: unknown): SnapshotIn<typeof App> {
   if (parsed && typeof parsed === 'object') {
     const view =
       'msaview' in parsed
@@ -211,7 +226,7 @@ export async function createApp(param: string | null) {
     return App.create(empty)
   }
   try {
-    return App.create(toSnapshot(await decodeParam(param)))
+    return App.create(toSnapshot(await readParam(param)))
   } catch (e) {
     const app = App.create(empty)
     app.msaview.setError(
