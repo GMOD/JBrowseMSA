@@ -4052,14 +4052,16 @@ function stateModelFactory({
       /**
        * #method
        * Convert a sequence position (ungapped) directly to a visible column index.
-       * This combines seqPosToGlobalCol and globalColToVisibleCol.
+       * Unlike seqPosToGlobalCol, a position the row has no residue at gives
+       * undefined, so a host lights no column for it.
        *
        * @param rowName - The name of the row
        * @param seqPos - The sequence position (0-based, ungapped)
        * @returns The visible column index, or undefined if the column is hidden
+       * or the row has no residue there
        */
       seqPosToVisibleCol(rowName: string, seqPos: number) {
-        const globalCol = this.seqPosToGlobalCol(rowName, seqPos)
+        const globalCol = self.seqPosIndex(rowName)?.[seqPos]
         return globalCol === undefined
           ? undefined
           : this.globalColToVisibleCol(globalCol)

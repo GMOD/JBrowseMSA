@@ -2931,8 +2931,9 @@ seqPosToGlobalCol: (rowName: string, seqPos: number) => number | undefined
 
 #### method: seqPosToVisibleCol
 
-Convert a sequence position (ungapped) directly to a visible column index. This
-combines seqPosToGlobalCol and globalColToVisibleCol.
+Convert a sequence position (ungapped) directly to a visible column index.
+Unlike seqPosToGlobalCol, a position the row has no residue at gives undefined,
+so a host lights no column for it.
 
 ```ts
 seqPosToVisibleCol: (rowName: string, seqPos: number) => number | undefined

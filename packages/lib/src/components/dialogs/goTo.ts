@@ -74,16 +74,8 @@ function rowNamed(model: MsaViewModel, name: string) {
 }
 
 function columnOfPosition(model: MsaViewModel, name: string, position: number) {
-  return columnOfResidue(model, name, model.residueAtPosition(name, position))
-}
-
-// seqPosToVisibleCol maps a residue past the row's end to the column after
-// it; here that residue names nothing
-function columnOfResidue(model: MsaViewModel, name: string, pos: number) {
-  const globalCol = model.seqPosIndex(name)?.[pos - 1]
-  return globalCol === undefined
-    ? undefined
-    : model.globalColToVisibleCol(globalCol)
+  const residue = model.residueAtPosition(name, position)
+  return model.seqPosToVisibleCol(name, residue - 1)
 }
 
 /** centers the view on the entry's target and lights it; false if none */
