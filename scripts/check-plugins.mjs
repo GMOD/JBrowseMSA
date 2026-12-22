@@ -66,12 +66,14 @@ async function checkPlugin(source, tmp, overrides) {
     ? ['test']
     : ['exec', 'vitest', 'run', '--fileParallelism', 'src']
   const failed = await Promise.all(
-    [['typecheck'], unitTests].map(args =>
-      run('pnpm', args, { cwd, maxBuffer: 1e8 }).then(
-        () => [],
-        e => [`${name}: pnpm ${args.join(' ')}\n${e.stdout}${e.stderr}`],
-      ),
-    ),
+    [['typecheck'], unitTests].map(async args => {
+      try {
+        await run('pnpm', args, { cwd, maxBuffer: 1e8 })
+        return []
+      } catch (e) {
+        return [`${name}: pnpm ${args.join(' ')}\n${e.stdout}${e.stderr}`]
+      }
+    }),
   )
   console.log(`${name}: ${failed.flat().length ? 'FAILED' : 'ok'}`)
   return failed.flat()
