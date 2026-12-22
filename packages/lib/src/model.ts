@@ -6856,6 +6856,16 @@ function stateModelFactory({
       },
       /**
        * #action
+       * `setFilter` over many accessions as one change, so the overlay draws
+       * once
+       */
+      setFilters(accessions: readonly string[], shown: boolean) {
+        for (const accession of accessions) {
+          this.setFilter(accession, shown)
+        }
+      },
+      /**
+       * #action
        * replace the `{field, value}` pairs the legend hides
        */
       setHiddenCategories(hidden: HiddenCategory[]) {

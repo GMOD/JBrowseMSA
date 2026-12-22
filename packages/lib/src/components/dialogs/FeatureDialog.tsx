@@ -31,9 +31,7 @@ const Toggles = observer(function ({
   accessions: string[]
 }) {
   const setAll = (shown: boolean) => {
-    for (const accession of accessions) {
-      model.setFilter(accession, shown)
-    }
+    model.setFilters(accessions, shown)
   }
   return (
     <div>

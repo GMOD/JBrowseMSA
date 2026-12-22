@@ -3425,6 +3425,14 @@ default is recorded; see `turnedOffFeatures`
 setFilter: (accession: string, shown: boolean) => void
 ```
 
+#### action: setFilters
+
+`setFilter` over many accessions as one change, so the overlay draws once
+
+```ts
+setFilters: (accessions: readonly string[], shown: boolean) => void
+```
+
 #### action: setGapsAsLines
 
 ```ts

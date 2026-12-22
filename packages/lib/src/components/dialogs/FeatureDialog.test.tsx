@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import React, { act } from 'react'
 
+import { autorun } from 'mobx'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
@@ -86,4 +87,15 @@ test('toggling all acts on the filtered rows', () => {
   expect(model.turnedOffFeatures.get('PF00001')).toBeFalsy()
   expect(model.turnedOffFeatures.get('PF00002')).toBe(true)
   expect(model.turnedOffFeatures.get('PF00003')).toBe(true)
+})
+
+test('toggling every type redraws the overlay once', () => {
+  const shown: number[] = []
+  const dispose = autorun(() => {
+    shown.push(model.filteredAnnotations.length)
+  })
+  clickButton('Toggle all off')
+  clickButton('Toggle all on')
+  expect(shown).toEqual([3, 0, 3])
+  dispose()
 })
