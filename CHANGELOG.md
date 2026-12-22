@@ -4,6 +4,20 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.1](https://github.com/GMOD/JBrowseMSA/compare/v13.6.0...v13.6.1) (2026-12-22)
+
+### Bug Fixes
+
+- Interproscan stops where --interproscan-data, --docker-image, --singularity-image or --interproscan-path comes without its backend flag, where it sent the sequences to the EBI API ([8cacc56](https://github.com/GMOD/JBrowseMSA/commit/8cacc5630f437132c14e38e853ebcd9c9cb8207c))
+- Newick whose brackets, commas or quotes make no tree is an error naming the place, where a file one ) short loaded as part of its tree, and a NEXUS file or a web page is named as one ([559705a](https://github.com/GMOD/JBrowseMSA/commit/559705a51180fdba2d2b4c154606b4b9a9a8fc45))
+- InterProScan results shared by rows with the same sequence give every one of the rows its domains, where the first alone had them ([36cff5b](https://github.com/GMOD/JBrowseMSA/commit/36cff5b8ef068f4b39f07b184dd2c30df1a7ad04))
+- The ss_pred, ss_conf and DSSP records of an HH-suite A3M draw as text tracks, where they made the file read as FASTA with its columns out of register ([5b1800c](https://github.com/GMOD/JBrowseMSA/commit/5b1800cc8b3b9adb665cef517df69bac1fa1206b))
+- Neighbor joining scores a DNA or RNA alignment on Jukes-Cantor distances, where it took its letters for amino acids ([8740825](https://github.com/GMOD/JBrowseMSA/commit/8740825697b4d07ff70bd5b14f42b9bc906778ad))
+- Toggle all in the annotation filter is one change, 50 ms where 60 types over 60,000 features took 4.7 s ([2df9198](https://github.com/GMOD/JBrowseMSA/commit/2df9198780e38d6b1c7680e443b8989923aef2db))
+- Dragging the tree opens no menu, and Ctrl, Alt and Cmd shortcuts such as Ctrl+0 and Alt+Left stay the browser's ([5f7b720](https://github.com/GMOD/JBrowseMSA/commit/5f7b720e677a91f84d5c20a35ab2bbceb2e2a154))
+- The SVG export cuts a track name wider than its column with an ellipsis, where the page edge cut its start, and clips the clade labels scrolled out of a viewport export ([bcb2b8a](https://github.com/GMOD/JBrowseMSA/commit/bcb2b8a0278f65ece88cfa00c3ff51be02e6327f))
+- A share link cut inside an accented letter opens on an error, where the page stayed blank, and the error says the link may be cut short ([2250bf3](https://github.com/GMOD/JBrowseMSA/commit/2250bf3e4a7b07be2b8b5b07089fa547dff4fede))
+
 ## [13.6.0](https://github.com/GMOD/JBrowseMSA/compare/v13.5.0...v13.6.0) (2026-12-22)
 
 ### Bug Fixes
