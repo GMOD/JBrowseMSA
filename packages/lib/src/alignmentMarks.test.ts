@@ -15,6 +15,7 @@ import {
 import { domainUnderlineHeight } from './constants.ts'
 import stateModelFactory from './model.ts'
 import { loadJsonSnapshot } from './svgTestUtil.ts'
+import { readComputed } from './util.ts'
 
 import type { AlignmentMarkSpec, Feature } from './types.ts'
 
@@ -204,6 +205,31 @@ test('an overlapping mark with a bar height, or drawn before the piled marks, hi
   ).toEqual([])
   expect(makeModel([over, piled]).hiddenMarkWarnings).toEqual([])
   expect(makeModel([piled, over]).hiddenMarkWarnings).toHaveLength(1)
+})
+
+test('a record the panel does not draw leaves the count of hidden sub-rows as it is', () => {
+  const piled = { mark: 'features' as const, position: 'pile' as const }
+  const over = { mark: 'features' as const, filter: genes.filter }
+  const undrawn = { mark: 'other' } as never
+  const rows = (notes: string[]) => notes.map(n => /in (\d+) row/.exec(n)?.[1])
+  const without = rows(makeModel([piled, over]).hiddenMarkWarnings)
+  expect(without).toHaveLength(1)
+  expect(rows(makeModel([undrawn, piled, over]).hiddenMarkWarnings)).toEqual(
+    without,
+  )
+})
+
+test('a vertical zoom counts no rows again for the warnings', () => {
+  const model = makeModel([{ mark: 'features' }])
+  let runs = 0
+  const dispose = autorun(() => {
+    readComputed(model.dataWarnings)
+    runs++
+  })
+  model.setRowHeight(30)
+  model.setRowHeight(31)
+  expect(runs).toBe(1)
+  dispose()
 })
 
 test('a position other than overlap or pile is reported and the mark draws over the row', () => {

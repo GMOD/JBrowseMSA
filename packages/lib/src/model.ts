@@ -500,6 +500,7 @@ export const preservedOnReset = new Set([
 // shared empty results, so observers don't see a fresh [] as a change
 const noDomains: Annotation[] = []
 const noClades: ResolvedClade[] = []
+const noWarnings: string[] = []
 
 // a scale's colorOf with the values the reader hid painting nothing
 function unhiddenColorOf(
@@ -564,6 +565,25 @@ function rowIndependentScaleUse(
 const seqPosIndexCache = new WeakMap<object, Map<string, Int32Array>>()
 
 const inlineAnnotationCache = new WeakMap<object, Annotation[]>()
+
+const gappyColumnsCache = new WeakMap<object, number[]>()
+
+// `columns`, or the list `view` gave last where it holds the same ones, so a
+// re-sort or a collapse that hides the same columns redraws no feature
+function sameGappyColumns(view: object, columns: number[]) {
+  const last = gappyColumnsCache.get(view)
+  const kept =
+    last?.length === columns.length &&
+    last.every((col, i) => col === columns[i])
+      ? last
+      : columns
+  gappyColumnsCache.set(view, kept)
+  return kept
+}
+
+function rowsAnnotated(features: Annotation[], tips: ReadonlySet<string>) {
+  return new Set(features.map(a => annotationRowName(a.id, tips)))
+}
 
 function inlineAnnotations(msa: { annotations: Annotation[] }) {
   const annotations = inlineAnnotationCache.get(msa) ?? msa.annotations
@@ -4634,45 +4654,78 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * each `overlap` mark drawn after a `pile` mark, with the number of rows
+       * both draw a feature in. Reads no cell size, so a zoom counts nothing
+       * again
+       */
+      get marksOverPiles(): {
+        over: AlignmentMark
+        piled: AlignmentMark
+        rows: number
+      }[] {
+        const { alignmentMarks: marks, markFeatures } = self
+        const pairs = marks.flatMap((over, k) =>
+          over.position === 'overlap'
+            ? marks.flatMap((piled, i) =>
+                i < k && piled.position === 'pile'
+                  ? [{ over, k, piled, i }]
+                  : [],
+              )
+            : [],
+        )
+        if (pairs.length === 0) {
+          return []
+        }
+        const tips = new Set(self.treeTips.names)
+        return pairs.flatMap(({ over, k, piled, i }) => {
+          const below = rowsAnnotated(markFeatures[k]!, tips)
+          const rows = [...rowsAnnotated(markFeatures[i]!, tips)].filter(row =>
+            below.has(row),
+          ).length
+          return rows > 0 ? [{ over, piled, rows }] : []
+        })
+      },
+      /**
+       * #getter
        * a note on each mark with `position: "overlap"` drawn as tall as the
        * row after a mark with `position: "pile"`, in the rows where both
        * draw a feature: its spans cover the sub-rows
        */
-      get hiddenMarkWarnings() {
-        const underline =
-          self.actuallyShowDomains &&
-          self.cellsFilledBy !== 'marks' &&
-          self.showMsaLetters
-        const tips = new Set(self.treeTips.names)
-        const rowsOf = (i: number) =>
-          new Set(
-            (self.markFeatures[i] ?? []).map(a =>
-              annotationRowName(a.id, tips),
-            ),
+      get hiddenMarkWarnings(): string[] {
+        const pairs = self.actuallyShowDomains ? this.marksOverPiles : []
+        if (pairs.length === 0) {
+          return noWarnings
+        }
+        const underline = self.cellsFilledBy !== 'marks' && self.showMsaLetters
+        return pairs
+          .filter(
+            ({ over }) =>
+              !markSpanHeight(over.height, {
+                rowHeight: self.rowHeight,
+                underline,
+              }).bar,
           )
-        const marks = self.alignmentMarks
-        return self.actuallyShowDomains
-          ? marks.flatMap((over, k) => {
-              const covers =
-                over.position === 'overlap' &&
-                !markSpanHeight(over.height, {
-                  rowHeight: self.rowHeight,
-                  underline,
-                }).bar
-              const below = covers ? rowsOf(k) : new Set<string>()
-              return marks.slice(0, k).flatMap(piled => {
-                const hidden =
-                  piled.position === 'pile'
-                    ? [...rowsOf(piled.index)].filter(row => below.has(row))
-                    : []
-                return hidden.length > 0
-                  ? [
-                      `marks[${over.index}] draws as tall as the row over the sub-rows of marks[${piled.index}] in ${hidden.length} ${hidden.length === 1 ? 'row' : 'rows'} and hides them; give marks[${over.index}] a height or position "pile"`,
-                    ]
-                  : []
-              })
-            })
-          : []
+          .map(
+            ({ over, piled, rows }) =>
+              `marks[${over.index}] draws as tall as the row over the sub-rows of marks[${piled.index}] in ${rows} ${rows === 1 ? 'row' : 'rows'} and hides them; give marks[${over.index}] a height or position "pile"`,
+          )
+      },
+      /**
+       * #getter
+       * a note on a GFF none of whose features names a row of the alignment
+       */
+      get unmatchedAnnotationWarnings(): string[] {
+        const { annotations, dataInitialized } = self
+        const tips =
+          dataInitialized && annotations.length > 0
+            ? new Set(self.treeTips.names)
+            : undefined
+        return tips &&
+          !annotations.some(a => tips.has(annotationRowName(a.id, tips)))
+          ? [
+              `0 of ${annotations.length} annotations name a row in this alignment`,
+            ]
+          : noWarnings
       },
       /**
        * #getter
@@ -4686,19 +4739,9 @@ function stateModelFactory({
        * over another mark's sub-rows (`hiddenMarkWarnings`)
        */
       get dataWarnings(): string[] {
-        const { annotations, dataInitialized } = self
-        const tips =
-          dataInitialized && annotations.length > 0
-            ? new Set(self.treeTips.names)
-            : undefined
         return [
-          ...(tips &&
-          !annotations.some(a => tips.has(annotationRowName(a.id, tips)))
-            ? [
-                `0 of ${annotations.length} annotations name a row in this alignment`,
-              ]
-            : []),
-          ...(dataInitialized
+          ...this.unmatchedAnnotationWarnings,
+          ...(self.dataInitialized
             ? [
                 ...this.rowsWarnings,
                 ...panelFilterWarnings(self.rowPanels),
