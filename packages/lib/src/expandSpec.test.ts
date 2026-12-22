@@ -1,6 +1,7 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { expect, test } from 'vitest'
 
+import { barTrackValues } from './components/tracks/drawTracks.ts'
 import { expandSpec, residueLabel } from './expandSpec.ts'
 import stateModelFactory from './model.ts'
 
@@ -159,6 +160,28 @@ test('column tracks take id, kind and row from what they carry', () => {
       features: [{ start: 2, end: 9, name: 'SH3' }],
     },
   ])
+})
+
+test("a track named as one of the viewer's own takes an id apart from it", () => {
+  const spec = {
+    msa: '>a\nMKAA\n>b\nMKAA\n',
+    columnTracks: [
+      { name: 'Conservation', values: [0, 0, 0, 9] },
+      { name: 'Conservation', values: [9, 0, 0, 0] },
+    ],
+  }
+  const model = stateModelFactory().create({
+    type: 'MsaView',
+    ...expandSpec(spec),
+  })
+  expect(model.columnTracks.map(t => t.id)).toEqual([
+    'conservation-2',
+    'conservation-3',
+  ])
+  expect(barTrackValues(model, 'conservation')).toEqual([1, 1, 1, 1])
+  expect(barTrackValues(model, 'conservation-2')).toEqual([0, 0, 0, 1])
+  expect(barTrackValues(model, 'conservation-3')).toEqual([1, 0, 0, 0])
+  expect(model.dataWarnings).toEqual([])
 })
 
 test('start pads the positions before it', () => {

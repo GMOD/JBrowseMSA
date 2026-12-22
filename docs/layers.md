@@ -68,7 +68,7 @@ through unchanged.
 | a highlight `175`          | residue 175 of the query row, labeled with its letter and number, "R175"                        |
 | a highlight `"102-292 DB"` | residues 102-292 labeled "DB"; `"248"` is residue 248 and `"248 hotspot"` labels it             |
 | `region: "170-290"`        | `{row, start: 170, end: 290}`                                                                   |
-| a column track's `id`      | taken from `name` when absent, "ClinVar pathogenic" becoming `clinvar-pathogenic`               |
+| a column track's `id`      | from `name` when absent, "ClinVar pathogenic" giving `clinvar-pathogenic`, numbered if taken    |
 | a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
 | a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
 | a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`; beside `encoding.color` the spec throws |
@@ -88,6 +88,10 @@ string, `link` reads `arcs`, `features` reads `features`. `row` makes any of
 them index that row's residues instead of alignment columns, so the first one is
 residue 1 and the viewer fills in the row's gaps. A data track appears in the
 Tracks menu, toggles like any other, and exports to SVG.
+
+Give each track an `id` no other track has, the built-in ids listed under
+[tracks](#tracks) included. The viewer reads a track's values, height and
+visibility by its `id`, and `dataWarnings` names a record whose `id` is taken.
 
 [![](media/layers-columntracks.png)][live-layers-columntracks]
 

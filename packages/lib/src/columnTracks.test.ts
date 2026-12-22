@@ -107,6 +107,52 @@ test('data tracks join the track list with their own color and height', () => {
   expect(model.shownTracks.map(t => t.model.id)).not.toContain('t')
 })
 
+test('a column track with the id of another track is named', () => {
+  const track = (id: string): ColumnTrackSpec => ({
+    id,
+    name: id,
+    mark: 'bar',
+    values: [1],
+  })
+  const why =
+    "and a track's values, height and visibility are read by its id, so give it another"
+  const model = makeModel(['t', 'u', 't', 'conservation', 't'].map(track))
+  expect(model.dataWarnings).toEqual([
+    `columnTracks[2] has the id "t" of columnTracks[0], ${why}`,
+    `columnTracks[3] has the id "conservation" of the view's Conservation track, ${why}`,
+    `columnTracks[4] has the id "t" of columnTracks[0], ${why}`,
+  ])
+
+  model.setColumnTracks([track('t'), track('base-pairs'), track('gc-RF')])
+  expect(model.dataWarnings).toEqual([])
+  const stockholm = MsaView.create({
+    type: 'MsaView',
+    data: {
+      msa: '# STOCKHOLM 1.0\ns1 ACGU\ns2 ACGU\n#=GC RF xxxx\n#=GC SS_cons <..>\n//\n',
+    },
+    columnTracks: [track('base-pairs'), track('gc-RF')],
+  })
+  expect(stockholm.dataWarnings).toEqual([
+    `columnTracks[0] has the id "base-pairs" of the view's Base pairs track, ${why}`,
+    `columnTracks[1] has the id "gc-RF" of the view's RF track, ${why}`,
+  ])
+})
+
+test('a zoom leaves the notes on track ids as they are', () => {
+  const model = makeModel([
+    { id: 't', name: 'T', mark: 'text', values: 'abcdefg' },
+    { id: 't', name: 'T', mark: 'text', values: 'abcdefg' },
+  ])
+  const seen: unknown[] = []
+  const dispose = autorun(() => {
+    seen.push(model.dataWarnings)
+  })
+  model.setRowHeight(model.rowHeight * 2)
+  model.setColWidth(model.colWidth * 2)
+  expect(seen).toHaveLength(1)
+  dispose()
+})
+
 test('setColumnTracks replaces the set and the snapshot carries it', () => {
   const model = makeModel([])
   expect(getSnapshot(model)).not.toHaveProperty('columnTracks')

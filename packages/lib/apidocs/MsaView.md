@@ -1239,8 +1239,9 @@ first column names rows of some other alignment parses without error and draws
 nothing. A top-level snapshot key no property reads, and a member of the
 `labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
 of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
-are listed too, a retired one under its 13.0 spelling, as is a mark drawn as
-tall as the row over another mark's sub-rows (`hiddenMarkWarnings`)
+are listed too, a retired one under its 13.0 spelling, as are a mark drawn as
+tall as the row over another mark's sub-rows (`hiddenMarkWarnings`) and a
+`columnTracks` id another track has (`sharedTrackIdWarnings`)
 
 ```ts
 dataWarnings: string[]
@@ -2395,6 +2396,15 @@ type.
 sequenceType: "amino" | "dna" | "rna"
 ```
 
+#### getter: sharedTrackIdWarnings
+
+a note on each `columnTracks` record whose `id` another track of the view has:
+an earlier record, or a track the viewer or the alignment file makes
+
+```ts
+sharedTrackIdWarnings: string[]
+```
+
 #### getter: showHorizontalScrollbar
 
 ```ts
@@ -2409,9 +2419,7 @@ showMsaLetters: boolean
 
 #### getter: shownTrackNames
 
-the names of the tracks `tracks` shows, read from what each track is made from.
-A secondary structure counts before its arcs are resolved, and a bracket
-highlight before its bands
+the names of the tracks `tracks` shows
 
 ```ts
 shownTrackNames: string[]
@@ -2483,6 +2491,17 @@ it, or 0 with the track labels or their names off
 
 ```ts
 trackLabelWidth: number
+```
+
+#### getter: trackSources
+
+the id and name of each track the view offers, shown or hidden, read from what
+the track is made from. A secondary structure counts before its arcs are
+resolved, and a bracket highlight before its bands, so a zoom leaves the list as
+it is
+
+```ts
+trackSources: { id: string; name: string; }[]
 ```
 
 #### getter: tree

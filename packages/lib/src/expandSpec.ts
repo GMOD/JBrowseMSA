@@ -1,3 +1,4 @@
+import { builtInTrackIds } from './computedTracks.ts'
 import { liftColumnTrack } from './liftSpellings.ts'
 
 import type { ColumnTrackSpec, Highlight, Region } from './types.ts'
@@ -143,8 +144,9 @@ function padded(values: unknown, pad: number) {
 /**
  * A shorthand track in the snapshot's spelling: `start` read into padded
  * `values`, the bare `color` into `encoding.color`, `row` from the spec's
- * `query`, an `id` from its name, and a `mark` from what it holds. The
- * model's lift reads its older members first.
+ * `query`, an `id` from its name that no other track and no built-in one has,
+ * and a `mark` from what it holds. The model's lift reads its older members
+ * first.
  */
 function expandTrack(
   given: ColumnTrackShorthand,
@@ -203,9 +205,10 @@ export function expandSpec(spec: MsaSpec): Record<string, unknown> {
     ...(msa !== undefined && isInlineMsa(msa) ? { msa } : {}),
     ...(tree !== undefined && isInlineTree(tree) ? { tree } : {}),
   }
-  const ids = new Set(
-    (columnTracks ?? []).map(t => t.id).filter(id => id !== undefined),
-  )
+  const ids = new Set([
+    ...builtInTrackIds,
+    ...(columnTracks ?? []).map(t => t.id).filter(id => id !== undefined),
+  ])
   return {
     ...rest,
     ...(msa !== undefined && !isInlineMsa(msa)

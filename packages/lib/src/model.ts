@@ -82,7 +82,7 @@ import {
 import { cladeGutterWidth } from './components/tree/cladeBrackets.ts'
 import { labelIndex } from './components/tree/labelIndex.ts'
 import { scaleBarLength } from './components/tree/scaleBar.ts'
-import { computedTracks } from './computedTracks.ts'
+import { builtInTrackIds, computedTracks } from './computedTracks.ts'
 import {
   defaultAllowedGappyness,
   defaultColWidth,
@@ -380,17 +380,6 @@ const resizableKinds = new Set<TrackKind>([
 ])
 
 const defaultHiddenTracks = new Set(['sequence-logo', 'position-ruler'])
-
-/** the ids of the tracks the viewer makes from the data it is given */
-const builtInTrackIds = new Set([
-  'base-pairs',
-  'conservation',
-  'property-conservation',
-  'sequence-logo',
-  'position-ruler',
-  'reference-row',
-  'highlight-brackets',
-])
 
 /**
  * A frozen property whose input, from a snapshot or a setter, `lift` reads
@@ -2682,11 +2671,12 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * the names of the tracks `tracks` shows, read from what each track is
-       * made from. A secondary structure counts before its arcs are resolved,
-       * and a bracket highlight before its bands
+       * the id and name of each track the view offers, shown or hidden, read
+       * from what the track is made from. A secondary structure counts before
+       * its arcs are resolved, and a bracket highlight before its bands, so a
+       * zoom leaves the list as it is
        */
-      get shownTrackNames() {
+      get trackSources(): { id: string; name: string }[] {
         const { MSA } = this
         const { relativeTo } = self
         const brackets = [
@@ -2707,6 +2697,13 @@ function stateModelFactory({
             ? [{ id: 'highlight-brackets', name: 'Highlights' }]
             : []),
         ]
+      },
+      /**
+       * #getter
+       * the names of the tracks `tracks` shows
+       */
+      get shownTrackNames() {
+        return this.trackSources
           .filter(track => trackShown(self.tracks, track.id))
           .map(track => track.name)
       },
@@ -4605,12 +4602,8 @@ function stateModelFactory({
        * `columnTracks` id
        */
       get unknownTrackWarnings() {
-        const ids = new Set(self.allTracks.map(t => t.model.id))
-        const known = new Set([
-          ...ids,
-          ...builtInTrackIds,
-          ...self.columnTracks.map(t => t.id),
-        ])
+        const ids = new Set(self.trackSources.map(t => t.id))
+        const known = new Set([...ids, ...builtInTrackIds])
         const listed =
           ids.size > 0 ? `; the tracks are ${[...ids].join(', ')}` : ''
         return [...self.tracks.keys()]
@@ -4619,6 +4612,30 @@ function stateModelFactory({
             id =>
               `tracks.${id} names no track of this view, so nothing reads it${listed}`,
           )
+      },
+      /**
+       * #getter
+       * a note on each `columnTracks` record whose `id` another track of the
+       * view has: an earlier record, or a track the viewer or the alignment
+       * file makes
+       */
+      get sharedTrackIdWarnings() {
+        const { columnTracks, trackSources } = self
+        const given = new Set<{ id: string }>(columnTracks)
+        const others = new Map(
+          trackSources
+            .filter(track => !given.has(track))
+            .map(({ id, name }) => [id, `the view's ${name} track`]),
+        )
+        return columnTracks.flatMap(({ id }, i) => {
+          const other = others.get(id)
+          others.set(id, other ?? `columnTracks[${i}]`)
+          return other === undefined
+            ? []
+            : [
+                `columnTracks[${i}] has the id "${id}" of ${other}, and a track's values, height and visibility are read by its id, so give it another`,
+              ]
+        })
       },
       /**
        * #getter
@@ -4703,8 +4720,9 @@ function stateModelFactory({
        * reads, and a member of the `labels`, `branches`, `nodes` or top-level
        * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
        * or `clades` record the viewer does not read, are listed too, a
-       * retired one under its 13.0 spelling, as is a mark drawn as tall as the row
-       * over another mark's sub-rows (`hiddenMarkWarnings`)
+       * retired one under its 13.0 spelling, as are a mark drawn as tall as the
+       * row over another mark's sub-rows (`hiddenMarkWarnings`) and a
+       * `columnTracks` id another track has (`sharedTrackIdWarnings`)
        */
       get dataWarnings(): string[] {
         return [
@@ -4714,6 +4732,7 @@ function stateModelFactory({
                 ...this.rowsWarnings,
                 ...panelFilterWarnings(self.rowPanels),
                 ...this.unknownTrackWarnings,
+                ...this.sharedTrackIdWarnings,
               ]
             : []),
           ...this.unreadSnapshotKeys,

@@ -1,3 +1,14 @@
+/** the ids of the tracks the viewer makes from the data it is given */
+export const builtInTrackIds = new Set([
+  'base-pairs',
+  'conservation',
+  'property-conservation',
+  'sequence-logo',
+  'position-ruler',
+  'reference-row',
+  'highlight-brackets',
+])
+
 /** the tracks computed from an alignment's columns, top to bottom */
 export function computedTracks(sequenceType: 'dna' | 'rna' | 'amino') {
   return [
