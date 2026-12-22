@@ -4,6 +4,34 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.0](https://github.com/GMOD/JBrowseMSA/compare/v13.5.0...v13.6.0) (2026-12-22)
+
+### Bug Fixes
+
+- SeqPosToVisibleCol gives undefined for a residue the row lacks, where it gave the column after the row's last one ([9982183](https://github.com/GMOD/JBrowseMSA/commit/99821838005399067833fc15f58ef53ed46460b2))
+- Type check-plugins catch callbacks so the type-aware lint passes ([492a7aa](https://github.com/GMOD/JBrowseMSA/commit/492a7aaac41562298a346309953fb4d7ff87a7d2))
+- A scale, a filter or a label reads a feature's strand, start and end, and a GFF feature's type, where each gave no value and every span drew grey ([5d4cd6d](https://github.com/GMOD/JBrowseMSA/commit/5d4cd6d5c58f33e60bcc6c6078869a8df535a6d6))
+- A tip's menu says Hide row, View shows the hidden rows again, and hiding every tip of a clade takes the clade out, where its NaN position left the root and its branches undrawn ([beefd5e](https://github.com/GMOD/JBrowseMSA/commit/beefd5ef5acf6b16a237794d51ee8228e3186004))
+- Switching to another alignment of a file clears the selection, the trim to it and the hovered and clicked cells, which left the new alignment trimmed with no control to undo it ([38a13ff](https://github.com/GMOD/JBrowseMSA/commit/38a13ff43b989cdb3ce372f583cbe6b68b952db7))
+- The note on hidden sub-rows counts the rows of the marks it names, and a vertical zoom no longer rebuilds the data warnings, 6.6 ms a step at 5,000 rows and 20,000 features ([951dd6c](https://github.com/GMOD/JBrowseMSA/commit/951dd6c8217a7cb8d49f243287b394886e376347))
+- Hiding gappy columns counts only rows with a sequence, so collapsing clades no longer hides every column, and at 100, the default, hides the columns holding only gaps, as its menu label says ([014b2c3](https://github.com/GMOD/JBrowseMSA/commit/014b2c331cd6248a31c056b1549bf512208bfc01))
+
+### Chores
+
+- Typecheck and test jbrowse-plugin-msaview and jbrowse-plugin-tview against the packed build ([0fc81c2](https://github.com/GMOD/JBrowseMSA/commit/0fc81c20ede5804e0ac7e6857b9b8f7eb683bf5c))
+
+### Documentation
+
+- Move the landing checks, regen review steps, media traps, the lib host and prop parity rules, and the plugin pointer out of agent memory into the docs they belong to ([64017f6](https://github.com/GMOD/JBrowseMSA/commit/64017f66157217b1f6e17f04cc670b6639a1adf2))
+- Keep only the examples-link and media traps from the memory move, and drop the notes that the code already shows or that go out of date ([b42fa9d](https://github.com/GMOD/JBrowseMSA/commit/b42fa9d6d9073a1a7e119d8cec00992041165f17))
+- The screenshot README lists the header's test ids as they are, without edit_menu and with embedded mode's main_menu ([2b5ee6d](https://github.com/GMOD/JBrowseMSA/commit/2b5ee6d10436e88131c601722f201b455be12cdf))
+- Drop the plugins' 12.0 migration from the open ideas, since both are on 13.5 ([f3f393a](https://github.com/GMOD/JBrowseMSA/commit/f3f393aeb20158fe4cad2c54725c61a94ee361b1))
+- Regenerate the seven user guide figures of the IL2RA alignment, whose 12 columns of only gaps are now hidden, and say so in the logo caption and under Gappy columns ([7b88714](https://github.com/GMOD/JBrowseMSA/commit/7b887147a5061546559e7b922956ec021d618a6c))
+
+### Features
+
+- Embedded mode folds File, View, Tools and Help into one menu and drops the reset zoom button and the zoom on scroll checkbox, which View → Zoom still holds, so a JBrowse view's toolbar has four icons in one grey instead of ten in two ([3dc577f](https://github.com/GMOD/JBrowseMSA/commit/3dc577f44155bc18f46b5c6992fc261babcb4f2c))
+
 ## [13.5.0](https://github.com/GMOD/JBrowseMSA/compare/v13.4.0...v13.5.0) (2026-12-07)
 
 ### Bug Fixes
