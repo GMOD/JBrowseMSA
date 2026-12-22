@@ -1237,10 +1237,11 @@ pointer.
 
 What every feature mark in [`marks`](#marks), every `features` row panel and
 every `features` column track reads where it names none of its own. `color`
-reads any field of the feature table: `accession`, `name`, `featureType`, any
-GFF attribute of column 9, such as `Name` or `gene`, any field of a `features`
-record, or a features track's span fields. `text` names the field drawn inside
-each span.
+reads any field of the feature table: `accession`, `name`, `type`, `strand` (`+`
+or `-`), `start`, `end`, any GFF attribute of column 9, such as `Name` or
+`gene`, any field of a `features` record, or a features track's span fields. A
+GFF feature has a `strand` where it draws as an arrow. `text` names the field
+drawn inside each span.
 
 [![](media/layers-featurechannels.png)][live-layers-featurechannels]
 
