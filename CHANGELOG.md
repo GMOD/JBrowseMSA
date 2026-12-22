@@ -4,6 +4,12 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.2](https://github.com/GMOD/JBrowseMSA/compare/v13.6.1...v13.6.2) (2026-12-22)
+
+### Bug Fixes
+
+- A spec's column track named Conservation, or as another built-in track, keeps its values out of the viewer's own, and a columnTracks id another track has is named in the warnings ([796c8ce](https://github.com/GMOD/JBrowseMSA/commit/796c8cef3c31f0a728da002488571ae540eac035))
+
 ## [13.6.1](https://github.com/GMOD/JBrowseMSA/compare/v13.6.0...v13.6.1) (2026-12-22)
 
 ### Bug Fixes
