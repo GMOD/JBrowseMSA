@@ -2,8 +2,24 @@ import type { MsaViewModel } from '../../model.ts'
 
 export function onMsaKey(
   model: MsaViewModel,
-  { key, shiftKey }: { key: string; shiftKey: boolean },
+  {
+    key,
+    shiftKey,
+    ctrlKey,
+    altKey,
+    metaKey,
+  }: {
+    key: string
+    shiftKey: boolean
+    ctrlKey?: boolean
+    altKey?: boolean
+    metaKey?: boolean
+  },
 ) {
+  // the browser's own: Ctrl+0 and Ctrl+minus zoom the page, Alt+Left goes back
+  if (ctrlKey || altKey || metaKey) {
+    return false
+  }
   const { colWidth, rowHeight, msaCanvasWidth, msaAreaHeight } = model
   const dx = shiftKey ? msaCanvasWidth : colWidth
   const dy = shiftKey ? msaAreaHeight : rowHeight

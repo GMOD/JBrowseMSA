@@ -107,6 +107,19 @@ test('every listed key is one onMsaKey handles', () => {
   }
 })
 
+test("onMsaKey leaves the browser's own shortcuts alone", () => {
+  mount({ msa })
+  const { rowHeight, colWidth } = model
+  for (const held of ['ctrlKey', 'metaKey', 'altKey']) {
+    for (const key of ['-', '=', '0', 'ArrowLeft', 'Home']) {
+      expect(onMsaKey(model, { key, shiftKey: false, [held]: true })).toBe(
+        false,
+      )
+    }
+  }
+  expect([model.rowHeight, model.colWidth]).toEqual([rowHeight, colWidth])
+})
+
 function menuItem(text: string) {
   return [...document.querySelectorAll('li')].find(
     li => li.textContent === text,

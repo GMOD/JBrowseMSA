@@ -1,7 +1,6 @@
-import { useRef } from 'react'
-
-import { dragSelection, maxClickTravel } from '../selectionDrag.ts'
+import { dragSelection } from '../selectionDrag.ts'
 import { useHoverAnchor } from '../useHoverAnchor.ts'
+import { usePress } from '../usePress.ts'
 
 import type { MsaViewModel } from '../../model.ts'
 import type { ClientPoint } from '../selectionDrag.ts'
@@ -27,7 +26,7 @@ export function useMsaBlockMouse({
   offsetY: number
 }) {
   const { anchor, hoverAt, clearAnchor } = useHoverAnchor<true>()
-  const downAt = useRef<{ x: number; y: number }>(undefined)
+  const { onPress, isClick } = usePress()
 
   // The block's rect places its cells on the page. A drag keeps the mapping
   // it started with, so each point subtracts the scroll since then.
@@ -70,20 +69,14 @@ export function useMsaBlockMouse({
   // shift+drag selects a block; MSACanvas leaves a shifted press out of its
   // pan
   function onMouseDown(event: React.MouseEvent, el: HTMLElement) {
-    downAt.current = { x: event.clientX, y: event.clientY }
+    onPress(event)
     if (event.shiftKey && event.button === 0) {
       dragSelection(model, event, cellMapper(el))
     }
   }
 
   function onClick(event: React.MouseEvent, el: HTMLElement) {
-    const down = downAt.current
-    downAt.current = undefined
-    if (
-      down &&
-      Math.hypot(event.clientX - down.x, event.clientY - down.y) >
-        maxClickTravel
-    ) {
+    if (!isClick(event)) {
       return
     }
     const pos = colRow(event, el)

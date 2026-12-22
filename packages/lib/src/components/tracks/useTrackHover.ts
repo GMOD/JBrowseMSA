@@ -1,7 +1,6 @@
-import { useRef } from 'react'
-
-import { dragSelection, maxClickTravel } from '../selectionDrag.ts'
+import { dragSelection } from '../selectionDrag.ts'
 import { useHoverAnchor } from '../useHoverAnchor.ts'
+import { usePress } from '../usePress.ts'
 import { bandAt } from './highlightBands.ts'
 
 import type { MsaViewModel } from '../../model.ts'
@@ -41,7 +40,7 @@ export function useTrackHover({
   bands?: HighlightBand[]
 }) {
   const { anchor, hoverAt, clearAnchor } = useHoverAnchor<TrackPointer>()
-  const downAt = useRef<{ x: number; y: number }>(undefined)
+  const { onPress, isClick } = usePress()
 
   // the blocks are laid out in column space and scrolled by a transform on
   // their container, so the pointer's column comes off the untransformed row
@@ -67,7 +66,7 @@ export function useTrackHover({
   // a press on a track's canvas, which leaves out the resize divider under it.
   // The row takes the focus, so Escape reaches onMsaKey from there too
   function onMouseDown(event: React.MouseEvent, el: HTMLElement) {
-    downAt.current = { x: event.clientX, y: event.clientY }
+    onPress(event)
     if (event.button === 0 && event.target instanceof HTMLCanvasElement) {
       event.preventDefault()
       el.focus({ preventScroll: true })
@@ -79,15 +78,9 @@ export function useTrackHover({
   }
 
   function onClick(event: React.MouseEvent) {
-    const down = downAt.current
-    downAt.current = undefined
+    const clicked = isClick(event)
     const band = bands?.find(b => b.key === model.hoveredHighlight)
-    if (
-      band &&
-      down &&
-      Math.hypot(event.clientX - down.x, event.clientY - down.y) <=
-        maxClickTravel
-    ) {
+    if (clicked && band) {
       model.selectBlock({ col: band.startCol }, { col: band.endCol })
     }
   }

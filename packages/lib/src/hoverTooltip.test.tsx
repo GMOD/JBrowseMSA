@@ -149,6 +149,16 @@ test('clicking a leaf label opens the leaf menu', () => {
   ])
 })
 
+test('a drag over the tree opens no menu, and the next click does', () => {
+  const at: [number, number] = [model.marginLeft + 4, model.leaves[1]!.x!]
+  pointer('mousedown', treeBlock(), { clientX: 5, clientY: 5 }, at)
+  pointer('click', treeBlock(), { clientX: 5, clientY: 60 }, at)
+  expect(menuItems()).toEqual([])
+  pointer('mousedown', treeBlock(), { clientX: 5, clientY: 5 }, at)
+  pointer('click', treeBlock(), { clientX: 6, clientY: 6 }, at)
+  expect(menuItems()).toContain('Hide row')
+})
+
 test('a branch menu toggles show-only', () => {
   const { id } = model.hierarchy.data
   let closed = 0

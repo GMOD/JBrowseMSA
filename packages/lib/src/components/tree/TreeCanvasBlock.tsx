@@ -6,6 +6,7 @@ import { observer } from 'mobx-react'
 
 import { useCanvasTheme } from '../../darkReader.ts'
 import { useCanvasAutorun } from '../../useCanvasAutorun.ts'
+import { usePress } from '../usePress.ts'
 import TreeMenu from './TreeMenu.tsx'
 import { renderTreeCanvas } from './renderTreeCanvas.ts'
 import { useTreeHover } from './useTreeHover.ts'
@@ -35,6 +36,7 @@ const TreeCanvasBlock = observer(function ({
   const { clickMap, anchor, hitTest, onMouseMove, onMouseLeave } = useTreeHover(
     { model, offsetY },
   )
+  const { onPress, isClick } = usePress()
   const hovered = anchor?.value
 
   const { effectiveTreeAreaWidth, blockSize, highResScaleFactor } = model
@@ -92,8 +94,12 @@ const TreeCanvasBlock = observer(function ({
         onMouseLeave={() => {
           onMouseLeave()
         }}
+        onMouseDown={event => {
+          onPress(event)
+        }}
         onClick={event => {
-          const entry = hitTest(event)
+          // a drag scrolls the tree, and ends over whatever row it lands on
+          const entry = isClick(event) ? hitTest(event) : undefined
           if (entry) {
             setMenu({
               x: event.clientX,
