@@ -5,16 +5,16 @@ import type {
 } from './types.ts'
 
 /**
- * Key each result by its xref id, which is the row name its annotations attach
- * to. A result without one is dropped rather than keyed `undefined`, which
- * would draw a phantom row's worth of annotations (and rather than throwing,
- * which would lose every other result over one malformed one).
+ * Key each result by its xref ids, the row names its annotations attach to.
+ * InterProScan writes one result for all the rows with the same sequence, with
+ * an xref for each. An xref without an id is left out, so it draws no phantom
+ * row and loses none of the other results.
  */
 export function indexResultsByXref(results: InterProScanResults[]) {
   return Object.fromEntries(
-    results
-      .map(r => [r.xref[0]?.id, r] as const)
-      .filter((e): e is [string, InterProScanResults] => e[0] !== undefined),
+    results.flatMap(r =>
+      r.xref.filter(({ id }) => !!id).map(({ id }) => [id, r] as const),
+    ),
   )
 }
 
