@@ -50,7 +50,7 @@
       "type": "number"
     },
     "allowedGappyness": {
-      "description": "hide columns at least this percent gaps (default 100, i.e. hide nothing)",
+      "description": "hide columns at least this percent gaps (default 100, which hides the\ncolumns holding only gaps)",
       "type": "number"
     },
     "highlightColumns": {

@@ -81,3 +81,46 @@ describe('columnCounts', () => {
     expect(slots.map(letterOfResidueSlot)).toEqual(['W', 'Y'])
   })
 })
+
+describe('tallying many columns', () => {
+  const width = 1300
+  const rows = ['ACDE-', 'acd..', 'WY*?'].map((motif, i) =>
+    motif.repeat(width).slice(0, width - i * 7),
+  )
+
+  test('a row wider than one tally block counts every column once', () => {
+    const counts = columnCountsFromRows(rows, width)
+    for (let col = 0; col < width; col++) {
+      const letters = rows.map(row => row[col] ?? '-')
+      expect(counts.total(col)).toBe(3)
+      expect(counts.gapCount(col)).toBe(
+        letters.filter(l => l === '-' || l === '.').length,
+      )
+    }
+    expect(counts.count(width - 1, 'E')).toBe(0)
+    expect(counts.lettersPresent).toEqual(new Set('ACDEWY*?'))
+  })
+
+  test('counts without some columns equal the counts of rows without them', () => {
+    const counts = columnCountsFromRows(rows, width)
+    const hidden = [0, 1, 511, 512, 700, width - 1]
+    const kept = counts.withoutColumns(hidden)
+    const direct = columnCountsFromRows(
+      rows.map(row =>
+        row
+          .split('')
+          .filter((_, i) => !hidden.includes(i))
+          .join(''),
+      ),
+      width - hidden.length,
+    )
+    expect(kept.numColumns).toBe(width - hidden.length)
+    for (let col = 0; col < kept.numColumns; col++) {
+      expect(kept.total(col)).toBe(direct.total(col))
+      expect(kept.gapCount(col)).toBe(direct.gapCount(col))
+      expect(kept.residueEntries(col)).toEqual(direct.residueEntries(col))
+    }
+    expect(counts.withoutColumns([])).toBe(counts)
+    expect(counts.withoutColumns([...Array(width).keys()]).numColumns).toBe(0)
+  })
+})

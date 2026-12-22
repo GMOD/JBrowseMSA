@@ -48,14 +48,16 @@ function isGapSlot(slot: number) {
   return slot === DASH || slot === DOT
 }
 
+// Rows are tallied this many columns at a time. A column's counters fill two
+// cache lines, so a pass along a 30,000-column row touches 4 MB, and tallying
+// 2,000 of them in one pass took four times as long as in blocks of 512.
+const TALLY_BLOCK = 512
+
 export class ColumnCounts {
   readonly numColumns: number
   private readonly counts: Uint32Array
   // per-column residue+gap totals
   readonly totals: Uint32Array
-  // whole-alignment totals per slot, so "which letters appear anywhere" is a
-  // 32-slot scan rather than a walk over every column
-  private readonly slotTotals = new Uint32Array(SLOTS)
 
   constructor(numColumns: number) {
     this.numColumns = numColumns
@@ -63,28 +65,49 @@ export class ColumnCounts {
     this.totals = new Uint32Array(numColumns)
   }
 
-  /** tallies a row, counting the columns past a short row's end as gaps */
-  addRow(row: string) {
-    const { counts, totals, slotTotals, numColumns } = this
-    const n = Math.min(row.length, numColumns)
-    for (let col = 0; col < n; col++) {
-      const slot = slotOf(row.charCodeAt(col))
-      counts[col * SLOTS + slot]!++
-      totals[col]!++
-      slotTotals[slot]!++
+  /** tallies rows, counting the columns past a short row's end as gaps */
+  addRows(rows: readonly string[]) {
+    const { counts, totals, numColumns } = this
+    for (let start = 0; start < numColumns; start += TALLY_BLOCK) {
+      const end = Math.min(start + TALLY_BLOCK, numColumns)
+      for (const row of rows) {
+        const rowEnd = Math.min(row.length, end)
+        for (let col = start; col < rowEnd; col++) {
+          counts[col * SLOTS + slotOf(row.charCodeAt(col))]!++
+        }
+        for (let col = Math.max(rowEnd, start); col < end; col++) {
+          counts[col * SLOTS + DASH]!++
+        }
+      }
     }
-    for (let col = n; col < numColumns; col++) {
-      counts[col * SLOTS + DASH]!++
-      totals[col]!++
+    for (let col = 0; col < numColumns; col++) {
+      totals[col]! += rows.length
     }
-    slotTotals[DASH]! += numColumns - n
   }
 
   add(col: number, letter: string) {
-    const slot = slotOf(letter.charCodeAt(0))
-    this.counts[col * SLOTS + slot]!++
+    this.counts[col * SLOTS + slotOf(letter.charCodeAt(0))]!++
     this.totals[col]!++
-    this.slotTotals[slot]!++
+  }
+
+  /** the counts of the columns left once `hidden`, ascending, are taken out */
+  withoutColumns(hidden: readonly number[]): ColumnCounts {
+    if (hidden.length === 0) {
+      return this
+    }
+    const kept = new ColumnCounts(this.numColumns - hidden.length)
+    let from = 0
+    let to = 0
+    for (const col of [...hidden, this.numColumns]) {
+      kept.counts.set(
+        this.counts.subarray(from * SLOTS, col * SLOTS),
+        to * SLOTS,
+      )
+      kept.totals.set(this.totals.subarray(from, col), to)
+      to += col - from
+      from = col + 1
+    }
+    return kept
   }
 
   total(col: number) {
@@ -145,29 +168,18 @@ export class ColumnCounts {
 
   /** the distinct non-gap letters appearing anywhere in the alignment */
   get lettersPresent() {
-    const letters = new Set<string>()
-    for (let slot = 1; slot < SLOTS; slot++) {
-      if (this.slotTotals[slot]! > 0 && !isGapSlot(slot)) {
-        letters.add(letterOfSlot[slot]!)
+    const seen = new Uint8Array(SLOTS)
+    for (const [i, count] of this.counts.entries()) {
+      if (count > 0) {
+        seen[i % SLOTS] = 1
       }
     }
-    return letters
+    return new Set(
+      letterOfSlot.filter(
+        (_, slot) => slot > 0 && seen[slot] && !isGapSlot(slot),
+      ),
+    )
   }
-}
-
-/** the distinct non-gap letters, case folded, appearing in any of `rows` */
-export function lettersInRows(rows: string[]) {
-  const seen = new Uint8Array(SLOTS)
-  for (const row of rows) {
-    for (let i = 0; i < row.length; i++) {
-      seen[slotOf(row.charCodeAt(i))] = 1
-    }
-  }
-  return new Set(
-    letterOfSlot.filter(
-      (_, slot) => slot > 0 && seen[slot] && !isGapSlot(slot),
-    ),
-  )
 }
 
 export function letterOfResidueSlot(slot: number) {
@@ -190,9 +202,7 @@ export function columnCountsFromRows(
   numColumns = rows.reduce((max, row) => Math.max(max, row.length), 0),
 ) {
   const counts = new ColumnCounts(numColumns)
-  for (const row of rows) {
-    counts.addRow(row)
-  }
+  counts.addRows(rows)
   return counts
 }
 

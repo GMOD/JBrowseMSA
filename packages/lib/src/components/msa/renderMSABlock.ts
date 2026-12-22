@@ -333,8 +333,8 @@ function drawInsertionIndicators({
   xStart: number
   xEnd: number
 }) {
-  const { cellsFilledBy, hideGapsEffective } = model
-  if (!hideGapsEffective) {
+  const { cellsFilledBy, insertionPositions } = model
+  if (insertionPositions.size === 0) {
     return
   }
 

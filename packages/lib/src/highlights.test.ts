@@ -19,6 +19,7 @@ function makeModel(highlights: Record<string, unknown>[]) {
     type: 'MsaView',
     msaFormat: 'fasta',
     data: { msa },
+    hideGaps: false,
     highlights,
   })
   model.setWidth(800)

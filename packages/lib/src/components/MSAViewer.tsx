@@ -76,7 +76,8 @@ export interface MSAViewerProps {
   /** initial per-row pixel height */
   rowHeight?: number
   /**
-   * hide columns at least this percent gaps (default 100, i.e. hide nothing)
+   * hide columns at least this percent gaps (default 100, which hides the
+   * columns holding only gaps)
    */
   allowedGappyness?: number
   /**

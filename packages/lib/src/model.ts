@@ -49,11 +49,7 @@ import {
 import { blockFasta } from './blockFasta.ts'
 import { calculateBlocks } from './calculateBlocks.ts'
 import { clustalXColumnColors } from './clustalX.ts'
-import {
-  columnCountsFromRows,
-  letterOfResidueSlot,
-  lettersInRows,
-} from './columnCounts.ts'
+import { columnCountsFromRows, letterOfResidueSlot } from './columnCounts.ts'
 import { columnStats } from './columnStats.ts'
 import {
   finiteNumber,
@@ -2018,21 +2014,6 @@ function stateModelFactory({
     .views(self => ({
       /**
        * #getter
-       * hideGaps takes effect when a collapse or a focus hides rows, whose
-       * residues leave columns all gaps among the rest, or when
-       * allowedGappyness is under 100
-       */
-      get hideGapsEffective() {
-        return (
-          self.hideGaps &&
-          (self.collapsed.length > 0 ||
-            self.showOnly !== undefined ||
-            self.allowedGappyness < 100)
-        )
-      },
-
-      /**
-       * #getter
        * the marks the alignment panel draws: one over every feature while
        * `marks` is unset, else each `features` record with the height and
        * filters `markProblems` refuses left out
@@ -3061,53 +3042,38 @@ function stateModelFactory({
       },
       /**
        * #getter
-       * the columns `hideGaps` hides, ascending
+       * the columns `hideGaps` hides, ascending: those where at least
+       * `allowedGappyness` percent of the displayed rows with a sequence have
+       * a gap, so at 100 the columns holding only gaps. A collapsed clade and
+       * a tree tip the alignment lacks have no sequence, and are not counted
        */
       get gappyColumns() {
-        const { hideGapsEffective, allowedGappyness } = self
-        if (!hideGapsEffective) {
+        const { hideGaps, allowedGappyness } = self
+        if (!hideGaps) {
           return []
         }
-        const strs = this.leaves
-          .map(leaf => this.MSA?.getRow(leaf.data.name))
-          .filter(notEmpty)
-        if (strs.length === 0) {
-          return []
-        }
-        // ragged input (a3m, hand-edited fasta) can have rows shorter than the
-        // alignment; the widest row of the whole alignment, collapsed rows
-        // included, defines the column count as it does for numColumns, and a
-        // row that stops early counts as gapped for the remainder
-        const numCols = this.MSA?.getWidth() ?? 0
-        const numRows = strs.length
-        const threshold = Math.ceil((allowedGappyness / 100) * numRows)
-        const blankCounts = new Uint32Array(numCols)
-        for (let j = 0; j < numRows; j++) {
-          const str = strs[j]!
-          const rowLength = str.length
-          for (let i = 0; i < numCols; i++) {
-            // bit trick: (code - 45) >>> 0 <= 1 checks for '-' (45) or '.' (46)
-            if (i >= rowLength || (str.charCodeAt(i) - 45) >>> 0 <= 1) {
-              blankCounts[i]!++
-            }
-          }
-        }
+        const numRows = this.rowSequences.length
+        const { fileColumnCounts } = this
+        const threshold = Math.max(
+          1,
+          Math.ceil((allowedGappyness / 100) * numRows),
+        )
         const { keepReferenceColumns, relativeTo } = self
         const reference =
           keepReferenceColumns && relativeTo !== undefined
             ? this.MSA?.getRow(relativeTo)
             : undefined
-        const blanks = []
-        for (let i = 0; i < numCols; i++) {
+        const blanks: number[] = []
+        for (let i = 0; i < fileColumnCounts.numColumns; i++) {
           const kept =
             reference !== undefined &&
             i < reference.length &&
             (reference.charCodeAt(i) - 45) >>> 0 > 1
-          if (!kept && blankCounts[i]! >= threshold) {
+          if (!kept && fileColumnCounts.gapCount(i) >= threshold) {
             blanks.push(i)
           }
         }
-        return blanks
+        return sameGappyColumns(self, blanks)
       },
       /**
        * #getter
@@ -3247,18 +3213,23 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * the residues and gaps of every column of the file over the displayed
+       * rows, hidden columns included. `gappyColumns` reads which columns to
+       * hide from it, so a change of the threshold or the trim counts nothing
+       * again
        */
-      get colStats() {
-        return columnCountsFromRows(this.columns2d, this.numColumns)
+      get fileColumnCounts() {
+        return columnCountsFromRows(
+          this.rowSequences.map(([, seq]) => seq),
+          this.MSA?.getWidth() ?? 0,
+        )
       },
-
       /**
        * #getter
-       * every letter the rows hold, hidden columns included, which a change
-       * of the hidden columns leaves cached
+       * `fileColumnCounts` over the visible columns
        */
-      get rowLetters() {
-        return lettersInRows(this.rowSequences.map(([, seq]) => seq))
+      get colStats() {
+        return this.fileColumnCounts.withoutColumns(this.blanks)
       },
 
       /**
@@ -3268,10 +3239,7 @@ function stateModelFactory({
        * to a few columns keeps the type.
        */
       get sequenceType(): 'dna' | 'rna' | 'amino' {
-        const letters =
-          this.blanks.length === 0
-            ? this.colStats.lettersPresent
-            : this.rowLetters
+        const letters = this.fileColumnCounts.lettersPresent
         // the two-base IUPAC codes keep an ambiguous read nucleotide; the
         // three-base ones (B, D, H, V) are common amino acids, so they don't
         const ambiguous = ['N', 'R', 'Y', 'K', 'M', 'S', 'W']

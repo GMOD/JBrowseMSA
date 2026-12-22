@@ -36,7 +36,7 @@ comment. A type name refers to a section under Types.
 - `colWidth`: `number` — initial per-column pixel width (zoom level)
 - `rowHeight`: `number` — initial per-row pixel height
 - `allowedGappyness`: `number` — hide columns at least this percent gaps
-  (default 100, i.e. hide nothing)
+  (default 100, which hides the columns holding only gaps)
 - `highlightColumns`: `number[]` — alignment columns, 1-based like `highlights`,
   drawn as one `{start, end}` highlight per run of adjacent columns
 - `highlights`: `Highlight[]` — labeled highlights in 1-based inclusive

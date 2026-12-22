@@ -43,6 +43,7 @@ test('a gap cell reports its gap character and no residue', () => {
     type: 'MsaView',
     msaFormat: 'fasta',
     data: { msa: '>a\nA-.C' },
+    hideGaps: false,
   })
   model.setWidth(800)
   expect(model.visibleColToRowLetter('a', 1)).toBe('-')

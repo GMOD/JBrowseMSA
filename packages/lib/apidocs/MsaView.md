@@ -1148,6 +1148,8 @@ colSimilarity: Record<string, string>[]
 
 #### getter: colStats
 
+`fileColumnCounts` over the visible columns
+
 ```ts
 colStats: ColumnCounts
 ```
@@ -1393,6 +1395,16 @@ a zoom or a gap toggle reuses it.
 featureTrackScales: Map<string, { readonly colors: Map<Annotation, { fill: string; stroke: string; }>; readonly labels: Map<Annotation, string> | undefined; readonly scale: SharedScale | undefined; }>
 ```
 
+#### getter: fileColumnCounts
+
+the residues and gaps of every column of the file over the displayed rows,
+hidden columns included. `gappyColumns` reads which columns to hide from it, so
+a change of the threshold or the trim counts nothing again
+
+```ts
+fileColumnCounts: ColumnCounts
+```
+
 #### getter: fillPalette
 
 accession -> fill: segments alternate two shades, a domain takes a mid-light
@@ -1471,7 +1483,10 @@ gapConsensus: string[] | undefined
 
 #### getter: gappyColumns
 
-the columns `hideGaps` hides, ascending
+the columns `hideGaps` hides, ascending: those where at least `allowedGappyness`
+percent of the displayed rows with a sequence have a gap, so at 100 the columns
+holding only gaps. A collapsed clade and a tree tip the alignment lacks have no
+sequence, and are not counted
 
 ```ts
 gappyColumns: number[]
@@ -1493,13 +1508,12 @@ cover the sub-rows
 hiddenMarkWarnings: string[]
 ```
 
-#### getter: hideGapsEffective
+#### getter: hiddenTipIds
 
-hideGaps takes effect when a collapse or a focus hides rows, whose residues
-leave columns all gaps among the rest, or when allowedGappyness is under 100
+the ids in `collapsed` that name a tip, whose row is hidden
 
 ```ts
-hideGapsEffective: boolean
+hiddenTipIds: string[]
 ```
 
 #### getter: hierarchy
@@ -1770,6 +1784,15 @@ one, and a record of another mark draws nothing.
 
 ```ts
 markProblems: MarkProblem[]
+```
+
+#### getter: marksOverPiles
+
+each `overlap` mark drawn after a `pile` mark, with the number of rows both draw
+a feature in. Reads no cell size, so a zoom counts nothing again
+
+```ts
+marksOverPiles: { over: AlignmentMark; piled: AlignmentMark; rows: number; }[]
 ```
 
 #### getter: markStyles
@@ -2183,15 +2206,6 @@ colors read through them as they are
 
 ```ts
 rowIndependentScales: Map<string, SharedScale>
-```
-
-#### getter: rowLetters
-
-every letter the rows hold, hidden columns included, which a change of the
-hidden columns leaves cached
-
-```ts
-rowLetters: Set<string>
 ```
 
 #### getter: rowMap
@@ -2635,6 +2649,14 @@ track's id, which the data may or may not make, nor a `columnTracks` id
 
 ```ts
 unknownTrackWarnings: string[]
+```
+
+#### getter: unmatchedAnnotationWarnings
+
+a note on a GFF none of whose features names a row of the alignment
+
+```ts
+unmatchedAnnotationWarnings: string[]
 ```
 
 #### getter: unreadRowFilters
@@ -3338,8 +3360,9 @@ setConsensusInGaps: (arg: boolean) => void
 #### action: setCurrentAlignment
 
 switch to another alignment of a multi-alignment file (Stockholm). Clears the
-collapsed and rotated node ids, the subtree in focus, the reference row and the
-scroll position, which all refer to the previous alignment
+collapsed and rotated node ids, the subtree in focus, the reference row, the
+selection and the trim to it, the hovered and the clicked cell and the scroll
+position, which all refer to the previous alignment
 
 ```ts
 setCurrentAlignment: (n: number) => void
@@ -3879,9 +3902,19 @@ setTrimToSelection: (arg: boolean) => void
 setWidth: (arg: number) => void
 ```
 
+#### action: showHiddenRows
+
+bring back every row hidden through its tip, leaving the collapsed clades
+collapsed
+
+```ts
+showHiddenRows: () => void
+```
+
 #### action: toggleCollapsed
 
-collapse or un-collapse the subtree rooted at the given tree node id
+collapse or un-collapse the subtree rooted at the given tree node id. A tip's id
+hides its row, which `showHiddenRows` brings back
 
 ```ts
 toggleCollapsed: (node: string) => void

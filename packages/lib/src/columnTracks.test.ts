@@ -20,6 +20,7 @@ function makeModel(columnTracks: ColumnTrackSpec[]) {
     type: 'MsaView',
     msaFormat: 'fasta',
     data: { msa },
+    hideGaps: false,
     columnTracks,
   })
 }
