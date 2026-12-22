@@ -68,7 +68,9 @@ const clustal = new ClustalMSA(clustalContents)
 ### Parsing trees
 
 `parseTree` reads Newick, the tree in an EMF file, or an NCBI BioTreeContainer
-(the ASN.1 BLAST's tree view saves). `parseNewick` reads Newick alone.
+(the ASN.1 BLAST's tree view saves). `parseNewick` reads Newick alone. Both
+throw on Newick whose brackets, commas or quotes do not make a tree, naming the
+place, so a file cut short is an error.
 
 ```typescript
 import { generateNodeIds, parseNewick, parseTree } from 'msa-parsers'

@@ -1,12 +1,15 @@
 import { parseNewick } from '@gmod/newick'
 
+import { checkNewick } from './checkNewick.ts'
+
 import type { NewickNode } from '@gmod/newick'
 
 /**
  * Newick parsing for phylogenetic trees.
  *
- * `postParenNumeric: 'name'` is the whole reason this wrapper exists. A bare
- * number after a `)` is an internal node label in standard Newick -- typically a
+ * Text whose brackets do not match throws (`checkNewick`).
+ *
+ * `postParenNumeric: 'name'` settles how to read a bare number. One after a `)` is an internal node label in standard Newick -- typically a
  * bootstrap support value -- but `@gmod/hclust` reuses that slot for a cluster's
  * merge height, and the parser's default guesses between the two by whether the
  * tree carries any `:` branch length. Everything reaching this package is a
@@ -15,5 +18,6 @@ import type { NewickNode } from '@gmod/newick'
  * would draw a phylogram scaled by support values.
  */
 export default function parse(s: string): NewickNode {
+  checkNewick(s)
   return parseNewick(s, { postParenNumeric: 'name' })
 }
