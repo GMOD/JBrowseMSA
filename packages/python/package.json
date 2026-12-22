@@ -2,7 +2,7 @@
   "name": "jbrowsemsa",
   "description": "The jbrowsemsa notebook widget: react-msaview in JupyterLab, Notebook, VS Code and Colab",
   "private": true,
-  "version": "13.6.2",
+  "version": "13.6.3",
   "type": "module",
   "scripts": {
     "build": "node esbuild.mjs",

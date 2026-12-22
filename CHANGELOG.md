@@ -4,6 +4,12 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.3](https://github.com/GMOD/JBrowseMSA/compare/v13.6.2...v13.6.3) (2026-12-22)
+
+### Chores
+
+- A release publishes jbrowsemsa to PyPI through trusted publishing, and npm and the GitHub release go out if that job fails ([c53a23c](https://github.com/GMOD/JBrowseMSA/commit/c53a23c7c57aec2c68c1d847f444b91f1ec92e8c))
+
 ## [13.6.2](https://github.com/GMOD/JBrowseMSA/compare/v13.6.1...v13.6.2) (2026-12-22)
 
 ### Bug Fixes
