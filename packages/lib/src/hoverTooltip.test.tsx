@@ -143,7 +143,7 @@ test('clicking a leaf label opens the leaf menu', () => {
   expect(menuItems()).toEqual([
     leaf.data.name,
     'More info...',
-    'Collapse subtree',
+    'Hide row',
     'Reroot here',
     'Use as reference row',
   ])

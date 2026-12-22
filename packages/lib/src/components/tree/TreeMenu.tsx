@@ -30,7 +30,6 @@ const TreeMenu = observer(function ({
   const { name, id, leaf } = node
   const isCollapsed = collapsed.includes(id)
   const isRoot = id === model.tree.id
-  const noun = leaf ? 'subtree' : 'clade'
   return (
     <Menu
       anchorReference="anchorPosition"
@@ -68,7 +67,7 @@ const TreeMenu = observer(function ({
           onClose()
         }}
       >
-        {isCollapsed ? `Expand ${noun}` : `Collapse ${noun}`}
+        {leaf ? 'Hide row' : isCollapsed ? 'Expand clade' : 'Collapse clade'}
       </MenuItem>
       {leaf ? null : (
         <MenuItem

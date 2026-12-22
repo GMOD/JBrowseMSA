@@ -178,10 +178,27 @@ function rotateTowards(hier: HierarchyNode, lead: readonly string[]) {
 }
 
 /**
+ * Takes a tip out of the tree under `root`, and each ancestor it leaves with
+ * no children, which has no row to sit at
+ */
+function removeTip(tip: HierarchyNode, root: HierarchyNode) {
+  let node = tip
+  while (node !== root && node.parent?.children) {
+    const { parent } = node
+    const rest = parent.children!.filter(child => child !== node)
+    parent.children = rest
+    if (rest.length > 0) {
+      return
+    }
+    node = parent
+  }
+}
+
+/**
  * The tree with the display transforms applied: leaf counts summed, children
  * put in `order`, then rotated towards the tips `lead` names, and each
  * `rotated` node's reversed, `showOnly` taken as the new root, and each
- * `collapsed` clade folded. The overview builds the same tree without the
+ * `collapsed` clade folded and `collapsed` tip taken out. The overview builds the same tree without the
  * focus, so it shows the focused subtree inside the whole.
  */
 export function buildTreeRoot(
@@ -230,10 +247,8 @@ export function buildTreeRoot(
     if (node) {
       if (node.children) {
         collapse(node)
-      } else if (node.parent?.children) {
-        node.parent.children = node.parent.children.filter(
-          c => c.data.id !== collapsedId,
-        )
+      } else {
+        removeTip(node, hier)
       }
     }
   }

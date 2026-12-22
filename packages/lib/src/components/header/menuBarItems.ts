@@ -249,6 +249,7 @@ export function treeSubMenu(model: MsaViewModel): MenuItem[] {
 }
 
 export function viewMenuItems(model: MsaViewModel): MenuItem[] {
+  const hidden = model.hiddenTipIds.length
   return [
     ...when(canGoTo(model), [
       action('Find row or column…', () => {
@@ -256,6 +257,11 @@ export function viewMenuItems(model: MsaViewModel): MenuItem[] {
       }),
     ]),
     subMenu('Zoom', zoomSubMenu(model)),
+    ...when(hidden > 0, [
+      action(`Show ${hidden} hidden ${hidden === 1 ? 'row' : 'rows'}`, () => {
+        model.showHiddenRows()
+      }),
+    ]),
   ]
 }
 

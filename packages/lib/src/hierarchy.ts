@@ -192,9 +192,11 @@ export function layoutTree<T extends { length?: number }>(
         max = Math.max(max, child.rowMax)
         depthToLeaf = Math.max(depthToLeaf, 1 + child.depthToLeaf)
       }
-      node.row = rowSum / node.children.length
-      node.rowMin = min
-      node.rowMax = max
+      // a root whose every tip is hidden has no children to sit between
+      const empty = node.children.length === 0
+      node.row = empty ? 0 : rowSum / node.children.length
+      node.rowMin = empty ? 0 : min
+      node.rowMax = empty ? 0 : max
       node.depthToLeaf = depthToLeaf
     } else {
       node.rowMin = node.row

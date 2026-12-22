@@ -136,6 +136,9 @@ A branch node's menu also has **Show only this clade**, which narrows the view
 to that subtree: the rows below it are the whole alignment until **Show all
 rows** puts the rest back.
 
+A tip's menu has **Hide row**, and **View → Show hidden rows** brings back every
+row hidden that way.
+
 **Rotate clade** swaps the clades below a branch node, the way ggtree's `rotate`
 does, and the alignment rows move with the tips. A second click puts them back,
 and **Settings → Tree → Order → Undo rotations** clears every rotation. The same

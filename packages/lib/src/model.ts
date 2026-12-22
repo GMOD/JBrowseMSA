@@ -1655,7 +1655,8 @@ function stateModelFactory({
 
       /**
        * #action
-       * collapse or un-collapse the subtree rooted at the given tree node id
+       * collapse or un-collapse the subtree rooted at the given tree node id. A
+       * tip's id hides its row, which `showHiddenRows` brings back
        */
       toggleCollapsed(node: string) {
         if (self.collapsed.includes(node)) {
@@ -2621,6 +2622,20 @@ function stateModelFactory({
        */
       get treeTips() {
         return treeTips(this.tree)
+      },
+      /**
+       * #getter
+       * the ids in `collapsed` that name a tip, whose row is hidden
+       */
+      get hiddenTipIds(): string[] {
+        const collapsed = new Set(self.collapsed)
+        return collapsed.size === 0
+          ? []
+          : preorder(this.tree)
+              .filter(
+                node => node.children.length === 0 && collapsed.has(node.id),
+              )
+              .map(node => node.id)
       },
       /**
        * #getter
@@ -4879,6 +4894,16 @@ function stateModelFactory({
             ],
           })
         }
+      },
+
+      /**
+       * #action
+       * bring back every row hidden through its tip, leaving the collapsed
+       * clades collapsed
+       */
+      showHiddenRows() {
+        const tips = new Set(self.hiddenTipIds)
+        self.collapsed.replace(self.collapsed.filter(id => !tips.has(id)))
       },
 
       /**

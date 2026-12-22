@@ -1,36 +1,17 @@
 import { describe, expect, test } from 'vitest'
 
-import { collapse, find, hierarchy, leaves, sort, sum } from './hierarchy.ts'
+import { layoutTree, leaves } from './hierarchy.ts'
+import { buildTreeRoot } from './treeDisplay.ts'
 
 import type { NodeWithIds } from './types.ts'
 
 function buildRoot(tree: NodeWithIds, collapsed: string[], showOnly?: string) {
-  let hier = hierarchy(tree, d => d.children)
-  sum(hier, d => (d.children.length > 0 ? 0 : 1))
-  sort(hier, (a, b) => (a.data.length ?? 1) - (b.data.length ?? 1))
-
-  if (showOnly) {
-    const res = find(hier, n => n.data.id === showOnly)
-    if (res) {
-      hier = res
-    }
-  }
-
-  for (const collapsedId of collapsed) {
-    const node = find(hier, n => n.data.id === collapsedId)
-    if (!node) {
-      continue
-    }
-    if (node.children) {
-      collapse(node)
-    } else if (node.parent?.children) {
-      node.parent.children = node.parent.children.filter(
-        c => c.data.id !== collapsedId,
-      )
-    }
-  }
-
-  return hier
+  return buildTreeRoot(tree, {
+    collapsed,
+    rotated: [],
+    order: 'branchLength',
+    showOnly,
+  })
 }
 
 function simpleTree(): NodeWithIds {
@@ -58,7 +39,7 @@ function simpleTree(): NodeWithIds {
   }
 }
 
-describe('collapse logic (mirrors model.root getter)', () => {
+describe('collapse', () => {
   test('no collapsed nodes returns all leaves', () => {
     const root = buildRoot(simpleTree(), [])
     expect(leaves(root).map(n => n.data.name)).toEqual([
@@ -111,5 +92,26 @@ describe('collapse logic (mirrors model.root getter)', () => {
   test('showOnly + collapse within subtree', () => {
     const root = buildRoot(simpleTree(), ['seq3'], 'clade2')
     expect(leaves(root).map(n => n.data.name)).toEqual(['seq4'])
+  })
+
+  test('hiding every tip of a clade takes the clade out, so the rest keeps its rows', () => {
+    const root = buildRoot(simpleTree(), ['seq1', 'seq2'])
+    expect(leaves(root).map(n => n.data.name)).toEqual(['seq3', 'seq4'])
+    const layout = layoutTree(root, { rowHeight: 10, treeWidth: 100 })
+    expect(layout.root.x).toBe(10)
+    expect([layout.root.xMin, layout.root.xMax]).toEqual([5, 15])
+  })
+
+  test('hiding every tip leaves a root with no rows', () => {
+    for (const showOnly of [undefined, 'clade2']) {
+      const root = buildRoot(
+        simpleTree(),
+        ['seq1', 'seq2', 'seq3', 'seq4'],
+        showOnly,
+      )
+      const layout = layoutTree(root, { rowHeight: 10, treeWidth: 100 })
+      expect(layout.leaves).toEqual([])
+      expect(layout.root.x).toBe(0)
+    }
   })
 })
