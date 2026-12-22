@@ -1637,8 +1637,9 @@ function stateModelFactory({
        * #action
        * switch to another alignment of a multi-alignment file (Stockholm).
        * Clears the collapsed and rotated node ids, the subtree in focus, the
-       * reference row and the scroll position, which all refer to the
-       * previous alignment
+       * reference row, the selection and the trim to it, the hovered and the
+       * clicked cell and the scroll position, which all refer to the previous
+       * alignment
        */
       setCurrentAlignment(n: number) {
         if (n === self.currentAlignment) {
@@ -1648,6 +1649,9 @@ function stateModelFactory({
           self.currentAlignment = n
           this.clearNodeState()
           this.drawRelativeTo(undefined)
+          this.clearSelection()
+          this.setMousePos()
+          this.setMouseClickPos()
           self.scrollX = 0
           self.scrollY = 0
         })
