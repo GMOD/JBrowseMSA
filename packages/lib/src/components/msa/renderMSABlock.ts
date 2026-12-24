@@ -159,6 +159,8 @@ function drawTilesAndText({
 
   const fillsCells = cellsFilledBy !== 'none'
   const tiles = drawTiles && fillsCells
+  // with no wash under a match, a `.` gap would read as the dot of one
+  const dotIsMatch = !!referenceSeq && !tiles
   const paintTiles = tiles && !rasterTiles && pass === 'tiles'
   const letters = lettersOn && pass === 'letters'
   if (paintTiles || letters) {
@@ -254,7 +256,9 @@ function drawTilesAndText({
             ctx.fillText(
               (isMatchingReference && !isGap(letter)) || isMatchingConsensus
                 ? '.'
-                : letter,
+                : dotIsMatch && letter === '.'
+                  ? '-'
+                  : letter,
               x + halfColWidth,
               textY,
             )

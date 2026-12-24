@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import stateModelFactory from '../../model.ts'
 import { renderMSABlock } from './renderMSABlock.ts'
 
+import type { Residues } from '../../residues.ts'
 import type { RenderCtx } from '../renderCtx.ts'
 
 const theme = createJBrowseTheme()
@@ -18,12 +19,15 @@ const msa = [
   '>deletion\nA--GT',
 ].join('\n')
 
-function drawCells() {
+function drawCells({
+  residues = { encoding: { fill: { field: 'letter' } } },
+  gff,
+}: { residues?: Residues; gff?: string } = {}) {
   const model = stateModelFactory().create({
     type: 'MsaView',
-    data: { msa },
+    data: { msa, gff },
     relativeTo: 'ref',
-    residues: { encoding: { fill: { field: 'letter' } } },
+    residues,
   })
   model.setWidth(800)
   model.setColWidth(20)
@@ -73,4 +77,19 @@ test('reading down a reference gap column tells spanning, carrying and absent ro
 
 test('a deletion under a reference residue keeps its gap', () => {
   expect(drawCells()('deletion', 1)).toEqual({ tile: background, text: '-' })
+})
+
+test('a dot gap reads apart from a match where no wash marks the match', () => {
+  const modes = {
+    'letter colors': drawCells({ residues: { encoding: { color: {} } } }),
+    domains: drawCells({
+      residues: {},
+      gff: 'ref\t.\tdomain\t1\t2\t.\t+\t.\tName=d1',
+    }),
+  }
+  for (const [mode, cell] of Object.entries(modes)) {
+    expect([mode, cell('spans', 1)?.tile]).toEqual([mode, undefined])
+    expect([mode, cell('spans', 1)?.text]).toEqual([mode, '.'])
+    expect([mode, cell('absent', 1)?.text]).toEqual([mode, '-'])
+  }
 })
