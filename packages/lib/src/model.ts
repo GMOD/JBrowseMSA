@@ -2480,15 +2480,44 @@ function stateModelFactory({
        * no row is left unapplied, and `dataWarnings` names it.
        */
       get arrangedTree(): NodeWithIds {
-        const tree = this.filteredTree ?? this.tree
-        return tree.noTree
-          ? arrangeRows(
-              tree,
-              name => this.rowDataOf(name),
-              self.rowAxis.sort,
-              self.facet,
+        return arrangeRows(
+          this.filteredTree ?? this.tree,
+          name => this.rowDataOf(name),
+          self.rowAxis.sort,
+          self.facet,
+        )
+      },
+
+      /**
+       * #getter
+       * the tip orders a `range` clade counts its `tips` in: every tip as the
+       * whole tree draws them, collapsed, hidden and out of focus included,
+       * and under `rows.filter` the tips it keeps too
+       */
+      get rangeTipOrders(): string[][] {
+        const whole = arrangeRows(
+          this.tree,
+          name => this.rowDataOf(name),
+          self.rowAxis.sort,
+          self.facet,
+        )
+        const filtered = this.filteredTree
+        const trees =
+          filtered && filtered !== this.tree
+            ? [whole, this.arrangedTree]
+            : [whole]
+        return self.clades.some(clade => clade.range)
+          ? trees.map(t =>
+              leaves(
+                buildTreeRoot(t, {
+                  collapsed: [],
+                  rotated: self.rotated,
+                  order: self.treeOrder,
+                  lead: this.treeLeadRows,
+                }),
+              ).map(leaf => leaf.data.name),
             )
-          : tree
+          : []
       },
 
       /**
@@ -2571,10 +2600,17 @@ function stateModelFactory({
           ? noClades
           : [
               ...(self.clades.length > 0
-                ? resolveClades(self.clades, this.treeHierarchy, this.root)
+                ? resolveClades(
+                    self.clades,
+                    this.treeHierarchy,
+                    this.root,
+                    this.rangeTipOrders,
+                  )
                 : []),
               ...(facet.length > 0
-                ? resolveClades(facet, this.arrangedHierarchy, this.root)
+                ? resolveClades(facet, this.arrangedHierarchy, this.root, [
+                    tipNames(this.arrangedTree),
+                  ])
                 : []),
             ]
       },
@@ -2888,7 +2924,12 @@ function stateModelFactory({
         const layout = this.treeOverviewLayout
         const marked = self.clades.filter(clade => clade.mark !== undefined)
         return layout && marked.length > 0
-          ? resolveClades(marked, this.treeHierarchy, layout.root)
+          ? resolveClades(
+              marked,
+              this.treeHierarchy,
+              layout.root,
+              this.rangeTipOrders,
+            )
           : noClades
       },
 

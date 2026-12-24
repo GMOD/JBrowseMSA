@@ -206,7 +206,8 @@ export function bandOrder(values: Iterable<string>, listed: string[] = []) {
  * A tree with no branches, the rows as the root's children: the rows `sort`
  * names first, in its order, then the rest in the order its field keys give,
  * all stacked into the facet's bands. Each band keeps that order, and a sort
- * is stable, so rows that tie keep the file's order.
+ * is stable, so rows that tie keep the file's order. A tree with branches
+ * keeps its own order.
  */
 export function arrangeRows(
   tree: NodeWithIds,
@@ -214,6 +215,9 @@ export function arrangeRows(
   sort: readonly RowSort[] = [],
   facet?: RowFacet,
 ) {
+  if (!tree.noTree) {
+    return tree
+  }
   const byLead = compareByLead(leadRows(sort))
   const byKeys = compareBySort(sortKeys(sort), fields)
   const sorted =
@@ -279,7 +283,7 @@ export function facetClades(
   })
 }
 
-/** the names of a tree's tips, in the order the file gives them */
+/** the names of a tree's tips, from the file's last to its first */
 export function tipNames(tree: NodeWithIds) {
   return preorder(tree)
     .filter(node => node.children.length === 0)

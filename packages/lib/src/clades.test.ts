@@ -349,3 +349,72 @@ test('the bracket gutter holds still across a zoom and a focus', () => {
   expect(model.cladeGutterWidth).toBe(gutter)
   expect(model.effectiveTreeAreaWidth).toBe(area)
 })
+
+test('a run of tips keeps its mark on the rows left by a hidden row or a focus', () => {
+  const model = makeModel([
+    { range: ['B', 'D'], tips: 3, mark: 'band' },
+    { range: ['A', 'D'], tips: 3, mark: 'band' },
+  ])
+  const rows = () => model.resolvedClades.map(c => c.rows)
+  const tip = (name: string) =>
+    model.leaves.find(l => l.data.name === name)!.data.id
+  expect(rows()).toEqual([[1, 3]])
+  model.setOverviewShown(true)
+  model.toggleCollapsed(tip('C'))
+  expect(rows()).toEqual([[1, 2]])
+  expect(model.treeOverviewClades.map(c => c.rows)).toEqual([[1, 2]])
+  model.toggleCollapsed(tip('B'))
+  expect(rows()).toEqual([[1, 1]])
+  model.toggleCollapsed(tip('D'))
+  expect(rows()).toEqual([])
+  model.showHiddenRows()
+  model.setShowOnly(
+    model.leaves.find(l => l.data.name === 'C')!.parent!.data.id,
+  )
+  expect(rows()).toEqual([[0, 1]])
+})
+
+test('a facet band keeps its bracket when one of its rows is hidden', () => {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    data: {
+      msa,
+      treeMetadata: JSON.stringify({
+        A: { host: 'x' },
+        B: { host: 'x' },
+        C: { host: 'x' },
+        D: { host: 'y' },
+      }),
+    },
+    facet: { field: 'host' },
+  })
+  model.setWidth(800)
+  const bands = () => model.resolvedClades.map(c => [c.label, c.rows])
+  model.toggleCollapsed(model.leaves[0]!.data.id)
+  expect(bands()).toEqual([
+    ['x', [0, 1]],
+    ['y', [2, 2]],
+  ])
+})
+
+test('a run of tips keeps its mark when rows.filter drops a row inside it', () => {
+  for (const treeText of ['', tree]) {
+    for (const tips of [4, 3]) {
+      const model = MSAModelF().create({
+        type: 'MsaView',
+        msaFormat: 'fasta',
+        data: {
+          msa,
+          tree: treeText,
+          treeMetadata: JSON.stringify({ B: { drop: 'yes' } }),
+        },
+        clades: [{ range: ['A', 'D'], tips, mark: 'bracket' }],
+        rows: { filter: [{ field: 'drop', valid: false }] },
+      })
+      model.setWidth(800)
+      expect(model.rowNames).toEqual(['A', 'C', 'D'])
+      expect(model.resolvedClades.map(c => c.rows)).toEqual([[0, 2]])
+    }
+  }
+})

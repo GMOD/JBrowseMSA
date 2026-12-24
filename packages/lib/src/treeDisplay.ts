@@ -34,11 +34,12 @@ function pushReversed(stack: HierarchyNode[], nodes: HierarchyNode[]) {
 }
 
 /**
- * Each tip of the full tree in the order the tree draws it, with the on-screen
- * row that shows it: its own, or the row of the collapsed node standing for it
+ * The on-screen row that shows each tip, in the order the tree draws them: its
+ * own, or the row of the collapsed node standing for it. A hidden tip, or one
+ * out of focus, has none.
  */
 function tipRows(root: HierarchyNode) {
-  const rows = new Map<string, { order: number; row: number }>()
+  const rows = new Map<string, number>()
   let row = 0
   const stack = [root]
   while (stack.length > 0) {
@@ -53,7 +54,7 @@ function tipRows(root: HierarchyNode) {
         if (kids?.length) {
           pushReversed(hidden, kids)
         } else {
-          rows.set(tip.data.name, { order: rows.size, row })
+          rows.set(tip.data.name, row)
         }
       }
       row++
@@ -62,69 +63,85 @@ function tipRows(root: HierarchyNode) {
   return rows
 }
 
-/**
- * The rows a clade covers and the node an `mrca` names, or undefined when the
- * clade does not resolve: a tip name the tree does not have or has twice, or a
- * leaf count `tips` disagrees with. A `range` counts its tips in the order
- * `tips` gives them, so a collapsed clade inside it counts every leaf it
- * stands for. `index` is the memoized leaf pass over the tree.
- */
-function cladeRows(
-  clade: Clade,
-  root: HierarchyNode,
-  index: Map<string, HierarchyNode | undefined>,
-  tips: Map<string, { order: number; row: number }>,
-): { rows: [number, number]; nodeId?: string } | undefined {
-  if (clade.range) {
-    const [a, b] = clade.range.map(name =>
-      index.get(name) ? tips.get(name) : undefined,
-    )
-    if (a === undefined || b === undefined) {
-      return undefined
-    }
-    const [first, last] = a.order <= b.order ? [a, b] : [b, a]
-    return last.order - first.order + 1 === clade.tips
-      ? { rows: [first.row, last.row] }
-      : undefined
-  }
-  const node = clade.mrca ? mrca(root, clade.mrca, index) : undefined
-  if (!node) {
-    return undefined
-  }
-  const nodeTips = leaves(node)
-  if (nodeTips.length !== clade.tips) {
-    return undefined
-  }
+/** the first and last rows showing any of `names`, undefined where none does */
+function rowSpan(
+  names: string[],
+  rowOf: Map<string, number>,
+): [number, number] | undefined {
   let first = Infinity
   let last = -Infinity
-  for (const tip of nodeTips) {
-    const row = tips.get(tip.data.name)?.row
+  for (const name of names) {
+    const row = rowOf.get(name)
     if (row !== undefined) {
       first = Math.min(first, row)
       last = Math.max(last, row)
     }
   }
-  return first <= last
-    ? { rows: [first, last], nodeId: node.data.id }
-    : undefined
+  return first <= last ? [first, last] : undefined
+}
+
+/** the names of `order` from one of two to the other, none where it lacks one */
+function runBetween(order: string[], ends: [string, string]) {
+  const [a, b] = ends.map(name => order.indexOf(name)).toSorted((x, y) => x - y)
+  return a === undefined || b === undefined || a === -1
+    ? []
+    : order.slice(a, b + 1)
+}
+
+/**
+ * The rows a clade covers and the node an `mrca` names, or undefined when the
+ * clade does not resolve: a tip name the tree does not have or has twice, or a
+ * leaf count `tips` disagrees with. A `range` counts its tips in one of
+ * `orders`, which list them whether or not a row shows them, so a collapsed
+ * clade, a hidden row and a tip out of focus all count. `index` is the memoized
+ * leaf pass over the tree.
+ */
+function cladeRows(
+  clade: Clade,
+  root: HierarchyNode,
+  index: Map<string, HierarchyNode | undefined>,
+  orders: string[][],
+  rowOf: Map<string, number>,
+): { rows: [number, number]; nodeId?: string } | undefined {
+  if (clade.range) {
+    const { range, tips } = clade
+    const run = range.every(name => index.get(name))
+      ? orders
+          .map(order => runBetween(order, range))
+          .find(names => names.length === tips)
+      : undefined
+    const rows = run && rowSpan(run, rowOf)
+    return rows && { rows }
+  }
+  const node = clade.mrca ? mrca(root, clade.mrca, index) : undefined
+  if (!node) {
+    return undefined
+  }
+  const nodeTips = leaves(node).map(tip => tip.data.name)
+  const rows =
+    nodeTips.length === clade.tips ? rowSpan(nodeTips, rowOf) : undefined
+  return rows && { rows, nodeId: node.data.id }
 }
 
 /**
  * Every clade that resolves, with its fill color settled, against the rows of
  * `displayed`, the tree as drawn. The tree panel resolves against the
  * displayed rows and the overview against its own, so both take the tree they
- * draw. A `range` record names no node, so its `op`, which needs one, drops,
+ * draw. A `range` counts its tips in any of `orders`, by default the order the
+ * rows of `displayed` give. A `range` record names no node, so its `op`, which needs one, drops,
  * and a record left with neither a mark nor an op drops with it.
  */
 export function resolveClades(
   clades: Clade[],
   root: HierarchyNode,
   displayed: HierarchyNode,
+  orders?: string[][],
 ): ResolvedClade[] {
   const index = leafIndex(root)
-  const tips = tipRows(displayed)
+  const rowOf = tipRows(displayed)
+  const counted = orders ?? [[...rowOf.keys()]]
   return clades.flatMap(clade => {
-    const resolved = cladeRows(clade, root, index, tips)
+    const resolved = cladeRows(clade, root, index, counted, rowOf)
     const op = resolved?.nodeId === undefined ? undefined : clade.op
     return resolved && (clade.mark !== undefined || op !== undefined)
       ? [
