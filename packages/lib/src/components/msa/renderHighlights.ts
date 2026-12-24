@@ -1,4 +1,5 @@
 import { setFontFamily, setFontSize } from '../../setFontSize.ts'
+import { withAlpha } from '../../util.ts'
 import {
   highlightHoverWash,
   referenceBorder,
@@ -16,9 +17,11 @@ import type { Theme } from '@mui/material'
 
 // a fill plus a solid border; the hover wash alone is invisible over clustalx
 // coloring
-const highlightFill = 'rgba(255,140,0,0.28)'
+const highlightAlpha = 0.28
+const highlightRowAlpha = 0.18
+const highlightFill = `rgba(255,140,0,${highlightAlpha})`
 const highlightBorder = 'rgba(210,90,0,0.95)'
-const highlightRowFill = 'rgba(255,140,0,0.18)'
+const highlightRowFill = `rgba(255,140,0,${highlightRowAlpha})`
 
 const labelFontSize = 11
 const labelPad = 3
@@ -172,7 +175,9 @@ export function renderRowWashes(
     renderReferenceRow(area, model)
   }
   for (const { rowIndices, color } of resolvedHighlights) {
-    ctx.fillStyle = color ?? highlightRowFill
+    ctx.fillStyle = color
+      ? withAlpha(color, highlightRowAlpha)
+      : highlightRowFill
     fillRowRuns(area, rowRuns(rowIndices))
   }
 }
@@ -257,7 +262,7 @@ export function renderHighlights({
       continue
     }
     ctx.lineWidth = 2
-    ctx.fillStyle = color ?? highlightFill
+    ctx.fillStyle = color ? withAlpha(color, highlightAlpha) : highlightFill
     ctx.fillRect(x, 0, spanWidth, height)
     ctx.strokeStyle = color ?? highlightBorder
     ctx.strokeRect(x, 0, spanWidth, height)

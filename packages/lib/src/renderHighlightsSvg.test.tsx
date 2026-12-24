@@ -84,7 +84,9 @@ test('a row set tints the row in the tree and the alignment', async () => {
   ])
   const { rowHeight, effectiveTreeAreaWidth, totalWidth } = model
   const tints = rects(svg).filter(
-    r => r.includes('rgb(7, 7, 7)') && r.includes(`y="${2 * rowHeight}"`),
+    r =>
+      r.includes('fill="#070707" fill-opacity="0.18"') &&
+      r.includes(`y="${2 * rowHeight}"`),
   )
   expect(tints.map(r => /width="([^"]+)"/.exec(r)?.[1])).toEqual(
     expect.arrayContaining([`${effectiveTreeAreaWidth}`, `${totalWidth}`]),

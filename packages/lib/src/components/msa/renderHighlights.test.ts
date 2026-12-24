@@ -94,8 +94,31 @@ test('a row highlight draws only in the blocks holding that row', () => {
       y: 30 * rowHeight - 600,
       width: 500,
       height: rowHeight,
-      fill: 'rgb(7, 7, 7)',
+      fill: 'rgba(7, 7, 7, 0.18)',
     },
+  ])
+})
+
+test('a highlight color with an alpha of its own keeps it, one without is faint', () => {
+  const fills = (color: string) =>
+    drawBlock(
+      modelWith({
+        highlights: [
+          { rows: ['seq0'], color },
+          { start: 1, end: 2, color },
+        ],
+      }),
+      { offsetY: 0, height: 200 },
+    ).map(r => r.fill)
+  expect(fills('#ff0000')).toEqual([
+    'rgba(255, 0, 0, 0.18)',
+    'rgba(255, 0, 0, 0.28)',
+  ])
+  const oklch = 'oklch(0.7 0.15 30)'
+  expect(fills(oklch)).toEqual([oklch, oklch])
+  expect(fills('rgba(255, 0, 0, 0.5)')).toEqual([
+    'rgba(255, 0, 0, 0.5)',
+    'rgba(255, 0, 0, 0.5)',
   ])
 })
 

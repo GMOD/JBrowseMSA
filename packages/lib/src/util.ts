@@ -32,10 +32,12 @@ export function adjustColorForContrast(color: string, bg: string): string {
 
 // a wash over the alignment or the tree: a color carrying its own alpha draws
 // at that alpha, and one with none takes `alpha` so the marks under it stay
-// readable
+// readable. A color colord cannot read, such as oklch(), draws as given
 export function withAlpha(color: string, alpha: number) {
   const parsed = colord(color)
-  return parsed.alpha() === 1 ? parsed.alpha(alpha).toRgbString() : color
+  return parsed.isValid() && parsed.alpha() === 1
+    ? parsed.alpha(alpha).toRgbString()
+    : color
 }
 
 export function outlineColor(fill: string) {

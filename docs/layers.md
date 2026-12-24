@@ -370,7 +370,8 @@ React: `model.toggleTrack(id)`, `model.setTracksShown(ids, shown)` and
 
 A labeled band over a column range or a residue range, or a tint over a set of
 rows. `label` and `color` are optional; `color` is any CSS color and paints the
-band, its border, or the row tint.
+band, its border, or the row tint. A color carrying no alpha of its own fills a
+band at 28% opacity and a row tint at 18%, so the residues stay readable.
 
 [![](media/layers-highlights.png)][live-layers-highlights]
 
