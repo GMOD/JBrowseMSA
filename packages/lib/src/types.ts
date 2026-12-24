@@ -167,14 +167,14 @@ export interface ColumnTrackEncoding {
 
 // a track supplied as data in the snapshot rather than computed from the
 // alignment. `values` index alignment columns, or the 1-based residues of
-// `row` when it names one: a number each on a bar or rect, a character each
+// `row` when it names one: a number each on a bar or rect, or null for none, a character each
 // of a string on a text track. `arcs` (link) name two such positions each, and
 // `features` (features) the two ends of a span.
 export interface ColumnTrackSpec {
   id: string
   name: string
   mark: 'bar' | 'rect' | 'text' | 'link' | 'features'
-  values?: number[] | string
+  values?: (number | null)[] | string
   arcs?: ArcSpec[]
   features?: SpanSpec[]
   encoding?: ColumnTrackEncoding

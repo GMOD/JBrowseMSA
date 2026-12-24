@@ -70,7 +70,7 @@ through unchanged.
 | `region: "170-290"`        | `{row, start: 170, end: 290}`                                                                   |
 | a column track's `id`      | from `name` when absent, "ClinVar pathogenic" giving `clinvar-pathogenic`, numbered if taken    |
 | a column track's `mark`    | `bar` for a list of `values`, `text` for a string, `link` for `arcs`, `features` for `features` |
-| a column track's `start`   | the position its `values` begins at, so leading zeros or blanks stay out of the link            |
+| a column track's `start`   | the position its `values` begins at, so the positions before it, which draw nothing, stay out   |
 | a column track's `color`   | `encoding.color: {value}`, whatever the track's `mark`; beside `encoding.color` the spec throws |
 
 Without `query`, the same highlight forms are alignment columns and a single one

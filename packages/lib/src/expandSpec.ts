@@ -131,13 +131,13 @@ function markOf(track: Record<string, unknown>, name: string) {
   )
 }
 
-/** `values` with `pad` blanks or zeros before it, for a track starting past position 1 */
+/** `values` with `pad` blanks, or nulls for numbers, before it, for a track starting past position 1 */
 function padded(values: unknown, pad: number) {
   const list: unknown[] = Array.isArray(values) ? values : []
   return typeof values === 'string'
     ? ' '.repeat(pad) + values
     : Array.isArray(values)
-      ? [...Array<number>(pad).fill(0), ...list]
+      ? [...Array<null>(pad).fill(null), ...list]
       : values
 }
 

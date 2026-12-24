@@ -193,7 +193,7 @@ test('start pads the positions before it', () => {
       ],
     }).columnTracks,
   ).toMatchObject([
-    { mark: 'bar', values: [0, 0, 7, 8] },
+    { mark: 'bar', values: [null, null, 7, 8] },
     { mark: 'text', values: ' X' },
   ])
 })
@@ -253,4 +253,31 @@ test("a column track's color is shorthand the model reads into the color object 
       encoding: { color: { value: 'blue' } },
     },
   ])
+})
+
+test('a track starting past position 1 has no value before it', () => {
+  const values = [70, 80, 99]
+  const encoding = { color: { scale: { type: 'linear' as const } } }
+  const model = stateModelFactory().create({
+    type: 'MsaView',
+    ...expandSpec({
+      msa: '>a\nACDEF\n>b\nACDEF\n',
+      columnTracks: [
+        { name: 'cells', mark: 'rect', start: 3, values, encoding },
+        { name: 'bars', mark: 'bar', start: 3, values, encoding },
+      ],
+    }),
+  })
+  for (const id of ['cells', 'bars']) {
+    expect(model.columnTrackContent.get(id)?.raw).toEqual([
+      undefined,
+      undefined,
+      ...values,
+    ])
+    expect(model.columnTrackColors.get(id)?.columns?.slice(0, 3)).toEqual([
+      undefined,
+      undefined,
+      '#440154',
+    ])
+  }
 })

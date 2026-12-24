@@ -73,7 +73,7 @@ test('?data= takes the shorthand expandSpec reads', async () => {
     id: 'score',
     mark: 'bar',
     row: 'human',
-    values: [0, 1, 0.5],
+    values: [null, 1, 0.5],
   })
 })
 
