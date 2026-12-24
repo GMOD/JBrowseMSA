@@ -197,6 +197,5 @@ export function formatEnd(n: number) {
   if (Math.abs(n) >= 100) {
     return n.toFixed(0)
   }
-  const s = n.toPrecision(3)
-  return s.includes('.') ? s.replace(/\.?0+$/, '') : s
+  return String(Number(n.toPrecision(3)))
 }

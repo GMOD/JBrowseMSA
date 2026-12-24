@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { quantileExtent, rampMidT } from './colorRamp.ts'
+import { formatEnd, quantileExtent, rampMidT } from './colorRamp.ts'
 import { MIN_LEGEND_ITEMS, legendEntries } from './legendSpec.ts'
 import { colorProblems } from './scaleProblems.ts'
 import {
@@ -309,4 +309,22 @@ test("scale.names names a ramp's two ends, and a third is a problem", () => {
       p => p.rule,
     ),
   ).toEqual(['names-domain'])
+})
+
+test('a ramp end prints its whole exponent', () => {
+  expect([1e-30, 2e-10, 1.25e-7, -3e-20].map(formatEnd)).toEqual([
+    '1e-30',
+    '2e-10',
+    '1.25e-7',
+    '-3e-20',
+  ])
+  expect([0, 0.5, 0.0123, 1.2, 40, 99.96, 1234.5].map(formatEnd)).toEqual([
+    '0',
+    '0.5',
+    '0.0123',
+    '1.2',
+    '40',
+    '100',
+    '1235',
+  ])
 })
