@@ -498,9 +498,6 @@ function unhiddenColorOf(
     : colorOf
 }
 
-// seqPos -> column indexes per row, keyed on the parse so they are garbage
-// collected with it. A computed would rebuild every row's index when read
-// outside a reactive context.
 // Newick tools write a colon in a name as an underscore, so a tree's row
 // `chr1_100-200` is the GFF's `chr1:100-200`, as FastaMSA.getRow resolves it
 function annotationRowName(
@@ -547,6 +544,9 @@ function rowIndependentScaleUse(
   }
 }
 
+// seqPos -> column indexes per row, keyed on the parse so they are garbage
+// collected with it. A computed would rebuild every row's index when read
+// outside a reactive context.
 const seqPosIndexCache = new WeakMap<object, Map<string, Int32Array>>()
 
 const inlineAnnotationCache = new WeakMap<object, Annotation[]>()
@@ -2067,13 +2067,7 @@ function stateModelFactory({
                       ]
                     : []
                   : panel.encoding.color
-                    ? [
-                        {
-                          record: `rowPanels[${i}].encoding.color`,
-                          channel: panel.encoding.color,
-                          table: 'rows',
-                        },
-                      ]
+                    ? [{ record, channel: panel.encoding.color, table: 'rows' }]
                     : []
             },
           ),

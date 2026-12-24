@@ -2,6 +2,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 
 import { liftSnapshot, liftedKeys } from './liftSpellings.ts'
 import { facetOf } from './rowTransform.ts'
+import { consecutiveRuns } from './util.ts'
 
 import type { MSAViewerProps } from './components/MSAViewer.tsx'
 import type { Residues } from './residues.ts'
@@ -21,17 +22,9 @@ import type {
  * adjacent 1-based alignment columns
  */
 export function columnHighlights(columns: number[] = []) {
-  const sorted = [...new Set(columns)].toSorted((a, b) => a - b)
-  const runs: { start: number; end: number }[] = []
-  for (const column of sorted) {
-    const last = runs.at(-1)
-    if (last?.end === column - 1) {
-      last.end = column
-    } else {
-      runs.push({ start: column, end: column })
-    }
-  }
-  return runs
+  return consecutiveRuns(columns.toSorted((a, b) => a - b)).map(
+    ([start, end]) => ({ start, end }),
+  )
 }
 
 export function viewerHighlights({
