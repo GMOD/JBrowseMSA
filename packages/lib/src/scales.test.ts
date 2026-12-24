@@ -181,3 +181,14 @@ test('hue, and 11.x ggplot, name the default hue palette with no problem', () =>
   expect(colorProblems({ scale: { scheme: 'hue' } })).toEqual([])
   expect(colorProblems({ scale: { scheme: 'ggplot' } })).toEqual([])
 })
+
+test('values in exponent form order by their number, and names shaped like one as text', () => {
+  expect(
+    ['0.5', '1e-7', '0.01', '3E+2', '1e-300'].toSorted(compareGroupKeys),
+  ).toEqual(['1e-300', '1e-7', '0.01', '0.5', '3E+2'])
+  expect(['2e10', '1e9', '40'].toSorted(compareGroupKeys)).toEqual([
+    '40',
+    '1e9',
+    '2e10',
+  ])
+})

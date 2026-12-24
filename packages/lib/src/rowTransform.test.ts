@@ -433,3 +433,20 @@ test('sequences left out for repeating a name are named', () => {
   ])
   expect(warnings('>a\nACDE\n>b\nACDF\n')).toEqual([['a', 'b'], []])
 })
+
+test('rows.sort orders exponents by value', () => {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    data: {
+      msa: '>a\nAC\n>b\nAC\n>c\nAC',
+      treeMetadata: JSON.stringify({
+        a: { e: 0.5 },
+        b: { e: 1e-7 },
+        c: { e: 0.01 },
+      }),
+    },
+    rows: { sort: [{ field: 'e' }] },
+  })
+  expect(model.rowNames).toEqual(['b', 'c', 'a'])
+})

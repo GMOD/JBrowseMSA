@@ -1,7 +1,10 @@
 // copied from jbrowse-components packages/core/src/util/groupKeys.ts, which
-// @jbrowse/core 5.0.0-beta.9 ships but the hosts the plugin runs on do not
+// @jbrowse/core 5.0.0-beta.9 ships but the hosts the plugin runs on do not, with
+// the exponent of NUMERIC added here
 
-const NUMERIC = /^-?\d+(\.\d+)?$/
+// an exponent counts where it is signed, as JavaScript, R and Python write one,
+// so a name such as the PDB id 1e10 stays text
+const NUMERIC = /^-?\d+(\.\d+)?(e[-+]\d+)?$/i
 const DIGIT_RUNS = /\d+|\D+/g
 
 function compareRuns(a: string, b: string) {
