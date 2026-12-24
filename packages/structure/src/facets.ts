@@ -19,7 +19,7 @@ export interface Facet {
  */
 function facetsOfGroups(
   model: MsaViewModel,
-  groups: Record<string, string[]>,
+  groups: Map<string, string[]>,
   colors: Record<string, string> = {},
 ): Facet[] {
   const idOfRow = new Map<string, string>()
@@ -28,7 +28,7 @@ function facetsOfGroups(
       idOfRow.set(row, structure.id)
     }
   }
-  return Object.entries(groups).flatMap(([label, names], index) => {
+  return [...groups].flatMap(([label, names], index) => {
     const rows = names.filter(name => idOfRow.has(name))
     const structureIds = [...new Set(rows.map(name => idOfRow.get(name)!))]
     return structureIds.length === 0
@@ -56,11 +56,13 @@ export function facetsByRowField(
   field: string,
   colors: Record<string, string> = {},
 ): Facet[] {
-  const groups: Record<string, string[]> = {}
+  const groups = new Map<string, string[]>()
   for (const name of model.rowMap.keys()) {
     const value = model.rowDataOf(name)?.[field]
     if (value !== undefined && value !== '') {
-      ;(groups[value] ??= []).push(name)
+      const group = groups.get(value) ?? []
+      group.push(name)
+      groups.set(value, group)
     }
   }
   return facetsOfGroups(model, groups, colors)
