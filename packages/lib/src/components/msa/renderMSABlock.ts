@@ -73,7 +73,11 @@ export function renderMSABlock({
     blockWidth: bx,
     colWidth,
   })
-  const visibleLeaves = getVisibleLeaves({ model, offsetY, blockSizeY: by })
+  const visibleLeaves = getVisibleLeaves({
+    model,
+    offsetY,
+    blockSizeY: by,
+  }).filter(leaf => model.drawsNamedRow(leaf))
   const { relativeTo, columns } = model
   const referenceSeq = relativeTo
     ? columns.get(relativeTo)?.slice(xStart, xEnd)

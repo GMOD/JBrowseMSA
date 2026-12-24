@@ -157,6 +157,7 @@ import {
 import {
   find,
   hierarchy,
+  isCollapsedClade,
   layoutTree,
   leaves,
   nodeCoveringRows,
@@ -2575,9 +2576,14 @@ function stateModelFactory({
        * #getter
        */
       get rowNamesSet() {
-        return new Map(
-          this.leaves.map((leaf, index) => [leaf.data.name, index] as const),
-        )
+        const rows = new Map<string, number>()
+        for (const [index, leaf] of this.leaves.entries()) {
+          const { name } = leaf.data
+          if (this.drawsNamedRow(leaf) || !rows.has(name)) {
+            rows.set(name, index)
+          }
+        }
+        return rows
       },
       /**
        * #getter
@@ -2637,6 +2643,23 @@ function stateModelFactory({
        */
       get treeTips() {
         return treeTips(this.tree)
+      },
+      /**
+       * #getter
+       * the leaf names of the whole tree
+       */
+      get tipNames() {
+        return new Set(this.treeTips.names)
+      },
+      /**
+       * #method
+       * whether a leaf of the drawn tree draws the alignment row of its name. A
+       * collapsed clade draws the row its label names, an ancestral sequence,
+       * unless a tip has that name: the label is then a support value, and the
+       * row is the tip's
+       */
+      drawsNamedRow(leaf: HierarchyNode) {
+        return !isCollapsedClade(leaf) || !this.tipNames.has(leaf.data.name)
       },
       /**
        * #getter
@@ -2828,8 +2851,9 @@ function stateModelFactory({
       get hoveredInsertion() {
         const { mouseCol, mouseRow } = self
         if (mouseCol !== undefined && mouseRow !== undefined) {
-          const rowName = this.leaves[mouseRow]?.data.name
-          if (rowName) {
+          const leaf = this.leaves[mouseRow]
+          if (leaf && this.drawsNamedRow(leaf)) {
+            const rowName = leaf.data.name
             const insertion = this.insertionPositions
               .get(rowName)
               ?.find(ins => ins.pos === mouseCol)
@@ -3146,6 +3170,7 @@ function stateModelFactory({
       get rowSequences() {
         const MSA = this.MSA
         return this.leaves
+          .filter(leaf => this.drawsNamedRow(leaf))
           .map(leaf => [leaf.data.name, MSA?.getRow(leaf.data.name)] as const)
           .filter((f): f is [string, string] => !!f[1])
       },
@@ -5294,15 +5319,18 @@ function stateModelFactory({
        */
       cellAt(visibleCol: number, rowIndex?: number): Cell {
         const column = self.visibleColToGlobalCol(visibleCol)
-        const row =
-          rowIndex === undefined ? undefined : self.leaves[rowIndex]?.data.name
+        const leaf = rowIndex === undefined ? undefined : self.leaves[rowIndex]
+        const row = leaf?.data.name
+        const blank = !!leaf && !self.drawsNamedRow(leaf)
         return row === undefined
           ? { column: column + 1 }
           : {
               column: column + 1,
               row,
-              residue: self.visibleColToSeqPosOneBased(row, visibleCol),
-              letter: self.rowSequence(row)?.[column],
+              residue: blank
+                ? undefined
+                : self.visibleColToSeqPosOneBased(row, visibleCol),
+              letter: blank ? undefined : self.rowSequence(row)?.[column],
             }
       },
       /**
@@ -5965,12 +5993,12 @@ function stateModelFactory({
        * matches the overlay across gaps)
        */
       get mouseOverDomains(): Annotation[] {
-        const { mouseCol } = self
-        const name = self.mouseOverRowName
-        if (name === undefined || mouseCol === undefined) {
+        const { mouseCol, mouseRow } = self
+        const leaf = mouseRow === undefined ? undefined : self.leaves[mouseRow]
+        if (!leaf || !self.drawsNamedRow(leaf) || mouseCol === undefined) {
           return noDomains
         }
-        const hits = (this.markedBands.get(name) ?? [])
+        const hits = (this.markedBands.get(leaf.data.name) ?? [])
           .filter(b => mouseCol >= b.startCol && mouseCol < b.endCol)
           .map(b => b.annotation)
         return hits.length > 0 ? hits : noDomains
@@ -6083,15 +6111,15 @@ function stateModelFactory({
        * to `end`, gaps included
        */
       get selectionFasta() {
-        const { rowNames } = self
         const resolved = this.resolvedSelection
         const span = self.selectionFileSpan
         if (!resolved || !span) {
           return ''
         }
         const rows = resolved.rowRuns
-          .flatMap(([first, last]) => rowNames.slice(first, last + 1))
-          .flatMap(name => {
+          .flatMap(([first, last]) => self.leaves.slice(first, last + 1))
+          .filter(leaf => self.drawsNamedRow(leaf))
+          .flatMap(({ data: { name } }) => {
             const seq = self.rowSequence(name)
             return seq === undefined ? [] : [[name, seq] as const]
           })

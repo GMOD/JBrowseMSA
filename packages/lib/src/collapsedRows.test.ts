@@ -4,6 +4,7 @@
 // mappings and neighbor joining still see them.
 import { expect, test } from 'vitest'
 
+import { spanRows } from './components/msa/drawFeatureSpans.ts'
 import MSAModelF from './model.ts'
 
 const msa = '>a\nMKAANSE\n>b\nMKA-NSE\n>c\nMKWWNSE\n>d\nMKWWNQE\n>e\nMKWWNQQ'
@@ -154,4 +155,67 @@ y MKWWNQE
   expect([model.clickedCell, model.hoveredCell]).toEqual([undefined, undefined])
   expect(model.scrollY).toBe(0)
   expect(model.rowNames.toSorted()).toEqual(['x', 'y'])
+})
+
+test('a collapsed clade takes no part of the row named as its support value is', () => {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    data: {
+      msa: '>1\nAAAA\n>2\nCCCC\n>3\nDDDD\n>95\nWWWW',
+      tree: '(((1:1,2:1)95:1,3:1)80:1,95:1);',
+      gff: '95\t.\tdomain\t1\t3\t.\t+\t.\tName=d1',
+    },
+  })
+  model.setWidth(800)
+  const clade = model.leaves.find(l => l.data.name === '1')!.parent!.data.id
+  model.toggleCollapsed(clade)
+  expect(model.rowSequences).toEqual([
+    ['3', 'DDDD'],
+    ['95', 'WWWW'],
+  ])
+  const cladeRow = model.leaves.findIndex(l => l.data.id === clade)
+  const tipRow = model.leaves.findIndex(
+    l => l.data.name === '95' && l.data.id !== clade,
+  )
+  expect(model.rowNamesSet.get('95')).toBe(tipRow)
+  expect(model.cellAt(0, tipRow).letter).toBe('W')
+  expect(model.cellAt(0, cladeRow)).toEqual({ column: 1, row: '95' })
+  model.setMousePos(0, cladeRow)
+  expect(model.mouseOverDomains).toEqual([])
+  model.setMousePos(0, tipRow)
+  expect(model.mouseOverDomains).toHaveLength(1)
+  model.selectBlock({ col: 0 }, { col: 1 })
+  expect(model.selectionFasta).toBe('>3\nDD\n>95\nWW\n')
+  expect(
+    spanRows(
+      model.leaves.filter(l => model.drawsNamedRow(l)),
+      model.domainBands,
+    ).map(({ y }) => Math.floor(y / model.rowHeight)),
+  ).toEqual([tipRow])
+})
+
+test('a collapsed clade draws the ancestral sequence its label names', () => {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    relativeTo: 'Node2',
+    data: {
+      msa: '>a\nMKAA\n>b\nMKAC\n>c\nWWWW\n>Node2\nMKAY',
+      tree: '((a:1,b:1)Node2:1,c:1)Node1;',
+    },
+  })
+  model.setWidth(800)
+  model.toggleCollapsed(
+    model.leaves.find(l => l.data.name === 'a')!.parent!.data.id,
+  )
+  const row = model.rowNames.indexOf('Node2')
+  expect(model.rowSequences).toContainEqual(['Node2', 'MKAY'])
+  expect(model.referenceRowIndex).toBe(row)
+  expect(model.cellAt(3, row)).toEqual({
+    column: 4,
+    row: 'Node2',
+    residue: 4,
+    letter: 'Y',
+  })
 })

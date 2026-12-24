@@ -344,7 +344,10 @@ function getCache(model: MsaViewModel, theme: Theme) {
   const next: RasterCache = {
     keys,
     spec: {
-      rowNames: model.leaves.map(node => node.data.name),
+      // no row is named '', so a clade labeled as a tip is stays blank
+      rowNames: model.leaves.map(leaf =>
+        model.drawsNamedRow(leaf) ? leaf.data.name : '',
+      ),
       columns: model.columns,
       relativeTo: model.relativeTo,
       colorAt: tileColorFn(model, 'fill'),

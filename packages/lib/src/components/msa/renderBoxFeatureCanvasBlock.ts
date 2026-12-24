@@ -47,7 +47,9 @@ export function renderBoxFeatureCanvasBlock({
   ctx.scale(k, k)
   ctx.translate(-offsetX, rowHeight / 2 - offsetY)
 
-  const leaves = getVisibleLeaves({ model, offsetY, blockSizeY: by })
+  const leaves = getVisibleLeaves({ model, offsetY, blockSizeY: by }).filter(
+    leaf => model.drawsNamedRow(leaf),
+  )
   const contrastText = contrastTextFn(theme)
   const halo = theme.palette.background.default
   for (const mark of model.resolvedMarks) {

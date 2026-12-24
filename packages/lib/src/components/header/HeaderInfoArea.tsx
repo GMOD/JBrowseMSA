@@ -28,16 +28,15 @@ const useStyles = makeStyles()({
 })
 
 const HeaderInfoArea = observer(function ({ model }: { model: MsaViewModel }) {
-  const { mouseOverRowName, mouseCol } = model
+  const { mouseOverRowName, hoveredCell } = model
   const { classes } = useStyles()
-  if (!mouseOverRowName || mouseCol === undefined) {
+  if (!mouseOverRowName || !hoveredCell) {
     return null
   }
   const mid = Math.floor(mouseOverRowName.length / 2)
-  const pos = model.visibleColToSeqPosOneBased(mouseOverRowName, mouseCol)
-  const letter = model.visibleColToRowLetter(mouseOverRowName, mouseCol)
+  const { residue, letter } = hoveredCell
   const coordinates = model.rowCoordinatesByRow.get(mouseOverRowName)
-  const at = pos === undefined ? '' : formatPosition(coordinates, pos)
+  const at = residue === undefined ? '' : formatPosition(coordinates, residue)
   const where = coordinates?.name ? ` ${coordinates.name}:${at}` : `:${at}`
   return (
     <Typography

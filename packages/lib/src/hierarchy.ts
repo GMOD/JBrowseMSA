@@ -61,6 +61,13 @@ export function hierarchy<T>(
   return coreHierarchy(data, childrenAccessor)
 }
 
+/** Whether a leaf of the drawn tree is a collapsed clade. */
+export function isCollapsedClade(leaf: {
+  data: { children: readonly unknown[] }
+}) {
+  return leaf.data.children.length > 0
+}
+
 export interface TreeScale {
   readonly rowHeight: number
   readonly treeWidth: number

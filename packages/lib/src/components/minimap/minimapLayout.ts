@@ -51,6 +51,9 @@ export function minimapDomainRects(
   const rects: { x: number; y: number; w: number; h: number; fill: string }[] =
     []
   leaves.forEach((leaf, row) => {
+    if (!model.drawsNamedRow(leaf)) {
+      return
+    }
     const lane = Math.floor((row * laneCount) / leaves.length)
     for (const { bands, colors } of marks) {
       for (const band of bands.get(leaf.data.name) ?? []) {

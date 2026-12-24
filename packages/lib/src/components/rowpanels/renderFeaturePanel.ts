@@ -66,7 +66,10 @@ export function featurePanelSource(
 ): SpanSource<RowPanelSpan> {
   const { rowHeight } = model
   return {
-    rows: spanRows(leaves, panel.spans),
+    rows: spanRows(
+      leaves.filter(leaf => model.drawsNamedRow(leaf)),
+      panel.spans,
+    ),
     layout: {
       height: laneCount => Math.max(1, rowHeight / laneCount - rowPadding),
       top: (y, lane, h) =>
