@@ -186,6 +186,7 @@ import {
   sideOr,
 } from './parts.ts'
 import { calculatePropertyConservation } from './propertyConservation.ts'
+import { mappingProblems, usableMapping } from './residueMappings.ts'
 import {
   letterTable,
   requestedCellsFilledBy,
@@ -321,7 +322,6 @@ import type {
   NodeWithIds,
   Region,
   ResidueMapping,
-  ResidueSegment,
   ResolvedClade,
   ResolvedPartColor,
   ResolvedFeaturePanel,
@@ -574,15 +574,6 @@ function inlineAnnotations(msa: { annotations: Annotation[] }) {
   const annotations = inlineAnnotationCache.get(msa) ?? msa.annotations
   inlineAnnotationCache.set(msa, annotations)
   return annotations
-}
-
-// A segment is a 1:1 run. A segment whose sides differ in length is malformed,
-// and the lookups treat it like an uncovered position.
-function sameLength(segment: ResidueSegment) {
-  return (
-    segment.rowEnd - segment.rowStart ===
-    segment.structEnd - segment.structStart
-  )
 }
 
 // A zoom that passes the default cell size stops on it, and one that starts on
@@ -4171,51 +4162,9 @@ function stateModelFactory({
        * missing structure from a mapping made against a different alignment.
        */
       get residueMappingProblems(): ResidueMappingProblem[] {
-        const problems: ResidueMappingProblem[] = []
-        for (const mapping of self.residueMappings) {
-          const where = { row: mapping.row, structureId: mapping.structure.id }
-          const residues = self.seqPosIndex(mapping.row)?.length
-          if (residues === undefined) {
-            problems.push({
-              ...where,
-              scope: 'mapping',
-              reason: 'no such row in the alignment',
-            })
-            continue
-          }
-          if (
-            mapping.rowLength !== undefined &&
-            mapping.rowLength !== residues
-          ) {
-            problems.push({
-              ...where,
-              scope: 'mapping',
-              reason: `computed against a ${mapping.rowLength}-residue row; this one has ${residues}`,
-            })
-            continue
-          }
-          const overrun = mapping.segments.find(
-            segment => segment.rowEnd > residues || segment.rowStart < 1,
-          )
-          if (overrun) {
-            problems.push({
-              ...where,
-              scope: 'mapping',
-              reason: `segment ${overrun.rowStart}-${overrun.rowEnd} does not fit a ${residues}-residue row`,
-            })
-            continue
-          }
-          for (const segment of mapping.segments) {
-            if (!sameLength(segment)) {
-              problems.push({
-                ...where,
-                scope: 'segment',
-                reason: `segment ${segment.rowStart}-${segment.rowEnd} maps to ${segment.structStart}-${segment.structEnd}, which is a different length`,
-              })
-            }
-          }
-        }
-        return problems
+        return self.residueMappings.flatMap(mapping =>
+          mappingProblems(mapping, self.seqPosIndex(mapping.row)?.length),
+        )
       },
 
       /**
@@ -4224,17 +4173,10 @@ function stateModelFactory({
        * the whole mapping; a malformed segment drops only that segment.
        */
       get usableResidueMappings(): ResidueMapping[] {
-        const unusable = new Set(
-          this.residueMappingProblems
-            .filter(problem => problem.scope === 'mapping')
-            .map(problem => `${problem.row}\u0000${problem.structureId}`),
+        return self.residueMappings.flatMap(
+          mapping =>
+            usableMapping(mapping, self.seqPosIndex(mapping.row)?.length) ?? [],
         )
-        return self.residueMappings
-          .filter(m => !unusable.has(`${m.row}\u0000${m.structure.id}`))
-          .map(m => ({
-            ...m,
-            segments: m.segments.filter(sameLength),
-          }))
       },
 
       /**

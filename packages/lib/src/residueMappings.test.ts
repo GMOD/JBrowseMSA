@@ -108,6 +108,20 @@ test('asymId picks between two chains of one entry, and is required to', () => {
   expect(model.rowResidue('1ABC', 7, 'B')).toBeUndefined()
 })
 
+test('a chain that does not fit its row leaves the other chain of the entry mapped', () => {
+  const chain = (asymId: string, rowEnd: number) => ({
+    row: 'alpha',
+    structure: { id: '1ABC', asymId },
+    segments: [{ rowStart: 1, rowEnd, structStart: 1, structEnd: rowEnd }],
+  })
+  const model = makeModel([chain('A', 8), chain('B', 9)])
+  expect(model.residueMappingProblems.map(p => p.reason)).toEqual([
+    'segment 1-9 does not fit a 8-residue row',
+  ])
+  expect(model.mappedStructures.map(m => m.structure.asymId)).toEqual(['A'])
+  expect(model.structureResidue('alpha', 4)?.position).toBe(4)
+})
+
 test('a row on several structures needs one named', () => {
   const segments = [{ rowStart: 1, rowEnd: 8, structStart: 1, structEnd: 8 }]
   const model = makeModel([
