@@ -43,3 +43,13 @@ test.each([
 ])('Newick %j still reads', text => {
   expect(() => parseNewick(text)).not.toThrow()
 })
+
+test('a tree file opening with a byte order mark or a blank line reads', () => {
+  const names = (text: string) => parseTree(text).children?.map(c => c.name)
+  expect(names('\uFEFF(A,B);')).toEqual(['A', 'B'])
+  expect(
+    names(
+      '\uFEFF\nBioTreeContainer ::= { fdict { { id 0, name "label" } }, nodes { { id 0 }, { id 1, parent 0, features { { featureid 0, value "A" } } } } }',
+    ),
+  ).toEqual(['A'])
+})
