@@ -66,3 +66,16 @@ test('a file with no tree brings its rows back too', () => {
   model.showHiddenRows()
   expect(model.rowNames).toEqual(['A', 'B', 'C', 'D', 'E'])
 })
+
+test('hiding a row named root hides that row alone', () => {
+  const model = MSAModelF().create({
+    type: 'MsaView',
+    msaFormat: 'fasta',
+    data: { msa: '>root\nAC\n>b\nAC\n>c\nAC' },
+  })
+  model.setWidth(800)
+  hide(model, ['root'])
+  expect(model.rowNames).toEqual(['b', 'c'])
+  model.showHiddenRows()
+  expect(model.rowNames).toEqual(['root', 'b', 'c'])
+})

@@ -48,9 +48,14 @@ export default abstract class BaseMSA {
   }
 
   getTree(): NodeWithIds {
+    // apart from every row's id, or hiding a row named root would fold them all
+    let id = 'root'
+    while (this.rows.has(id)) {
+      id = `_${id}`
+    }
     return {
-      id: 'root',
-      name: 'root',
+      id,
+      name: id,
       noTree: true,
       children: this.getNames().map(name => ({
         id: name,
