@@ -224,6 +224,7 @@ import {
   scaleKind,
 } from './scales.ts'
 import { maxBitsFor } from './sequenceLogo.ts'
+import { sequenceTypeOf } from './sequenceType.ts'
 import {
   blosum62ColumnColors,
   identityColumnColors,
@@ -3292,15 +3293,7 @@ function stateModelFactory({
        * to a few columns keeps the type.
        */
       get sequenceType(): 'dna' | 'rna' | 'amino' {
-        const letters = this.fileColumnCounts.lettersPresent
-        // the two-base IUPAC codes keep an ambiguous read nucleotide; the
-        // three-base ones (B, D, H, V) are common amino acids, so they don't
-        const ambiguous = ['N', 'R', 'Y', 'K', 'M', 'S', 'W']
-        const dna = new Set(['A', 'C', 'G', 'T', ...ambiguous])
-        const rna = new Set(['A', 'C', 'G', 'U', ...ambiguous])
-        const isDna = letters.size > 0 && [...letters].every(l => dna.has(l))
-        const isRna = letters.size > 0 && [...letters].every(l => rna.has(l))
-        return isDna ? 'dna' : isRna ? 'rna' : 'amino'
+        return sequenceTypeOf(this.fileColumnCounts.letterTotals)
       },
 
       /**

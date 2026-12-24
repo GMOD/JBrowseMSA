@@ -166,19 +166,24 @@ export class ColumnCounts {
     return entries
   }
 
-  /** the distinct non-gap letters appearing anywhere in the alignment */
-  get lettersPresent() {
-    const seen = new Uint8Array(SLOTS)
+  /** how often each non-gap letter appears anywhere in the alignment */
+  get letterTotals() {
+    const totals = new Float64Array(SLOTS)
     for (const [i, count] of this.counts.entries()) {
-      if (count > 0) {
-        seen[i % SLOTS] = 1
-      }
+      totals[i % SLOTS]! += count
     }
-    return new Set(
-      letterOfSlot.filter(
-        (_, slot) => slot > 0 && seen[slot] && !isGapSlot(slot),
+    return new Map(
+      letterOfSlot.flatMap((letter, slot) =>
+        slot > 0 && totals[slot]! > 0 && !isGapSlot(slot)
+          ? [[letter, totals[slot]!] as const]
+          : [],
       ),
     )
+  }
+
+  /** the distinct non-gap letters appearing anywhere in the alignment */
+  get lettersPresent() {
+    return new Set(this.letterTotals.keys())
   }
 }
 
