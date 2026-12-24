@@ -1236,11 +1236,12 @@ dataInitialized: boolean
 
 warnings that follow from the loaded data and clear when it changes. A GFF whose
 first column names rows of some other alignment parses without error and draws
-nothing. A top-level snapshot key no property reads, and a member of the
-`labels`, `branches`, `nodes` or top-level `encoding` part, of `rows.color`, or
-of a `rowPanels`, `columnTracks` or `clades` record the viewer does not read,
-are listed too, a retired one under its 13.0 spelling, as are a mark drawn as
-tall as the row over another mark's sub-rows (`hiddenMarkWarnings`) and a
+nothing, and a tree whose names are not the alignment's leaves rows out. A
+top-level snapshot key no property reads, and a member of the `labels`,
+`branches`, `nodes` or top-level `encoding` part, of `rows.color`, or of a
+`rowPanels`, `columnTracks` or `clades` record the viewer does not read, are
+listed too, a retired one under its 13.0 spelling, as are a mark drawn as tall
+as the row over another mark's sub-rows (`hiddenMarkWarnings`) and a
 `columnTracks` id another track has (`sharedTrackIdWarnings`)
 
 ```ts
@@ -1987,6 +1988,16 @@ The tree's scale bar uses it.
 pxPerBranchLength: number
 ```
 
+#### getter: rangeTipOrders
+
+the tip orders a `range` clade counts its `tips` in: every tip as the whole tree
+draws them, collapsed, hidden and out of focus included, and under `rows.filter`
+the tips it keeps too
+
+```ts
+rangeTipOrders: string[][]
+```
+
 #### getter: referenceRowIndex
 
 row index of the reference row (`relativeTo`), undefined when unset
@@ -2002,6 +2013,15 @@ view while the rows compared against it scroll
 
 ```ts
 referenceTrackModels: BasicTrack[]
+```
+
+#### getter: repeatedRowWarnings
+
+a note on the sequences of the file left out because an earlier one has their
+name, which for FASTA is the first word after the `>`
+
+```ts
+repeatedRowWarnings: string[]
 ```
 
 #### getter: requestedCellsFilledBy
@@ -2454,6 +2474,14 @@ rest
 tipLabelIndex: LabelIndex
 ```
 
+#### getter: tipNames
+
+the leaf names of the whole tree
+
+```ts
+tipNames: Set<string>
+```
+
 #### getter: topBandHeight
 
 the band across the top: the minimap over the alignment, the row panel headers,
@@ -2559,6 +2587,15 @@ Without a tree `arrangedTree` already puts them first.
 
 ```ts
 treeLeadRows: string[]
+```
+
+#### getter: treeMatchWarnings
+
+notes on a tree and an alignment whose names differ: the tips naming no row,
+which draw no sequence, and the rows the tree lacks, which are not drawn
+
+```ts
+treeMatchWarnings: string[]
 ```
 
 #### getter: treeNewick
@@ -2821,6 +2858,16 @@ the rows of `domainLegendItems` for the accessions a feature passing one of
 
 ```ts
 domainLegendItemsPassing: (filters: (FieldPredicate[] | undefined)[]) => LegendItem[]
+```
+
+#### method: drawsNamedRow
+
+whether a leaf of the drawn tree draws the alignment row of its name. A
+collapsed clade draws the row its label names, an ancestral sequence, unless a
+tip has that name: the label is then a support value, and the row is the tip's
+
+```ts
+drawsNamedRow: (leaf: HierarchyNode<NodeWithIds>) => boolean
 ```
 
 #### method: featureOff

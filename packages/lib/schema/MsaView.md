@@ -416,7 +416,7 @@ letters. A features track reads `color` and `text` off its spans' fields.
 - `id` (required): `string`
 - `name` (required): `string`
 - `mark` (required): `"bar" | "features" | "link" | "rect" | "text"`
-- `values`: `string | number[]`
+- `values`: `string | (null | number)[]`
 - `arcs`: `ArcSpec[]`
 - `features`: `SpanSpec[]`
 - `encoding`: `ColumnTrackEncoding`
