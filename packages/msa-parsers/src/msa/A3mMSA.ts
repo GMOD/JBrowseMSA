@@ -89,6 +89,11 @@ export default class A3mMSA extends BaseMSA {
     const { sequences, structure } = splitStructure(toRecords(input))
     const { rows, matchColumns, width } = expandA3M(sequences.map(r => r.seq))
     super(sequences.map((r, i) => [r.id, rows[i]!]))
+    for (const { id, repeats } of sequences) {
+      if (repeats) {
+        this.addRepeats(id, repeats)
+      }
+    }
     this.structureTracks = structure.map(({ id, seq }) => ({
       id: `a3m-${id}`,
       name: id,

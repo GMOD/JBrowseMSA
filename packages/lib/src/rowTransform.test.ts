@@ -414,3 +414,22 @@ test('a tree and an alignment whose names differ are named', () => {
   expect(warnings('>a\nAA\n>b\nCC', '')).toEqual([])
   expect(warnings('', '(a:1,b:1);')).toEqual([])
 })
+
+test('sequences left out for repeating a name are named', () => {
+  const warnings = (text: string) => {
+    const model = MSAModelF().create({ type: 'MsaView', data: { msa: text } })
+    model.setWidth(800)
+    return [model.rowNames, model.warnings]
+  }
+  expect(
+    warnings(
+      '>Homo sapiens\nACDE\n>Homo erectus\nWWWW\n>Pan troglodytes\nACDF\n',
+    ),
+  ).toEqual([
+    ['Homo', 'Pan'],
+    [
+      '1 sequence repeats the name of an earlier one and is not drawn: Homo; in a FASTA file, a name ends at the first space',
+    ],
+  ])
+  expect(warnings('>a\nACDE\n>b\nACDF\n')).toEqual([['a', 'b'], []])
+})

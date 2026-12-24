@@ -1,6 +1,8 @@
 export interface FastaRecord {
   id: string
   seq: string
+  /** how many later records gave the same id, which are left out */
+  repeats?: number
 }
 
 // a `>` record, optionally after `#` header lines such as ColabFold's `#8\t1`
@@ -17,20 +19,27 @@ export function fastaSniff(text: string) {
  * the defline, so `> name` reads as `name`, and a defline with no word names
  * its record `unnamed_N` after its position in the file. A repeated id keeps
  * the first record: ids index the row data, so emitting the id twice would
- * render a phantom duplicate row showing the last record's residues.
+ * render a phantom duplicate row showing the last record's residues. The first
+ * counts them in `repeats`.
  */
 export function splitFastaRecords(text: string): FastaRecord[] {
   const records: FastaRecord[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, FastaRecord>()
   let current: { id: string; lines: string[] } | undefined
 
   const flush = () => {
-    if (current && !seen.has(current.id)) {
-      seen.add(current.id)
-      records.push({
-        id: current.id,
-        seq: current.lines.join('').replaceAll(/\s/g, ''),
-      })
+    if (current) {
+      const first = seen.get(current.id)
+      if (first) {
+        first.repeats = (first.repeats ?? 0) + 1
+      } else {
+        const record = {
+          id: current.id,
+          seq: current.lines.join('').replaceAll(/\s/g, ''),
+        }
+        seen.set(current.id, record)
+        records.push(record)
+      }
     }
   }
 

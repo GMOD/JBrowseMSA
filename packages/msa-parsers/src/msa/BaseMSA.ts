@@ -2,6 +2,8 @@ import type { Annotation, MSATrack, NodeWithIds } from '../types.ts'
 
 export default abstract class BaseMSA {
   protected rows = new Map<string, string>()
+  /** each name later records repeat, and how many of them are left out */
+  readonly repeatedNames = new Map<string, number>()
   private names: string[]
   private width?: number
 
@@ -11,11 +13,17 @@ export default abstract class BaseMSA {
    */
   constructor(rows: Iterable<readonly [string, string]>) {
     for (const [name, seq] of rows) {
-      if (!this.rows.has(name)) {
+      if (this.rows.has(name)) {
+        this.addRepeats(name, 1)
+      } else {
         this.rows.set(name, seq)
       }
     }
     this.names = [...this.rows.keys()]
+  }
+
+  protected addRepeats(name: string, count: number) {
+    this.repeatedNames.set(name, (this.repeatedNames.get(name) ?? 0) + count)
   }
 
   getRow(name: string): string {

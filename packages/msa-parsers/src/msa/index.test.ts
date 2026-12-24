@@ -515,3 +515,10 @@ DATA
     expect(() => parseMSA(page)).toThrow(/HTML page/)
   })
 })
+
+test('each parser counts the records a repeated name leaves out', () => {
+  const repeats = (text: string) => [...parseMSA(text).repeatedNames]
+  expect(repeats('>a x\nAC\n>a y\nAD\n>a z\nAE\n>b\nAC')).toEqual([['a', 2]])
+  expect(repeats('>a\nACde\n>a\nAC\n>b\nAC')).toEqual([['a', 1]])
+  expect(repeats('>a\nAC\n>b\nAC')).toEqual([])
+})

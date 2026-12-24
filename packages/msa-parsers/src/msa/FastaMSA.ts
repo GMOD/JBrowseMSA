@@ -10,7 +10,10 @@ export default class FastaMSA extends BaseMSA {
   constructor(input: string | FastaRecord[]) {
     const records = toRecords(input)
     super(records.map(r => [r.id, r.seq]))
-    for (const { id } of records) {
+    for (const { id, repeats } of records) {
+      if (repeats) {
+        this.addRepeats(id, repeats)
+      }
       if (id.includes(':')) {
         this.colonNormalized.set(id.replaceAll(':', '_'), id)
       }

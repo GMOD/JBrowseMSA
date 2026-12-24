@@ -4723,6 +4723,21 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * a note on the sequences of the file left out because an earlier one has
+       * their name, which for FASTA is the first word after the `>`
+       */
+      get repeatedRowWarnings(): string[] {
+        const repeated = self.MSA?.repeatedNames
+        const names = [...(repeated?.keys() ?? [])]
+        const dropped = sum([...(repeated?.values() ?? [])])
+        return dropped > 0
+          ? [
+              `${dropped} ${dropped === 1 ? 'sequence repeats' : 'sequences repeat'} the name of an earlier one and ${dropped === 1 ? 'is' : 'are'} not drawn: ${firstNames(names)}; in a FASTA file, a name ends at the first space`,
+            ]
+          : noWarnings
+      },
+      /**
+       * #getter
        * notes on a tree and an alignment whose names differ: the tips naming no
        * row, which draw no sequence, and the rows the tree lacks, which are not
        * drawn
@@ -4772,6 +4787,7 @@ function stateModelFactory({
           ...this.unmatchedAnnotationWarnings,
           ...(self.dataInitialized
             ? [
+                ...this.repeatedRowWarnings,
                 ...this.treeMatchWarnings,
                 ...this.rowsWarnings,
                 ...panelFilterWarnings(self.rowPanels),
