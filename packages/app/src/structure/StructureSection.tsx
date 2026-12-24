@@ -66,7 +66,7 @@ const StructureSection = observer(function StructureSection({
 }) {
   const names = [...model.rowMap.keys()]
   const [chosen, setChosen] = useState<string | null>(null)
-  const [accession, setAccession] = useState('')
+  const [entry, setEntry] = useState({ row: '', accession: '' })
   const [shown, setShown] = useState<string>()
   const [colorBy, setColorBy] = useState<StructureColor>('none')
   const [representation, setRepresentation] = useState<PolymerRepresentation>()
@@ -101,6 +101,8 @@ const StructureSection = observer(function StructureSection({
   )
   const showFinder = !structureId || finding
   const withId = names.filter(n => canFindStructures(n))
+  // an accession typed for one row says nothing of the next
+  const accession = entry.row === current ? entry.accession : ''
   const typed = accession.trim()
   const knownAccession = model.residueMappings.find(
     m => m.row === current && m.accession,
@@ -278,7 +280,7 @@ const StructureSection = observer(function StructureSection({
             placeholder={accessionOfRowName(current) ?? 'P04637'}
             value={accession}
             onChange={e => {
-              setAccession(e.target.value)
+              setEntry({ row: current, accession: e.target.value })
             }}
             sx={{ width: 170 }}
           />
