@@ -182,3 +182,36 @@ c  AGGGC
   expect(model.blanks).toEqual([1, 2, 3])
   expect(model.secondaryStructureArcs).toEqual([])
 })
+
+test('an arc or a base pair ending past the last visible column draws nothing', () => {
+  const model = MsaView.create({
+    type: 'MsaView',
+    msaFormat: 'stockholm',
+    data: {
+      msa: `# STOCKHOLM 1.0
+a  ACGTAC
+b  ACGTAC
+#=GC SS_cons <<..>>
+//
+`,
+    },
+    selection: { start: 1, end: 5 },
+    trimToSelection: true,
+    columnTracks: [
+      {
+        id: 'contacts',
+        name: 'contacts',
+        mark: 'link',
+        arcs: [
+          { start: 1, end: 6 },
+          { start: 2, end: 5 },
+        ],
+      },
+    ],
+  })
+  expect(model.numColumns).toBe(5)
+  const ends = (arcs: { start: number; end: number }[] | undefined) =>
+    arcs?.map(a => [a.start, a.end])
+  expect(ends(model.secondaryStructureArcs)).toEqual([[1, 4]])
+  expect(ends(model.columnTrackContent.get('contacts')?.arcs)).toEqual([[1, 4]])
+})

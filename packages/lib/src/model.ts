@@ -3551,7 +3551,8 @@ function stateModelFactory({
           const skip = <T>(items: T[]) => dropBlanks(blanks, items)
           // an arc endpoint maps row residue -> column -> visible column.
           // visibleColsBefore, not globalColToVisibleCol, so an endpoint in a
-          // hidden column moves to the neighboring visible one and the arc stays
+          // hidden column moves to the next visible one and the arc stays. One
+          // ending past the last visible column draws nothing
           const resolve = (track: ColumnTrackSpec, pos: number) => {
             const col = track.row
               ? self.seqPosIndex(track.row)?.[pos - 1]
@@ -3620,7 +3621,8 @@ function stateModelFactory({
                     const end = resolve(track, given.end)
                     return start !== undefined &&
                       end !== undefined &&
-                      start < end
+                      start < end &&
+                      end < self.numColumns
                       ? {
                           start,
                           end,
