@@ -201,3 +201,21 @@ test('a collapsed node offers no rotation, which would move hidden rows', () => 
   })
   expect(menuItems()).toEqual(['Clade', 'Expand clade', 'Show only this clade'])
 })
+
+test('the label of a collapsed clade opens the clade menu', () => {
+  act(() => {
+    model.setTree('((a:1,b:1)95:1,c:2);')
+  })
+  const clade = model.leaves.find(l => l.data.name === 'a')!.parent!.data.id
+  act(() => {
+    model.toggleCollapsed(clade)
+  })
+  const leaf = model.leaves.find(l => l.data.id === clade)!
+  pointer('click', treeBlock(), {}, [model.marginLeft + leaf.len! + 8, leaf.x!])
+  expect(menuItems()).toEqual([
+    '95 (2 tips)',
+    'Expand clade',
+    'Show only this clade',
+    'Reroot here',
+  ])
+})

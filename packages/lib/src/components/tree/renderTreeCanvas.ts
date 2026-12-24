@@ -414,7 +414,8 @@ function renderTreeLabels({
     const displayName = model.labelOf(name)
     // a collapsed clade is drawn as a triangle + tip count; suppress its leaf
     // label when the "name" is just the auto-generated internal-node id
-    const isAnonymousCollapsed = collapsedSet.has(id) && name === id
+    const isCollapsed = collapsedSet.has(id)
+    const isAnonymousCollapsed = isCollapsed && name === id
     if (!isAnonymousCollapsed && inYBlock(y, offsetY, by, pad)) {
       // fontSize/4 below the row center, the baseline the alignment letters
       // share
@@ -457,6 +458,7 @@ function renderTreeLabels({
           maxX: labelRight,
           minY: yp - emHeight,
           maxY: yp,
+          branch: isCollapsed,
           name,
           label: displayName,
           id,
@@ -470,6 +472,7 @@ function renderTreeLabels({
           maxX: labelX + boxWidth(width) + marginLeft,
           minY: yp - emHeight,
           maxY: yp,
+          branch: isCollapsed,
           name,
           label: displayName,
           id,
@@ -480,9 +483,6 @@ function renderTreeLabels({
   ctx.setLineDash([])
 }
 
-// the first row of a set, as a loop: spreading into Math.min passes one
-// argument per row, and the ~125k argument limit throws RangeError on a set
-// covering the 230k-tip COVID tree
 // the band mark of the `clades` layer: a translucent rectangle from the
 // clade's common ancestor to the right edge of the tree area, under the
 // branches. A clade spanning hundreds of rows crosses several blocks, so each
