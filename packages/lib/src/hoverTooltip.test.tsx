@@ -219,3 +219,29 @@ test('the label of a collapsed clade opens the clade menu', () => {
     'Reroot here',
   ])
 })
+
+test('a pointer moving as a wheel zoom settles reads the cell under it', () => {
+  act(() => {
+    model.setMSA(
+      ['a', 'b'].map(n => `>${n}\n${'MKLVI'.repeat(200)}`).join('\n'),
+    )
+    model.setColWidth(8)
+    model.setScrollX(-600)
+  })
+  act(() => {
+    model.wheelZoomToPos(1.1, 0, 0)
+  })
+  expect(model.zoomSnapshot).toBeDefined()
+  const { colWidth, scrollX } = model
+  const block = [
+    ...document.querySelectorAll<HTMLCanvasElement>(
+      '[data-testid="msa_canvas"] canvas',
+    ),
+  ].find(c => c.style.left === '500px')!
+  // the block set draws scaled, so this block starts at 500 px of the cell
+  // size it was drawn at
+  const left = scrollX + 500 * (colWidth / model.zoomSnapshot!.colWidth)
+  block.getBoundingClientRect = () => new DOMRect(left, 0, 500, 500)
+  pointer('mousemove', block, { clientX: 200, clientY: 2 })
+  expect(model.mouseCol).toBe(Math.floor((200 - scrollX) / colWidth))
+})

@@ -1,3 +1,4 @@
+import { zoomSnapshotScale } from '../../zoomSnapshot.ts'
 import { dragSelection } from '../selectionDrag.ts'
 import { useHoverAnchor } from '../useHoverAnchor.ts'
 import { usePress } from '../usePress.ts'
@@ -28,17 +29,23 @@ export function useMsaBlockMouse({
   const { anchor, hoverAt, clearAnchor } = useHoverAnchor<true>()
   const { onPress, isClick } = usePress()
 
-  // The block's rect places its cells on the page. A drag keeps the mapping
-  // it started with, so each point subtracts the scroll since then.
+  // The block's rect places its cells on the page, and a wheel zoom draws the
+  // block scaled until it settles, which scales its offset too. A drag keeps
+  // the mapping it started with, so each point subtracts the scroll since then.
   function cellMapper(el: HTMLElement) {
     const { left, top } = el.getBoundingClientRect()
-    const { scrollX, scrollY } = model
+    const { scrollX, scrollY, zoomSnapshot } = model
+    const { sx, sy } = zoomSnapshot
+      ? zoomSnapshotScale(model, zoomSnapshot)
+      : { sx: 1, sy: 1 }
     return ({ clientX, clientY }: ClientPoint) => ({
       col: Math.floor(
-        (clientX - left + offsetX - (model.scrollX - scrollX)) / model.colWidth,
+        (clientX - left + offsetX * sx - (model.scrollX - scrollX)) /
+          model.colWidth,
       ),
       row: Math.floor(
-        (clientY - top + offsetY - (model.scrollY - scrollY)) / model.rowHeight,
+        (clientY - top + offsetY * sy - (model.scrollY - scrollY)) /
+          model.rowHeight,
       ),
     })
   }
