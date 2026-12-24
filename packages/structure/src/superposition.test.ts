@@ -122,7 +122,7 @@ describe('superposeOnColumns', () => {
     expect(skipped[0]?.row).toBe('few')
   })
 
-  test('meanColumnDistances averages over rows and is 0 where none has a CA', () => {
+  test('meanColumnDistances averages over rows and is NaN where none has a CA', () => {
     const near = moved(backbone)
     const far = moved(backbone)
     far[2] = [far[2]![0] + 4, far[2]![1], far[2]![2]]
@@ -134,7 +134,7 @@ describe('superposeOnColumns', () => {
       ],
       column => column !== 4,
     )
-    expect(meanColumnDistances(fits, [0, 4, 99])).toEqual([0, 2, 0])
+    expect(meanColumnDistances(fits, [0, 4, 99])).toEqual([0, 2, Number.NaN])
   })
 })
 

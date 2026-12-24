@@ -133,3 +133,20 @@ test.each([
 ])('cssHex(%s) is %s', (css, hex) => {
   expect(cssHex(css)).toBe(hex)
 })
+
+test('a residue a bar track has no value for takes no color', () => {
+  const model = makeModel()
+  model.setColumnTracks([
+    {
+      id: 'distance',
+      name: 'Distance',
+      mark: 'bar',
+      row: 'a',
+      values: [0, Number.NaN, 1],
+    },
+  ])
+  const colorOf = residueColor(model, 'track:distance')
+  expect(colorOf('a', 1)).toBe(conservationRamp[0])
+  expect(colorOf('a', 2)).toBeUndefined()
+  expect(colorOf('a', 3)).toBe(conservationRamp.at(-1))
+})

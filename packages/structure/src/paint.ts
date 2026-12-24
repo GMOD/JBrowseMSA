@@ -98,7 +98,7 @@ export function trackColorBy(track: ColumnTrackSpec) {
  * A track's color at each visible column, read the way the track draws: a bar
  * or rect value through the track's color scale, a bar with none through the
  * ramp, a text letter through its scale in upper case, and nothing where the
- * track's own row has a gap, which the track fills with a zero or a blank. The
+ * track has no value or its own row has a gap, which reads as one too. The
  * row is looked up in the alignment, so it need not be drawn.
  */
 function trackColumnColor(model: MsaViewModel, track: ColumnTrackSpec) {
@@ -112,7 +112,10 @@ function trackColumnColor(model: MsaViewModel, track: ColumnTrackSpec) {
       ? letterColor(colors?.letters, content?.data)
       : columns
         ? (col: number) => cssHex(columns[col])
-        : (col: number) => rampColor(content?.values?.[col])
+        : (col: number) =>
+            content?.raw?.[col] === undefined
+              ? undefined
+              : rampColor(content.values?.[col])
   return (col: number) =>
     row && model.visibleColToSeqPos(row, col) === undefined
       ? undefined

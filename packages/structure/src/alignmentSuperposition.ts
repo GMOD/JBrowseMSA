@@ -157,8 +157,8 @@ export function superposeOnColumns(
 
 /**
  * One number per residue of the reference row: the mean CA distance to the
- * superposed rows that have a CA in that column, or 0 where none does, since
- * a bar track reads 0 as no bar and its tooltip cannot show a missing value. Its
+ * superposed rows that have a CA in that column, or NaN where none does, which
+ * a bar track draws as no bar and a structure painted by it as no data. Its
  * length is `referenceColumns`', which lists the column of each residue of the
  * row in order, so the array is a `columnTracks` bar's `values`.
  */
@@ -176,6 +176,6 @@ export function meanColumnDistances(
         n++
       }
     }
-    return n === 0 ? 0 : Math.round((sum / n) * 100) / 100
+    return n === 0 ? Number.NaN : Math.round((sum / n) * 100) / 100
   })
 }
