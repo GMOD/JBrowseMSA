@@ -377,3 +377,40 @@ test('the MSAViewer props reach the snapshot the viewer creates', () => {
   })
   expect(model.rowNames).toEqual(['B', 'E', 'A', 'C', 'D'])
 })
+
+test('a tree and an alignment whose names differ are named', () => {
+  const warnings = (
+    text: string,
+    newick: string,
+    msaFormat: 'fasta' | 'stockholm' = 'fasta',
+  ) => {
+    const model = MSAModelF().create({
+      type: 'MsaView',
+      msaFormat,
+      data: { msa: text, tree: newick },
+    })
+    model.setWidth(800)
+    return model.warnings
+  }
+  expect(warnings('>a_x\nAA\n>b_x\nCC', "('a x':1,'b x':1);")).toEqual([
+    '2 of 2 tree tips name no row of the alignment and draw no sequence: a x, b x',
+    '2 of 2 rows of the alignment are not in the tree and are not drawn: a_x, b_x',
+  ])
+  expect(warnings('>a\nAA\n>b\nCC\n>c\nDD', '(a:1,b:1);')).toEqual([
+    '1 of 3 rows of the alignment are not in the tree and are not drawn: c',
+  ])
+  expect(warnings('>chr1:1-2\nAA\n>b\nCC', '(chr1_1-2:1,b:1);')).toEqual([])
+  // the Stockholm parser does not look a row up under the underscore
+  expect(
+    warnings(
+      '# STOCKHOLM 1.0\nk:1 AA\nb CC\n//\n',
+      '(k_1:1,b:1);',
+      'stockholm',
+    ),
+  ).toEqual([
+    '1 of 2 tree tips name no row of the alignment and draw no sequence: k_1',
+    '1 of 2 rows of the alignment are not in the tree and are not drawn: k:1',
+  ])
+  expect(warnings('>a\nAA\n>b\nCC', '')).toEqual([])
+  expect(warnings('', '(a:1,b:1);')).toEqual([])
+})

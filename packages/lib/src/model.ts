@@ -567,6 +567,11 @@ function sameGappyColumns(view: object, columns: number[]) {
   return kept
 }
 
+// the first few names of a warning's list
+function firstNames(names: string[]) {
+  return `${names.slice(0, 5).join(', ')}${names.length > 5 ? ', …' : ''}`
+}
+
 function rowsAnnotated(features: Annotation[], tips: ReadonlySet<string>) {
   return new Set(features.map(a => annotationRowName(a.id, tips)))
 }
@@ -4718,9 +4723,43 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * notes on a tree and an alignment whose names differ: the tips naming no
+       * row, which draw no sequence, and the rows the tree lacks, which are not
+       * drawn
+       */
+      get treeMatchWarnings(): string[] {
+        const names = self.MSA?.getNames() ?? []
+        if (self.noTree || names.length === 0) {
+          return noWarnings
+        }
+        const tips = new Set(self.treeTips.names)
+        // only some parsers look a row up by its name with colons as underscores
+        const tipOf = (name: string) => {
+          const tip = annotationRowName(name, tips)
+          return self.MSA?.getRow(tip) ? tip : name
+        }
+        const rows = new Set(names.map(tipOf))
+        const blank = [...tips].filter(name => !rows.has(name)).toSorted()
+        const undrawn = names.filter(name => !tips.has(tipOf(name)))
+        return [
+          ...(blank.length > 0
+            ? [
+                `${blank.length} of ${tips.size} tree tips name no row of the alignment and draw no sequence: ${firstNames(blank)}`,
+              ]
+            : []),
+          ...(undrawn.length > 0
+            ? [
+                `${undrawn.length} of ${names.length} rows of the alignment are not in the tree and are not drawn: ${firstNames(undrawn)}`,
+              ]
+            : []),
+        ]
+      },
+      /**
+       * #getter
        * warnings that follow from the loaded data and clear when it changes. A
        * GFF whose first column names rows of some other alignment parses
-       * without error and draws nothing. A top-level snapshot key no property
+       * without error and draws nothing, and a tree whose names are not the
+       * alignment's leaves rows out. A top-level snapshot key no property
        * reads, and a member of the `labels`, `branches`, `nodes` or top-level
        * `encoding` part, of `rows.color`, or of a `rowPanels`, `columnTracks`
        * or `clades` record the viewer does not read, are listed too, a
@@ -4733,6 +4772,7 @@ function stateModelFactory({
           ...this.unmatchedAnnotationWarnings,
           ...(self.dataInitialized
             ? [
+                ...this.treeMatchWarnings,
                 ...this.rowsWarnings,
                 ...panelFilterWarnings(self.rowPanels),
                 ...this.unknownTrackWarnings,
@@ -4793,7 +4833,7 @@ function stateModelFactory({
             : []),
           ...(unknownRows.length > 0
             ? [
-                `rows.sort names ${unknownRows.length} rows the alignment does not have: ${unknownRows.slice(0, 5).join(', ')}${unknownRows.length > 5 ? ', …' : ''}`,
+                `rows.sort names ${unknownRows.length} rows the alignment does not have: ${firstNames(unknownRows)}`,
               ]
             : []),
           ...(sortKeys(rows.sort).length > 0 && !self.noTree
@@ -4808,7 +4848,7 @@ function stateModelFactory({
             : []),
           ...(notClades.length > 0
             ? [
-                `${notClades.length} of ${self.facetClades.length} facet bands are not clades of the tree and draw no label: ${notClades.slice(0, 5).join(', ')}${notClades.length > 5 ? ', …' : ''}`,
+                `${notClades.length} of ${self.facetClades.length} facet bands are not clades of the tree and draw no label: ${firstNames(notClades)}`,
               ]
             : []),
         ]
