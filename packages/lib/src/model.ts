@@ -7040,6 +7040,10 @@ function stateModelFactory({
 
       afterCreate() {
         const awaitingTree = () => !!self.treeFilehandle && !self.data.tree
+        const awaitingFiles = () =>
+          awaitingTree() ||
+          (!!self.msaFilehandle && !self.data.msa) ||
+          (!!self.treeMetadataFilehandle && !self.data.treeMetadata)
 
         // `collapse`, `focus` and `rotate` marks seed `collapsed`, `showOnly`
         // and `rotated` once, and again after `setClades` or `clearNodeState`,
@@ -7079,6 +7083,28 @@ function stateModelFactory({
               self.setRegion(undefined)
             }
           }),
+        )
+
+        // a collapse, a focus, a filter, a trim or a smaller cell can leave the
+        // scroll past the end of what is left, which would draw off screen. The
+        // size also shrinks between files as they load, where a restored scroll
+        // is kept
+        addDisposer(
+          self,
+          reaction(
+            () => ({ width: self.totalWidth, height: self.totalHeight }),
+            (now, last) => {
+              if (self.viewInitialized && !awaitingFiles()) {
+                if (now.width < last.width) {
+                  self.setScrollX(self.scrollX)
+                }
+                if (now.height < last.height) {
+                  self.setScrollY(self.scrollY)
+                }
+              }
+            },
+            { equals: compareStructural },
+          ),
         )
 
         // the matchMedia query is pinned to the current device pixel ratio, so
