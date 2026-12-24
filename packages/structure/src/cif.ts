@@ -34,6 +34,18 @@ export function caChain(
       : (coordinates.label.get(asymId) ?? coordinates.auth.get(asymId))
 }
 
+/** location A, or an atom with one location, over a residue's other locations */
+function setCa(
+  residues: ChainCoordinates,
+  seq: number,
+  position: Vec3,
+  altId: string | undefined,
+) {
+  if (['A', '.', '?', ' '].includes(altId ?? '.') || !residues.has(seq)) {
+    residues.set(seq, position)
+  }
+}
+
 /**
  * The CA atoms of the first model of a PDB-format file, by chain, numbered by
  * the residue sequence number. The file has one chain id, filed as both kinds.
@@ -55,8 +67,7 @@ export function parsePdbCaCoordinates(pdb: string): CaCoordinates | undefined {
       continue
     }
     const residue = line.slice(17, 20).trim()
-    const alt = line[16] ?? ' '
-    if ((!atom && residue === 'CA') || (alt !== ' ' && alt !== 'A')) {
+    if (!atom && residue === 'CA') {
       continue
     }
     const seq = Number(line.slice(22, 26))
@@ -70,7 +81,7 @@ export function parsePdbCaCoordinates(pdb: string): CaCoordinates | undefined {
     }
     const chain = (line[21] ?? ' ').trim() || 'A'
     const residues = chains.get(chain) ?? new Map<number, Vec3>()
-    residues.set(seq, position)
+    setCa(residues, seq, position, line[16])
     chains.set(chain, residues)
   }
   return chains.size > 0 ? { label: chains, auth: chains } : undefined
@@ -82,9 +93,10 @@ const TOKEN = /'[^']*'|"[^"]*"|\S+/g
  * The CA atoms of the first model of an mmCIF file, by `label_asym_id` and by
  * `auth_asym_id`. `ATOM` records and the `HETATM` records of modified residues
  * such as selenomethionine count, and a calcium ion does not, since its atom
- * and residue are both `CA`. The first alternate location wins, and a record
- * with a coordinate that is not a number is skipped. Text with no `_atom_site`
- * loop is read as a PDB-format file. Undefined when no CA is found.
+ * and residue are both `CA`. Alternate location A wins, else the first, and a
+ * record with a coordinate that is not a number is skipped. Text with no
+ * `_atom_site` loop is read as a PDB-format file. Undefined when no CA is
+ * found.
  */
 export function parseCaCoordinates(cif: string): CaCoordinates | undefined {
   if (!cif.includes('_atom_site.')) {
@@ -155,10 +167,6 @@ export function parseCaCoordinates(cif: string): CaCoordinates | undefined {
         continue
       }
     }
-    const altId = alt === undefined ? '.' : t[alt]
-    if (altId !== '.' && altId !== '?' && altId !== 'A') {
-      continue
-    }
     const labelSeqId = Number(t[seq!])
     if (!Number.isInteger(labelSeqId)) {
       continue
@@ -177,7 +185,7 @@ export function parseCaCoordinates(cif: string): CaCoordinates | undefined {
       label.set(labelId, residues)
       author.set(authorId, residues)
     }
-    residues.set(labelSeqId, position)
+    setCa(residues, labelSeqId, position, alt === undefined ? '.' : t[alt])
   }
   return label.size > 0 ? { label, auth: author } : undefined
 }

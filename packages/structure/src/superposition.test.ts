@@ -177,6 +177,18 @@ describe('parseCaCoordinates', () => {
     expect(label.has('B')).toBe(false)
   })
 
+  test('reads a residue whose alternate locations start past A', () => {
+    const text = cif
+      .replace('CA B ALA', 'CA C ALA')
+      .replace('CA A ALA', 'CA B ALA')
+    expect(parseCaCoordinates(text)!.label.get('A')?.get(3)).toEqual([7, 8, 9])
+    const pdb = [
+      'ATOM      1  CA BMET A   1       1.000   2.000   3.000',
+      'ATOM      2  CA CMET A   1       4.000   5.000   6.000',
+    ].join('\n')
+    expect(parseCaCoordinates(pdb)!.label.get('A')?.get(1)).toEqual([1, 2, 3])
+  })
+
   test('counts a modified residue but not a calcium ion', () => {
     const withMse = cif.replace(
       '#\n',
