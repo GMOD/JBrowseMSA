@@ -55,7 +55,7 @@ const Toggles = observer(function ({
 })
 
 const FeatureTable = observer(function ({ model }: { model: MsaViewModel }) {
-  const { annotationTypes, annotations, featureColors, fillPalette } = model
+  const { annotationTypes, allAnnotations, featureColors, fillPalette } = model
   const [query, setQuery] = useState('')
   const needle = query.trim().toLowerCase()
   const types = [...annotationTypes.values()].filter(
@@ -63,7 +63,7 @@ const FeatureTable = observer(function ({ model }: { model: MsaViewModel }) {
   )
   const counts = new Map<string, number>()
   const swatches = new Map<string, string>()
-  for (const annot of annotations) {
+  for (const annot of allAnnotations) {
     const { accession } = annot
     counts.set(accession, (counts.get(accession) ?? 0) + 1)
     if (!swatches.has(accession)) {

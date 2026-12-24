@@ -99,3 +99,18 @@ test('toggling every type redraws the overlay once', () => {
   expect(shown).toEqual([3, 0, 3])
   dispose()
 })
+
+test('a type from the features layer has its count and color', () => {
+  act(() => {
+    model.setFeatures([
+      { row: 'a', start: 1, end: 2, name: 'motif' },
+      { row: 'b', start: 1, end: 2, name: 'motif' },
+    ])
+  })
+  const row = [...document.querySelectorAll('tbody tr')].find(
+    tr => tr.querySelectorAll('td')[2]!.textContent === 'motif',
+  )!
+  const cells = [...row.querySelectorAll('td')]
+  expect(cells[4]!.textContent).toBe('2')
+  expect(cells[1]!.querySelector('div')!.style.background).not.toBe('')
+})
