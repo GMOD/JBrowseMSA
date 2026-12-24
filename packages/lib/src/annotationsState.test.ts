@@ -166,3 +166,10 @@ test('a dismissed row-mismatch warning stays dismissed until it changes', () => 
     '0 of 1 annotations name a row in this alignment',
   ])
 })
+
+test('annotations that do not parse leave none of the last file drawn', () => {
+  const model = makeModel()
+  model.setGFF('{"results": 3}')
+  expect(model.warnings.join()).toMatch(/did not parse/)
+  expect(model.annotations).toEqual([])
+})

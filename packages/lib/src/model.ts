@@ -7163,9 +7163,16 @@ function stateModelFactory({
           },
         })
 
-        // parses data.gff into annotations. Clearing the text clears only the
-        // annotations this autorun applied, not ones a host set directly
+        // parses data.gff into annotations. Clearing the text, or text that
+        // does not parse, clears only the annotations this autorun applied, not
+        // ones a host set directly
         let appliedGFF = false
+        const clearApplied = () => {
+          if (appliedGFF) {
+            appliedGFF = false
+            self.setAnnotations([])
+          }
+        }
         addDisposer(
           self,
           autorun(() => {
@@ -7177,10 +7184,10 @@ function stateModelFactory({
               } catch (e) {
                 console.error(e)
                 self.addWarning(`The annotations did not parse: ${String(e)}`)
+                clearApplied()
               }
-            } else if (appliedGFF) {
-              appliedGFF = false
-              self.setAnnotations([])
+            } else {
+              clearApplied()
             }
           }),
         )
