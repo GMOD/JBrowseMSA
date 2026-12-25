@@ -77,6 +77,21 @@ test('domainMid puts the middle color on its value', () => {
   expect(rampMidT(0.25, 0.25)).toBe(0.5)
 })
 
+test('a log scale whose low end is set to 0 still tells values under 1 apart', () => {
+  const colorsTo = (domainMax: number, values: string[]) => {
+    const { colorOf } = resolveScale(
+      { type: 'log', scheme: 'blues', domainMin: 0, domainMax },
+      values,
+    )
+    return values.map(v => colorOf(v))
+  }
+  // the floor is 0.01 under a high end of 1, and 1 under a high end of 100
+  expect(colorsTo(1, ['0', '0.01', '0.1', '1'])).toEqual(
+    colorsTo(100, ['0', '1', '10', '100']),
+  )
+  expect(new Set(colorsTo(1, ['0.01', '0.1', '1'])).size).toBe(3)
+})
+
 test('a log scale spaces the ramp by orders of magnitude', () => {
   const { colorOf } = resolveScale({ type: 'log', scheme: 'blues' }, [
     '1',

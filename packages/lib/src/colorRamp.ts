@@ -120,14 +120,15 @@ export function rampDomain(
 
 /**
  * The fraction of the domain a value sits at, clamped to [0, 1]. A log scale
- * floors its low end at 1 where that end is not positive. From
- * jbrowse-components' packages/render-core/src/scoreScale.ts.
+ * floors a low end that is not positive at 1, or at a hundredth of a high end
+ * no greater than 1, as jbrowse-components' getNiceDomain does
+ * (packages/wiggle-core/src/scale.ts).
  */
 export function domainFraction(
   [min, max]: readonly [number, number],
   type: 'linear' | 'log',
 ) {
-  const floor = min > 0 ? min : 1
+  const floor = min > 0 ? min : max > 0 && max <= 1 ? max / 100 : 1
   const lo = type === 'log' ? Math.log(floor) : min
   const span = (type === 'log' ? Math.log(Math.max(max, floor)) : max) - lo
   return (value: number) => {
