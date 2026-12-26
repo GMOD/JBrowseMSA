@@ -4,6 +4,12 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.5](https://github.com/GMOD/JBrowseMSA/compare/v13.6.4...v13.6.5) (2026-12-26)
+
+### Bug Fixes
+
+- Settings in a narrow view covers the alignment's right side, where it docked beside it past the view's edge and left the alignment a negative width ([ef69ce2](https://github.com/GMOD/JBrowseMSA/commit/ef69ce295c068c8acfc15ecd3c7dd13beaf9bb6f))
+
 ## [13.6.4](https://github.com/GMOD/JBrowseMSA/compare/v13.6.3...v13.6.4) (2026-12-26)
 
 ### Bug Fixes
