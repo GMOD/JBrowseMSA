@@ -171,7 +171,7 @@ const MSAView = observer(function ({
         <>
           <div style={{ height, overflow: 'clip' }}>
             {hideHeader ? null : <Header model={model} {...slots} />}
-            <div style={{ display: 'flex' }}>
+            <div style={{ display: 'flex', position: 'relative' }}>
               <View model={model} />
               {settingsOpen ? (
                 <SettingsPanel model={model} height={height - headerHeight} />

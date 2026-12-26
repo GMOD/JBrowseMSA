@@ -122,6 +122,7 @@ import {
   scrollZoomAxes,
   segmentFeatureTypes,
   segmentShades,
+  minDockedViewWidth,
   settingsPanelWidth,
   siteFills,
   treeScaleBarHeight,
@@ -1163,8 +1164,7 @@ function stateModelFactory({
       availableHeight: undefined as number | undefined,
       /**
        * #volatile
-       * whether the settings panel docks beside the alignment, taking
-       * `settingsPanelWidth` out of the width the view lays out in
+       * whether the settings panel is open, see `settingsDocked`
        */
       settingsOpen: false,
       /**
@@ -2164,12 +2164,26 @@ function stateModelFactory({
       },
       /**
        * #getter
+       * whether the open settings panel sits beside the alignment, taking
+       * `settingsPanelWidth` out of the width the view lays out in. In a
+       * narrower view it covers the alignment's right side
+       */
+      get settingsDocked() {
+        return (
+          self.settingsOpen &&
+          (self.volatileWidth ?? 0) >= settingsPanelWidth + minDockedViewWidth
+        )
+      },
+      /**
+       * #getter
        */
       get width() {
         if (self.volatileWidth === undefined) {
           throw new Error('not initialized')
         }
-        return self.volatileWidth - (self.settingsOpen ? settingsPanelWidth : 0)
+        return (
+          self.volatileWidth - (this.settingsDocked ? settingsPanelWidth : 0)
+        )
       },
     }))
     .views(self => ({

@@ -796,8 +796,7 @@ resizeHandleWidth: 5
 
 #### volatile: settingsOpen
 
-whether the settings panel docks beside the alignment, taking
-`settingsPanelWidth` out of the width the view lays out in
+whether the settings panel is open, see `settingsDocked`
 
 ```ts
 settingsOpen: false
@@ -2414,6 +2413,16 @@ type.
 
 ```ts
 sequenceType: "amino" | "dna" | "rna"
+```
+
+#### getter: settingsDocked
+
+whether the open settings panel sits beside the alignment, taking
+`settingsPanelWidth` out of the width the view lays out in. In a narrower view
+it covers the alignment's right side
+
+```ts
+settingsDocked: boolean
 ```
 
 #### getter: sharedTrackIdWarnings

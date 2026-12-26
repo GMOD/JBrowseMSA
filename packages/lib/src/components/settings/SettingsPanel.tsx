@@ -71,7 +71,8 @@ function Section({
 
 /**
  * The settings whose effect the user watches as they change them, docked to
- * the right of the alignment so nothing it opens covers the tree or the rows.
+ * the right of the alignment so nothing it opens covers the tree or the rows,
+ * or over its right side where the view is too narrow for both.
  * Each section folds, and the browser remembers which ones the user folded.
  */
 const SettingsPanel = observer(function ({
@@ -81,7 +82,7 @@ const SettingsPanel = observer(function ({
   model: MsaViewModel
   height: number
 }) {
-  const { noTree, noDomains } = model
+  const { noTree, noDomains, settingsDocked } = model
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const section = (title: string) => ({
     title,
@@ -100,7 +101,11 @@ const SettingsPanel = observer(function ({
       data-testid="settings_panel"
       sx={{
         width: settingsPanelWidth,
+        maxWidth: '100%',
         height,
+        ...(settingsDocked
+          ? {}
+          : { position: 'absolute', right: 0, zIndex: 'drawer' }),
         flexShrink: 0,
         overflowY: 'auto',
         borderLeft: 1,

@@ -122,8 +122,10 @@ export const minColWidth = 0.2
 export const minRowHeight = 0.2
 export const maxCellSize = 80
 
-// the settings panel's width, which it takes out of the view's
+// the settings panel's width, which it takes out of the view's when that leaves
+// the tree and the alignment minDockedViewWidth
 export const settingsPanelWidth = 280
+export const minDockedViewWidth = 400
 
 // MSA model defaults
 export const defaultColorSchemeName = 'maeditor'
