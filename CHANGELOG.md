@@ -4,6 +4,43 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.4](https://github.com/GMOD/JBrowseMSA/compare/v13.6.3...v13.6.4) (2026-12-26)
+
+### Bug Fixes
+
+- A residue mapping that does not fit its row drops alone, where it took the entry's other chains on the same row with it, and the checks move out of the model into residueMappings.ts ([0accf20](https://github.com/GMOD/JBrowseMSA/commit/0accf20eedd63374559e698606a35b73cbe01b75))
+- A range clade or a facet band keeps its mark when one of its rows is hidden, filtered out or out of focus, where the shorter run failed its tip count and drew nothing, or let a wrong count draw ([717e396](https://github.com/GMOD/JBrowseMSA/commit/717e396c47fbef03c4216dcfa93e61d4e8da3f8e))
+- A click on a collapsed clade's label opens the clade's menu, where it offered Hide row, which expanded the clade, and Use as reference row ([9910c19](https://github.com/GMOD/JBrowseMSA/commit/9910c19ed64a2483f4484949571efb161cb51644))
+- A pointer moving during a wheel zoom reads the cell under it, where a block away from the left edge gave a column off by its offset times the zoom ([b9d3190](https://github.com/GMOD/JBrowseMSA/commit/b9d319012a7a97822e6fe2750df942322ff50349))
+- A link track's arc ending in the hidden columns past the last visible one draws nothing, as a base pair does, where it ran off the alignment's right edge ([2b69d66](https://github.com/GMOD/JBrowseMSA/commit/2b69d66bf7c0fe8020eb1d4833dfdd94bbd0c65a))
+- Annotations that do not parse clear the last file's, which stayed drawn beside the warning ([21972a4](https://github.com/GMOD/JBrowseMSA/commit/21972a4d4edc4def5f975f8ee60885d823bd0246))
+- A tree file opening with a byte order mark reads, where Newick failed on a ( that follows a name, and a BLAST tree under a mark or a blank line drew as one tip ([d1e4490](https://github.com/GMOD/JBrowseMSA/commit/d1e44903cc4dc2374bdf63bafe575154b1f12db3))
+- Facets by a row field keep the order the values first appear in, where values that are whole numbers sorted ahead and took each other's colors ([4c2243e](https://github.com/GMOD/JBrowseMSA/commit/4c2243e81b985823492cd9b4b613d40f073a5b8d))
+- A residue whose alternate locations start past A joins a superposition, where a file labelling them B and C gave it no CA ([a8beb68](https://github.com/GMOD/JBrowseMSA/commit/a8beb68bbfdd5d4d7c15713d8cd02cea7f69a502))
+- The annotation filter counts and colors the types of the features layer and a Stockholm file's own lines, where only a GFF's had them ([173dd58](https://github.com/GMOD/JBrowseMSA/commit/173dd580e01b7a494792325f15f942d950acdd1c))
+- A view scrolled down or right stays on the alignment when a collapse, a focus, a trim or a zoom reset shrinks it, where every row or column left drew off screen with no scrollbar to bring it back ([00dcdc9](https://github.com/GMOD/JBrowseMSA/commit/00dcdc95ff6938cad16ddf35a2d0715c26663204))
+- A collapsed clade draws no sequence, spans or hovered residue of the row named as its support value is, where the row drew and was counted twice ([fb9bca9](https://github.com/GMOD/JBrowseMSA/commit/fb9bca991fdce0586dab9d1f8d20e6d8c645a54a))
+- With a reference row set, a . gap draws as - where the letters alone are colored or domains fill the cells, where it looked the same as a residue matching the reference ([1f6085f](https://github.com/GMOD/JBrowseMSA/commit/1f6085fe1c5e01a1738bebcd6b6378cf499b13da))
+- A tree whose tips are not the alignment's row names says so in the header, where unmatched rows drew blank or were left out with no notice ([203ff1f](https://github.com/GMOD/JBrowseMSA/commit/203ff1ff446388f7997e8db240c8ecffb55d54b6))
+- A file holding several sequences under one name says how many are not drawn, where every one after the first was dropped with no notice, such as >Homo erectus after >Homo sapiens ([284231c](https://github.com/GMOD/JBrowseMSA/commit/284231cc9ffc16a5bdd2cc5f04dfb0051df73e73))
+- A ? in a nucleotide alignment leaves it nucleotide, where one made it protein and changed its conservation, its logo and its neighbor joining ([e55fee6](https://github.com/GMOD/JBrowseMSA/commit/e55fee66cf31c4a1386e58119cd922d4b9740deb))
+- A residue no superposed row has a CA for has no distance, where it read 0 Å and painted the structure as a close fit ([f8de070](https://github.com/GMOD/JBrowseMSA/commit/f8de0703732070c317e722bee46d833e91ce3c55))
+- A rect or bar track with a start has no value before it, where rect cells there drew as 0 and pulled the color scale's low end down to 0 ([1e4d729](https://github.com/GMOD/JBrowseMSA/commit/1e4d7297e0e6444fcb8f1208b9b37affcf4979f2))
+- Hiding a row named root in an alignment with no tree hides that row alone, where it folded the whole alignment into one row ([4c82d3a](https://github.com/GMOD/JBrowseMSA/commit/4c82d3af45eddc1474dd0e9aadca52970891510c))
+- Rows.sort, facet bands and a scale's domain order values such as 1e-7 as numbers, where they sorted as text after every plain number ([d6c357e](https://github.com/GMOD/JBrowseMSA/commit/d6c357ee6c72eeae6c15761e457e817ebd72d69e))
+- A color ramp's legend prints an end such as 1e-30 whole, where the trim of trailing zeros cut it to 1.00e-3 ([270f406](https://github.com/GMOD/JBrowseMSA/commit/270f4061332129b399324b1cfacac32e27bfdbc1))
+- An accession typed for one row is not used for the next, where Find structure looked a clicked row up under the last row's protein ([8dc5823](https://github.com/GMOD/JBrowseMSA/commit/8dc582304f5678961260d33ee72b54ef895ab983))
+- A highlight color with no alpha of its own hid the letters under it ([ffae81d](https://github.com/GMOD/JBrowseMSA/commit/ffae81d93ff910a15cad3f88822792de58f5d84f))
+- A log scale whose low end is set to 0 drew every value under 1 in one color ([48017c2](https://github.com/GMOD/JBrowseMSA/commit/48017c285a953739f86a85537b730037c3922e82))
+
+### Documentation
+
+- Regenerate the model reference ([d219df6](https://github.com/GMOD/JBrowseMSA/commit/d219df649f7461fa120eee0e73ac6ca191b254cd))
+
+### Refactoring
+
+- Drop a second copy of the column-run and color-record code, and put the seqPos index's comment back over the index ([ddc32f8](https://github.com/GMOD/JBrowseMSA/commit/ddc32f824e1e246dcf6b2e0081abd167cb16f0d3))
+
 ## [13.6.3](https://github.com/GMOD/JBrowseMSA/compare/v13.6.2...v13.6.3) (2026-12-22)
 
 ### Chores
