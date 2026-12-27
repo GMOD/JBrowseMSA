@@ -4,6 +4,18 @@ Generated from the commit history by [git-cliff](https://git-cliff.org);
 `scripts/release.js` prepends the new section as it tags. Releases up to v3.1.3
 were written by hand and are kept at the bottom.
 
+## [13.6.6](https://github.com/GMOD/JBrowseMSA/compare/v13.6.5...v13.6.6) (2026-12-27)
+
+### Bug Fixes
+
+- A clicked residue stays the clicked one when columns are hidden or rows move, where the pin stayed at its place on screen and passed to another residue, and its codon band on the genome with it ([503e01d](https://github.com/GMOD/JBrowseMSA/commit/503e01d70094fb67370e5e13140a9ef81d54f5e7))
+- A row residue past a loop its PDB construct deletes, or past a chromophore, maps to its own residue, through p2s_mapper 3.8.0 ([31e6f8d](https://github.com/GMOD/JBrowseMSA/commit/31e6f8d7463b23bc417fe67304a3d16bd3bdcd90))
+- A row of a polyprotein maps to its structures through the entry's numbering, where its position on one cleavage product was read as the entry's, and residue 292 of SARS-CoV's papain-like protease landed on 7FAC's residue 3, the entry's 292 ([8a086ea](https://github.com/GMOD/JBrowseMSA/commit/8a086ea6c07c1c7d74fad375f8c7f3aed06d4dba))
+
+### Chores
+
+- Take p2s_mapper 3.9.0 ([1cdba8b](https://github.com/GMOD/JBrowseMSA/commit/1cdba8b270634b3e78e688b740560f51f2de11d2))
+
 ## [13.6.5](https://github.com/GMOD/JBrowseMSA/compare/v13.6.4...v13.6.5) (2026-12-26)
 
 ### Bug Fixes
