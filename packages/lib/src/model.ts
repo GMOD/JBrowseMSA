@@ -1247,15 +1247,16 @@ function stateModelFactory({
 
       /**
        * #volatile
-       * the currently mouse-click row
+       * id of the clicked row's leaf, which a sort or a collapse leaves alone
        */
-      mouseClickRow: undefined as number | undefined,
+      clickedRowId: undefined as string | undefined,
 
       /**
        * #volatile
-       * the currently mouse-click column
+       * the clicked column of the file, 0-based, which hiding columns leaves
+       * alone
        */
-      mouseClickCol: undefined as number | undefined,
+      clickedGlobalCol: undefined as number | undefined,
 
       /**
        * #volatile
@@ -1611,15 +1612,6 @@ function stateModelFactory({
       },
       /**
        * #action
-       * set mouse click position (row, column) in the MSA
-       */
-      setMouseClickPos(col?: number, row?: number) {
-        self.mouseClickCol = col
-        self.mouseClickRow = row
-      },
-
-      /**
-       * #action
        * set row height (px)
        */
       setRowHeight(n: number) {
@@ -1654,7 +1646,8 @@ function stateModelFactory({
           this.drawRelativeTo(undefined)
           this.clearSelection()
           this.setMousePos()
-          this.setMouseClickPos()
+          self.clickedGlobalCol = undefined
+          self.clickedRowId = undefined
           self.scrollX = 0
           self.scrollY = 0
         })
@@ -5371,6 +5364,45 @@ function stateModelFactory({
        */
       setStatus(status?: { msg: string; onCancel?: () => void }) {
         self.status = status
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * the visible column a click pinned, undefined while that column is
+       * hidden
+       */
+      get mouseClickCol() {
+        const { clickedGlobalCol } = self
+        return clickedGlobalCol === undefined
+          ? undefined
+          : self.globalColToVisibleCol(clickedGlobalCol)
+      },
+      /**
+       * #getter
+       * the index of the row a click pinned, undefined while that row is not
+       * drawn
+       */
+      get mouseClickRow() {
+        const { clickedRowId } = self
+        const index =
+          clickedRowId === undefined
+            ? -1
+            : self.leaves.findIndex(leaf => leaf.data.id === clickedRowId)
+        return index === -1 ? undefined : index
+      },
+    }))
+    .actions(self => ({
+      /**
+       * #action
+       * pin the cell at a visible column and row index. It stays on that
+       * residue as columns are hidden and rows are sorted or collapsed
+       */
+      setMouseClickPos(col?: number, row?: number) {
+        self.clickedGlobalCol =
+          col === undefined ? undefined : self.visibleColToGlobalCol(col)
+        self.clickedRowId =
+          row === undefined ? undefined : self.leaves[row]?.data.id
       },
     }))
     .views(self => ({

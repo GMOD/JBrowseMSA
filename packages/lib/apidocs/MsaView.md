@@ -610,6 +610,22 @@ size of blocks of content to be drawn, px
 blockSize: 500
 ```
 
+#### volatile: clickedGlobalCol
+
+the clicked column of the file, 0-based, which hiding columns leaves alone
+
+```ts
+clickedGlobalCol: undefined as number | undefined
+```
+
+#### volatile: clickedRowId
+
+id of the clicked row's leaf, which a sort or a collapse leaves alone
+
+```ts
+clickedRowId: undefined as string | undefined
+```
+
 #### volatile: dismissedWarnings
 
 derived warnings the user dismissed, which stay hidden while the data behind
@@ -742,22 +758,6 @@ marginLeft: 20
 
 ```ts
 minimapHeight: 32
-```
-
-#### volatile: mouseClickCol
-
-the currently mouse-click column
-
-```ts
-mouseClickCol: undefined as number | undefined
-```
-
-#### volatile: mouseClickRow
-
-the currently mouse-click row
-
-```ts
-mouseClickRow: undefined as number | undefined
 ```
 
 #### volatile: mouseCol
@@ -1839,6 +1839,22 @@ the labels
 
 ```ts
 maxTipLabelWidth: number
+```
+
+#### getter: mouseClickCol
+
+the visible column a click pinned, undefined while that column is hidden
+
+```ts
+mouseClickCol: number | undefined
+```
+
+#### getter: mouseClickRow
+
+the index of the row a click pinned, undefined while that row is not drawn
+
+```ts
+mouseClickRow: number | undefined
 ```
 
 #### getter: mouseOverDomains
@@ -3701,7 +3717,8 @@ setMarks: (marks?: AlignmentFeaturesSpec[] | undefined) => void
 
 #### action: setMouseClickPos
 
-set mouse click position (row, column) in the MSA
+pin the cell at a visible column and row index. It stays on that residue as
+columns are hidden and rows are sorted or collapsed
 
 ```ts
 setMouseClickPos: (col?: number | undefined, row?: number | undefined) => void
