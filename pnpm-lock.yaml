@@ -338,8 +338,8 @@ importers:
         specifier: workspace:*
         version: link:../msa-parsers
       p2s_mapper:
-        specifier: ^3.3.0
-        version: 3.3.0
+        specifier: ^3.8.0
+        version: 3.8.0
     devDependencies:
       '@mui/material':
         specifier: ^9.5.0
@@ -3809,8 +3809,8 @@ packages:
     resolution: {integrity: sha512-P2wrCri3bhGLPo3kX7qYVXbo/5GvaVATU0DpO24CbeT53Y4z35t8JUWku04ERpXHUYB5rPMi3TkWE3fmJgx5rA==}
     engines: {node: '>=22'}
 
-  p2s_mapper@3.3.0:
-    resolution: {integrity: sha512-FppAsvCMnxA7jrmNAelA6YoNMn0tOkMdU8tRuOhCfO8NLzZVgx0xfTF63CG3lOViOyrIb8NgueHK8HYtLc8h/w==}
+  p2s_mapper@3.8.0:
+    resolution: {integrity: sha512-YvcY8mRAHBLpwWgecyuLHKYQt0IR4QyiHD3G1Id6SrX1ZkYRcC/+5t7xBijPaQ+mTQbRQLWwl0M7PnVswIU6SQ==}
 
   package-json-from-dist@1.0.1:
     resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
@@ -8249,7 +8249,7 @@ snapshots:
 
   p-queue@10.0.0: {}
 
-  p2s_mapper@3.3.0:
+  p2s_mapper@3.8.0:
     dependencies:
       g2p_mapper: 2.3.1
 
