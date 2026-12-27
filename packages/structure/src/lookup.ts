@@ -19,6 +19,7 @@ import { identifiersOfRowName, searchAccession } from './identifiers.ts'
 import { alignToReference, composePairs, segmentsOfPairs } from './segments.ts'
 
 import type { RowIdentifier } from './identifiers.ts'
+import type { ResiduePair } from './segments.ts'
 import type {
   AlphaFoldModel,
   ExperimentalStructure,
@@ -133,13 +134,44 @@ function methodLabel({ method, resolution }: ExperimentalStructure) {
 }
 
 /**
+ * The models of a polyprotein, which AlphaFold DB folds one cleavage product
+ * at a time, so each is numbered from its own first residue. Undefined for an
+ * accession with one model of the whole entry.
+ */
+function polyproteinModels(models: AlphaFoldModel[]) {
+  const canonical = models.filter(m => !m.accession.includes('-'))
+  return canonical.length > 1 || canonical.some(m => (m.start ?? 1) > 1)
+    ? canonical
+    : undefined
+}
+
+/** The model covering the most of a row's residues, which `pairs` number on
+ * the entry, and those residues on the model's own numbering */
+function partHolding(models: AlphaFoldModel[], pairs: ResiduePair[]) {
+  const [best] = models
+    .map(model => {
+      const { start = 1, sequence } = model
+      return {
+        model,
+        pairs: composePairs(pairs, unp =>
+          unp >= start && unp < start + sequence.length
+            ? unp - start + 1
+            : undefined,
+        ),
+      }
+    })
+    .toSorted((a, b) => b.pairs.length - a.pairs.length)
+  return best && best.pairs.length > 0 ? best : { model: undefined, pairs: [] }
+}
+
+/**
  * Finds the structures of a row's protein and the residue correspondence onto
  * each. The row names its UniProt entry, or the caller passes the accession.
  * The row is aligned once, to the entry's canonical sequence; AlphaFold models
  * and PDB entries are numbered on that sequence, so every correspondence below
  * composes that alignment with the entry's own. The AlphaFold model carries
- * the sequence, and an entry AlphaFold DB has no model of has it read from
- * UniProt.
+ * the sequence. An entry AlphaFold DB has no model of, or a polyprotein, has it
+ * read from UniProt.
  *
  * `rowSequence` may carry gaps. A row that does not match its entry
  * (`isLowSimilarity`) gets no candidates and a problem, since a mapping
@@ -190,16 +222,17 @@ export async function findStructures({
   const protein = accession.replace(/-\d+$/, '')
   const from = resolvedFrom === undefined ? {} : { resolvedFrom }
   const models = await lookups.alphaFoldModels(protein)
-  const model = pickAlphaFoldModel(models, undefined)
+  const parts = polyproteinModels(models)
+  const picked = parts ? undefined : pickAlphaFoldModel(models, undefined)
   let reference: string
   try {
-    reference = model?.sequence ?? (await lookups.canonicalSequence(protein))
+    reference = picked?.sequence ?? (await lookups.canonicalSequence(protein))
   } catch (e) {
     return {
       accession: protein,
       ...from,
       candidates: [],
-      problem: `AlphaFold DB has no model for ${protein}, and its UniProt sequence did not load: ${e instanceof Error ? e.message : String(e)}`,
+      problem: `${parts ? `The AlphaFold models of ${protein} each cover a part of it` : `AlphaFold DB has no model for ${protein}`}, and its UniProt sequence did not load: ${e instanceof Error ? e.message : String(e)}`,
     }
   }
 
@@ -216,6 +249,9 @@ export async function findStructures({
     }
   }
 
+  const { model, pairs: modelPairs } = parts
+    ? partHolding(parts, pairs)
+    : { model: picked, pairs }
   const base = { row: rowName, accession: protein, rowLength: row.length }
   const candidates: StructureCandidate[] = model
     ? [
@@ -232,7 +268,7 @@ export async function findStructures({
               asymIdKind: 'label',
               url: model.url,
             },
-            segments: segmentsOfPairs(pairs),
+            segments: segmentsOfPairs(modelPairs),
             generated: generated(`AlphaFold DB ${protein}, ${identity}`),
           },
         },

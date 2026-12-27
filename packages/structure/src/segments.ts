@@ -1,4 +1,4 @@
-import { alignSequences } from 'p2s_mapper'
+import { alignSequences, alignTranscriptToEntity } from 'p2s_mapper'
 
 import type { ResidueSegment } from 'react-msaview'
 
@@ -56,7 +56,11 @@ export function segmentsOfPairs(pairs: ResiduePair[]): ResidueSegment[] {
  * covers a domain of the reference maps only where the two agree.
  */
 export function alignToReference(rowSequence: string, reference: string) {
-  const alignment = alignSequences(rowSequence, reference, 'smith_waterman')
+  // a row the reference holds letter for letter aligns at any length, where
+  // alignSequences throws on a pair too long for it
+  const alignment =
+    alignTranscriptToEntity(rowSequence, reference, 'smith_waterman')
+      ?.alignment ?? alignSequences(rowSequence, reference, 'smith_waterman')
   return {
     alignment,
     pairs: pairsOfAlignment(alignment.alns[0].seq, alignment.alns[1].seq),

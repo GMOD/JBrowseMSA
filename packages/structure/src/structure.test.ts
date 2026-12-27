@@ -211,6 +211,37 @@ describe('findStructures', () => {
     expect(found.problem).toContain('isoform')
   })
 
+  // AlphaFold DB folds SARS-CoV's P0C6X7 one cleavage product at a time, and a
+  // product's residue 292 was placed on 7FAC, which holds the entry's 292
+  test("a polyprotein's row maps through the entry's numbering, not its product's", async () => {
+    const entry = {
+      accession: 'P04637',
+      url: 'https://alphafold.ebi.ac.uk/files/x.cif',
+    }
+    const product = unp.slice(200, 393)
+    const found = await findStructures({
+      rowName: 'P04637/201-393',
+      rowSequence: product,
+      lookups: lookups({
+        alphaFoldModels: () =>
+          Promise.resolve([
+            { ...entry, entity: 'N', sequence: unp.slice(0, 200), start: 1 },
+            { ...entry, entity: 'C', sequence: product, start: 201 },
+          ]),
+        canonicalSequence: () => Promise.resolve(unp),
+      }),
+    })
+    const [model, pdb] = found.candidates
+    expect(model?.mapping.structure.id).toBe('C')
+    expect(model?.mapping.segments).toEqual([
+      { rowStart: 1, rowEnd: 193, structStart: 1, structEnd: 193 },
+    ])
+    // row residue 1 is p53's 201, the 108th residue of 1TUP's construct
+    expect(pdb?.mapping.segments).toEqual([
+      { rowStart: 1, rowEnd: 112, structStart: 108, structEnd: 219 },
+    ])
+  })
+
   test('keeps the AlphaFold candidate when the RCSB lookup throws', async () => {
     const found = await findStructures({
       rowName: 'P04637',
